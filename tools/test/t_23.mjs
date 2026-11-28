@@ -239,7 +239,7 @@ await page.screenshot({ path: `${out}/2_jupiter.jpg`, type: 'jpeg', quality: 80,
 console.log('== prstence: popisek a vysvětlení');
 await page.evaluate(() => {
   const { S, sim, povrch } = window.S200;
-  povrch.exit();
+  povrch.exit({ now: true });
   S.flyTo(sim.idx.get('saturn'));
 });
 await page.waitForFunction(() => !window.S200.S.flying(), null, { timeout: 60000 });

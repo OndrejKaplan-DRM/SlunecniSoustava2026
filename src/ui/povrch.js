@@ -176,6 +176,11 @@ export function createPovrch(S, A, ui) {
   /* kde přistát: místo, nad kterým kamera právě stojí; pohled k Slunci (nebo k mateřskému tělesu), obzor zůstává v obraze */
   function enter(i, lat, lon, opt = {}) {
     if (i === SUN) return ui.toast('Na Slunci stát nejde – nemá pevný povrch a má 5 500 °C.');
+    /* nové přistání ruší rozběhnutý vzlet (programové přechody: úkazy, zkoušky) */
+    if (asc) {
+      asc = null;
+      S.trans = false;
+    }
     if (S.focus !== i || S.surf) S.jump(i);
     if (lat === undefined) [lat, lon] = S.subPoint(i);
     const op = AIR[B[i].id] && AIR[B[i].id].opaque;

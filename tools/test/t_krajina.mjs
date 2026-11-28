@@ -54,7 +54,7 @@ async function go(id, lat, lon, sunEl, az, el, fov = 70, setting = false, opt = 
         SUN = sim.SUN,
         D = Math.PI / 180;
       document.body.classList.add('refsnap');
-      if (S.surf) povrch.exit();
+      if (S.surf) povrch.exit({ now: true });
       S.paused = true;
       let jd = opt.jd0;
       const sd = Math.abs(misto.solarDay(i) || 1),
@@ -231,7 +231,7 @@ console.log('== tlačítka přistání a vzletu (karta, ☰, kolečko)');
 await page.evaluate(() => {
   const { S, povrch, sim } = window.S200;
   document.body.classList.remove('refsnap');
-  if (S.surf) povrch.exit();
+  if (S.surf) povrch.exit({ now: true });
   S.paused = true;
   S.setGamma(0.2);
   document.querySelector('#gam').value = 0.2;
@@ -302,15 +302,23 @@ ok(
   b.surf && /Vzlétnout/.test(b.menu) && /Vzlétnout/.test(b.bar),
   `po přistání: v ☰ „${b.menu}“, na liště „${b.bar.trim()}“ (karta je schovaná)`
 );
-/* vzlet kolečkem ven při nejširším poli */
-await page.evaluate(() => {
-  const S = window.S200.S;
-  S.surf.fov = 75;
-  S.zoom(1.7);
-  S.zoom(1.7);
-  S.zoom(1.7);
+/* vzlet kolečkem ven při nejširším poli – 2.4: dávka, která na okraj dojela, nevzlétá; až nová dávka po pauze (4 kroky) */
+await page.waitForFunction(() => !window.S200.S.trans, null, { timeout: 30000 });
+const zo = await page.evaluate(async () => {
+  const S = window.S200.S,
+    wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  S.surf.fov = 60;
+  for (let k = 0; k < 6; k++) S.zoom(1.7);
+  await wait(450);
+  const still = !!S.surf && !S.trans;
+  for (let k = 0; k < 4; k++) S.zoom(1.2);
+  return { still, trans: S.trans };
 });
-await page.waitForTimeout(800);
+ok(
+  zo.still && zo.trans,
+  `kolečko ven: první dávka jen na nejširší pole, nová dávka spustí vzlet (${JSON.stringify(zo)})`
+);
+await page.waitForFunction(() => !window.S200.S.surf && !window.S200.S.trans, null, { timeout: 60000 });
 b = await btn();
 const g2 = await page.evaluate(() => [
   window.S200.S.gamma,
@@ -330,22 +338,23 @@ await page.waitForFunction(() => !window.S200.S.flying(), null, { timeout: 60000
 const zin = await page.evaluate(async () => {
   const S = window.S200.S,
     wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  /* blíž po krocích, dokud se neobjeví křížek (třetí krok u nejmenší výšky) */
-  for (let k = 0; k < 80 && !window.S200.povrch.pickState(); k++) S.zoom(0.6);
-  await wait(300);
-  const a = window.S200.povrch.pickState();
-  for (let k = 0; k < 3; k++) S.zoom(0.6);
+  /* blíž až na nejmenší výšku (jedna dávka – ta sama nepřistane), pauza, pak nová dávka 4 kroků = přistání */
+  for (let k = 0; k < 80; k++) S.zoom(0.6);
+  await wait(450);
+  const a0 = window.S200.povrch.pickState();
+  for (let k = 0; k < 4; k++) S.zoom(0.8);
   await wait(200);
-  return { a, b: window.S200.povrch.pickState() };
+  return { a0, a: window.S200.povrch.pickState() };
 });
 ok(
-  zin.a && zin.a.phase === 'sestup',
-  `kolečkem blíž až k povrchu: rovnou přistání pod kurzorem (${JSON.stringify(zin.a)})`
+  !zin.a0 && zin.a && zin.a.phase === 'sestup',
+  `kolečkem blíž: první dávka jen na nejmenší výšku, nová dávka = přistání pod kurzorem (${JSON.stringify(zin)})`
 );
 await page.waitForFunction(() => !!window.S200.S.surf, null, { timeout: 30000 }).catch(() => {});
 ok(await page.evaluate(() => !!window.S200.S.surf), 'a přistane');
+await page.waitForFunction(() => !window.S200.S.trans, null, { timeout: 30000 }).catch(() => {});
 await page.evaluate(() => window.S200.povrch.exit());
-await page.waitForTimeout(500);
+await page.waitForFunction(() => !window.S200.S.surf && !window.S200.S.trans, null, { timeout: 60000 }).catch(() => {});
 b = await btn();
 ok(!b.surf && /🛬 Přistát/.test(b.card), `🚀 Vzlétnout / Esc: tlačítko zpět „${b.card}“`);
 console.log('== noc a přisvětlení');

@@ -109,7 +109,7 @@ export function createChuze(S, A, ui) {
   /* --- klávesy: zachytit dřív než zbytek rozhraní (šipky tam otáčejí pohledem, mezerník pouští čas) --- */
   let lockOffT = 0;
   const onKey = (down) => (e) => {
-    if (!can() || e.target.closest('input, select, textarea')) return;
+    if (!can() || (e.target.closest && e.target.closest('input, select, textarea'))) return;
     /* Esc se zamčenou myší jen uvolní myš (nevzlétat) */
     if (e.code === 'Escape' && (locked() || performance.now() - lockOffT < 400)) {
       e.stopImmediatePropagation();

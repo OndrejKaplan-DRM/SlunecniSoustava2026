@@ -351,7 +351,7 @@ for (const lay of which) {
   );
   const earthDir = await page.evaluate(() => S200.S.surfDir(S200.sim.idx.get('earth')).el * (180 / Math.PI));
   ok(earthDir > 50, `z Moře klidu stojí Země vysoko na obloze (${earthDir.toFixed(0)}°)`);
-  await page.evaluate(() => S200.povrch.exit());
+  await page.evaluate(() => S200.povrch.exit({ now: true }));
   await page.evaluate(() => S200.povrch.enter(S200.sim.idx.get('sun')));
   await page.waitForTimeout(400);
   ok(!(await stav()).on, 'na Slunce se postavit nedá');
@@ -376,7 +376,7 @@ for (const lay of which) {
     'dětské rozhraní: pohled z povrchu funguje a lišta se vejde'
   );
   await page.evaluate(() => {
-    S200.povrch.exit();
+    S200.povrch.exit({ now: true });
     S200.ui.setMode(false);
   });
   await page.waitForTimeout(800);

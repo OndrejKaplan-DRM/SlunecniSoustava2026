@@ -625,7 +625,7 @@ console.log('jména bez překryvů, hvězdy, hledání, pohled z povrchu');
         podVis = O.state().vis.some((v) => v.id === pod);
       O.close(true);
       const stale = !!S.surf;
-      S200.povrch.exit();
+      S200.povrch.exit({ now: true });
       await snimky(3);
       return { nad, pod, vNad, otoceno, zpet, beze, podVis, stale };
     });
