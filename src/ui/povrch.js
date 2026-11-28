@@ -21,9 +21,10 @@ import {
 } from './prechod.js';
 import { createPovrchInfo } from './povrch_info.js';
 import { createPristani } from './pristani.js';
-import { zajimavosti } from '../data/zajimavosti.js';
+import { zajimavosti, SOL } from '../data/zajimavosti.js';
 import { slozeniOf } from '../data/slozeni.js';
 import { AIR } from '../data/mista.js';
+import { OVERCAST } from '../data/krajiny.js';
 const DEG = Math.PI / 180,
   RS = 696000;
 /* tělesa, kde by ze skutečného povrchu obloha vidět nebyla nebo povrch není */
@@ -371,6 +372,20 @@ export function createPovrch(S, A, ui) {
     const r = S.R[j];
     return r && r.dist > 0 ? (2 * Math.asin(Math.min(1, B[j].R / r.dist))) / DEG : 0;
   };
+  /* osvětlení Sluncem během oběhu (W/m²): nejmenší a největší vzdálenost od Slunce tělesa nebo jeho mateřské planety */
+  function sunRange(i) {
+    let j = i;
+    while (par[j] !== SUN && par[j] >= 0) j = par[j];
+    const o = B[j].orbit || {};
+    let a, e;
+    if (o.kind === 'jpl' && o.el) [a, e] = o.el;
+    else if (o.kind === 'kep' && o.e < 1) {
+      a = o.q / (1 - o.e);
+      e = o.e;
+    }
+    if (!a) return null;
+    return [SOL / (a * (1 + e)) ** 2, SOL / (a * (1 - e)) ** 2];
+  }
   function factsCtx(i) {
     const b = B[i],
       q = S.surf,
@@ -386,6 +401,8 @@ export function createPovrch(S, A, ui) {
         atm: slozeniOf(b).atm,
         sunDeg: angOf(SUN),
         sunE: (AU / dS) ** 2,
+        sunRange: sunRange(i),
+        podil: OVERCAST[b.id] ? OVERCAST[b.id].podil : 0,
         sunEl: sd ? sd.el / DEG : 0,
         opaque: !!(AIR[b.id] && AIR[b.id].opaque && q.air),
         deck: /^(jupiter|saturn|uranus|neptune)$/.test(b.id),
@@ -426,10 +443,11 @@ export function createPovrch(S, A, ui) {
     fp.innerHTML =
       `<button data-x title="Zavřít">✕</button><div class="lf-h">🛸 ${kid() ? `Jsi na tělese ${B[i].cs}!` : `${B[i].cs}: co je tu jinak`}</div>` +
       z.top.map((t) => `<p>${t}</p>`).join('') +
+      (z.sun ? `<p class="lf-s">${z.sun}</p>` : '') +
       `<p class="lf-d">${z.data}</p>`;
     fp.classList.add('on');
     clearTimeout(fpT);
-    fpT = setTimeout(() => fp.classList.remove('on'), 18000);
+    fpT = setTimeout(() => fp.classList.remove('on'), 26000);
   }
   /* 2.4: vzlet je animovaný (zpětný chod přistání, T_UP s); opt.then = po vzletu letět k tomuto tělesu, opt.msg = vlastní hláška,
      opt.now = hned bez animace (úkazy, zkoušky) */

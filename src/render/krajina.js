@@ -201,6 +201,29 @@ const DECK_LIGHT = `
     sheen = pow(max(0.0, dot(normal, normalize(uSunV + vv))), 30.0) * 0.18;
   reflectedLight.directDiffuse *= 1.0 + uSunFrac * (1.3 * fwd + sheen);
 }`;
+/* 2.4: oslnění (rozptyl světla v oku a v objektivu) kolem Slunce a nejjasnějšího tělesa na obloze. Kotouč Slunce má skutečnou
+   velikost (ze Země 0,53°), ale oko ho nikdy nevidí jako malý kotouček: jasné jádro je asi trojnásobné a kolem je záře, která
+   slábne se čtvercem úhlu (Vos 1984, rozptyl v oku ~ 1/θ²) – síla podle toho, kolik světla k pozorovateli dopadá vůči jasu
+   krajiny (expozice), barva podle světla, které projde vzduchem (u obzoru oranžová až červená). Kreslí se až přes krajinu
+   (prolnutí „screen“), za kopcem a pod obzorem není. */
+const GLARE_FS = `precision highp float;
+in vec2 vUv;
+out vec4 oC;
+uniform vec3 uRt, uUp, uFw, uS0, uS1, uC0, uC1;
+uniform vec2 uTan;
+uniform float uR0, uR1, uCore, uCoreS;
+float psf(float th, float r) {
+  float c = exp(-max(th - r, 0.0) / (min(1.2 * r + 0.006, 0.03) * uCoreS));
+  float h = 0.3 * pow(0.03 / (max(th, r) + 0.03), 2.0);
+  float a = 0.05 * exp(-th / 0.35);
+  return c * uCore + h + a;
+}
+void main() {
+  vec2 p = vUv * 2.0 - 1.0;
+  vec3 d = normalize(uFw + p.x * uTan.x * uRt + p.y * uTan.y * uUp);
+  vec3 g = uC0 * psf(acos(clamp(dot(d, uS0), -1.0, 1.0)), uR0) + uC1 * psf(acos(clamp(dot(d, uS1), -1.0, 1.0)), uR1);
+  oC = vec4(min(g, vec3(1.0)), 1.0);
+}`;
 export function createKrajina(S, renderer) {
   let terScene = null,
     ter = null,
@@ -481,6 +504,39 @@ export function createKrajina(S, renderer) {
     depthTest: false,
     depthWrite: false,
   });
+  const glareMat = new THREE.RawShaderMaterial({
+    glslVersion: THREE.GLSL3,
+    vertexShader: VS,
+    fragmentShader: GLARE_FS,
+    uniforms: {
+      uRt: v3(),
+      uUp: v3(),
+      uFw: v3(),
+      uS0: v3(),
+      uS1: v3(),
+      uC0: v3(),
+      uC1: v3(),
+      uTan: { value: new THREE.Vector2(1, 1) },
+      uR0: { value: 0.005 },
+      uR1: { value: 0.005 },
+      uCore: { value: 1 },
+      uCoreS: { value: 1 },
+    },
+    depthTest: false,
+    depthWrite: false,
+    transparent: true,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneMinusDstColorFactor,
+    blendDst: THREE.OneFactor,
+  });
+  const glareScene = new THREE.Scene();
+  {
+    const mg = new THREE.Mesh(tri, glareMat);
+    mg.frustumCulled = false;
+    glareScene.add(mg);
+  }
+  let glareOn = false;
   const skyScene = new THREE.Scene(),
     compScene = new THREE.Scene();
   const m1 = new THREE.Mesh(tri, skyMat),
@@ -974,6 +1030,56 @@ export function createKrajina(S, renderer) {
       m.instanceColor.needsUpdate = true;
     }
   }
+  /* 2.4: oslnění – směry a síla zdrojů (Slunce, nejjasnější těleso) */
+  const gB = [0, 0, 0];
+  function glareSet(v, f, Edir, X, bestJ, Epl, Eall) {
+    const gu = glareMat.uniforms,
+      q = S.surf;
+    enu([v.right.x, v.right.y, v.right.z], f, gB);
+    gu.uRt.value.set(gB[0], gB[1], gB[2]);
+    enu([v.up.x, v.up.y, v.up.z], f, gB);
+    gu.uUp.value.set(gB[0], gB[1], gB[2]);
+    enu([v.fwd.x, v.fwd.y, v.fwd.z], f, gB);
+    gu.uFw.value.set(gB[0], gB[1], gB[2]);
+    const ty = Math.tan((v.fov * Math.PI) / 360);
+    gu.uTan.value.set((ty * v.W) / v.H, ty);
+    /* v úzkém zorném poli (dalekohled s filtrem) oslnění slábne a je vidět kotouč se skvrnami */
+    const sm = (a, b, x) => {
+        const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+        return t * t * (3 - 2 * t);
+      },
+      fk = Math.max(0.06, sm(2, 30, v.fov));
+    gu.uCore.value = sm(6, 20, v.fov);
+    /* ve vzduchu se k rozptylu v oku přidá rozptyl na prachu a kapičkách (aureola) – jádro je větší */
+    gu.uCoreS.value = atm ? 1.7 : 1;
+    /* viditelnost nad obzorem krajiny (za kopcem není) */
+    const vis = (d, r) => {
+      const el = Math.asin(Math.max(-1, Math.min(1, d[2]))),
+        hz = Math.max(-0.05, hProf ? hProf[Math.min(359, Math.floor((Math.atan2(d[0], d[1]) / DEG + 360) % 360))] : 0);
+      return Math.max(0, Math.min(1, (el - hz + r) / (2 * r + 0.002)));
+    };
+    const rS = Math.max(0.0012, Math.atan(RS / Math.max(1, S.R[SUN].dist)));
+    let g0 = lum(Edir) * X * vis(sE, rS);
+    const m0 = Math.max(Edir[0], Edir[1], Edir[2], 1e-12);
+    g0 = Math.min(1.8, g0) * fk;
+    gu.uS0.value.set(sE[0], sE[1], sE[2]);
+    gu.uR0.value = rS;
+    gu.uC0.value.set((Edir[0] / m0) * g0, (Edir[1] / m0) * g0 * 0.97, (Edir[2] / m0) * g0 * 0.9);
+    let g1 = 0;
+    if (bestJ >= 0) {
+      const rJ = Math.max(0.0008, Math.atan(B[bestJ].R / Math.max(1, S.R[bestJ].dist))),
+        m1 = Math.max(Epl[0], Epl[1], Epl[2], 1e-12);
+      /* těleso září, jen když je hlavním zdrojem světla (Měsíc v noci, Země na noční straně Měsíce): podle podílu
+         jeho světla na celkovém osvětlení krajiny */
+      const cr = lum(Epl) / Math.max(1e-14, Eall);
+      g1 = 0.5 * Math.max(0, Math.min(1, Math.log10(Math.max(1e-9, cr * 10)))) * vis(pE, rJ) * fk;
+      gu.uS1.value.set(pE[0], pE[1], pE[2]);
+      gu.uR1.value = rJ;
+      gu.uC1.value.set((Epl[0] / m1) * g1, (Epl[1] / m1) * g1, (Epl[2] / m1) * g1);
+    } else gu.uC1.value.set(0, 0, 0);
+    glareOn = !!q && (g0 > 0.01 || g1 > 0.01);
+    stat.glare = [Math.round(g0 * 100) / 100, Math.round(g1 * 100) / 100];
+  }
   /* hlavní výpočet za snímek: režim, expozice, barvy světel, uniformy */
   function update(q, v) {
     /* 2.3: přestavba mřížky kolem chodce běží po kouscích */
@@ -1043,7 +1149,7 @@ export function createKrajina(S, renderer) {
         ca = -(sx * dx + sy * dy + szz * dz) / (rs * d),
         al = Math.acos(Math.max(-1, Math.min(1, ca))),
         ph = (Math.sin(al) + (Math.PI - al) * Math.cos(al)) / Math.PI,
-        E = (b.id === 'x' ? 0 : B[j].albedo || 0.3) * (AU / rs) ** 2 * (B[j].R / d) ** 2 * ph * (atm ? lum(Tsun) : 1);
+        E = (b.id === 'x' ? 0 : B[j].albedo || 0.3) * (AU / rs) ** 2 * (B[j].R / d) ** 2 * ph;
       if (E > bestE) {
         bestE = E;
         bestJ = j;
@@ -1054,9 +1160,13 @@ export function createKrajina(S, renderer) {
         dn = Math.hypot(...d);
       enu([d[0] / dn, d[1] / dn, d[2] / dn], f, pE);
     }
+    /* 2.4: světlo tělesa zeslabí vzduch ve směru k tělesu (dřív se násobilo propustností ke Slunci – v noci pak Měsíc
+       nesvítil vůbec) */
+    let Tpl = [1, 1, 1];
+    if (atm && bestJ >= 0) Tpl = pE[2] > -0.02 ? sunAt(atm, b.R, h0, pE, [0, 0, 0]) : [0, 0, 0];
     const pc = bestJ >= 0 ? (B[bestJ].col || [0.6, 0.6, 0.6]).map(lin) : [0, 0, 0],
       pcl = Math.max(1e-3, lum(pc)),
-      Epl = pc.map((c) => (c / pcl) * bestE),
+      Epl = pc.map((c, k) => (c / pcl) * bestE * Tpl[k]),
       plUp = bestJ >= 0 ? Math.max(0, pE[2]) : 0;
     /* zataženo: rozptýlené světlo pod oblaky */
     let Eoc = [0, 0, 0];
@@ -1096,6 +1206,7 @@ export function createKrajina(S, renderer) {
     X *= gm;
     /* krajina: světla (intenzita × π, Lambert dělí π) */
     const K = Math.PI * X;
+    glareSet(v, f, Edir, X, bestJ, Epl, E);
     const sunUp = sz > -0.02 && !oc;
     sunL.color.setRGB(Edir[0] * K, Edir[1] * K, Edir[2] * K);
     sunL.intensity = sunUp ? 1 : 0;
@@ -1465,6 +1576,7 @@ export function createKrajina(S, renderer) {
     renderer.autoClear = false;
     renderer.clearDepth();
     renderer.render(terScene, terCam);
+    if (glareOn) renderer.render(glareScene, orth);
     renderer.autoClear = ac;
   }
   /* po vzletu: vypnout mapu stínů (hlavní scéna ji nepotřebuje) – vše jako před přistáním */
@@ -1487,6 +1599,7 @@ export function createKrajina(S, renderer) {
     state: () => ({ ...stat, key }),
     /* zkoušky: uniformy krajiny */
     uni: U,
+    glareU: glareMat.uniforms,
     /* 2.3 (chůze): dá se tu chodit? (oblačné moře obrů a pohled nad oblaky ne) */
     walkable: () => !!(ter && !ter.deck && mode !== 'nad'),
     /* výška země (m) v bodě (x východ, z jih) – stejná plocha, jakou kreslí mřížka; mimo ni přesný výpočet */

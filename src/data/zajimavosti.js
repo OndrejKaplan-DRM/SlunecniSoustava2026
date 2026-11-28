@@ -25,6 +25,49 @@ export const VITR = {
   earth: { max: 100, kde: 'do 100 m/s' },
 };
 
+/* 2.4: Slunce odsud – vždy zvláštní řádek (Ondřej: „kolikrát průměr, kolikrát plocha, kolikrát víc W/m²“, pro všechna tělesa).
+   Jas povrchu Slunce je všude stejný, takže světla a tepla je přesně tolikrát víc, kolikrát větší plochu kotouč na obloze má
+   (osvětlení ~ prostorový úhel kotouče). Sluneční konstanta 1 361 W/m² a úhlový průměr 1 919″ = 0,533° ve vzdálenosti 1 AU:
+   NASA NSSDCA Earth a Sun Fact Sheet; W/m² planet z NSSDCA souhlasí s 1 361 / d² (Merkur 9 082,7, Pluto 0,873). Podíl světla,
+   který projde oblaky Venuše (asi 2–3 %) a oparem Titanu (asi 10 %): data/krajiny.js (Veněra 13, 14; Huygens DISR). */
+export const SOL = 1361;
+const angS = (d) => (d >= 1 ? `${sig(d)}°` : d >= 0.1 ? `${cz(d, 2)}°` : ang(d));
+export function slunce(c) {
+  if (!c.sunDeg) return '';
+  const r = c.sunDeg / 0.533,
+    W = SOL * c.sunE,
+    Wt = W >= 100 ? cz(W, 0) : W >= 10 ? cz(W, 1) : cz(W, 2),
+    rng =
+      c.sunRange && c.sunRange[1] / c.sunRange[0] > 1.08
+        ? ` (během oběhu ${c.sunRange.map((v) => (v >= 100 ? cz(v, 0) : v >= 10 ? cz(v, 1) : cz(v, 2))).join('–')} W/m²)`
+        : '',
+    pod = c.opaque && c.podil ? ` Na povrch pod oblaky ale dopadne jen asi ${cz(c.podil * 100, 0)} % – Slunce odsud nevidíš.` : '';
+  if (c.id === 'earth')
+    return c.kid
+      ? `☀️ Slunce má na obloze asi půl stupně – stejně jako Měsíc. Proto ho Měsíc umí přesně zakrýt.`
+      : `☀️ Slunce: ${angS(c.sunDeg)} na obloze (Měsíc skoro stejně, proto úplná zatmění). Nad atmosférou dopadá ${Wt} W/m² – sluneční konstanta.`;
+  if (c.kid) {
+    if (r > 1.05) return `☀️ Slunce je odsud ${sig(r)}× větší než u nás doma a svítí a hřeje ${sig(r * r)}× víc!${pod}`;
+    if (r < 0.95)
+      return `☀️ Slunce je odsud ${sig(1 / r)}× menší než u nás doma – svítí a hřeje ${cz(1 / (r * r), 1 / (r * r) >= 10 ? 0 : 1)}× míň.${pod}`;
+    return `☀️ Slunce je odsud stejně velké jako u nás doma.${pod}`;
+  }
+  const big = r > 1.05,
+    small = r < 0.95,
+    k = big ? r : 1 / r,
+    a = k * k;
+  return (
+    `☀️ Slunce odsud: ${angS(c.sunDeg)}` +
+    (big
+      ? ` – ${sig(k)}× širší kotouč než ze Země, plochou ${sig(a)}× větší. O tolik víc světla a tepla: ${Wt} W/m²${rng} proti 1 361 u Země.`
+      : small
+        ? ` – ${sig(k)}× užší kotouč než ze Země, plochou ${a >= 100 ? cz(a, 0) : sig(a)}× menší. O tolik méně světla a tepla: ${Wt} W/m²${rng} proti 1 361 u Země.`
+        : ` – stejně jako ze Země, ${Wt} W/m²${rng}.`) +
+    (c.sunDeg < 2 ? ' V širokém zorném poli je to jen pár bodů obrazu – kolečkem ho přiblížíš.' : '') +
+    pod
+  );
+}
+
 /**
  * ctx = { id, cs, kid, typ (typ krajiny), g (m/s²), vesc (m/s), atm ({ tlak, teplota, plyny, zadna }),
  *   sunDeg (úhlový průměr Slunce °), sunE (osvětlení vůči Zemi), sunEl (výška Slunce °), opaque (zatažená obloha),
@@ -106,20 +149,6 @@ export function zajimavosti(c) {
       k
         ? `🟠 Vzduch je tu hustší než na Zemi, ale mrazivý (−180 °C) a bez kyslíku. V jezerech není voda, ale tekutý metan.`
         : `🟠 Atmosféra je hustší než pozemská (tlak 1,5 baru) a tíže sedmkrát menší; v jezerech je kapalný metan a etan.`
-    );
-  if (c.sunDeg && c.sunDeg < 0.12 && !c.opaque)
-    add(
-      90,
-      k
-        ? `⭐ Slunce je odsud jen malinkatá jasná tečka – vypadá spíš jako velmi jasná hvězda.`
-        : `⭐ Slunce má jen ${ang(c.sunDeg)} – vypadá spíš jako velmi jasná hvězda; svítí ${cz(1 / Math.max(1e-9, c.sunE), 0)}× slaběji než u Země.`
-    );
-  else if (c.sunDeg > 0.9 && !c.opaque)
-    add(
-      84,
-      k
-        ? `☀ Slunce je tu ${sig(c.sunDeg / 0.533)}× větší než u nás a pálí ${sig(c.sunE)}× víc!`
-        : `☀ Slunce má ${ang(c.sunDeg)} (ze Země 0,53°) a svítí ${sig(c.sunE)}× silněji než u Země.`
     );
   if (c.parent) {
     const p = c.parent,
@@ -232,5 +261,5 @@ export function zajimavosti(c) {
   } else d.push(k ? '🫥 Vzduch tu není.' : '🫥 Bez atmosféry');
   if (c.g) d.push(`⚖ ${c.g > 0.05 ? sig(gz) + ' g' : 'skoro žádná tíže'}`);
   if (c.vesc) d.push(`🚀 únik ${c.vesc >= 1000 ? sig(c.vesc / 1000) + ' km/s' : sig(c.vesc) + ' m/s'}`);
-  return { top: L.slice(0, 3).map((x) => x.t), data: d.join(' · ') };
+  return { top: L.slice(0, 3).map((x) => x.t), sun: slunce(c), data: d.join(' · ') };
 }
