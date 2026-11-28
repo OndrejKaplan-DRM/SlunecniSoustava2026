@@ -8,7 +8,7 @@
 import { B, P, SUN, shape } from '../core/sim.js';
 import { subPoint, siteFrame } from '../core/misto.js';
 import { PLACES } from '../data/mista.js';
-import { T_DOWN, EL_DOWN, eyeKm, handKm, ease3, smooth, lerpLog, orbitUpAz, siteDrop } from './prechod.js';
+import { T_DOWN, eyeKm, handKm, smooth, altAt, orbitUpAz, siteDrop } from './prechod.js';
 
 const DEG = Math.PI / 180;
 /* vzdálenost dvou míst na kouli ve stupních */
@@ -108,7 +108,7 @@ export function createPristani(S, A, ui, P0) {
         i = st.i;
       siteFrame(i, st.lat, st.lon, S.jd, fo);
       const drop = siteDrop(i, fo, shape[i].rmax),
-        alt = lerpLog(st.a0, eyeKm(i), ease3(u));
+        alt = altAt(Math.min(1, u), st.a0, eyeKm(i), st.hS);
       if (alt > st.hS && u < 1) {
         /* natočit kameru po hlavní kružnici nad místo (hotovo ve 40 % sestupu), ať těleso pod kamerou neodskočí */
         const a = st.d0,
@@ -302,7 +302,7 @@ export function createPristani(S, A, ui, P0) {
     siteFrame(i, lat, lon, S.jd, fo);
     const drop = siteDrop(i, fo, shape[i].rmax);
     st.a0 = Math.max(S.cam.alt + drop, handKm(i) * 1.5);
-    st.hS = Math.max(handKm(i), drop + 0.02 * B[i].R);
+    st.hS = Math.max(handKm(i), drop + handKm(i) * 0.5);
     S.cam.fly = null;
     S.sel = i;
     S.trans = true;

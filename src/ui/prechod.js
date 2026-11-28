@@ -5,8 +5,8 @@
 // postupně během celé spodní části sestupu – je vidět, jak se mění barva oblohy a opar (obálka atmosféry).
 import { B } from '../core/sim.js';
 
-export const T_DOWN = 4.6; /* s, přistání (oběžná dráha → oči) */
-export const T_UP = 4.2; /* s, vzlet (oči → oběžná dráha) */
+export const T_DOWN = 5.5; /* s, přistání (oběžná dráha → oči) */
+export const T_UP = 4.8; /* s, vzlet (oči → oběžná dráha) */
 export const EL_DOWN = (-89.5 * Math.PI) / 180;
 export const FOV_ORBIT = 45; /* zorné pole kamery oběžné dráhy (engine FOV) */
 
@@ -20,6 +20,42 @@ export const smooth = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 export const lerpLog = (a, b, e) => Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * e);
+/* výška nad místem (km) v čase u ∈ ⟨0, 1⟩ přistání: po logaritmu výšky, ale s vahami úseků – oběžná dráha rychleji (0,8),
+   atmosférou od výšky předání do 300 m pomaleji (2,6: je vidět, jak se mění obloha a opar), poslední metry 0,6; průběh
+   po dráze podle ease3 (plynulý rozjezd i dosednutí). Vzlet = altAt(1 − u). */
+const W_ORB = 0.8,
+  W_ATM = 2.6,
+  W_LOW = 0.6,
+  H_LOW = 0.3;
+export function altAt(u, a0, aE, hS) {
+  const L0 = Math.log(Math.max(a0, hS * 1.0001)),
+    L1 = Math.log(hS),
+    L2 = Math.log(Math.max(aE * 1.0001, Math.min(H_LOW, hS * 0.5))),
+    L3 = Math.log(aE),
+    s0 = (L0 - L1) * W_ORB,
+    s1 = (L1 - L2) * W_ATM,
+    s2 = (L2 - L3) * W_LOW,
+    s = ease3(u) * (s0 + s1 + s2);
+  if (s <= s0) return Math.exp(L0 - s / W_ORB);
+  if (s <= s0 + s1) return Math.exp(L1 - (s - s0) / W_ATM);
+  return Math.exp(L2 - (s - s0 - s1) / W_LOW);
+}
+/* čas u, kdy výška klesne na h (bisekce) */
+export function uAt(h, a0, aE, hS) {
+  let lo = 0,
+    hi = 1;
+  for (let k = 0; k < 40; k++) {
+    const m = (lo + hi) / 2;
+    if (altAt(m, a0, aE, hS) > h) lo = m;
+    else hi = m;
+  }
+  return (lo + hi) / 2;
+}
+/* jak daleko je pohled od „kolmo dolů“ (0) k cílovému směru (1) podle výšky: rychle už ve výšce několika km (obzor, obloha) */
+export function tiltAt(alt, aE, hS) {
+  const t = Math.max(0, Math.min(1, Math.log(hS / Math.max(alt, aE)) / Math.log(hS / aE)));
+  return 1 - Math.pow(1 - t, 4);
+}
 /* nejkratší rozdíl úhlů (rad) */
 export const dAng = (a, b) => {
   let d = (b - a) % (2 * Math.PI);

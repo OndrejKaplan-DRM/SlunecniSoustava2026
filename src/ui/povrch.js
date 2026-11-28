@@ -12,9 +12,9 @@ import {
   FOV_ORBIT,
   eyeKm,
   handKm,
-  ease3,
-  smooth,
-  lerpLog,
+  altAt,
+  uAt,
+  tiltAt,
   dAng,
   orbitUpAz,
   siteDrop,
@@ -221,17 +221,13 @@ export function createPovrch(S, A, ui) {
     if (opt.landed && !opt.quiet) {
       siteFrame(i, lat, lon, S.jd, sfo);
       const drop = siteDrop(i, sfo, shape[i].rmax),
-        hS = Math.max(handKm(i), drop + 0.02 * B[i].R),
+        hS = Math.max(handKm(i), drop + handKm(i) * 0.5),
         aE = eyeKm(i);
       let tr = opt.trans;
       if (!tr) {
         /* přímé přistání (zkoušky, úkazy): křivka jako z výšky příletu, začíná v okamžiku předání */
-        const a0 = shape[i].rmax * 3.4 + drop,
-          f = Math.log(a0 / hS) / Math.log(a0 / aE);
-        let lo = 0,
-          hi = 1;
-        for (let k = 0; k < 30; k++) ease3((lo + hi) / 2) < f ? (lo = (lo + hi) / 2) : (hi = (lo + hi) / 2);
-        tr = { t0: performance.now() - lo * T_DOWN * 1000, a0, az0: orbitUpAz(sfo) };
+        const a0 = shape[i].rmax * 3.4 + drop;
+        tr = { t0: performance.now() - uAt(hS, a0, aE, hS) * T_DOWN * 1000, a0, az0: orbitUpAz(sfo) };
       }
       const uH = Math.min(0.95, (performance.now() - tr.t0) / 1000 / T_DOWN);
       q.desc = {
@@ -251,7 +247,7 @@ export function createPovrch(S, A, ui) {
       q.el = EL_DOWN;
       q.az = tr.az0;
       q.fov = q.fovNow = FOV_ORBIT;
-      q.hOff = Math.max(0, (lerpLog(tr.a0, aE, ease3(uH)) - aE) * 1000);
+      q.hOff = Math.max(0, (altAt(uH, tr.a0, aE, hS) - aE) * 1000);
       S.trans = true;
       veil(i, 0.5);
     }
@@ -288,10 +284,10 @@ export function createPovrch(S, A, ui) {
       S.trans = false;
       return S.wake();
     }
-    q.hOff = Math.max(0, (lerpLog(d.a0, d.aE, ease3(u)) - d.aE) * 1000);
+    const alt = altAt(u, d.a0, d.aE, d.hS);
+    q.hOff = Math.max(0, (alt - d.aE) * 1000);
     /* pohled se zvedá od kolmo dolů k obzoru po celou spodní část sestupu (je vidět obzor, barva oblohy a opar) */
-    const ue = smooth(d.uH, 1, u),
-      uv = ue * ue * (3 - 2 * ue);
+    const uv = tiltAt(alt, d.aE, d.hS);
     q.el = d.el0 + (d.elT - d.el0) * uv;
     q.az = d.az0 + dAng(d.az0, d.azT) * uv;
     q.fov = q.fovNow = d.fov0 + (d.fovT - d.fov0) * uv;
@@ -303,12 +299,11 @@ export function createPovrch(S, A, ui) {
     if (!asc) return;
     const a = asc,
       u = (performance.now() - a.t0) / 1000 / T_UP,
-      alt = lerpLog(a.aE, a.a1, ease3(Math.min(1, u)));
+      alt = altAt(1 - Math.min(1, u), a.a1, a.aE, a.hS);
     if (S.surf && S.surf.i === a.i) {
       const q = S.surf;
       if (alt < a.hS && u < 1) {
-        const ue = smooth(0, a.uH * 0.8, u),
-          uv = ue * ue * (3 - 2 * ue);
+        const uv = 1 - tiltAt(alt, a.aE, a.hS);
         q.desc = null;
         q.track = -1;
         q.hOff = Math.max(0, (alt - a.aE) * 1000);
@@ -450,7 +445,7 @@ export function createPovrch(S, A, ui) {
     siteFrame(i, q.lat, q.lon, S.jd, sfo);
     const drop = siteDrop(i, sfo, shape[i].rmax),
       aE = eyeKm(i),
-      hS = Math.max(handKm(i), drop + 0.02 * B[i].R),
+      hS = Math.max(handKm(i), drop + handKm(i) * 0.5),
       a1 = S.arriveAlt(i) + drop,
       az1 = orbitUpAz(sfo);
     asc = {
@@ -463,16 +458,8 @@ export function createPovrch(S, A, ui) {
       az0: q.az,
       azT: az1,
       fov0: q.fov,
-      uH: Math.log(hS / aE) / Math.log(a1 / aE),
       then: opt.then === undefined ? -1 : opt.then,
     };
-    /* uH je podíl křivky do výšky předání – přepočet přes inverzi ease3 */
-    {
-      let lo = 0,
-        hi = 1;
-      for (let k = 0; k < 30; k++) ease3((lo + hi) / 2) < asc.uH ? (lo = (lo + hi) / 2) : (hi = (lo + hi) / 2);
-      asc.uH = lo;
-    }
     q.desc = null;
     q.track = -1;
     S.trans = true;
