@@ -1437,6 +1437,7 @@ export function createUI(S, A) {
   const upH = (e) => {
     const p = ptr.get(e.pointerId);
     ptr.delete(e.pointerId);
+    if (S.trans) return; /* 2.4: během přistání a vzletu se na kliknutí nereaguje */
     pinch = 0;
     cv.style.cursor = 'grab';
     if (!p || moved >= 5 || p.b !== 0) return;
@@ -1457,7 +1458,10 @@ export function createUI(S, A) {
       now = performance.now();
     if (i >= 0) S.bus.emit('tap', i, e.timeStamp); /* počítá si je Superkarta (pětiklik na těleso) */
     if (now - lastTap < 380 && i === lastTapI) {
-      if (i >= 0) {
+      if (S.surf) {
+        /* 2.4: na povrchu dvojklik na těleso na obloze jen ukáže a sleduje (podruhé = vzlet a let); na zem nic */
+        if (i >= 0 && i !== S.surf.i) S.flyTo(i);
+      } else if (i >= 0) {
         /* 2.3: dvojklik – daleko: přiblížit; blízko u tělesa: přistát na místě dvojkliku (hrubé místo; přesné dává křížek) */
         if (i === S.focus && S.nearBody(i) && i !== SUN && api.povrch && api.povrch.landAt(i, e.clientX, e.clientY));
         else if (i === S.focus) S.flyTo(i, { alt: shape[i].rmax * 0.6 });

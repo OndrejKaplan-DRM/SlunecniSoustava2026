@@ -3,7 +3,22 @@
 // Kameru počítá engine (S.surf, S.setSurf); tady je zem a obzor ve 2D vrstvě, denní obloha, ovládací proužek a hledání těles.
 // Zjednodušení, která uživatel vidí v nápovědě: zem je rovná plocha bez krajiny, lom světla ve vzduchu se nepočítá,
 // denní obloha je ilustrace (barva podle výšky Slunce), u těles bez pevného povrchu stojíme na horní vrstvě oblak.
-import { B, idx, par, kids, P, SUN, EARTH, MOON, AU, period } from '../core/sim.js';
+import { B, idx, par, kids, P, SUN, EARTH, MOON, AU, period, shape } from '../core/sim.js';
+import { siteFrame } from '../core/misto.js';
+import {
+  T_DOWN,
+  T_UP,
+  EL_DOWN,
+  FOV_ORBIT,
+  eyeKm,
+  handKm,
+  ease3,
+  smooth,
+  lerpLog,
+  dAng,
+  orbitUpAz,
+  siteDrop,
+} from './prechod.js';
 import { createPovrchInfo } from './povrch_info.js';
 import { createPristani } from './pristani.js';
 import { zajimavosti } from '../data/zajimavosti.js';
@@ -201,13 +216,44 @@ export function createPovrch(S, A, ui) {
     if (opt.el !== undefined) q.el = opt.el * DEG;
     /* 2.3: plynulé sklouznutí z výšky do pohledu z očí: kamera začne nad místem s pohledem dolů, klesá (logaritmicky)
        a teprve na konci zvedne pohled k obzoru; přechod z oběžné dráhy zakryje krátký závoj (opar, nebo tma bez vzduchu) */
+    /* 2.4: sestup pokračuje po společné křivce výšky z oběžné dráhy (prechod.js): kamera začíná ve výšce předání kolmo dolů
+       se stejnou orientací obrazu jako kamera oběžné dráhy a pohled se zvedá k obzoru během celé spodní části sestupu */
     if (opt.landed && !opt.quiet) {
-      const h0 = Math.max(60, Math.min(25000, B[i].R * 1000 * 0.008));
-      q.desc = { t0: performance.now(), h0, el0: -84 * DEG, elT: q.el, fov0: 50, fovT: q.fov };
-      q.el = q.desc.el0;
-      q.fov = q.fovNow = 50;
-      q.hOff = h0;
-      veil(i);
+      siteFrame(i, lat, lon, S.jd, sfo);
+      const drop = siteDrop(i, sfo, shape[i].rmax),
+        hS = Math.max(handKm(i), drop + 0.02 * B[i].R),
+        aE = eyeKm(i);
+      let tr = opt.trans;
+      if (!tr) {
+        /* přímé přistání (zkoušky, úkazy): křivka jako z výšky příletu, začíná v okamžiku předání */
+        const a0 = shape[i].rmax * 3.4 + drop,
+          f = Math.log(a0 / hS) / Math.log(a0 / aE);
+        let lo = 0,
+          hi = 1;
+        for (let k = 0; k < 30; k++) ease3((lo + hi) / 2) < f ? (lo = (lo + hi) / 2) : (hi = (lo + hi) / 2);
+        tr = { t0: performance.now() - lo * T_DOWN * 1000, a0, az0: orbitUpAz(sfo) };
+      }
+      const uH = Math.min(0.95, (performance.now() - tr.t0) / 1000 / T_DOWN);
+      q.desc = {
+        t0: tr.t0,
+        T: T_DOWN,
+        a0: tr.a0,
+        aE,
+        hS,
+        uH,
+        el0: EL_DOWN,
+        elT: q.el,
+        az0: tr.az0,
+        azT: q.az,
+        fov0: FOV_ORBIT,
+        fovT: q.fov,
+      };
+      q.el = EL_DOWN;
+      q.az = tr.az0;
+      q.fov = q.fovNow = FOV_ORBIT;
+      q.hOff = Math.max(0, (lerpLog(tr.a0, aE, ease3(uH)) - aE) * 1000);
+      S.trans = true;
+      veil(i, 0.5);
     }
     A.play('panel_open');
     draw();
@@ -226,34 +272,77 @@ export function createPovrch(S, A, ui) {
     }
     S.wake();
   }
-  /* 2.3: sestup do pohledu z očí (3,4 s) */
-  const VD = 3.4;
+  /* 2.4: spodní část sestupu (od výšky předání k očím) a celý vzlet – po společné křivce výšky (prechod.js) */
+  const sfo = {};
   S.ticks.push(() => {
     const q = S.surf;
     if (!q || !q.desc) return;
     const d = q.desc,
-      t = (performance.now() - d.t0) / 1000 / VD;
-    if (t >= 1) {
+      u = (performance.now() - d.t0) / 1000 / d.T;
+    if (u >= 1) {
       q.desc = null;
       q.hOff = 0;
       q.el = d.elT;
+      q.az = d.azT;
       q.fov = d.fovT;
+      S.trans = false;
       return S.wake();
     }
-    const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
-      l0 = Math.log(d.h0 + 1.7),
-      l1 = Math.log(1.7),
-      u = Math.max(0, Math.min(1, (t - 0.42) / 0.58)),
-      ue = u * u * (3 - 2 * u);
-    q.hOff = Math.exp(l0 + (l1 - l0) * e) - 1.7;
-    q.el = d.el0 + (d.elT - d.el0) * ue;
-    q.fov = d.fov0 + (d.fovT - d.fov0) * ue;
+    q.hOff = Math.max(0, (lerpLog(d.a0, d.aE, ease3(u)) - d.aE) * 1000);
+    /* pohled se zvedá od kolmo dolů k obzoru po celou spodní část sestupu (je vidět obzor, barva oblohy a opar) */
+    const ue = smooth(d.uH, 1, u),
+      uv = ue * ue * (3 - 2 * ue);
+    q.el = d.el0 + (d.elT - d.el0) * uv;
+    q.az = d.az0 + dAng(d.az0, d.azT) * uv;
+    q.fov = q.fovNow = d.fov0 + (d.fovT - d.fov0) * uv;
     S.wake();
   });
+  /* vzlet: tatáž křivka pozpátku – z očí do výšky předání pohled klesá kolmo dolů, pak převezme kamera oběžné dráhy */
+  let asc = null;
+  function ascTick() {
+    if (!asc) return;
+    const a = asc,
+      u = (performance.now() - a.t0) / 1000 / T_UP,
+      alt = lerpLog(a.aE, a.a1, ease3(Math.min(1, u)));
+    if (S.surf && S.surf.i === a.i) {
+      const q = S.surf;
+      if (alt < a.hS && u < 1) {
+        const ue = smooth(0, a.uH * 0.8, u),
+          uv = ue * ue * (3 - 2 * ue);
+        q.desc = null;
+        q.track = -1;
+        q.hOff = Math.max(0, (alt - a.aE) * 1000);
+        q.el = a.el0 + (EL_DOWN - a.el0) * uv;
+        q.az = a.az0 + dAng(a.az0, a.azT) * uv;
+        q.fov = q.fovNow = a.fov0 + (FOV_ORBIT - a.fov0) * uv;
+        return S.wake();
+      }
+      /* předání kameře oběžné dráhy: kolmo nad místem, ve stejné výšce */
+      siteFrame(a.i, q.lat, q.lon, S.jd, sfo);
+      a.drop = siteDrop(a.i, sfo, shape[a.i].rmax);
+      S.setSurf(null, { alt: Math.max(1e-4, alt - a.drop) });
+      veil(a.i, 0.35);
+    }
+    if (S.focus !== a.i || (S.surf && S.surf.i !== a.i)) {
+      asc = null;
+      S.trans = false;
+      return;
+    }
+    S.cam.fly = null;
+    S.cam.ly = S.cam.lp = 0;
+    S.cam.alt = S.cam.altT = Math.max(1e-4, alt - (a.drop || 0));
+    if (u >= 1) {
+      asc = null;
+      S.trans = false;
+      if (a.then >= 0) S.flyTo(a.then, { force: true });
+    }
+    S.wake();
+  }
+  S.ticks.push(ascTick);
   const vl = document.createElement('div');
   vl.id = 'veil';
   document.body.appendChild(vl);
-  function veil(i) {
+  function veil(i, op = 0.92) {
     const id = B[i].id,
       c =
         AIR[id] && AIR[id].opaque
@@ -266,6 +355,7 @@ export function createPovrch(S, A, ui) {
                 ? 'rgb(210,150,70)'
                 : 'rgb(0,0,0)';
     vl.style.background = c;
+    vl.style.setProperty('--vo', op);
     vl.classList.remove('on');
     void vl.offsetWidth;
     vl.classList.add('on');
@@ -346,11 +436,53 @@ export function createPovrch(S, A, ui) {
     clearTimeout(fpT);
     fpT = setTimeout(() => fp.classList.remove('on'), 18000);
   }
-  function exit() {
-    if (!S.surf) return;
-    S.setSurf(null);
+  /* 2.4: vzlet je animovaný (zpětný chod přistání, T_UP s); opt.then = po vzletu letět k tomuto tělesu, opt.msg = vlastní hláška,
+     opt.now = hned bez animace (úkazy, zkoušky) */
+  function exit(opt = {}) {
+    const q = S.surf;
+    if (!q || asc) return;
+    if (opt.now || q.quiet) {
+      S.setSurf(null);
+      return;
+    }
+    if (document.pointerLockElement) document.exitPointerLock();
+    const i = q.i;
+    siteFrame(i, q.lat, q.lon, S.jd, sfo);
+    const drop = siteDrop(i, sfo, shape[i].rmax),
+      aE = eyeKm(i),
+      hS = Math.max(handKm(i), drop + 0.02 * B[i].R),
+      a1 = S.arriveAlt(i) + drop,
+      az1 = orbitUpAz(sfo);
+    asc = {
+      i,
+      t0: performance.now(),
+      aE,
+      a1,
+      hS,
+      el0: q.desc ? q.el : Math.min(q.el, 1.2),
+      az0: q.az,
+      azT: az1,
+      fov0: q.fov,
+      uH: Math.log(hS / aE) / Math.log(a1 / aE),
+      then: opt.then === undefined ? -1 : opt.then,
+    };
+    /* uH je podíl křivky do výšky předání – přepočet přes inverzi ease3 */
+    {
+      let lo = 0,
+        hi = 1;
+      for (let k = 0; k < 30; k++) ease3((lo + hi) / 2) < asc.uH ? (lo = (lo + hi) / 2) : (hi = (lo + hi) / 2);
+      asc.uH = lo;
+    }
+    q.desc = null;
+    q.track = -1;
+    S.trans = true;
+    fp.classList.remove('on');
     A.play('launch');
-    ui.toast(kid() ? '🚀 Startujeme zpátky do vesmíru!' : '🚀 Vzlet – stoupáš zpátky na oběžnou dráhu.', 2600);
+    ui.toast(
+      opt.msg || (kid() ? '🚀 Startujeme zpátky do vesmíru!' : '🚀 Vzlet – stoupáš zpátky na oběžnou dráhu.'),
+      opt.msg ? 6000 : 2600
+    );
+    S.wake();
   }
   /* 2.2: přisvětlení (☀) na povrchu řídí jas krajiny; po vzletu (tlačítkem, Esc i kolečkem) se vrátí, jak bylo před přistáním */
   let gam0 = null;
@@ -413,13 +545,28 @@ export function createPovrch(S, A, ui) {
     tick(true);
     S.wake();
   });
+  let escT = 0;
   window.addEventListener(
     'keydown',
     (ev) => {
-      if (ev.key !== 'Escape' || !S.surf) return;
+      if (ev.key !== 'Escape' || !S.surf || S.trans) return;
       if (document.querySelector('.pop.on, #help.on, #list.on, #gamebox.on, #ukc.on:not(.min)')) return;
       if (document.body.classList.contains('cine') || (ui.tut && ui.tut.running())) return;
-      exit();
+      /* 2.4: Esc nejdřív zavře panely na povrchu; vzlet až druhým Esc do 1,5 s (jedno Esc omylem už nevzlétá) */
+      const opn = document.querySelector('#landfacts.on, #ringinfo.on');
+      if (opn) {
+        opn.classList.remove('on');
+        if (opn.id === 'ringinfo') opn.style.display = 'none';
+        escT = 0;
+        return;
+      }
+      const now = performance.now();
+      if (now - escT < 1500) {
+        escT = 0;
+        return exit();
+      }
+      escT = now;
+      ui.toast(kid() ? 'Ještě jednou Esc a odletíme do vesmíru.' : 'Esc ještě jednou = vzlet do vesmíru.', 1500);
     },
     true
   );
@@ -547,14 +694,93 @@ export function createPovrch(S, A, ui) {
     adjust: (i, la, lo) => (adjust ? adjust(i, la, lo) : S.krajina ? S.krajina.adjust(i, la, lo) : null),
   });
   /* 2.2: kolečkem ven při nejširším zorném poli = vzlet (uživatel chce zpátky do vesmíru) */
-  S.bus.on('surfOut', () => {
-    A.play('launch');
-    ui.toast(
-      kid()
-        ? '🚀 Odlétáme zpátky do vesmíru!'
-        : '🚀 Vzlet – kolečkem ven při nejširším zorném poli se vracíš do vesmíru.',
-      3500
-    );
+  /* 2.4: okraj rozsahu kolečka – nápověda (jednou za 20 s) a kroužek průběhu záměrného gesta (vzlet / přistání) */
+  let edgeHintT = { in: 0, out: 0 };
+  S.bus.on('surfEdge', (k) => {
+    const now = performance.now();
+    if (now - edgeHintT[k] < 20000 || S.trans) return;
+    edgeHintT[k] = now;
+    if (k === 'out')
+      ui.toast(
+        kid()
+          ? 'Víc to oddálit nejde. Zatoč kolečkem ven ještě jednou a odletíme do vesmíru.'
+          : 'Nejširší pohled. Další otočení kolečkem ven (po krátké pauze) = vzlet do vesmíru.',
+        3500
+      );
+    else
+      ui.toast(
+        kid()
+          ? 'Níž už to nejde. Zatoč kolečkem ještě jednou a přistaneme tam, kam ukazuješ.'
+          : 'Nejnižší výška nad tělesem. Další otočení kolečkem blíž (po krátké pauze) = přistání pod kurzorem.',
+        3500
+      );
+  });
+  S.overlays.push((ctx, e) => {
+    const g = S.edge;
+    if (!g) return;
+    const age = performance.now() - g.t;
+    if (age > 700) {
+      S.edge = null;
+      return;
+    }
+    const k = S.txtK || 1,
+      x = S.mouse && g.kind === 'in' ? S.mouse[0] : e.W / 2,
+      y = S.mouse && g.kind === 'in' ? S.mouse[1] : e.H / 2,
+      al = 1 - Math.max(0, (age - 400) / 300);
+    ctx.save();
+    ctx.globalAlpha = al;
+    ctx.lineWidth = 4 * k;
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+    ctx.beginPath();
+    ctx.arc(x, y, 26 * k, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.strokeStyle = g.kind === 'out' ? 'rgba(140,190,255,0.95)' : 'rgba(255,214,102,0.95)';
+    ctx.beginPath();
+    ctx.arc(x, y, 26 * k, -Math.PI / 2, -Math.PI / 2 + g.p * 2 * Math.PI);
+    ctx.stroke();
+    ctx.font = `${20 * k}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(g.kind === 'out' ? '🚀' : '🛬', x, y + 1);
+    ctx.restore();
+    S.wake();
+  });
+  /* 2.4: žádosti o odchod z povrchu (kolečko ven, únik skokem) jdou přes animovaný vzlet */
+  S.bus.on('surfLeave', (o = {}) => {
+    if (!S.surf) return;
+    exit({
+      msg:
+        o.msg ||
+        (o.why === 'kolecko'
+          ? kid()
+            ? '🚀 Odlétáme zpátky do vesmíru!'
+            : '🚀 Vzlet – kolečkem ven při nejširším zorném poli se vracíš do vesmíru.'
+          : undefined),
+    });
+  });
+  /* 2.4: let k jinému tělesu z povrchu (dvojklik na nebi, lišta, seznam, Enter): napoprvé jen ukázat těleso na obloze,
+     podruhé do 6 s vzlétnout a letět – jedno špatné kliknutí už z povrchu neodnese */
+  let pendGo = null;
+  S.bus.on('surfGo', (j) => {
+    const q = S.surf;
+    if (!q || S.trans || j === q.i || j < 0) return;
+    const now = performance.now();
+    if (pendGo && pendGo.j === j && now - pendGo.t < 6000) {
+      pendGo = null;
+      return exit({ then: j });
+    }
+    pendGo = { j, t: now };
+    if (j === SUN || S.R[j]) {
+      const dd = S.surfDir(j);
+      q.track = j;
+      q.ox = q.oy = 0;
+      A.play('a_tick');
+      ui.toast(
+        `🔭 ${B[j].cs}${dd.el < 0 ? ' je teď pod obzorem' : ' – pohled ho na obloze sleduje'}. ${kid() ? 'Chceš tam letět? Klikni ještě jednou.' : 'Letět tam: klikni na něj ještě jednou (nebo 🚀 Vzlétnout).'}`,
+        5000
+      );
+    }
+    S.wake();
   });
   return {
     enter,

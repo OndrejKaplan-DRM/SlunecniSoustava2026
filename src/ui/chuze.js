@@ -1,5 +1,6 @@
 // Chůze po povrchu (verze 2.3): po přistání se dá jít – W A S D nebo šipky, myš (klik do obrazu ji zamkne jako ve hře),
-// Shift běh, mezerník nebo pravé tlačítko skok, levé tlačítko podržet = vzlet, Esc uvolní myš (podruhé vzlet).
+// Shift běh, mezerník nebo pravé tlačítko skok, Esc uvolní myš. 2.4: podržení levého tlačítka už nevzlétá (vzlétalo omylem
+// při tahu se zamčenou myší); vzlet jen 🚀, dvojí Esc nebo novou dávkou kolečka ven při nejširším poli.
 // Mutace chodce z Oliverovy Planetky 8 (src/engine/controls.js: moonStep, walkStep): tíže tělesa, pomalejší „šouravý“ krok
 // a klokaní poskoky při běhu na tělesech s malou tíží, klouzání po ledu (setrvačnost a malé tření), skok rychlejší než
 // úniková rychlost = odlet do vesmíru, plynulé dosednutí kamery. Navíc: kolize s kameny (válec, na nízký kámen se dá
@@ -46,10 +47,17 @@ export function createChuze(S, A, ui) {
     touch = () => document.body.classList.contains('touch') || document.body.classList.contains('mob');
   const keys = {};
   let W = null; /* stav chodce pro aktuální přistání */
-  let hint = false,
-    holdT = 0;
+  let hint = false;
   const can = () =>
-    !!(S.surf && !S.surf.quiet && S.krajina && S.krajina.on() && S.krajina.walkable && S.krajina.walkable());
+    !!(
+      S.surf &&
+      !S.surf.quiet &&
+      !S.trans &&
+      S.krajina &&
+      S.krajina.on() &&
+      S.krajina.walkable &&
+      S.krajina.walkable()
+    );
 
   function reset() {
     const q = S.surf;
@@ -146,14 +154,6 @@ export function createChuze(S, A, ui) {
       e.preventDefault();
       e.stopImmediatePropagation();
       if (e.button === 2) keys.jumpOnce = true;
-      else if (e.button === 0) holdT = performance.now();
-    },
-    true
-  );
-  window.addEventListener(
-    'pointerup',
-    (e) => {
-      if (e.button === 0) holdT = 0;
     },
     true
   );
@@ -181,7 +181,7 @@ export function createChuze(S, A, ui) {
     ui.toast(
       kid()
         ? `🚶 Jdeme na procházku! ${t ? 'Táhni prstem a rozhlížej se.' : 'Klávesy W A S D nebo šipky, myš na rozhlížení, Shift = běh, mezerník = skok.'}`
-        : `🚶 Chůze: W A S D / šipky, Shift běh, mezerník skok. Klik do obrazu zamkne myš (rozhlížení jako ve hře): pravé tlačítko skok, levé podržet = vzlet, Esc myš uvolní.`,
+        : `🚶 Chůze: W A S D / šipky, Shift běh, mezerník skok. Klik do obrazu zamkne myš (rozhlížení jako ve hře): pravé tlačítko skok, Esc myš uvolní.`,
       7000
     );
   }
@@ -295,14 +295,11 @@ export function createChuze(S, A, ui) {
       W.grounded = false;
       if (W.escT > 3.2) {
         W.escT = null;
-        ui.toast(
-          kid()
+        S.bus.emit('surfLeave', {
+          msg: kid()
             ? `🚀 Uletěl(a) jsi! Tady je tíže tak malá, že tě jeden skok odnesl do vesmíru.`
             : `🚀 Odlet: úniková rychlost tu je jen ${W.vesc.toFixed(W.vesc < 1 ? 2 : 1).replace('.', ',')} m/s – skok tě poslal do vesmíru.`,
-          6000
-        );
-        S.setSurf(null);
-        S.bus.emit('surfOut');
+        });
         return;
       }
     } else {
@@ -368,31 +365,9 @@ export function createChuze(S, A, ui) {
     };
     /* daleko od středu mřížky krajiny: postavit ji znovu kolem chodce */
     S.krajina.follow(W.x, W.z);
-    /* levé tlačítko podržet 0,7 s = vzlet */
-    if (holdT && performance.now() - holdT > 700) {
-      holdT = 0;
-      if (document.pointerLockElement === cv) document.exitPointerLock();
-      S.setSurf(null);
-      A.play('launch');
-      ui.toast(kid() ? '🚀 Startujeme zpátky do vesmíru!' : '🚀 Vzlet – stoupáš zpátky na oběžnou dráhu.', 2600);
-      return;
-    }
     if (il > 0 || !W.grounded || sp > 0.05 || W.landV > 0.01 || W.wind > 0 || W.tremor > 0) S.wake();
   }
   S.ticks.push(step);
-  /* ukazatel podržení levého tlačítka (kroužek uprostřed) */
-  S.overlays.push((ctx, e) => {
-    if (!holdT || !S.surf) return;
-    const u = Math.min(1, (performance.now() - holdT) / 700);
-    ctx.save();
-    ctx.strokeStyle = 'rgba(140,190,255,0.9)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(e.W / 2, e.H / 2, 18, -Math.PI / 2, -Math.PI / 2 + u * 2 * Math.PI);
-    ctx.stroke();
-    ctx.restore();
-    S.wake();
-  });
   return {
     state: () =>
       W ? { x: W.x, z: W.z, feet: W.feet, vy: W.vy, grounded: W.grounded, gust: W.gust, esc: W.escT } : null,

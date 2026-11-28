@@ -1239,7 +1239,13 @@ export function createEngine(canvas, overlay) {
   }
   S.flyTo = (j, opts = {}) => {
     if (j < 0 || j >= N) return;
-    if (S.surf) S.setSurf(null); /* 1.10: přelet jinam = vzlet z povrchu */
+    /* 2.4: z povrchu se neodlétá jedním kliknutím – povrch napřed ukáže těleso na obloze, teprve druhá žádost vzlétne
+       (ui/povrch.js, událost 'surfGo'); opts.force = odletět hned (po animovaném vzletu, úkazy) */
+    if (S.surf) {
+      if (!opts.force) return S.bus.emit('surfGo', j, opts);
+      S.setSurf(null);
+    }
+    if (S.trans && !opts.force) return;
     wake();
     S.sel = j;
     S.on.select(j);
@@ -1267,6 +1273,8 @@ export function createEngine(canvas, overlay) {
     };
   };
   S.flying = () => !!cam.fly;
+  S.arriveAlt = (i) => arriveAlt(i);
+  S.trans = false; /* 2.4: probíhá přistání nebo vzlet (vstup myši a kolečka se ignoruje) */
   S.cons = cons;
   S.lookSky = (c) => {
     cam.pitch = Math.asin(Math.max(-1, Math.min(1, -c.y)));
@@ -1296,34 +1304,63 @@ export function createEngine(canvas, overlay) {
     S.on.select(j);
     wake();
   };
+  /* 2.4: záměrné gesto kolečkem (nebo prsty) na okraji rozsahu – vzlet z povrchu a přistání. Dávka kroků, která na okraj
+     dojela, se nepočítá (setrvačné posouvání touchpadu ji protáhne); počítá se až NOVÁ dávka po pauze ≥ 350 ms a potřebuje
+     EDGE_N kroků během 1,5 s. Průběh ukazuje kroužek (S.edge). */
+  const EDGE_N = 4;
+  function edgeStep(g, atEdge, now) {
+    const gap = now - (g.last || 0);
+    g.last = now;
+    if (!atEdge) {
+      g.at = 0;
+      g.n = 0;
+      return false;
+    }
+    if (!g.at) g.at = now;
+    if (gap > 350) {
+      g.b0 = now;
+      g.n = 0;
+    }
+    if (!(g.b0 > g.at)) return false;
+    if (now - g.b0 > 1500) {
+      g.b0 = now;
+      g.n = 0;
+    }
+    g.n++;
+    S.edge = { kind: g.kind, p: Math.min(1, g.n / EDGE_N), t: now };
+    if (g.n >= EDGE_N) {
+      g.n = 0;
+      g.at = now;
+      return true;
+    }
+    return false;
+  }
+  const gOut = { kind: 'out' },
+    gIn = { kind: 'in' };
   S.zoom = (k) => {
+    if (S.trans) return;
     if (S.surf) {
-      /* na povrchu kolečko nemění výšku, ale zorné pole (dalekohled); 2.2: kdo při nejširším poli točí dál ven, chce zpátky
-         do vesmíru – třetí takový krok během 1,5 s je vzlet */
+      /* na povrchu kolečko nemění výšku, ale zorné pole (dalekohled); při nejširším poli další dávka ven = vzlet */
       const q = S.surf,
-        now = performance.now();
-      if (k > 1 && q.fov >= SURF_FOV[1] - 0.5) {
-        q.outN = now - (q.outT || 0) < 1500 ? (q.outN || 0) + 1 : 1;
-        q.outT = now;
-        if (q.outN >= 3) {
-          S.setSurf(null);
-          S.bus.emit('surfOut');
-          return wake();
-        }
-      } else q.outN = 0;
+        now = performance.now(),
+        atMax = k > 1 && q.fov >= SURF_FOV[1] - 0.5;
+      if (k > 1 && edgeStep(gOut, atMax, now)) {
+        S.bus.emit('surfLeave', { why: 'kolecko' });
+        return wake();
+      }
+      if (k > 1 && !atMax && q.fov * k >= SURF_FOV[1] - 0.5) S.bus.emit('surfEdge', 'out');
+      if (k < 1) gOut.at = 0;
       q.fov = Math.min(SURF_FOV[1], Math.max(SURF_FOV[0], q.fov * k));
       return wake();
     }
-    /* 2.2: kdo u povrchu točí kolečkem dál blíž, chce přistát – třetí krok při nejmenší výšce během 1,5 s (posílá 'zoomIn') */
-    if (k < 1 && !cam.fly && cam.altT <= minAlt(S.focus) * 1.02 && S.focus !== SUN) {
-      const now = performance.now();
-      cam.inN = now - (cam.inT || 0) < 1500 ? (cam.inN || 0) + 1 : 1;
-      cam.inT = now;
-      if (cam.inN >= 3) {
-        cam.inN = 0;
-        S.bus.emit('zoomIn', S.focus);
-      }
-    } else if (k > 1) cam.inN = 0;
+    /* kdo u povrchu točí kolečkem dál blíž (novou dávkou při nejmenší výšce), chce přistát (posílá 'zoomIn') */
+    {
+      const now = performance.now(),
+        atMin = k < 1 && !cam.fly && cam.altT <= minAlt(S.focus) * 1.02 && S.focus !== SUN;
+      if (k < 1 && edgeStep(gIn, atMin, now)) S.bus.emit('zoomIn', S.focus);
+      if (k < 1 && !atMin && cam.altT * k <= minAlt(S.focus) * 1.02 && S.focus !== SUN) S.bus.emit('surfEdge', 'in');
+      if (k > 1) gIn.at = 0;
+    }
     cam.altT = Math.min(3e11, Math.max(minAlt(S.focus), cam.altT * k));
     if (cam.fly && cam.fly.ph === 2) cam.fly = null;
     wake();
@@ -1342,6 +1379,7 @@ export function createEngine(canvas, overlay) {
     wake();
   };
   S.rotate = (dx, dy) => {
+    if (S.trans) return;
     if (S.surf) return surfTurn(dx, dy);
     const i = S.focus,
       k = Math.min(0.005, (cam.alt / shape[i].rmax) * ((2 * Math.tan((FOV * DEG) / 2)) / H));
@@ -1358,6 +1396,7 @@ export function createEngine(canvas, overlay) {
     wake();
   };
   S.look = (dx, dy) => {
+    if (S.trans) return;
     if (S.surf) return surfTurn(-dx, dy);
     cam.ly = Math.max(-3.1, Math.min(3.1, cam.ly + dx * 0.0035));
     cam.lp = Math.max(-1.5, Math.min(1.5, cam.lp + dy * 0.0035));
@@ -1464,10 +1503,10 @@ export function createEngine(canvas, overlay) {
     camera.far = 1e12;
     camera.updateProjectionMatrix();
   }
-  S.setSurf = (o) => {
+  S.setSurf = (o, opt = {}) => {
     if (!o) {
       if (!S.surf) return;
-      /* vzlet: kamera se vrátí na oběžnou dráhu přímo nad místo, kde stála */
+      /* vzlet: kamera se vrátí na oběžnou dráhu přímo nad místo, kde stála (2.4: opt.alt = výška při předání z animace) */
       surfFrame(S.surf);
       const i = S.surf.i;
       S.surf = null;
@@ -1477,8 +1516,8 @@ export function createEngine(canvas, overlay) {
       cam.yaw = Math.atan2(sN.z, sN.x);
       cam.ly = cam.lp = 0;
       cam.fly = null;
-      cam.alt = shape[i].rmax * 0.05;
-      cam.altT = arriveAlt(i);
+      cam.alt = opt.alt || shape[i].rmax * 0.05;
+      cam.altT = opt.alt || arriveAlt(i);
       S.bus.emit('surf', null);
       return wake();
     }
@@ -1718,6 +1757,11 @@ export function createEngine(canvas, overlay) {
     const dtR = Math.min(0.1, (now - last) / 1000),
       rate = S.paused ? 0 : Math.sign(S.rateIdx) * RATES[Math.abs(S.rateIdx) - 1];
     for (const fn of S.ticks) fn(Math.min(0.05, dtR)); /* vstup z klávesnice dřív než rozhodnutí o klidu */
+    /* 2.4: pojistka – přechod (přistání, vzlet) nikdy nezablokuje vstup na víc než 9 s */
+    if (S.trans) {
+      if (!S._tr0) S._tr0 = performance.now();
+      else if (performance.now() - S._tr0 > 9000) S.trans = false;
+    } else S._tr0 = 0;
     const idle =
       now - lastInput > 2500 && !cam.fly && Math.abs(rate) <= 60 && Math.abs(Math.log(cam.alt / cam.altT)) < 1e-3;
     if (idle && ++skip % 4) return; // v klidu jen ~15 snímků/s (šetří starý notebook)

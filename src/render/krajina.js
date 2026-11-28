@@ -757,6 +757,8 @@ export function createKrajina(S, renderer) {
       if (ATM[b.id]) hObs = Math.max(0.002, hs / 1000);
       relH = Math.round(rel);
     }
+    /* 2.4: při sestupu z výšky (prechod.js) sahá terén až k obzoru z výšky předání, jinak by z 25 km byl vidět okraj mřížky */
+    if (q.desc && q.desc.hS) rFar = Math.max(rFar, Math.min(700000, 1.15 * Math.sqrt(2 * b.R * 1e6 * q.desc.hS)));
     const o = {
       T,
       R: b.R,

@@ -8,6 +8,7 @@
 import { B, P, SUN, shape } from '../core/sim.js';
 import { subPoint, siteFrame } from '../core/misto.js';
 import { PLACES } from '../data/mista.js';
+import { T_DOWN, EL_DOWN, eyeKm, handKm, ease3, smooth, lerpLog, orbitUpAz, siteDrop } from './prechod.js';
 
 const DEG = Math.PI / 180;
 /* vzdálenost dvou míst na kouli ve stupních */
@@ -101,31 +102,43 @@ export function createPristani(S, A, ui, P0) {
       }
     }
     if (st.phase === 'sestup') {
+      /* 2.4: sestup z oběžné dráhy po společné křivce výšky (prechod.js); ve výšce předání převezme pohled kamera na povrchu */
       const t = (performance.now() - st.t0) / 1000,
-        R = B[st.i].R;
-      if (st.rot) {
-        /* natočit kameru po hlavní kružnici nad cílové místo (asi za 1,1 s), ať těleso pod kamerou neodskočí */
-        const u = Math.min(1, t / 1.1),
-          e = u * u * (3 - 2 * u),
-          a = st.rot.a0,
-          b = st.rot.a1,
+        u = t / T_DOWN,
+        i = st.i;
+      siteFrame(i, st.lat, st.lon, S.jd, fo);
+      const drop = siteDrop(i, fo, shape[i].rmax),
+        alt = lerpLog(st.a0, eyeKm(i), ease3(u));
+      if (alt > st.hS && u < 1) {
+        /* natočit kameru po hlavní kružnici nad místo (hotovo ve 40 % sestupu), ať těleso pod kamerou neodskočí */
+        const a = st.d0,
+          b = fo.n,
+          e = smooth(0, 0.4, u),
           w = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
         let v = b;
-        if (w > 1e-4 && u < 1) {
+        if (w > 1e-5 && e < 1) {
           const sw = Math.sin(w),
             ka = Math.sin((1 - e) * w) / sw,
             kb = Math.sin(e * w) / sw;
           v = [a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb];
         }
+        S.cam.fly = null;
         S.cam.pitch = Math.asin(Math.max(-1, Math.min(1, v[1])));
         S.cam.yaw = Math.atan2(v[2], v[0]);
         S.cam.ly = S.cam.lp = 0;
-        if (u >= 1) st.rot = null;
-      }
-      if (t > 1.9 || S.cam.alt < R * 0.012) {
-        const { i, lat, lon, az } = st;
+        S.cam.alt = S.cam.altT = Math.max(1e-4, alt - drop);
+        st.altNow = alt;
+        S.wake();
+      } else {
+        /* předání: kamera na povrchu ve stejné výšce, kolmo dolů, se stejnou orientací obrazu */
+        const { lat, lon, az, a0 } = st,
+          az0 = orbitUpAz(fo);
         finish();
-        P0.enter(i, lat, lon, az === undefined ? { landed: true } : { landed: true, az, el: -4 });
+        P0.enter(i, lat, lon, {
+          landed: true,
+          ...(az === undefined ? {} : { az, el: -4 }),
+          trans: { t0: performance.now() - t * 1000, a0, az0 },
+        });
       }
     }
   }
@@ -135,7 +148,7 @@ export function createPristani(S, A, ui, P0) {
     if (st && st.phase === 'sestup') {
       /* sestup: výška nad povrchem, ať je vidět, že se přistává */
       const k = S.txtK || 1,
-        h = Math.max(0, S.cam.alt),
+        h = Math.max(0, st.altNow || S.cam.alt),
         t = `🛬 ${kid() ? 'Přistáváme' : 'Sestup'} · ${h >= 10 ? nf(h, 0) + ' km' : nf(h * 1000, 0) + ' m'} nad povrchem`;
       ctx.save();
       ctx.font = `700 ${17 * k}px system-ui, -apple-system, Segoe UI, sans-serif`;
@@ -195,7 +208,8 @@ export function createPristani(S, A, ui, P0) {
 
   function start(i, opt = {}) {
     if (i === SUN) return ui.toast('Na Slunci stát nejde – nemá pevný povrch a má 5 500 °C.');
-    if (S.surf) P0.exit();
+    if (S.surf) return P0.exit();
+    if (S.trans) return;
     if (st) finish(true);
     st = { i, phase: 'let', grid0: P0.info.guides().body };
     P0.info.bodyGrid(true);
@@ -213,6 +227,7 @@ export function createPristani(S, A, ui, P0) {
   }
   function finish(cancel) {
     if (!st) return;
+    if (cancel && st.phase === 'sestup') S.trans = false;
     if (!st.grid0) P0.info.bodyGrid(false);
     st = null;
     document.body.classList.remove('surfpick');
@@ -263,7 +278,7 @@ export function createPristani(S, A, ui, P0) {
     if (!st || st.phase !== 'vyber') return;
     const i = st.i;
     let [lat, lon] = ll || S.subPoint(i);
-    st.rot = { a0: dirNow(), a1: null };
+    st.d0 = dirNow();
     /* krajina umí místo posunout (např. z oceánu na nejbližší pevninu) */
     if (P0.adjust) {
       const a = P0.adjust(i, lat, lon);
@@ -273,8 +288,6 @@ export function createPristani(S, A, ui, P0) {
         lon = a.lon;
       }
     }
-    siteFrame(i, lat, lon, S.jd, fo);
-    st.rot.a1 = [fo.n[0], fo.n[1], fo.n[2]];
     st.lat = lat;
     st.lon = lon;
     st.phase = 'sestup';
@@ -285,7 +298,15 @@ export function createPristani(S, A, ui, P0) {
     st.az = undefined;
     for (const p of PLACES[B[i].id] || [])
       if (p[3] !== undefined && gc(lat, lon, p[1], p[2]) * DEG * B[i].R < 3) st.az = p[3];
-    S.flyTo(i, { alt: B[i].R * 0.004 });
+    /* 2.4: výška nad místem na začátku sestupu a výška předání (u malých nepravidelných těles nad nejvyšším bodem) */
+    siteFrame(i, lat, lon, S.jd, fo);
+    const drop = siteDrop(i, fo, shape[i].rmax);
+    st.a0 = Math.max(S.cam.alt + drop, handKm(i) * 1.5);
+    st.hS = Math.max(handKm(i), drop + 0.02 * B[i].R);
+    S.cam.fly = null;
+    S.sel = i;
+    S.trans = true;
+    S.bus.emit('fly', i);
     S.bus.emit('surfPick', st.phase);
     S.wake();
   }
