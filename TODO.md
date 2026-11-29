@@ -37,6 +37,12 @@ malé („jen větší hvězdy“), z Merkuru je Slunce „prcek“ – kolikrá
       nové místo Cabo da Roca (útesy nad Atlantikem, pohled na západ).
 - [x] Zkouška `t_24` (12 kontrol); `t_krajina` (50), `t_23` (16), `t_povrch`, `t_obloha` upravené na nový vzlet a gesta.
 
+### Regrese 2.4 (29. 11. 2026, po jednom)
+- [x] `tut`, `test:fakta`, `test:model`, `test:vernost`, `test:sceny`, `t_krajina` (50), `t_povrch` (203, upraveno na dvojí Esc,
+      gesto kolečka a let napodruhé), `t_preload`, `t_karty`, `t_pasy`, `t_obloha`, `t_scena` (287), `t_l2` (12), `t_okna` (0 nálezů),
+      `t_23` (16), `t_24` (12), `t_hi` (11/11) bez chyb.
+- [ ] `t_displej` – dál jen dřívější `tv_400: podrobná mapa mercury se nenačetla` (stejně jako v `main`).
+
 ### Neuděláno / zbývá
 - [ ] Barevný přechod oblohy při sestupu je jen v pohledu z povrchu (od výšky předání); orbitální pohled nad 25 km je dál
       „kosmický“ (atmosféra jako okraj planety). Země z výšky 5–20 km je jednolitá (mapa ~10 km na bod).

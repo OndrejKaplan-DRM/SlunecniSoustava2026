@@ -264,21 +264,23 @@ for (const lay of which) {
   });
   s = await stav();
   ok(Math.abs(s.q.fov - 75) < 1e-6, `nejširší pole je 75° (${s.q.fov})`);
-  /* 2.2: kdo při nejširším poli točí kolečkem dál ven, chce zpátky do vesmíru – třetí krok během 1,5 s je vzlet */
-  const vz = await page.evaluate(() => {
+  /* 2.4: kolečko ven při nejširším poli: dávka, která na okraj dojela, nevzlétá; vzlet až nová dávka po pauze (4 kroky) */
+  const vz = await page.evaluate(async () => {
     const S = S200.S,
-      q = { ...S.surf };
+      q = { ...S.surf },
+      wait = (ms) => new Promise((r) => setTimeout(r, ms));
     S.zoom(1.7);
-    const a = !!S.surf;
     S.zoom(1.7);
-    const b = !!S.surf;
     S.zoom(1.7);
-    const c = !!S.surf;
+    const a = !!S.surf && !S.trans;
+    await wait(450);
+    for (let k = 0; k < 4; k++) S.zoom(1.2);
+    const b = S.trans;
     S200.povrch.enter(q.i, q.lat, q.lon, { quiet: true });
     Object.assign(S.surf, { az: q.az, el: q.el, fov: 75, quiet: false });
-    return [a, b, c];
+    return [a, b];
   });
-  ok(vz[0] && vz[1] && !vz[2], `kolečko ven při nejširším poli: dva kroky zůstane, třetí je vzlet (${vz})`);
+  ok(vz[0] && vz[1], `kolečko ven při nejširším poli: první dávka zůstane, nová dávka po pauze je vzlet (${vz})`);
   // 7) najít na obloze: Měsíc (nebo hláška, že je pod obzorem)
   const found = await page.evaluate(() => {
     const sel = document.querySelector('#surf select'),
@@ -300,9 +302,13 @@ for (const lay of which) {
     );
   } else console.log(`  pozn.: Měsíc je ${s.moon.el.toFixed(1)}° – pod obzorem, střed obrazu se nekontroluje`);
   await snap('3_mesic');
-  // 8) výstup klávesou Esc: kamera se vrátí nad místo, zorné pole 45°
+  // 8) výstup klávesou Esc (2.4: dvakrát – jedno Esc jen zavře panely nebo upozorní): kamera se vrátí nad místo, pole 45°
+  await page.evaluate(() =>
+    document.querySelectorAll('#landfacts.on, #ringinfo.on').forEach((p) => p.classList.remove('on'))
+  );
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(1500);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !S200.S.surf && !S200.S.trans, null, { timeout: 30000 }).catch(() => {});
   await frames();
   s = await stav();
   ok(!s.on && !/surfon/.test(s.cls) && !s.bar.on && !s.airOn, 'Esc: pohled z povrchu skončí a lišta zmizí');
@@ -326,10 +332,15 @@ for (const lay of which) {
     s.on && s.q.i === (await page.evaluate(() => S200.sim.idx.get('earth'))),
     'tlačítko „Z povrchu“ postaví na vybrané těleso'
   );
-  await page.evaluate(() => S200.S.flyTo(S200.sim.idx.get('mars')));
-  await page.waitForTimeout(600);
+  /* 2.4: napoprvé se Mars jen ukáže na obloze, podruhé vzlet a let */
+  await page.waitForFunction(() => !S200.S.trans, null, { timeout: 30000 }).catch(() => {});
+  await page.evaluate(() => {
+    S200.S.flyTo(S200.sim.idx.get('mars'));
+    S200.S.flyTo(S200.sim.idx.get('mars'));
+  });
+  await page.waitForFunction(() => !S200.S.surf && !S200.S.trans, null, { timeout: 30000 }).catch(() => {});
   s = await stav();
-  ok(!s.on && Math.abs(s.fov - 45) < 0.01, 'odlet na jiné těleso pohled z povrchu ukončí');
+  ok(!s.on && Math.abs(s.fov - 45) < 0.01, 'odlet na jiné těleso (druhou žádostí) pohled z povrchu ukončí');
   await page.evaluate(() => S200.S.jump(S200.sim.idx.get('mars')));
   await page.waitForTimeout(800);
   // 10) Mars: vlastní obloha, bez Prahy; Měsíc: bez vzduchu; Slunce odmítne
