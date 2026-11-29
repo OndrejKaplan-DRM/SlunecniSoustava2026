@@ -1,11 +1,20 @@
 # Sluneční soustava 200 – autoři, zdroje a licence
 
-Stav k 25. 11. 2026, verze 2.3 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–2.3).
+Stav k 29. 11. 2026, verze 2.4 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–2.4).
 
 ## Autorství
 - Námět, zadání, odborná kontrola a testování: **Ing. Ondřej Kaplan, Ph.D.** (ondrej.kaplan@gmail.com).
 - Kód napsaly podle jeho zadání modely **Claude Fable 5.2** a od verze 2.1 též **Claude Opus 5.5** (Anthropic). Vývoj probíhal po iteracích ve větvích `iterace-N`; každou verzi hlídají automatické testy (`npm test`, `npm run test:fakta`).
 - Aplikace je zdarma, bez reklam a bez registrace. Neodesílá žádné údaje; nastavení a postup hry ukládá jen do úložiště prohlížeče.
+
+## Verze 2.4: přistání a vzlet, oslnění, Slunce odsud, moře
+
+| Co | Zdroj | Licence / použití |
+|---|---|---|
+| Sluneční konstanta 1 361 W/m², úhlový průměr Slunce 1 919″ ve vzdálenosti 1 AU, „Solar irradiance“ planet (Merkur 9 082,7 … Pluto 0,873 W/m², kontrola výpočtu 1 361 / d²) | NASA NSSDCA Earth, Sun a Planetary Fact Sheets (nssdc.gsfc.nasa.gov/planetary/factsheet/, staženo 29. 11. 2026) | údaje |
+| Moře: vlnky, Fresnelův odraz, zlatá a stříbrná cesta (mikroploškový odraz Cook–Torrance, GGX + Smith) | vlastní kód podle oceánu Oliverovy Planetky 8 (`src/world/ocean.js`, projekt téhož autora, se svolením) | MIT (tento repozitář) |
+| Rozptyl sklonů vlnek podle rychlosti větru σ² ≈ 0,003 + 0,00512·v | Cox, C., Munk, W. (1954), J. Opt. Soc. Am. 44, 838 – vzorec z paměti a z komentáře v Planetce 8, neověřeno ve zdroji | vzorec |
+| Oslnění v oku úměrné 1/θ² (rozptyl v oku a v objektivu) | Vos, J. J. (1984) a CIE – tvar závislosti z paměti, neověřeno; síla a velikost jádra nastavené podle vzhledu | tvar závislosti |
 
 ## Verze 2.3: chůze, zajímavosti po přistání, prstence, oblaka obrů v pohybu
 
@@ -152,4 +161,4 @@ Další obrazové podklady:
 - **Suno**: autor má placený tarif Premier, který podle ceníku zahrnuje práva ke komerčnímu užití (snímek účtu z 13. 11. 2026). Plné znění podmínek služby jsem nečetla.
 
 ## Jak citovat
-Kaplan, O. (2026). *Sluneční soustava 200* (verze 2.3) [software]. https://github.com/OndrejKaplan-DRM/SlunecniSoustava2026
+Kaplan, O. (2026). *Sluneční soustava 200* (verze 2.4) [software]. https://github.com/OndrejKaplan-DRM/SlunecniSoustava2026

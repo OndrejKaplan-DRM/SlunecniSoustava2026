@@ -45,6 +45,28 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem ne
 - **13. 11. 2026 (K)** – Aplikace ukazuje světový čas (UT), dráhy běží v čase efemerid (ΔT podle Espenaka a Meeuse).
 
 ## Rozhraní a zobrazení
+- **29. 11. 2026 (O → K)** – Verze 2.4: **přistání a vzlet jednou křivkou** (`ui/prechod.js`). Logaritmus výšky nad místem se mění
+  podle smoothstepu 3. řádu, ale s vahami úseků: oběžná dráha 0,8, atmosféra (výška předání → 300 m) 2,6, poslední metry 0,6 – je
+  vidět let obálkou atmosféry a dosednutí je měkké. Vzlet = tatáž křivka pozpátku. Kamera oběžné dráhy a kamera na povrchu si pohled
+  předají ve výšce 0,8 % poloměru (60 m–25 km; u nepravidelných těles nad nejvyšším bodem) kolmo nad místem; orientace obrazu
+  se dopočítá z kamery oběžné dráhy (`orbitUpAz`). Délky 5,5 s a 4,8 s jsou můj výklad (K).
+- **29. 11. 2026 (O → K)** – **Z povrchu se neodlétá omylem.** Pravidlo: odchod z povrchu je vždy záměrný a vždy animovaný.
+  Dvojklik na zem nic; žádost o let k jinému tělesu (dvojklik na obloze, lišta, seznam, Enter) napoprvé těleso jen ukáže a sleduje,
+  podruhé do 6 s vzlétne a letí (`surfGo`); Esc nejdřív zavře panely, vzlet až dvojím Esc do 1,5 s; kolečko ven (a dovnitř u povrchu)
+  počítá až novou dávku po pauze ≥ 350 ms, 4 kroky do 1,5 s – dávka, která na okraj dojela, se nepočítá (setrvačnost touchpadu);
+  podržení levého tlačítka se zamčenou myší už nevzlétá. Důvod (O): „kolikrát stačí špatné kliknutí nebo pohyb myší“. Prahy jsou
+  můj výklad (K).
+- **29. 11. 2026 (K, na podnět O)** – **Slunce zůstává ve skutečné velikosti**, „malé“ je proto, že zorné pole 68° je široké jako
+  širokoúhlý objektiv a chyběla záře. Přidáno oslnění jako v oku (jádro ~3× kotouč, rozptyl ~1/θ², ve vzduchu větší jádro),
+  síla podle expozice (Merkur víc, Pluto málo), barva podle průchodu vzduchem (u obzoru oranžová až rudá), v úzkém poli slábne.
+  Zvětšování kotoučů (jako „Scale Moon“ ve Stellariu) jsem nezavedla – projekt stojí na skutečném měřítku; kdyby Ondřej chtěl,
+  dá se přidat jako přepínač (K).
+- **29. 11. 2026 (K)** – Měsíc a jasná tělesa září jen tehdy, když jsou hlavním zdrojem světla (podíl na osvětlení krajiny):
+  Měsíc v noci ano, ve dne ne; Země z noční strany Měsíce ano.
+- **29. 11. 2026 (O → K)** – **Moře podle Planetky 8**: vlnky jen jako sklon normály (tři měřítka hřebenového šumu nesená větrem),
+  odraz oblohy promítnutím odraženého směru zpět do obrazu oblohy (bez další kamery), GGX s rozptylem sklonů podle Coxe a Munka
+  pro 5 m/s. Na místě přistání je vždy kus pevné země (6 m – stojíš na skále nad vodou), jinak by mapa s body po ~10 km postavila
+  pozorovatele do moře. Do moře chodec nevejde (K).
 - **25. 11. 2026 (O → K)** – Verze 2.3: dvojklik na těleso **daleko = přiblížit, blízko (výška ≤ 1,25 R, bez letu) = přistát** v místě
   dvojkliku; v zaměřování přistane klik na těleso přesně tam (křížek sleduje myš); **kolečkem k povrchu rovnou přistání pod kurzorem**
   (2.2b: nejdřív křížek, pak přistání – Ondřej chtěl „co nejintuitivnější“). Hranice „blízko“ (1,25 R) je můj výklad (K).

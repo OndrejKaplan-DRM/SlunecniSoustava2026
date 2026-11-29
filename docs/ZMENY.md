@@ -26,6 +26,14 @@ je `iterace-24`. Soubor na vyzkoušení: `node tools/build/build_offline.mjs <v�
 Do verze 1.8a na sebe větve navazují v řadě. Verze 1.8b, 1.8m a 1.9 vznikly souběžně ve třech sešnách z `iterace-19`;
 `iterace-22` je slučuje a přidává pohled z povrchu, takže obsahuje vše předchozí.
 
+## 2.4 – zkušební: přistání a vzlet jako plynulý let, žádný odlet omylem, oslnění, Slunce odsud, moře (29. 11. 2026)
+Větev `iterace-28` (z `iterace-27`).
+- Přistání a vzlet jednou křivkou výšky přes obálku atmosféry (oběžná dráha → oči a zpět), plynulé předání kamer.
+- Z povrchu se neodlétá omylem: let k jinému tělesu až druhým kliknutím, vzlet dvojím Esc nebo novou dávkou kolečka.
+- Oslnění kolem Slunce a Měsíce; v noci Měsíc znovu svítí na krajinu (oprava).
+- Zajímavosti: „Slunce odsud“ (úhel, plocha, W/m²) pro všechna tělesa.
+- Moře na Zemi: odraz oblohy, hvězd a Měsíce, zlatá a stříbrná cesta; Cabo da Roca.
+
 ## 2.3 – zkušební: chůze po povrchu, zajímavosti po přistání, prstence, oblaka obrů v pohybu (25. 11. 2026)
 Větev `iterace-27` (z `iterace-26`).
 - Úvod v jednom sloupci: 🚀 Spustit, ▶ Ukázka ovládání, ⛶ Celá obrazovka.

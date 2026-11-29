@@ -268,7 +268,7 @@ export function createPovrch(S, A, ui) {
       ui.toast(
         kid()
           ? `Stojíš na tělese ${b.cs}! Tahej a rozhlížej se. ${touch() ? 'Dvěma prsty' : 'Kolečkem'} si oblohu přiblížíš jako dalekohledem.${walk ? ' Projít se můžeš klávesami W A S D.' : ''}`
-          : `Stojíš na povrchu (${b.cs}, ${place(q)}). Tahem se rozhlížíš, ${touch() ? 'dvěma prsty' : 'kolečkem'} měníš zorné pole jako dalekohledem.${walk ? ' Procházka: W A S D, Shift běh, mezerník skok.' : ''} Zpátky do vesmíru: 🚀 Vzlétnout, Esc nebo ${touch() ? 'roztažením prstů' : 'kolečkem'} ven.`,
+          : `Stojíš na povrchu (${b.cs}, ${place(q)}). Tahem se rozhlížíš, ${touch() ? 'dvěma prsty' : 'kolečkem'} měníš zorné pole jako dalekohledem.${walk ? ' Procházka: W A S D, Shift běh, mezerník skok.' : ''} Zpátky do vesmíru: 🚀 Vzlétnout, dvakrát Esc nebo ${touch() ? 'znovu roztažením prstů' : 'po pauze znovu kolečkem'} ven.`,
         7000
       );
     }

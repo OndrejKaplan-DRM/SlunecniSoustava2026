@@ -132,3 +132,17 @@ Mřížka 12 pohledů: `docs/ref/krajina_snimky.jpg`. Verze 2.2b: `docs/ref/kraj
   + `DECK_LIGHT` (dopředný rozptyl, lesk). Uniformy `uTime` (skutečný čas, přetočí se po 64 dlaždicích bez skoku), `uWind`, `uDeckL`,
   `uDeckC`, `uDeckA`, `uDeckTp`, textura `tDeck` (R buňky, G a B zkroucení, A drobné víry).
 - Parametry `DECKW` podle tělesa; vítr podle šířky místa (NSSDCA velikosti, směr z paměti). `state().wind` = vítr v m/s (kladně na východ).
+
+## 10. Přistání a vzlet (2.4, `src/ui/prechod.js`)
+- `altAt(u, a0, aE, hS)`: výška nad místem v čase u; `tiltAt(alt, aE, hS)`: jak daleko je pohled od „kolmo dolů“ k cíli.
+- Přistání: `ui/pristani.js` řídí kameru oběžné dráhy (výška, natočení nad místo); pod výškou předání `povrch.enter(…, { trans })`
+  a dál `q.desc` v `ui/povrch.js`. Vzlet: `povrch.exit()` (stav `asc`), nad výškou předání `S.setSurf(null, { alt })` a dál kamera
+  oběžné dráhy. `S.trans` = probíhá přechod (vstup se ignoruje; pojistka 9 s). `povrch.exit({ now: true })` = hned (úkazy, zkoušky).
+- Při sestupu se terén staví až k obzoru z výšky předání (`rFar`), obloha se počítá z výšky `hObs + hOff`.
+
+## 11. Oslnění a voda (2.4)
+- Oslnění: průchod `GLARE_FS` přes celý obraz po krajině, prolnutí „screen“; zdroje Slunce (`uS0`, `uC0`, `uR0`) a nejjasnější
+  těleso (`uS1`, `uC1`); `state().glare` = [síla Slunce, síla tělesa].
+- Voda: atribut `wat` u vrcholů moře (Země), definice `WATER_PARS` a `WATER_LIGHT` v materiálu terénu; textura vln = šumová
+  textura oblačné vrstvy (`deckNoise`, kanál A); odraz oblohy z `uSkyL` v odraženém směru (`uProjW`), hvězdy a Měsíc z `uSceneT`
+  × propustnost `uTT`. `ter.hasWater`, `S.krajina.water(x, z)`.

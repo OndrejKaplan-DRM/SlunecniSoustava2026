@@ -17,6 +17,9 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
 - `iterace-27` – verze 2.3 (zkušební, 25. 11. 2026, z `iterace-26`): chůze po povrchu (`ui/chuze.js`), sestup z výšky, přistání
   dvojklikem a kolečkem pod kurzor, zajímavosti po přistání, prstence s vysvětlením, oblaka obrů v pohybu. Zkouška `t_23`. Do `main`
   jen s Ondřejovým „ano“.
+- `iterace-28` – verze 2.4 (zkušební, 29. 11. 2026, z `iterace-27`): přistání a vzlet jednou křivkou (`ui/prechod.js`), žádný odlet
+  z povrchu omylem, oslnění, „Slunce odsud“ v zajímavostech, moře se sluneční a měsíční cestou. Zkouška `t_24`. Do `main` jen
+  s Ondřejovým „ano“.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`.
 
 ## Spuštění
@@ -32,6 +35,7 @@ node tools/test/t_krajina.mjs /tmp/tk # krajina a obloha z povrchu (2.2): režim
 node tools/test/krajina_snimky.mjs /tmp/kraj [jméno,…]   # 25 pohledů z povrchu (den, západ, noc, Grónsko v noci, Mars, Měsíc, obři…)
 node tools/test/pristani_snimky.mjs /tmp/pr            # tok přistání v 5 snímcích (karta, míření, sestup, povrch, vzlet kolečkem)
 node tools/test/t_23.mjs /tmp/t23                       # 2.3: úvod, řada karty, dvojklik, sestup, zajímavosti, chůze, oblaka, prstence
+node tools/test/t_24.mjs /tmp/t24                       # 2.4: předání kamer, žádný odlet omylem, dvojí Esc, let napodruhé, oslnění, Měsíc v noci
 node tools/build/build_offline.mjs /tmp/S200.html --hi   # jeden soubor HTML na flashku (musí mít < 400 MB)
 ```
 Další zkoušky v prohlížeči (`t_preload`, `t_karty`, `t_displej`, `t_pasy`, `t_obloha`, `t_scena`, `t_povrch`, `t_l2`, `t_okna`, `t_hi`)
@@ -69,6 +73,8 @@ spouštěj **po jedné** a během nich nic nesestavuj. Playwright je globálně 
 - Horizons: tělesa s kladnou západní délkou chtějí východní délku se záporným znaménkem (Mars, Měsíc, Io…); záporná délka sama nic neznamená.
 - Testy proti Horizons nastavují stejné ΔT (`setDeltaT`): Horizons po roce 2027 drží 69 s, aplikace extrapoluje parabolou.
 - Ve swiftshaderu má Země zblízka „sníh“ z bílých kostiček – artefakt softwarového kreslení, je i v `main`.
+- Přechod (2.4): `povrch.exit()` je animovaný (4,8 s) a `S.flyTo` z povrchu napoprvé jen ukáže těleso – v testech
+  `povrch.exit({ now: true })` nebo počkat na `!S.surf && !S.trans`; kolečko musí mít pauzu ≥ 350 ms před dávkou na okraji.
 - Chůze (2.3): v testech jen přes `S200.chuze.key('KeyW', true)` – zámek myši (`requestPointerLock`) v headless shellu nafukuje paměť
   rendereru → OOM; přestavbu terénu dokonči `S.krajina.finishRecenter()`. Sestup po přistání trvá 3,4 s skutečného času (`q.desc`).
 - Krajina (2.2): `S.krajina.prep(i)` načte mapu a výškovou mapu (bez ní posun z moře nefunguje); v testech přistání přes

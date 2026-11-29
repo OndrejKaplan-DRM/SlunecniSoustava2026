@@ -2,6 +2,49 @@
 
 Aktualizuje se na konci každého kroku a před koncem sešny. Starší historie verzí: `docs/ZMENY.md`. Důvody rozhodnutí: `DECISIONS.md`.
 
+## Cesta k vydání do škol a školek (Ondřej, 29. 11. 2026)
+Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak v polovině práce“. Před vydáním:
+- [ ] kriticky projít nápady a rozhraní (co zůstane, co je navíc), optimalizovat okna a panely (velikost, překryvy, telefon, televize);
+- [ ] doplnit chybějící informace a zkontrolovat stávající (texty karet, zajímavostí, úkazů; každé číslo ze zdroje);
+- [ ] opravit odborné chyby a nechat aplikaci posoudit několika astronomům (seznam otázek pro posudek připravit);
+- [ ] zvuk a výkon ověřit na skutečných zařízeních (Lenovo T460, telefon, tablet, televize).
+
+## Iterace 28 → verze 2.4 (větev `iterace-28` z `iterace-27`, 29. 11. 2026)
+Zadání Ondřeje (29. 11. 00:07): 1/ z povrchu se příliš snadno „oddisociuje“ (špatné kliknutí, pohyb myší) – přistání i odlet
+zoptimalizovat, jednotné časování, animace i manévrování, ne každé jiným systémem; vzor: přistání na Zemi v Oliverově
+Planetce 8 (plynulý let obálkou atmosféry, mění se rozptyl a barva oblohy, červené paprsky při východu a západu, Slunce
+a Měsíc stejně velké); přepoužít i vodu (odraz hvězd a Měsíce, zlatá a stříbrná cesta). 2/ Slunce a Měsíc jsou na obloze
+malé („jen větší hvězdy“), z Merkuru je Slunce „prcek“ – kolikrát průměr, plocha, W/m²; dát do zajímavostí pro všechna tělesa.
+
+### Hotovo
+- [x] 1 – přistání i vzlet po jedné křivce výšky (`ui/prechod.js`): oběžná dráha rychleji, atmosférou pomaleji, poslední metry
+      zpomaleně; kamery si pohled předají ve výšce 0,8 % poloměru (60 m–25 km) kolmo nad místem se stejnou orientací obrazu;
+      pohled se zvedá k obzoru podle výšky (z několika km je vidět obzor, barva oblohy a opar). Přistání 5,5 s, vzlet 4,8 s
+      (tatáž křivka pozpátku), během přechodu se vstup ignoruje. Terén při sestupu sahá až k obzoru z výšky předání.
+- [x] 1 – žádný odlet omylem: dvojklik na zem nic, klik na jiné těleso (obloha, lišta, seznam, Enter) ho na obloze ukáže
+      a sleduje – letět až druhým kliknutím do 6 s; Esc nejdřív zavře panely, vzlet až dvojí Esc; kolečko ven vzlétne až novou
+      dávkou po pauze (dávka, která na nejširší pole dojela, ne; kroužek průběhu); totéž kolečko dovnitř u povrchu; podržení
+      levého tlačítka se zamčenou myší už nevzlétá.
+- [x] 2 – změřeno: aplikace kreslí Slunce ve skutečné velikosti (Země 0,53° = 5 bodů při poli 68° a výšce 700 b., Merkur 1,49°
+      = 15 bodů). „Prcek“ dělá široké zorné pole a chybějící oslnění. Přidáno oslnění (rozptyl v oku ~1/θ², síla podle expozice,
+      barva podle vzduchu, v dalekohledu slábne a je vidět kotouč se skvrnami): Merkur 1,8, Země 1,1, Pluto 0,47.
+- [x] 2 – Měsíc v noci září (podle podílu na osvětlení krajiny); oprava chyby: světlo Měsíce se násobilo propustností vzduchu
+      ke SLUNCI, takže v noci Měsíc vůbec nesvítil.
+- [x] 2 – řádek „☀️ Slunce odsud“ v zajímavostech pro všechna tělesa: úhel, kolikrát širší/užší, kolikrát větší/menší plocha,
+      W/m² (1 361 / d²; NSSDCA) a rozsah během oběhu; Venuše a Titan: kolik projde oblaky.
+- [x] Voda podle Planetky 8: moře na Zemi s vlnkami, Fresnelovým odrazem oblohy, hvězd a Měsíce, zlatou a stříbrnou cestou
+      (GGX, Cox–Munk); u pobřeží stojíš na skále nad vodou, chodec do moře nevejde; tmavé moře podrobné mapy se už nebere za les;
+      nové místo Cabo da Roca (útesy nad Atlantikem, pohled na západ).
+- [x] Zkouška `t_24` (12 kontrol); `t_krajina` (50), `t_23` (16), `t_povrch`, `t_obloha` upravené na nový vzlet a gesta.
+
+### Neuděláno / zbývá
+- [ ] Barevný přechod oblohy při sestupu je jen v pohledu z povrchu (od výšky předání); orbitální pohled nad 25 km je dál
+      „kosmický“ (atmosféra jako okraj planety). Země z výšky 5–20 km je jednolitá (mapa ~10 km na bod).
+- [ ] Odraz okolí ve vodě (břehy, kameny) není – jen obloha, hvězdy a Měsíc; příboj a pěna z Planetky nejsou.
+- [ ] Voda jen na Zemi (jezera Titanu ne).
+- [ ] Oslnění: tvar a síla nastavené podle vzhledu (rozptyl ~1/θ² z paměti, neověřeno); na telefonu neověřeno.
+- [ ] Zvuk startu a brzdění neslyším.
+
 ## Iterace 27 → verze 2.3 (větev `iterace-27` z `iterace-26`, 25. 11. 2026 v noci)
 Zadání Ondřeje (25. 11. 02:24 a 02:31): 1/ úvod pod sebou („Spustit“, „Celá obrazovka“, Ukázka ovládání); 2/ Přiblížit / Oddálit /
 Přistát v jedné řadě, dvojklik daleko = přiblížit, blízko = přistát v místě dvojkliku, křížek = přesné místo kliknutím, kolečkem
