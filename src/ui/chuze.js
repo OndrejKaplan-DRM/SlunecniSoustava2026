@@ -255,6 +255,15 @@ export function createChuze(S, A, ui) {
     /* --- pohyb s kolizí (kameny jako válce; na nízký kámen se vystoupí) --- */
     const nx = W.x + W.vx * dt,
       nz = W.z + W.vz * dt;
+    /* 2.4: do moře se nejde – břeh je jako zeď */
+    if (S.krajina.water && S.krajina.water(nx, nz)) {
+      W.vx = W.vz = 0;
+      if (!W.wHint) {
+        W.wHint = true;
+        ui.toast(kid() ? '🌊 Dál je moře – plavat tady neumíme.' : '🌊 Dál je moře.', 2500);
+      }
+      return;
+    }
     const ob = S.krajina.obstacles(nx, nz, 0.35);
     let ok = true,
       stand = -1e9;

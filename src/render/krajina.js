@@ -224,6 +224,52 @@ void main() {
   vec3 g = uC0 * psf(acos(clamp(dot(d, uS0), -1.0, 1.0)), uR0) + uC1 * psf(acos(clamp(dot(d, uS1), -1.0, 1.0)), uR1);
   oC = vec4(min(g, vec3(1.0)), 1.0);
 }`;
+/* 2.4: moře na Zemi (po vzoru oceánu Oliverovy Planetky 8, ocean.js): vlnky jako sklon normály ze tří vrstev šumu nesených
+   větrem, Fresnelův odraz oblohy (obraz oblohy v odraženém směru – promítnutý zpět do obrazu), odraz hvězd a Měsíce,
+   zlatá a stříbrná cesta: mikroploškový odraz Cook–Torrance (GGX + Smith) s rozptylem sklonů podle Coxe a Munka (1954:
+   σ² ≈ 0,003 + 0,00512·vítr v m/s) a úhlovým poloměrem kotouče; barva světla podle průchodu vzduchem (u obzoru zlatá až rudá). */
+const WATER_PARS = `
+varying float vWat;
+uniform vec3 uSunC, uMoonC, uMoonV;
+uniform float uSunAR, uMoonAR, uTime;
+uniform sampler2D tWave, uSceneT, uTT;
+uniform mat4 uProjW;
+vec2 wSlope(vec2 q, float k) {
+  float e = 1.0 / 256.0, h0 = texture2D(tWave, q).a;
+  return vec2(texture2D(tWave, q + vec2(e, 0.0)).a - h0, texture2D(tWave, q + vec2(0.0, e)).a - h0) / e * k;
+}
+float wGGX(vec3 N, vec3 V, vec3 L, float rough, float aS) {
+  vec3 H = normalize(L + V);
+  float NH = max(dot(N, H), 0.0), a = sqrt(rough * rough + aS * aS), a2 = a * a, dd = NH * NH * (a2 - 1.0) + 1.0;
+  float D = a2 / (3.14159 * dd * dd), F = 0.02 + 0.98 * pow(1.0 - max(dot(H, V), 0.0), 5.0);
+  float NL = max(dot(N, L), 0.0), NV = max(dot(N, V), 0.0), k = a * 0.5;
+  float G = (NL / (NL * (1.0 - k) + k)) * (NV / (NV * (1.0 - k) + k));
+  return min(D * F * G / max(4.0 * NV, 0.04), 60.0);
+}`;
+const WATER_LIGHT = `
+if (vWat > 0.5) {
+  vec3 V = normalize(vViewPosition);
+  vec3 N0 = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz),
+    TX = normalize((viewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz),
+    TZ = normalize((viewMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xyz);
+  float dW = length(vWp - cameraPosition), fd = 1.0 - smoothstep(25.0, 350.0, dW);
+  vec2 P = vWp.xz, w = vec2(0.8, 0.6);
+  /* vlny: výška z vrstvy hřebenového šumu (kanál A) ve třech měřítkách nesených větrem, sklon z diferencí po jednom texelu */
+  vec2 sl = wSlope(P / 23.0 + w * uTime * 0.016, 0.16 / 23.0) + wSlope(P / 6.5 - w.yx * uTime * 0.05, 0.06 / 6.5) * (0.3 + 0.7 * fd)
+    + wSlope(P / 1.7 + w * uTime * 0.16, 0.018 / 1.7) * fd;
+  vec3 N = normalize(N0 - TX * sl.x - TZ * sl.y);
+  float NV = max(dot(N, V), 0.02), F = 0.02 + 0.98 * pow(1.0 - NV, 5.0);
+  vec3 Rf = reflect(-V, N);
+  if (dot(Rf, N0) < 0.02) Rf = normalize(Rf + N0 * (0.02 - dot(Rf, N0)));
+  vec4 cp = uProjW * vec4(Rf, 0.0);
+  vec2 ruv = cp.w > 0.0 ? clamp(cp.xy / cp.w * 0.5 + 0.5, vec2(0.002), vec2(0.998)) : vec2(gl_FragCoord.x / uRes.x, 0.998);
+  vec3 Ls = texture2D(uSkyL, ruv).rgb * uExpS + pow(texture2D(uSceneT, ruv).rgb, vec3(2.2)) * texture2D(uTT, ruv).rgb;
+  float rough = sqrt(0.003 + 0.00512 * 5.0);
+  vec3 spec = uSunC * wGGX(N, V, uSunV, rough, uSunAR) * mix(1.0, vVis, uSunFrac) + uMoonC * wGGX(N, V, uMoonV, rough, uMoonAR);
+  vec3 body = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) * 0.9;
+  reflectedLight.directDiffuse = body * (1.0 - F) + Ls * F + spec;
+  reflectedLight.indirectDiffuse = vec3(0.0);
+}`;
 export function createKrajina(S, renderer) {
   let terScene = null,
     ter = null,
@@ -265,20 +311,30 @@ export function createKrajina(S, renderer) {
     uDeckA: { value: 120 },
     uDeckTp: { value: 120 },
     tDeck: { value: black },
+    /* 2.4: voda */
+    uSunC: { value: new THREE.Vector3() },
+    uMoonC: { value: new THREE.Vector3() },
+    uMoonV: { value: new THREE.Vector3(0, 1, 0) },
+    uSunAR: { value: 0.0047 },
+    uMoonAR: { value: 0.0045 },
+    tWave: { value: black },
+    uSceneT: { value: black },
+    uTT: { value: black },
+    uProjW: { value: new THREE.Matrix4() },
   };
-  const patch = (mat, detail, vis, deck) => {
+  const patch = (mat, detail, vis, deck, water) => {
     if (deck) mat.defines = { ...(mat.defines || {}), DECK: 1 };
-    mat.customProgramCacheKey = () => `kraj${detail ? 1 : 0}${vis ? 1 : 0}${deck ? 1 : 0}`;
+    mat.customProgramCacheKey = () => `kraj${detail ? 1 : 0}${vis ? 1 : 0}${deck ? 1 : 0}${water ? 1 : 0}`;
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader
         .replace(
           '#include <common>',
-          `#include <common>\nvarying vec3 vWp;${vis ? '\nattribute float vis;\nvarying float vVis;' : ''}${deck ? DECK_PARS : ''}`
+          `#include <common>\nvarying vec3 vWp;${vis ? '\nattribute float vis;\nvarying float vVis;' : ''}${deck ? DECK_PARS : ''}${water ? '\nattribute float wat;\nvarying float vWat;' : ''}`
         )
         .replace(
           '#include <begin_vertex>',
-          `#include <begin_vertex>${vis ? '\n vVis = vis;' : ''}${deck ? '\n transformed.y += deckBig(transformed.xz);' : ''}`
+          `#include <begin_vertex>${vis ? '\n vVis = vis;' : ''}${deck ? '\n transformed.y += deckBig(transformed.xz);' : ''}${water ? '\n vWat = wat;' : ''}`
         )
         .replace(
           '#include <project_vertex>',
@@ -287,7 +343,7 @@ export function createKrajina(S, renderer) {
       sh.fragmentShader = sh.fragmentShader
         .replace(
           '#include <common>',
-          `#include <common>\nvarying vec3 vWp;${vis ? '\nvarying float vVis;' : ''}\nuniform sampler2D uSkyL, uDet;\nuniform vec2 uRes;\nuniform float uExpS, uFogOn, uDetK, uDetS, uNight, uSunFrac, uLS, uHobs, uHsc;\nuniform vec3 uExt, uNG, uSunV;\n${TONE}${deck ? DECK_PARS : ''}`
+          `#include <common>\nvarying vec3 vWp;${vis ? '\nvarying float vVis;' : ''}\nuniform sampler2D uSkyL, uDet;\nuniform vec2 uRes;\nuniform float uExpS, uFogOn, uDetK, uDetS, uNight, uSunFrac, uLS, uHobs, uHsc;\nuniform vec3 uExt, uNG, uSunV;\n${TONE}${deck ? DECK_PARS : ''}${water ? WATER_PARS : ''}`
         )
         .replace(
           '#include <color_fragment>',
@@ -302,7 +358,7 @@ export function createKrajina(S, renderer) {
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${deck ? DECK_BUMP : ''}`)
         .replace(
           '#include <lights_fragment_end>',
-          `#include <lights_fragment_end>${vis ? '\n reflectedLight.directDiffuse *= mix(1.0, vVis, uSunFrac);' : ''}${deck ? DECK_LIGHT : ''}
+          `#include <lights_fragment_end>${vis ? '\n reflectedLight.directDiffuse *= mix(1.0, vVis, uSunFrac);' : ''}${deck ? DECK_LIGHT : ''}${water ? WATER_LIGHT : ''}
            /* prachový regolit bez vzduchu nesvítí jako Lambertova plocha, ale podle Lommela a Seeligera (jas ~ μ0/(μ0+μ)):
               Měsíc je i při nízkém Slunci a při pohledu k obzoru světlý, směrem od Slunce ještě světlejší (opoziční efekt) */
            if (uLS > 0.0) {
@@ -835,7 +891,7 @@ export function createKrajina(S, renderer) {
     ter.ls = T.ls || 0;
     /* 2.3: profil obzoru (hvězdy a značky za terénem se nekreslí) */
     hProf = ter.horizon(0, 0, eyeOf(q));
-    const mat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), true, true, ter.deck);
+    const mat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), true, true, ter.deck, b.id === 'earth');
     deckSetup(b, q, ter.deck);
     const ground = new THREE.Mesh(ter.geo, mat);
     ground.receiveShadow = true;
@@ -993,7 +1049,8 @@ export function createKrajina(S, renderer) {
   let visKey = null,
     visT = 0,
     rockMeshes = [];
-  const lsDir = new THREE.Vector3();
+  const lsDir = new THREE.Vector3(),
+    mvDir = new THREE.Vector3();
   /* stín terénu přepočítat, když se Slunce posune o víc než ~0,3° (nejvýš dvakrát za sekundu) */
   function sunShadow() {
     if (!ter || !ter.computeVis) return;
@@ -1207,6 +1264,21 @@ export function createKrajina(S, renderer) {
     /* krajina: světla (intenzita × π, Lambert dělí π) */
     const K = Math.PI * X;
     glareSet(v, f, Edir, X, bestJ, Epl, E);
+    /* 2.4: voda – světlo Slunce a Měsíce pro odlesky (stejné jednotky jako Lambertovo světlo krajiny), vlny v čase */
+    if (ter && ter.hasWater) {
+      U.uSunC.value.set(Edir[0] * X, Edir[1] * X, Edir[2] * X);
+      U.uSunAR.value = Math.max(0.0012, Math.atan(RS / Math.max(1, S.R[SUN].dist)));
+      if (bestJ >= 0) {
+        U.uMoonC.value.set(Epl[0] * X, Epl[1] * X, Epl[2] * X);
+        U.uMoonAR.value = Math.max(0.0008, Math.atan(B[bestJ].R / Math.max(1, S.R[bestJ].dist)));
+        mvDir.set(pE[0], pE[2], -pE[1]).transformDirection(terCam.matrixWorldInverse);
+        U.uMoonV.value.copy(mvDir);
+      } else U.uMoonC.value.set(0, 0, 0);
+      U.tWave.value = deckNoise();
+      U.uProjW.value = terCam.projectionMatrix;
+      if (!deckOn) U.uTime.value = (performance.now() / 1000) % 1000;
+      S.wake();
+    }
     const sunUp = sz > -0.02 && !oc;
     sunL.color.setRGB(Edir[0] * K, Edir[1] * K, Edir[2] * K);
     sunL.intensity = sunUp ? 1 : 0;
@@ -1572,6 +1644,8 @@ export function createKrajina(S, renderer) {
       U.uSkyL.value = black;
     }
     U.uRes.value.set(w, h);
+    U.uSceneT.value = sky && rtScene ? rtScene.texture : black;
+    U.uTT.value = sky && rtSky ? rtSky.textures[1] : black;
     const ac = renderer.autoClear;
     renderer.autoClear = false;
     renderer.clearDepth();
@@ -1608,6 +1682,8 @@ export function createKrajina(S, renderer) {
       const y = ter.gridY(x - ter.cx, z + ter.cy);
       return y < -1e8 ? ter.yAt(x, z) : y;
     },
+    /* 2.4: je v bodě moře? (chodec do vody nevejde) */
+    water: (x, z) => !!(ter && ter.kindAt && ter.kindAt(x - ter.cx, z + ter.cy) === 1),
     /* kameny v okolí bodu: [{ x, z, r, top }] */
     obstacles: (x, z, rad) => {
       const out = [];

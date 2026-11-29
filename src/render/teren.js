@@ -104,7 +104,9 @@ function craterField(p, seed, dMax) {
 /* Země: druh krajiny podle barvy mapy (sRGB 0–255) */
 export function biome(r, g, b) {
   if (Math.min(r, g, b) > 175) return 'led';
-  if (b > 1.5 * r && b > 1.15 * g) return 'more';
+  /* 2.4: i tmavé moře podrobné mapy (modrozelené, skoro černé) – proti vodní masce earth_aux: méně moří vydávaných za les */
+  if ((b > 1.5 * r && b > 1.15 * g) || (b >= 1.3 * r && b >= 1.05 * g && 0.2126 * r + 0.7152 * g + 0.0722 * b < 90))
+    return 'more';
   /* zeleň (les, louky) a tmavá pole mírného pásu; světlé a načervenalé = poušť, step, skály */
   if ((g >= 0.95 * r && g > 1.15 * b) || (0.2126 * r + 0.7152 * g + 0.0722 * b < 105 && r < 1.45 * b)) return 'les';
   return 'poust';
@@ -316,7 +318,9 @@ export function* buildTerenGen(o) {
     rr = new Float32Array(NR),
     ll = [0, 0],
     sm = [0, 0, 0, 0],
-    kinds = earth ? new Uint8Array(nV) : null;
+    kinds = earth ? new Uint8Array(nV) : null,
+    /* 2.4: vodní hladina (moře na Zemi) – shader krajiny ji kreslí jako vodu s odrazem oblohy a sluneční cestou */
+    wat = new Float32Array(nV);
   for (let k = 0; k < NR; k++) rr[k] = k === 0 ? rMin : rMin * Math.pow(q, k);
   /* výška pozorovatele (střed) */
   const h0 = relief(0, 0, 0.5, lat0, lon0);
@@ -380,10 +384,13 @@ export function* buildTerenGen(o) {
     const nn = 0.82 + 0.36 * (0.5 + 0.5 * fbm(x / 35, y / 35, seed + 21, 3)) * (T.typ === 'led' ? 0.8 : 1);
     let k = nn * (T.ton || 1) * (1 + 0.5 * ej[0]);
     if (earth) {
-      const bk = biome(sm[0], sm[1], sm[2]);
+      let bk = biome(sm[0], sm[1], sm[2]);
+      /* 2.4: na místě přistání vždy pevná zem (mapa má body po ~10 km, u pobřeží by pozorovatel stál na vodě); do 6 m skála nad vodou (stojíš na kraji útesu) */
+      if (bk === 'more' && Math.hypot(x, y) < 6) bk = 'poust';
       kinds[v] = KIND[bk];
       if (bk === 'more') {
         /* hladina moře: výška nula vůči moři, barva vody */
+        wat[v] = 1;
         h = h0 - water0;
         c0 = 0.012;
         c1 = 0.03;
@@ -424,6 +431,7 @@ export function* buildTerenGen(o) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('wat', new THREE.BufferAttribute(wat, 1));
   geo.setIndex(new THREE.BufferAttribute(ix, 1));
   /* normály po kouscích (stejně jako three computeVertexNormals: součet normál trojúhelníků ve vrcholu) */
   const nrA = new Float32Array(nV * 3);
@@ -590,6 +598,7 @@ export function* buildTerenGen(o) {
     rMax,
     deck,
     water0,
+    hasWater: wat.some((x) => x > 0),
     computeVis,
     computeVisGen,
     visAt,

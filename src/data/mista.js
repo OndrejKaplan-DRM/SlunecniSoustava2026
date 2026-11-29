@@ -14,6 +14,8 @@ export const PLACES = {
     ['Paranal – dalekohledy ESO', -24.627, 289.596],
     ['Mauna Kea – Havaj', 19.82, 204.53],
     ['Sydney', -33.87, 151.21],
+    /* 2.4: pobřeží – pohled na moře k západu (sluneční cesta na vodě při západu) */
+    ['Cabo da Roca – útesy nad Atlantikem', 38.7804, -9.4989, 270],
     ['Jižní pól', -90, 0],
   ],
   moon: [
