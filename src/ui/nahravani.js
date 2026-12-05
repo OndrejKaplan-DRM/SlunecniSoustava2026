@@ -1,5 +1,7 @@
 /* 2.4b: nahrávání testu – Screenshoter (repo OndrejKaplan-DRM/Screenshoter, kopie v src/vendor/screenshoter.js).
-   Zapíná se jen adresou ?nahravani nebo v tajném menu (📷 Nahrávání testu); dětem ani školám se samo neukáže.
+   2.5: zapíná a vypíná se poslední položkou hlavního menu ☰ („📷 Zapnout / Vypnout Screenshoter“); dál i adresou
+   ?nahravani nebo #nahravani a z tajného menu. Dokud není zapnutý, nic nedělá: žádné posluchače, tlačítko ani zvuk
+   (Screenshoter.start je přidá, Screenshoter.vypni je všechny odebere).
    Snímek: samotný pravý Ctrl nebo tlačítko 📷. Ke snímku se uloží, co aplikace ukazuje (okna, těleso, úkaz, čas modelu)
    a co je pod kurzorem (těleso, objekt na obloze, část kresby úkazu – pás úplného zatmění, polostín…). */
 import '../vendor/screenshoter.js';
@@ -56,7 +58,6 @@ const raf = () => new Promise((r) => requestAnimationFrame(() => r()));
 export function createNahravani(S, A, ui) {
   const SH = window.Screenshoter;
   const nm = (i) => (i != null && i >= 0 && B[i] ? B[i].cs || B[i].name : undefined);
-  let started = false;
 
   function okna() {
     const out = [];
@@ -129,10 +130,32 @@ export function createNahravani(S, A, ui) {
     return Object.keys(r).length ? r : null;
   }
 
-  function start() {
-    if (started) return SH.panel(true);
-    started = true;
-    SH.start({
+  /* události aplikace do záznamu relace (souvislosti mezi snímky); přihlásí se jednou – SH.log mimo nahrávání nic nedělá */
+  let udalostiOn = false;
+  function udalosti() {
+    if (udalostiOn) return;
+    udalostiOn = true;
+    for (const ev of ['card', 'mode', 'surf', 'surfPick', 'fly', 'mission', 'surfLeave'])
+      S.bus.on(ev, (a) =>
+        SH.log('aplikace', {
+          udalost: ev,
+          teleso: typeof a === 'number' ? nm(a) : a && typeof a.i === 'number' ? nm(a.i) : undefined,
+          rezim: ev === 'mode' ? (a ? 'děti' : 'dospělí') : undefined,
+        })
+      );
+  }
+
+  const zapnuto = () => !!SH.state().zapnuto;
+  function popisek() {
+    const b = document.getElementById('b-scrsh');
+    if (b) b.textContent = zapnuto() ? '📷 Vypnout Screenshoter' : '📷 Zapnout Screenshoter';
+  }
+
+  /* zapnout (běží-li už, jen ukázat panel Screenshoteru) */
+  async function start() {
+    if (zapnuto()) return SH.panel(true);
+    udalosti();
+    await SH.start({
       app: 'S200',
       nazev: 'Sluneční soustava 200',
       verze: stav().verze,
@@ -147,19 +170,26 @@ export function createNahravani(S, A, ui) {
       },
       /* WebGL bez preserveDrawingBuffer: probudit kreslení, složení obrazu pak běží ve snímku po vykreslení scény */
       vykresli: () => S.wake(),
+      poVypnuti: popisek /* ⏻ Vypnout v panelu Screenshoteru */,
     });
-    /* události aplikace do záznamu relace (souvislosti mezi snímky) */
-    for (const ev of ['card', 'mode', 'surf', 'surfPick', 'fly', 'mission', 'surfLeave'])
-      S.bus.on(ev, (a) =>
-        SH.log('aplikace', {
-          udalost: ev,
-          teleso: typeof a === 'number' ? nm(a) : a && typeof a.i === 'number' ? nm(a.i) : undefined,
-          rezim: ev === 'mode' ? (a ? 'děti' : 'dospělí') : undefined,
-        })
+    popisek();
+    if (SH.state().ulozeni === 'pamet')
+      SH.toast(
+        window.S200_SLOZKA
+          ? '📁 Kam ukládat: v panelu „Vybrat složku“ (nebo „Povolit“) a zvol AppScrnShts ve složce Sluneční soustavy 200.'
+          : '📁 Kam ukládat: v panelu „Vybrat složku“ (nebo „Povolit“), třeba Obrázky – vznikne v ní AppScrnShts.',
+        10000
       );
   }
+  /* položka menu ☰ */
+  async function prepni() {
+    if (zapnuto()) await SH.vypni();
+    else await start();
+    popisek();
+  }
 
-  if (/[?&]nahravani\b/.test(location.search)) start();
+  if (/[?&]nahravani\b/.test(location.search) || /^#nahravani\b/.test(location.hash)) start();
   S.bus.on('nahravani', start);
-  return { start, stav, pod, aktivni: () => started };
+  S.bus.on('screenshoter', prepni);
+  return { start, prepni, stav, pod, aktivni: zapnuto };
 }

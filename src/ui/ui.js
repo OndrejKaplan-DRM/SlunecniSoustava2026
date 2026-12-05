@@ -1155,6 +1155,10 @@ export function createUI(S, A) {
     more() {
       toggle('#more');
     },
+    /* 2.5: poslední položka ☰ – zapnout / vypnout Screenshoter (src/ui/nahravani.js) */
+    scrsh() {
+      S.bus.emit('screenshoter');
+    },
     mini() {
       api.X.mini = !api.X.mini;
       $('#mini').style.display = api.X.mini ? '' : 'none';
