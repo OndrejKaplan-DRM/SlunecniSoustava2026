@@ -4,6 +4,17 @@ Každý záznam: **datum – rozhodnutí** · proč · co to stojí / kdy to př
 Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem nebo v mezích zadání. Podrobné změny verzí: `docs/ZMENY.md`.
 
 ## Postup a správa repa
+- **5. 12. 2026 (O)** – 2.5: Screenshoter je **poslední položka hlavní nabídky ☰** („📷 Zapnout / Vypnout Screenshoter“), ne jen
+  `?nahravani` a tajné menu. Aby nic nerušil: dokud není zapnutý, nemá posluchače, tlačítko ani zvuk; `Screenshoter.vypni()` (0.2.0)
+  vše odebere (zkouška: 5 cyklů, posluchače na window 32 → 32, pravý Ctrl = právě 1 snímek, vypnutý nic). Před vydáním do škol
+  položku schovat (TODO). Proč ne jen tajné menu: Ondřej testuje často a chce funkci po ruce.
+- **5. 12. 2026 (O, způsob K)** – 2.5: **verze ve složce na disk** (`tools/build/build_slozka.mjs`) vedle souboru na flashku. Ondřej
+  chtěl celou aplikaci po podsložkách se složkou na snímky. Prostá kopie `dist/` z disku nepoběží: Chrome stránce ze souboru
+  nedovolí `fetch()` sousedních souborů a obrázek ze souboru znečistí plátno (WebGL, `getImageData`). Proto data obalená jako
+  skripty `data/<cesta>.js`, načítaná až podle potřeby (start 1,4 s v sandboxu); `S200_ASSETS` vrací cestu, `fetch` a `img.src`
+  dostanou blob – kód aplikace se kvůli tomu nemění. Složka pro snímky je `AppScrnShts` (K): Screenshoter ji při výběru použije
+  přímo; jiný název („Screenshots“) by v sobě vytvořil ještě `AppScrnShts`. Stránka ze souboru do své složky sama zapsat nesmí –
+  jednou ji vybrat v dialogu („Vybrat složku“) se obejít nedá.
 - **5. 12. 2026 (O)** – Komentované testování: Ondřej mluví do hlasovek ve WhatsAppu a samotným pravým Ctrl (telefon: 📷) dělá
   snímky s metadaty; zip snímků a hlasovek AI spáruje pípnutím. Nástroj samostatně v repu `Screenshoter` (znovu použitelný
   pro další projekty), do S200 jako kopie `src/vendor/screenshoter.js` – ne git submodul (proxy, sestavení do jednoho HTML).

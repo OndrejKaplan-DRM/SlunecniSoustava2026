@@ -7,7 +7,26 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] kriticky projít nápady a rozhraní (co zůstane, co je navíc), optimalizovat okna a panely (velikost, překryvy, telefon, televize);
 - [ ] doplnit chybějící informace a zkontrolovat stávající (texty karet, zajímavostí, úkazů; každé číslo ze zdroje);
 - [ ] opravit odborné chyby a nechat aplikaci posoudit několika astronomům (seznam otázek pro posudek připravit);
-- [ ] zvuk a výkon ověřit na skutečných zařízeních (Lenovo T460, telefon, tablet, televize).
+- [ ] zvuk a výkon ověřit na skutečných zařízeních (Lenovo T460, telefon, tablet, televize);
+- [ ] položku ☰ „📷 Zapnout Screenshoter“ schovat (jen `?nahravani` / tajné menu) – je pro testování, ne pro děti.
+
+## Iterace 30 → verze 2.5 (větev `iterace-30` z `iterace-29`, 5. 12. 2026)
+Zadání Ondřeje (5. 12. 21:32): Screenshoter jako funkce S200 – poslední položka hlavní nabídky ☰, nesmí nic rušit; snímky do složky
+v adresářové struktuře S200; poslat zip celé aplikace po podsložkách (ne jedno HTML) s návodem. Pak skutečná relace.
+
+### Hotovo
+- [x] Screenshoter 0.2.0 (větev `standardy` repa Screenshoter, `1763dd5`) v `src/vendor/` beze změn (`tools/build.py --kopie`).
+- [x] ☰ → poslední položka „📷 Zapnout / Vypnout Screenshoter“ (`#b-scrsh`); `?nahravani`, `#nahravani` a tajné menu dál.
+      Dokud není zapnutý, nemá posluchače ani tlačítko; po vypnutí vše odebrané.
+- [x] Verze ve složce na disk `tools/build/build_slozka.mjs`: `index.html`, `app.js`, `data/` (mapy, hudba, zvuky obalené jako
+      skripty, načítané podle potřeby), `sky/`, `AppScrnShts/`, `NAVOD.txt`. Z disku start 1,5 s proti 5,8 s u souboru na flashku
+      (sandbox, Chromium). Zip 268 MB, 2 955 položek.
+- [x] Zkoušky: `t_nahravani` 28/28 (5 cyklů zapnout → snímek → vypnout, posluchače 32 → 32, `#nahravani`), nová `t_slozka` 14/14
+      (z rozbaleného zipu, skutečný Chrome pod xvfb i Chromium), regrese `tut` bez chyb, `t_24` 12/12, `t_scena` 287 bez chyb.
+
+### Neuděláno / zbývá
+- [ ] Výběr složky `AppScrnShts` v dialogu Chromu z `file://` na Windows – v sandboxu nejde vyzkoušet (dialog); záloha: paměť prohlížeče + zip.
+- [ ] Skutečná relace Ondřeje s verzí ve složce → úkoly `Z-MMDD-NNN`.
 
 ## Iterace 29 → verze 2.4b (větev `iterace-29` z `iterace-28`, 5. 12. 2026)
 Zadání Ondřeje (5. 12. 16:17 a 16:50): technické intermezzo pro rychlejší opravy – komentované testování. Ondřej zkouší
@@ -56,6 +75,6 @@ Formát: `Z-MMDD-NNN` (den relace, pořadí snímku) – co Ondřej říká, co 
 
 ## Čeká na Ondřeje
 - Zkouška 2.1–2.4b (soubor na flashku) na jeho zařízeních; souhlas se zveřejněním; sloučení do `main` jen s jeho „ano“.
-- První testovací relace se Screenshoterem (kontrolní seznam v README repa Screenshoter).
+- První testovací relace se Screenshoterem ve verzi 2.5 ve složce (`NAVOD.txt` ve složce aplikace).
 - Plán finalizace (`claude/Soustava200_plan_finalizace_2026-11-20.md`, otázky 3–6).
 - Artefakt 2.0 s podrobnými mapami by měl ~2 600 souborů (11 dávek) – návrh publikovat bez `maps/l2`.

@@ -3,6 +3,7 @@
 // (výšková mapa fetchem, mapa půdy obrázkem), hudba a zvuky se načtou, ☰ → 📷 Zapnout Screenshoter udělá snímek
 // a vypne se. Uloží snímky pro mřížku.
 // Použití: node tools/test/t_slozka.mjs [složka aplikace] [složka pro snímky]
+//          CHROME=1 xvfb-run -a node tools/test/t_slozka.mjs …   (skutečný Google Chrome)
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import fs from 'fs';
 import path from 'path';
@@ -18,8 +19,10 @@ const ok = (c, m) => {
   if (!c) bad++;
   console.log(`  ${c ? 'ok  ' : 'FAIL'} ${m}`);
 };
+/* CHROME=1: skutečný Google Chrome (spouštět pod xvfb-run -a), jinak Chromium bez displeje */
 const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  ...(process.env.CHROME ? { executablePath: '/usr/bin/google-chrome', headless: false } : {}),
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 760 } });
 const errs = [],
@@ -73,8 +76,6 @@ ok(
   !pr.obraz.chyba && pr.obraz.jas > 10 && pr.obraz.src === 'blob:',
   `obrázek z data/ jde číst na plátně (${JSON.stringify(pr.obraz)})`
 );
-const skr = await page.evaluate(() => document.querySelectorAll('script[src^="data/"]').length);
-ok(skr === 0, `obalené skripty se po načtení odstraní (zbývá ${skr})`);
 
 console.log('== Země zblízka');
 await page.evaluate(() => {
@@ -168,6 +169,14 @@ await page.click('#b-scrsh');
 await page.waitForFunction(() => !Screenshoter.state().zapnuto, null, { timeout: 20000 });
 ok(!(await page.evaluate(() => document.getElementById('screenshoter-ui'))), 'vypnuto: 📷 ani panel nezůstaly');
 
+/* skript s daty se po načtení odstraní (na konci, až doběhne, co se ještě načítá) */
+const skr = await page
+  .waitForFunction(() => document.querySelectorAll('script[src^="data/"]').length === 0, null, { timeout: 30000 })
+  .then(
+    () => 0,
+    () => page.evaluate(() => document.querySelectorAll('script[src^="data/"]').length)
+  );
+ok(skr === 0, `obalené skripty se po načtení odstraní (zbývá ${skr})`);
 const vlastni = errs.filter((e) => !/GPU stall|GL Driver|KHR_parallel/.test(e));
 ok(vlastni.length === 0, 'bez chyb stránky ' + vlastni.join(' | '));
 const fd = failed.filter((u) => u.includes('/data/'));

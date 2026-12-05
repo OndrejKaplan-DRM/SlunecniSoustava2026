@@ -22,6 +22,9 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   s Ondřejovým „ano“.
 - `iterace-29` – verze 2.4b (zkušební, 5. 12. 2026, z `iterace-28`): nahrávání testu se Screenshoterem (`?nahravani`, tajné menu),
   `src/ui/nahravani.js`, `src/vendor/screenshoter.js`. Zkouška `t_nahravani`. Do `main` jen s Ondřejovým „ano“.
+- `iterace-30` – verze 2.5 (zkušební, 5. 12. 2026, z `iterace-29`): Screenshoter 0.2.0 jako poslední položka ☰ (zapnout / vypnout),
+  verze ve složce na disk (`tools/build/build_slozka.mjs`, složka `AppScrnShts`). Zkoušky `t_nahravani`, `t_slozka`. Do `main` jen
+  s Ondřejovým „ano“.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`.
 
 ## Spuštění
@@ -40,6 +43,8 @@ node tools/test/t_23.mjs /tmp/t23                       # 2.3: úvod, řada kart
 node tools/test/t_24.mjs /tmp/t24                       # 2.4: předání kamer, žádný odlet omylem, dvojí Esc, let napodruhé, oslnění, Měsíc v noci
 node tools/test/t_nahravani.mjs /tmp/tn                 # 2.4b: nahrávání testu (Screenshoter), pod kurzorem pás úplného zatmění
 node tools/build/build_offline.mjs /tmp/S200.html --hi   # jeden soubor HTML na flashku (musí mít < 400 MB)
+node tools/build/build_slozka.mjs /tmp/S200_slozka       # 2.5: složka na disk (index.html + data/ + AppScrnShts/ + NAVOD.txt)
+node tools/test/t_slozka.mjs /tmp/S200_slozka/SlunecniSoustava200_v2_5   # složka z file://; CHROME=1 xvfb-run -a … = skutečný Chrome
 ```
 Další zkoušky v prohlížeči (`t_preload`, `t_karty`, `t_displej`, `t_pasy`, `t_obloha`, `t_scena`, `t_povrch`, `t_l2`, `t_okna`, `t_hi`)
 spouštěj **po jedné** a během nich nic nesestavuj. Playwright je globálně v `/home/claude/.npm-global/lib/node_modules/playwright`,
@@ -71,7 +76,8 @@ spouštěj **po jedné** a během nich nic nesestavuj. Playwright je globálně 
 - Před koncem sešny aktualizuj `TODO.md` a `DECISIONS.md` a commitni je.
 
 ## Testovací relace (Screenshoter)
-Ondřej posílá zip snímků (`AppScrnShts/<relace>/`) a hlasovky. Zpracování: repo `OndrejKaplan-DRM/Screenshoter` (`CLAUDE.md` tam),
+Od 2.5 se zapíná poslední položkou ☰ („📷 Zapnout Screenshoter“, `src/ui/nahravani.js`); ve verzi ve složce ukládá do `AppScrnShts/`
+vedle `index.html`. Ondřej posílá zip snímků (`AppScrnShts/<relace>/`) a hlasovky. Zpracování: repo `OndrejKaplan-DRM/Screenshoter` (`CLAUDE.md` tam),
 `python3 -I tools/zpracuj_relaci.py <zipy> --out /tmp/relace`. Úkoly do `TODO.md` jako `Z-MMDD-NNN`, podklady do
 `zpetna-vazba/RRRR-MM-DD/` přes `tools/zpetna_vazba.py uloz` (jen `RELACE.md` + náhledy 640 px, ne plné PNG ani mřížky).
 **Repo nesmí bobtnat:** po každé relaci `python3 -I tools/zpetna_vazba.py prehled zpetna-vazba` (repo Screenshoter); limit 15 MB,
@@ -80,6 +86,9 @@ Ondřej posílá zip snímků (`AppScrnShts/<relace>/`) a hlasovky. Zpracování
 
 ## Pasti (stály čas)
 - Testovací háčky: `window.S200 = { S, ui, sim, A, mob, zv, orient, uk, sk, F, obloha, povrch }`; úvod zavřeš `#sp-go`.click().
+- Verze ve složce (2.5): z `file://` Chrome nedovolí `fetch` sousedních souborů a obrázek ze souboru znečistí plátno – data musí
+  jít přes zavaděč v `index.html` (`data/<cesta>.js`, blob). Nový způsob načítání souborů v aplikaci = ověřit `t_slozka`.
+  `decodeAudioData` odpojí ArrayBuffer (délku čti předem).
 - `pkill -f <vzor>` zabije i vlastní shell – procesy ukončuj podle PID.
 - Horizons: tělesa s kladnou západní délkou chtějí východní délku se záporným znaménkem (Mars, Měsíc, Io…); záporná délka sama nic neznamená.
 - Testy proti Horizons nastavují stejné ΔT (`setDeltaT`): Horizons po roce 2027 drží 69 s, aplikace extrapoluje parabolou.
