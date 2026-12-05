@@ -68,7 +68,10 @@ console.log('== bez ?nahravani');
 console.log('== ?nahravani: zatmění Slunce 2027, kurzor nad pásem úplnosti');
 {
   const { page, errs } = await open('?nahravani');
-  ok(await page.evaluate(() => !!document.getElementById('screenshoter-ui')?.shadowRoot.querySelector('.p')), 'úvodní panel');
+  ok(
+    await page.evaluate(() => !!document.getElementById('screenshoter-ui')?.shadowRoot.querySelector('.p')),
+    'úvodní panel'
+  );
   await page.evaluate(async () => {
     const d = await navigator.storage.getDirectory();
     for await (const [k] of d.entries()) await d.removeEntry(k, { recursive: true });
@@ -95,7 +98,12 @@ console.log('== ?nahravani: zatmění Slunce 2027, kurzor nad pásem úplnosti')
     for (const p of pts) for (const h of p.hits) (by[h] = by[h] || []).push([p.x, p.y]);
     return by;
   });
-  console.log('    zóny:', Object.entries(hits).map(([k, v]) => `${k} (${v.length})`).join(', '));
+  console.log(
+    '    zóny:',
+    Object.entries(hits)
+      .map(([k, v]) => `${k} (${v.length})`)
+      .join(', ')
+  );
   const pas = hits['pás úplného zatmění'] || [];
   ok(pas.length > 3, 'sonda najde pás úplného zatmění');
   /* bod pásu, který není zároveň místem úkazu ani osou */
@@ -133,11 +141,17 @@ console.log('== ?nahravani: zatmění Slunce 2027, kurzor nad pásem úplnosti')
   ok(st.ukaz && st.ukaz.id === 's2027', 'stav: úkaz s2027');
   ok(/^2027-08-02/.test(st.cas_modelu), 'stav: čas modelu 2. 8. 2027 ' + st.cas_modelu);
   ok(st.ohnisko === 'Země' && st.rezim === 'vesmír', 'stav: ohnisko Země, režim vesmír');
-  ok(pod && pod.aplikace && (pod.aplikace.co || []).includes('pás úplného zatmění'), 'pod kurzorem: pás úplného zatmění');
+  ok(
+    pod && pod.aplikace && (pod.aplikace.co || []).includes('pás úplného zatmění'),
+    'pod kurzorem: pás úplného zatmění'
+  );
   ok(r.j.zachyceni.rezim === 'slozeni' && r.jas > 8, `složený obraz scény není černý (jas ${r.jas.toFixed(1)})`);
   ok(/Verze 2\.4b/.test(r.j.aplikace.verze || ''), 'verze aplikace ' + r.j.aplikace.verze);
   const log = await page.evaluate(async () =>
-    (await (await Screenshoter.files()).find((f) => f.name === 'relace.jsonl').blob.text()).trim().split('\n').map((l) => JSON.parse(l))
+    (await (await Screenshoter.files()).find((f) => f.name === 'relace.jsonl').blob.text())
+      .trim()
+      .split('\n')
+      .map((l) => JSON.parse(l))
   );
   ok(log.some((e) => e.typ === 'snimek') && log[0].typ === 'start', 'záznam relace');
   ok(errs.length === 0, 'bez chyb stránky ' + errs.join(' | '));
