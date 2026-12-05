@@ -1,11 +1,17 @@
 # Sluneční soustava 200 – autoři, zdroje a licence
 
-Stav k 29. 11. 2026, verze 2.4 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–2.4).
+Stav k 5. 12. 2026, verze 2.4b (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–2.4b).
 
 ## Autorství
 - Námět, zadání, odborná kontrola a testování: **Ing. Ondřej Kaplan, Ph.D.** (ondrej.kaplan@gmail.com).
 - Kód napsaly podle jeho zadání modely **Claude Fable 5.2** a od verze 2.1 též **Claude Opus 5.5** (Anthropic). Vývoj probíhal po iteracích ve větvích `iterace-N`; každou verzi hlídají automatické testy (`npm test`, `npm run test:fakta`).
 - Aplikace je zdarma, bez reklam a bez registrace. Neodesílá žádné údaje; nastavení a postup hry ukládá jen do úložiště prohlížeče.
+
+## Verze 2.4b: nahrávání testu (Screenshoter)
+
+Vlastní kód, žádný vnější zdroj. `src/vendor/screenshoter.js` je kopie nástroje Screenshoter 0.1.0
+(https://github.com/OndrejKaplan-DRM/Screenshoter, stejný autor a zadavatel). Zapíná se jen pro testování (`?nahravani`
+nebo tajné menu); snímky a záznam relace ukládá jen do počítače uživatele, nic neodesílá.
 
 ## Verze 2.4: přistání a vzlet, oslnění, Slunce odsud, moře
 

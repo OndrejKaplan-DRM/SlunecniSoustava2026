@@ -20,6 +20,8 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
 - `iterace-28` – verze 2.4 (zkušební, 29. 11. 2026, z `iterace-27`): přistání a vzlet jednou křivkou (`ui/prechod.js`), žádný odlet
   z povrchu omylem, oslnění, „Slunce odsud“ v zajímavostech, moře se sluneční a měsíční cestou. Zkouška `t_24`. Do `main` jen
   s Ondřejovým „ano“.
+- `iterace-29` – verze 2.4b (zkušební, 5. 12. 2026, z `iterace-28`): nahrávání testu se Screenshoterem (`?nahravani`, tajné menu),
+  `src/ui/nahravani.js`, `src/vendor/screenshoter.js`. Zkouška `t_nahravani`. Do `main` jen s Ondřejovým „ano“.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`.
 
 ## Spuštění
@@ -36,6 +38,7 @@ node tools/test/krajina_snimky.mjs /tmp/kraj [jméno,…]   # 25 pohledů z povr
 node tools/test/pristani_snimky.mjs /tmp/pr            # tok přistání v 5 snímcích (karta, míření, sestup, povrch, vzlet kolečkem)
 node tools/test/t_23.mjs /tmp/t23                       # 2.3: úvod, řada karty, dvojklik, sestup, zajímavosti, chůze, oblaka, prstence
 node tools/test/t_24.mjs /tmp/t24                       # 2.4: předání kamer, žádný odlet omylem, dvojí Esc, let napodruhé, oslnění, Měsíc v noci
+node tools/test/t_nahravani.mjs /tmp/tn                 # 2.4b: nahrávání testu (Screenshoter), pod kurzorem pás úplného zatmění
 node tools/build/build_offline.mjs /tmp/S200.html --hi   # jeden soubor HTML na flashku (musí mít < 400 MB)
 ```
 Další zkoušky v prohlížeči (`t_preload`, `t_karty`, `t_displej`, `t_pasy`, `t_obloha`, `t_scena`, `t_povrch`, `t_l2`, `t_okna`, `t_hi`)
@@ -66,6 +69,11 @@ spouštěj **po jedné** a během nich nic nesestavuj. Playwright je globálně 
 - Po každém větším kroku pošli Ondřejovi mřížku snímků, soubor ke spuštění a krátký stav; výsledek jako tabulka „hotovo × neuděláno“;
   vlastní výklady zadání výslovně označ. Zvuk v sandboxu neslyšíš – vždy to napiš.
 - Před koncem sešny aktualizuj `TODO.md` a `DECISIONS.md` a commitni je.
+
+## Testovací relace (Screenshoter)
+Ondřej posílá zip snímků (`AppScrnShts/<relace>/`) a hlasovky. Zpracování: repo `OndrejKaplan-DRM/Screenshoter` (`CLAUDE.md` tam),
+`python3 -I tools/zpracuj_relaci.py <zipy> --out /tmp/relace`. Úkoly do `TODO.md` jako `Z-MMDD-NNN`, podklady do
+`zpetna-vazba/RRRR-MM-DD/` (`RELACE.md` + náhledy, ne plné PNG). Nová verze nástroje = zkopírovat `screenshoter.js` do `src/vendor/`.
 
 ## Pasti (stály čas)
 - Testovací háčky: `window.S200 = { S, ui, sim, A, mob, zv, orient, uk, sk, F, obloha, povrch }`; úvod zavřeš `#sp-go`.click().

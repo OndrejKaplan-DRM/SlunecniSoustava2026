@@ -4,6 +4,19 @@ Každý záznam: **datum – rozhodnutí** · proč · co to stojí / kdy to př
 Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem nebo v mezích zadání. Podrobné změny verzí: `docs/ZMENY.md`.
 
 ## Postup a správa repa
+- **5. 12. 2026 (O)** – Komentované testování: Ondřej mluví do hlasovek ve WhatsAppu a samotným pravým Ctrl (telefon: 📷) dělá
+  snímky s metadaty; zip snímků a hlasovek AI spáruje pípnutím. Nástroj samostatně v repu `Screenshoter` (znovu použitelný
+  pro další projekty), do S200 jako kopie `src/vendor/screenshoter.js` – ne git submodul (proxy, sestavení do jednoho HTML).
+  Zapíná se jen `?nahravani` nebo tajným menu, aby ho děti ani školy neviděly. Proč klávesa, pípnutí a název: `DECISIONS.md`
+  v repu Screenshoter.
+- **5. 12. 2026 (O)** – Úkoly z relací do `TODO.md` s čísly `Z-MMDD-NNN`; podklady (`RELACE.md`, náhledy) do `zpetna-vazba/RRRR-MM-DD/`,
+  plné PNG do repa ne. Hotové části `TODO.md` se při každé verzi přesouvají do `docs/ZMENY.md` (TODO pod ~150 řádků).
+  Stavové dokumenty `claude/Soustava200_*` v projektu claude.ai už nepsat – hlavní paměť je repo; nový soubor s pamětí nezakládat.
+- **5. 12. 2026 (K)** – „Pod kurzorem“ pro kresbu úkazů: sonda `S.probe` (seznam bodů) v 2D vrstvě testuje cesty hned při kreslení
+  (`isPointInPath`, `isPointInStroke`) – přesně to, co je vidět, bez druhé kopie geometrie. Cena: řádek `hit(…)` u každé
+  pojmenované části kresby.
+- **5. 12. 2026 (O)** – „Install as app“ (desktopová aplikace z artefaktu Claude) zatím ne: chce přihlášení ke Claude a internet,
+  pro školy nepoužitelné. Pro školy dál soubor na flashku a web, později případně PWA.
 - **24. 11. 2026 (O)** – Paměť projektu patří do repa (`CLAUDE.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `TODO.md`), ne jen do chatu.
   Důvod: mezi sešnami a při výměně modelu se ztrácelo, co je hotové. `docs/ARCHITEKTURA.md` přesunuto do `ARCHITECTURE.md` (jeden zdroj).
 - **24. 11. 2026 (O)** – Commitovat často, i rozpracovaný stav. Důvod: kontejner se restartoval uprostřed fitu drah měsíců a hodina

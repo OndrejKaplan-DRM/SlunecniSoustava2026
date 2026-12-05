@@ -1313,9 +1313,25 @@ export function createUdalosti(S, A, ui) {
       ctx.fillStyle = col;
       ctx.fillText(t, x, y);
     };
+    /* 2.4b: sonda pro nahrávání testu (Screenshoter) – co z kresby úkazu leží pod kurzorem.
+       S.probe = [{ x, y, hits: [] }, …] nastaví src/ui/nahravani.js (a zkoušky) na jeden snímek. */
+    const hit = (co, stroke = false, w = 0) => {
+      if (!S.probe) return;
+      const cv = ctx.canvas,
+        kx = cv.width / (cv.clientWidth || cv.width),
+        ky = cv.height / (cv.clientHeight || cv.height),
+        lw = ctx.lineWidth;
+      if (stroke) ctx.lineWidth = Math.max(lw, w);
+      for (const pr of S.probe) {
+        if (pr.hits.includes(co)) continue;
+        if (stroke ? ctx.isPointInStroke(pr.x * kx, pr.y * ky) : ctx.isPointInPath(pr.x * kx, pr.y * ky))
+          pr.hits.push(co);
+      }
+      ctx.lineWidth = lw;
+    };
     /* kužel stínu z odstupu: lichoběžník od tělesa (poloměr r0) po délce L na poloměr r1, kolmo ke směru pohledu */
     const fw = [fwd.x, fwd.y, fwd.z],
-      cone = (base, u, r0, L, r1, fill, stroke) => {
+      cone = (base, u, r0, L, r1, fill, stroke, co) => {
         const w = unit(cross(u, fw)),
           pt = (t, r, s) => abs([0, 1, 2].map((k) => base[k] + u[k] * t + w[k] * r * s)),
           q = [pt(0, r0, 1), pt(L, r1, 1), pt(L, r1, -1), pt(0, r0, -1)];
@@ -1325,6 +1341,7 @@ export function createUdalosti(S, A, ui) {
         ctx.closePath();
         ctx.fillStyle = fill;
         ctx.fill();
+        if (co) hit(co);
         if (stroke) {
           ctx.strokeStyle = stroke;
           ctx.lineWidth = 1;
@@ -1417,6 +1434,7 @@ export function createUdalosti(S, A, ui) {
             ctx.strokeStyle = col;
             ctx.lineWidth = lw;
             ctx.stroke();
+            hit(lab);
             if (best) text(lab, best[0] + 8, best[1] - 6, col, 12);
           };
         ring(rp, 'rgba(200,215,255,0.75)', 1.2, 'polostín Země');
@@ -1443,8 +1461,26 @@ export function createUdalosti(S, A, ui) {
         ctx.arc(mr.sx, mr.sy, mr.pr, 0, 6.2832);
         ctx.clip('evenodd');
       }
-      cone(mc, u, RM, dE, RM + (dE * (RS + RM)) / dl, 'rgba(150,140,230,0.13)', 'rgba(190,200,255,0.35)');
-      cone(mc, u, RM, L, Math.max(0, RM * (1 - L / Lu)), 'rgba(60,30,110,0.62)', 'rgba(200,170,255,0.8)');
+      cone(
+        mc,
+        u,
+        RM,
+        dE,
+        RM + (dE * (RS + RM)) / dl,
+        'rgba(150,140,230,0.13)',
+        'rgba(190,200,255,0.35)',
+        'vějíř polostínu Měsíce'
+      );
+      cone(
+        mc,
+        u,
+        RM,
+        L,
+        Math.max(0, RM * (1 - L / Lu)),
+        'rgba(60,30,110,0.62)',
+        'rgba(200,170,255,0.8)',
+        'kužel plného stínu Měsíce'
+      );
       ctx.restore();
       if (S.focus === EARTH) sunArrow(mc, u);
       if (sh) {
@@ -1457,6 +1493,7 @@ export function createUdalosti(S, A, ui) {
           ctx.arc(p[0], p[1], Math.max(2.4, (sh.um / p[2]) * F), 0, 6.2832);
           ctx.fill();
           ctx.stroke();
+          hit('stín Měsíce na Zemi', false);
         }
       }
       ctx.restore();
@@ -1469,11 +1506,13 @@ export function createUdalosti(S, A, ui) {
       ctx.lineWidth = Math.max(5, ((2 * trackUm) / pc[2]) * F);
       ctx.strokeStyle = 'rgba(255,214,102,0.24)';
       line(track.map(toWorld));
+      hit('pás úplného zatmění', true);
       ctx.lineCap = 'butt';
       ctx.setLineDash([7, 6]);
       ctx.lineWidth = 1.6;
       ctx.strokeStyle = 'rgba(255,214,102,0.9)';
       line(track.map(toWorld));
+      hit('osa pásu úplného zatmění', true, 6);
       ctx.setLineDash([]);
     }
     if (sh) {
@@ -1513,6 +1552,9 @@ export function createUdalosti(S, A, ui) {
           ctx.closePath();
           ctx.fillStyle = `rgba(6,8,26,${al})`;
           ctx.fill();
+          hit(
+            G ? `polostín: Měsíc zakryje aspoň ${Math.round(G * 100)} % průměru Slunce` : 'polostín: částečné zatmění'
+          );
           ctx.lineWidth = G ? 1 : 1.3;
           ctx.strokeStyle = `rgba(200,215,255,${0.38 + G * 0.3})`;
           line(ring);
@@ -1544,6 +1586,7 @@ export function createUdalosti(S, A, ui) {
         ctx.beginPath();
         ctx.arc(p[0], p[1], r, 0, 6.2832);
         ctx.fill();
+        hit('stín Měsíce: úplné zatmění (100 %)');
         ctx.lineWidth = 2;
         ctx.strokeStyle = '#ffd666';
         ctx.stroke();
@@ -1566,6 +1609,9 @@ export function createUdalosti(S, A, ui) {
       ctx.lineTo(pl[0], pl[1] + 9);
       ctx.stroke();
       if (cur.misto !== 'Praha' || S.labMode === 0) text(cur.misto.split(',')[0], pl[0] + 12, pl[1] + 17, '#fff', 12.5);
+      if (S.probe)
+        for (const pr of S.probe)
+          if (Math.hypot(pr.x - pl[0], pr.y - pl[1]) < 14) pr.hits.push('místo úkazu: ' + cur.misto);
     }
     ctx.restore();
   });
