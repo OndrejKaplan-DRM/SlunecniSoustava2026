@@ -10,7 +10,9 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem ne
   Zapíná se jen `?nahravani` nebo tajným menu, aby ho děti ani školy neviděly. Proč klávesa, pípnutí a název: `DECISIONS.md`
   v repu Screenshoter.
 - **5. 12. 2026 (O)** – Úkoly z relací do `TODO.md` s čísly `Z-MMDD-NNN`; podklady (`RELACE.md`, náhledy) do `zpetna-vazba/RRRR-MM-DD/`,
-  plné PNG do repa ne. Hotové části `TODO.md` se při každé verzi přesouvají do `docs/ZMENY.md` (TODO pod ~150 řádků).
+  plné PNG do repa ne. Limit `zpetna-vazba/` 15 MB a 600 souborů, náhledy (WebP 640 px, ≈ 34 kB) jen 3 posledních relací;
+  při překročení se AI zeptá a staré náhledy smaže jen po souhlasu (O: „nechci, aby repozitáře neadekvátně bobtnaly“).
+  Hotové části `TODO.md` se při každé verzi přesouvají do `docs/ZMENY.md` (TODO pod ~150 řádků).
   Stavové dokumenty `claude/Soustava200_*` v projektu claude.ai už nepsat – hlavní paměť je repo; nový soubor s pamětí nezakládat.
 - **5. 12. 2026 (K)** – „Pod kurzorem“ pro kresbu úkazů: sonda `S.probe` (seznam bodů) v 2D vrstvě testuje cesty hned při kreslení
   (`isPointInPath`, `isPointInStroke`) – přesně to, co je vidět, bez druhé kopie geometrie. Cena: řádek `hit(…)` u každé

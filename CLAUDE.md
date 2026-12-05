@@ -73,7 +73,10 @@ spouštěj **po jedné** a během nich nic nesestavuj. Playwright je globálně 
 ## Testovací relace (Screenshoter)
 Ondřej posílá zip snímků (`AppScrnShts/<relace>/`) a hlasovky. Zpracování: repo `OndrejKaplan-DRM/Screenshoter` (`CLAUDE.md` tam),
 `python3 -I tools/zpracuj_relaci.py <zipy> --out /tmp/relace`. Úkoly do `TODO.md` jako `Z-MMDD-NNN`, podklady do
-`zpetna-vazba/RRRR-MM-DD/` (`RELACE.md` + náhledy, ne plné PNG). Nová verze nástroje = zkopírovat `screenshoter.js` do `src/vendor/`.
+`zpetna-vazba/RRRR-MM-DD/` přes `tools/zpetna_vazba.py uloz` (jen `RELACE.md` + náhledy 640 px, ne plné PNG ani mřížky).
+**Repo nesmí bobtnat:** po každé relaci `python3 -I tools/zpetna_vazba.py prehled zpetna-vazba` (repo Screenshoter); limit 15 MB,
+600 souborů, náhledy jen 3 posledních relací. Při „⚠ ZEPTEJ SE ONDŘEJE“ se zeptej, zda smazat staré náhledy, a teprve po „ano“
+`uklid … --ano`. Nová verze nástroje = zkopírovat `screenshoter.js` do `src/vendor/`.
 
 ## Pasti (stály čas)
 - Testovací háčky: `window.S200 = { S, ui, sim, A, mob, zv, orient, uk, sk, F, obloha, povrch }`; úvod zavřeš `#sp-go`.click().
