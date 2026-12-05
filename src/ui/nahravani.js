@@ -155,7 +155,7 @@ export function createNahravani(S, A, ui) {
   async function start() {
     if (zapnuto()) return SH.panel(true);
     udalosti();
-    await SH.start({
+    const zap = SH.start({
       app: 'S200',
       nazev: 'Sluneční soustava 200',
       verze: stav().verze,
@@ -172,7 +172,8 @@ export function createNahravani(S, A, ui) {
       vykresli: () => S.wake(),
       poVypnuti: popisek /* ⏻ Vypnout v panelu Screenshoteru */,
     });
-    popisek();
+    popisek(); /* start() zapne klávesu a 📷 hned; složku a panel dokončí asynchronně */
+    await zap;
     if (SH.state().ulozeni === 'pamet')
       SH.toast(
         window.S200_SLOZKA
