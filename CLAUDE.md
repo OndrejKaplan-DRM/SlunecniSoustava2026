@@ -8,7 +8,8 @@ AI vystupuje jako „Kristína“). Kód píše AI podle jeho zadání, on děl�
 Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claude/Soustava200_predavka_*.md`); repo je ale hlavní zdroj pravdy.
 
 ## Stav větví (aktualizuj při každé změně)
-- `main` = `7a0831c` – verze 2.0, kandidát k vydání (157 objektů na obloze). Na webu (`gh-pages`) je starší stav `iterace-24` (62 objektů).
+- `main` = `f5df026` – verze 2.4b (6. 12. 2026 sloučeno s Ondřejovým „ano“ z `iterace-29`; předtím 2.0 = `7a0831c`). Na webu
+  (`gh-pages`) je pořád starší stav `iterace-24` (62 objektů).
 - `iterace-25` – verze 2.1 (zkušební, 24. 11. 2026): atmosféry a složení, srovnání ve dvojici, pásy, pohled z povrchu s panelem
   a vodítky, kalibrace poloh proti JPL Horizons, referenční snímky. Regrese prošla (viz `TODO.md`). Do `main` jen s Ondřejovým „ano“.
 - `iterace-26` – verze 2.2 a 2.2b (zkušební, 24. 11. 2026, z `iterace-25`): krajina a obloha z povrchu (rozptyl světla, výškové mapy
@@ -25,7 +26,8 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
 - `iterace-30` – verze 2.5 (zkušební, 5. 12. 2026, z `iterace-29`): Screenshoter 0.2.0 jako poslední položka ☰ (zapnout / vypnout),
   verze ve složce na disk (`tools/build/build_slozka.mjs`, složka `AppScrnShts`). Zkoušky `t_nahravani`, `t_slozka`. Do `main` jen
   s Ondřejovým „ano“.
-- Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`.
+- `iterace-31` – rozpracovaná 2.6 (z `iterace-30`): přistání 3 s; dál zvětšení kotoučů Slunce a Měsíce na povrchu, jezera Titanu.
+- Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 
 ## Spuštění
 ```sh

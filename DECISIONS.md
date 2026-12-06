@@ -4,6 +4,10 @@ Každý záznam: **datum – rozhodnutí** · proč · co to stojí / kdy to př
 Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem nebo v mezích zadání. Podrobné změny verzí: `docs/ZMENY.md`.
 
 ## Postup a správa repa
+- **6. 12. 2026 (O)** – Odpovědi na otázky z 29. 11.: přistání zrychlit z 5,5 s na **3 s** („zkusíme to“); po první relaci mají
+  přednost **opravy z relace a revize faktů a textů pro školy**; kapalina jen tam, kde opravdu je a kde se dá přistát (Titan);
+  **2.1–2.4b sloučeno do `main`** (rychlé převinutí na `f5df026`). Slunce a Měsíc na povrchu zvětšit „úměrně“ a plynule během
+  přistání, výrazně větší než hvězdy (návrh K v `TODO.md`, čeká na potvrzení čísla).
 - **5. 12. 2026 (O)** – 2.5: Screenshoter je **poslední položka hlavní nabídky ☰** („📷 Zapnout / Vypnout Screenshoter“), ne jen
   `?nahravani` a tajné menu. Aby nic nerušil: dokud není zapnutý, nemá posluchače, tlačítko ani zvuk; `Screenshoter.vypni()` (0.2.0)
   vše odebere (zkouška: 5 cyklů, posluchače na window 32 → 32, pravý Ctrl = právě 1 snímek, vypnutý nic). Před vydáním do škol

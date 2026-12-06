@@ -10,6 +10,19 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] zvuk a výkon ověřit na skutečných zařízeních (Lenovo T460, telefon, tablet, televize);
 - [ ] položku ☰ „📷 Zapnout Screenshoter“ schovat (jen `?nahravani` / tajné menu) – je pro testování, ne pro děti.
 
+## Iterace 31 → verze 2.6 (větev `iterace-31` z `iterace-30`, rozpracováno 6. 12. 2026)
+Zadání Ondřeje (6. 12. 02:24, odpovědi na otázky z 29. 11.).
+- [x] Přistání 3 s místo 5,5 s (`T_DOWN`); `t_24` 12/12, `t_23` 16/16. Vzlet zatím 4,8 s (otázka).
+- [ ] Slunce a Měsíc na povrchu zvětšené „jako okno“: K = tan(fov/2) / tan(9°) (obrazovka 14″ z ~55 cm zabírá svisle ~18°) →
+      při poli 68° ×4,3, při přiblížení na 18° a méně ×1; všechna tělesa stejně (poměry zůstanou, „Slunce odsud“ platí),
+      velká tělesa stlačit f(D) = max(D, 10°·tanh(K·D/10°)); během přistání K plynule 1 → K po křivce přistání, vzlet zpět;
+      u zatmění (vzdálenost Slunce–Měsíc < ~5°) plynule na ×1; v panelu z povrchu údaj „kotouče ×4,3“ (klik = skutečná velikost).
+      Čeká na Ondřejovo číslo (×4,3 nebo víc).
+- [ ] Jezera a moře Titanu (kapalný metan a etan, hladina skoro bez vln) – maska jezer z pramene (Cassini), místo přistání u
+      Ligeia Mare; voda z Planetky s barvou a drsností pro Titan. Ověřit plochy a souřadnice z pramenů (z paměti: Kraken Mare
+      ~400 000 km², Ligeia Mare ~126 000 km²). Lávová jezera Io jen na „ano“.
+- [ ] Pak: Screenshoter 0.3.0 (sešna A) → první skutečná relace → úkoly `Z-MMDD-NNN` + revize faktů a textů pro školy.
+
 ## Iterace 30 → verze 2.5 (větev `iterace-30` z `iterace-29`, 5. 12. 2026)
 Zadání Ondřeje (5. 12. 21:32): Screenshoter jako funkce S200 – poslední položka hlavní nabídky ☰, nesmí nic rušit; snímky do složky
 v adresářové struktuře S200; poslat zip celé aplikace po podsložkách (ne jedno HTML) s návodem. Pak skutečná relace.
