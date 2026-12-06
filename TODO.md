@@ -27,6 +27,12 @@ v adresářové struktuře S200; poslat zip celé aplikace po podsložkách (ne 
 ### Neuděláno / zbývá
 - [ ] Výběr složky `AppScrnShts` v dialogu Chromu z `file://` na Windows – v sandboxu nejde vyzkoušet (dialog); záloha: paměť prohlížeče + zip.
 - [ ] Skutečná relace Ondřeje s verzí ve složce → úkoly `Z-MMDD-NNN`.
+- [x] 6. 12.: zkušební relace bez hlasovky (9 snímků, `2026-12-06_01-11_S200`) – posloužila k hodnocení nástroje, úkoly pro S200 z ní
+      nejsou. Ondřejovy poznámky 1–7 k nástroji a měření (snímek se pořizuje až ve frontě, až 21,5 s po stisku; PNG → WebP −89 %;
+      lišta sdílení karty zmenší okno) jsou v repu Screenshoter, větev `vzkaz-z-s200`, `vzkazy/2026-12-06_z_S200/VZKAZ.md`.
+- [ ] Po Screenshoteru 0.3.0 (sešna A): kopie do `src/vendor/`, volby `slozka: 'Screenshots'`, `kotva: ['index.html']`, `poloha`
+      (vpravo dole nad lištou těles), `skryt` (kino, chůze); verze ve složce `Screenshots/` místo `AppScrnShts/` a vložené `icons.webp`.
+- [ ] T460 hlásí Windows 10 (UA-CH 10.0.0), ne 11 – opravit v poznámkách o zařízeních.
 
 ## Iterace 29 → verze 2.4b (větev `iterace-29` z `iterace-28`, 5. 12. 2026)
 Zadání Ondřeje (5. 12. 16:17 a 16:50): technické intermezzo pro rychlejší opravy – komentované testování. Ondřej zkouší
