@@ -32,14 +32,16 @@ v adresářové struktuře S200; poslat zip celé aplikace po podsložkách (ne 
       lišta sdílení karty zmenší okno) jsou v repu Screenshoter, větev `vzkaz-z-s200`, `vzkazy/2026-12-06_z_S200/VZKAZ.md`.
 - [ ] Po Screenshoteru 0.3.0 (sešna A): kopie do `src/vendor/`, volby `slozka: 'Screenshots'`, `kotva: ['index.html']`, `poloha`
       (vpravo dole nad lištou těles), `skryt` (kino, chůze); verze ve složce `Screenshots/` místo `AppScrnShts/` a vložené `icons.webp`.
-- [ ] T460 hlásí Windows 10 (UA-CH 10.0.0), ne 11 – opravit v poznámkách o zařízeních.
+- [x] T460 = Windows 10 Pro 22H2 (build 19045), i5-6300U, 8 GB RAM – potvrzeno Ondřejem 6. 12. (dříve mylně Windows 11).
+- Rozhodnutí 6. 12. k Screenshoteru 0.3.0: obraz vlastním vykreslením bez dialogů, jednou výběr složky aplikace → `Screenshots/`,
+  série dvojím ťuknutím pravým Ctrl, ukládat WebP.
 
 ## Iterace 29 → verze 2.4b (větev `iterace-29` z `iterace-28`, 5. 12. 2026)
 Zadání Ondřeje (5. 12. 16:17 a 16:50): technické intermezzo pro rychlejší opravy – komentované testování. Ondřej zkouší
 aplikaci, mluví do hlasovek ve WhatsAppu a klávesou dělá snímky; snímky s metadaty a hlasovky pošle v zipu a AI je spáruje.
 Nástroj samostatně a znovu použitelně: repo `OndrejKaplan-DRM/Screenshoter`. Paměť dál v repu, co nejmíň souborů.
 Dohodnuto: pravý Ctrl (Mac pravý Option) se zvukem a drobnou hláškou vlevo dole, na telefonu a tabletu tlačítko 📷,
-název `ScrnSht-RRRR-MM-DD_HH-MM-SSa_NNN_S200_w-p.png` + JSON, T460 Windows 11 + Chrome, telefony Android i iPhone/iPad,
+název `ScrnSht-RRRR-MM-DD_HH-MM-SSa_NNN_S200_w-p.png` + JSON, T460 Windows 10 Pro (build 19045, i5-6300U, 8 GB) + Chrome, telefony Android i iPhone/iPad,
 plné PNG do repa ne (jen náhledy), „Install as app“ zatím ne (chce přihlášení ke Claude a internet).
 
 ### Hotovo
