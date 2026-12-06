@@ -1115,6 +1115,8 @@ export function createObloha(S, A, ui) {
     'keydown',
     (e) => {
       if (stage) {
+        /* samotné modifikační klávesy propustit: nejsou zkratkou aplikace a pravý Ctrl je snímek Screenshoteru (2.6) */
+        if (/^(Control|Alt|Shift|Meta)$/.test(e.key)) return;
         /* scéna má klávesnici pro sebe: Esc zavře, šipky listují; zkratky aplikace pod ní nereagují */
         e.stopImmediatePropagation();
         if (e.key === 'Escape') {

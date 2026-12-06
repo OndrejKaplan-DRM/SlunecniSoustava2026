@@ -1,7 +1,7 @@
-// Zkouška verze ve složce (2.5, tools/build/build_slozka.mjs): spustí index.html ze souboru (file://, bez serveru) a ověří,
+// Zkouška verze ve složce (2.5–2.6, tools/build/build_slozka.mjs): spustí index.html ze souboru (file://, bez serveru) a ověří,
 // že data z data/<cesta>.js dojdou fetchem i obrázkem (obrázek nečistí plátno), Země má mapu, na Měsíci se přistane
-// (výšková mapa fetchem, mapa půdy obrázkem), hudba a zvuky se načtou, ☰ → 📷 Zapnout Screenshoter udělá snímek
-// a vypne se. Uloží snímky pro mřížku.
+// (výšková mapa fetchem, mapa půdy obrázkem), hudba a zvuky se načtou, ☰ → 📷 Zapnout Screenshoter (0.3) vybere složku
+// aplikace, udělá snímky WebP, ve kterých nic nechybí (karta, fotografie z oblohy), a vypne se. Uloží snímky pro mřížku.
 // Použití: node tools/test/t_slozka.mjs [složka aplikace] [složka pro snímky]
 //          CHROME=1 xvfb-run -a node tools/test/t_slozka.mjs …   (skutečný Google Chrome)
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
@@ -9,7 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
 
-const dir = path.resolve(process.argv[2] || '/tmp/S200_slozka/SlunecniSoustava200_v2_5'),
+const dir = path.resolve(process.argv[2] || '/tmp/S200_slozka/SlunecniSoustava200_v2_6'),
   out = process.argv[3] || '/tmp/t_slozka';
 fs.mkdirSync(out, { recursive: true });
 let n = 0,
@@ -129,7 +129,73 @@ const mu2 = await page.evaluate(async (f) => {
 }, hudba);
 ok(mu2.bajtu > 100000 && mu2.s > 30, `hudba ${hudba}: ${mu2.bajtu} B, ${mu2.s} s (dekódováno)`);
 
-console.log('== ☰ → 📷 Zapnout Screenshoter (ze souboru: paměť prohlížeče)');
+console.log('== ☰ → 📷 Zapnout Screenshoter 0.3 (výběr složky aplikace v témže kliknutí)');
+/* Skutečný výběr složky Playwright neovládne: showDirectoryPicker vrátí složku v paměti, která vypadá jako složka
+   aplikace (je v ní index.html). Zkouší se tok S200 → Screenshoter: kotva, Screenshots/, zápis WebP a věrnost obrazu. */
+await page.evaluate(() => {
+  const dir = (name) => {
+    const d = {
+      kind: 'directory',
+      name,
+      ch: new Map(),
+      async getDirectoryHandle(n, o) {
+        let x = d.ch.get(n);
+        if (!x) {
+          if (!(o && o.create)) throw new DOMException('není', 'NotFoundError');
+          d.ch.set(n, (x = dir(n)));
+        }
+        if (x.kind !== 'directory') throw new DOMException('soubor', 'TypeMismatchError');
+        return x;
+      },
+      async getFileHandle(n, o) {
+        let x = d.ch.get(n);
+        if (!x) {
+          if (!(o && o.create)) throw new DOMException('není', 'NotFoundError');
+          d.ch.set(n, (x = file(n)));
+        }
+        if (x.kind !== 'file') throw new DOMException('složka', 'TypeMismatchError');
+        return x;
+      },
+      async *entries() {
+        for (const e of [...d.ch]) yield e;
+      },
+      async queryPermission() {
+        return 'granted';
+      },
+      async requestPermission() {
+        return 'granted';
+      },
+    };
+    return d;
+  };
+  const file = (name) => {
+    const f = {
+      kind: 'file',
+      name,
+      blob: new Blob([]),
+      async getFile() {
+        return new File([f.blob], name, { type: f.blob.type });
+      },
+      async createWritable() {
+        const parts = [];
+        return {
+          async write(b) {
+            parts.push(b);
+          },
+          async close() {
+            f.blob = new Blob(parts, { type: (parts[0] && parts[0].type) || '' });
+          },
+        };
+      },
+    };
+    return f;
+  };
+  const app = dir('SlunecniSoustava200_v2_6');
+  app.ch.set('index.html', file('index.html'));
+  window.__app = app;
+  window.__vyber = 0;
+  window.showDirectoryPicker = async () => (window.__vyber++, app);
+});
 await page.evaluate(() => window.S200.povrch.exit({ now: true }));
 await page.waitForTimeout(1500);
 await page.click('#tools [data-a="more"]');
@@ -140,34 +206,117 @@ ok(
   'poslední položka ☰ „📷 Zapnout Screenshoter“'
 );
 await page.click('#b-scrsh');
-await page.waitForFunction(() =>
-  document.getElementById('screenshoter-ui')?.shadowRoot.querySelector('.p [data-a="start"]')
-);
-await page.waitForTimeout(400);
-await page.screenshot({ path: path.join(out, 'panel.jpg'), type: 'jpeg', quality: 82 });
-await page.evaluate(() =>
-  document.getElementById('screenshoter-ui').shadowRoot.querySelector('.p [data-a="start"]').click()
-);
-await page.waitForFunction(() => Screenshoter.state().on);
-await page.evaluate(() => Screenshoter.panel());
-await page.mouse.move(640, 380);
-await page.waitForTimeout(200);
-await page.keyboard.press('ControlRight');
-await page.waitForFunction(() => Screenshoter.state().n === 1, null, { timeout: 60000 });
-const sn = await page.evaluate(async () => {
-  await Screenshoter.hotovo();
-  const f = await Screenshoter.files();
-  return f.map((x) => x.name + ' ' + x.blob.size);
-});
+await page.waitForFunction(() => window.Screenshoter && Screenshoter.state().on, null, { timeout: 20000 });
+const zap = await page.evaluate(() => ({
+  vyber: window.__vyber,
+  shots: window.__app.ch.has('Screenshots'),
+  popisek: document.querySelector('#b-scrsh').textContent,
+  st: Screenshoter.state(),
+}));
 ok(
-  sn.some((s) => /_001_S200_l-p\.png \d{5,}/.test(s)),
-  'snímek uložen (' + sn.join(', ') + ')'
+  zap.vyber === 1 && zap.shots && zap.popisek === '📷 Vypnout Screenshoter',
+  `jedno kliknutí: výběr složky aplikace → Screenshots/ vytvořena, nahrává se, popisek „${zap.popisek}“`
 );
+/* ověření snímku: WebP, metadata XMP, režim vykreslení a co v obraze chybí */
+const cti = (jm) =>
+  page.evaluate(async (jm) => {
+    await Screenshoter.hotovo();
+    const f = (await Screenshoter.files()).find((x) => x.name.includes(jm) && x.name.endsWith('.webp'));
+    if (!f) return { chyba: 'není ' + jm + ' v ' + (await Screenshoter.files()).map((x) => x.name).join(',') };
+    const u8 = new Uint8Array(await f.blob.arrayBuffer()),
+      dv = new DataView(u8.buffer),
+      s4 = (o) => String.fromCharCode(...u8.subarray(o, o + 4));
+    let i = 12,
+      meta = null;
+    while (i + 8 <= u8.length) {
+      const len = dv.getUint32(i + 4, true);
+      if (s4(i) === 'XMP ') {
+        const x = new TextDecoder().decode(u8.subarray(i + 8, i + 8 + len)),
+          m = /<scr:meta>([\s\S]*)<\/scr:meta>/.exec(x);
+        if (m) meta = JSON.parse(m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+      }
+      i += 8 + len + (len & 1);
+    }
+    let b64 = '';
+    for (let k = 0; k < u8.length; k += 8192) b64 += String.fromCharCode(...u8.subarray(k, k + 8192));
+    const sh = window.__app.ch.get('Screenshots'),
+      rel = sh && [...sh.ch.values()][0];
+    return {
+      name: f.name,
+      riff: s4(0) + s4(8),
+      zach: meta && meta.zachyceni,
+      vSlozce: !!(rel && rel.ch.has(f.name)),
+      b64: btoa(b64),
+    };
+  }, jm);
+const snimek = async (jm, co) => {
+  await page.mouse.move(640, 380);
+  await page.waitForTimeout(200);
+  await page.keyboard.press('ControlRight');
+  await page.waitForFunction((k) => Screenshoter.state().n >= k, Number(jm.slice(1, 4)), { timeout: 60000 });
+  const r = await cti(jm);
+  if (r.b64) fs.writeFileSync(path.join(out, 'scr' + jm.replace(/_$/, '') + '.webp'), Buffer.from(r.b64, 'base64'));
+  const z = r.zach || {};
+  ok(
+    r.riff === 'RIFFWEBP' && r.vSlozce,
+    `${co}: snímek ${r.name || r.chyba} je WebP v Screenshots/<relace>/ (${r.b64 ? Math.round((r.b64.length * 0.75) / 1024) : 0} kB)`
+  );
+  ok(
+    z.rezim === 'svg' && !z.vynechano,
+    `${co}: vykreslení „${z.rezim}“, vynecháno ${z.vynechano || 0} (zachycení ${z.t_ms} ms)`
+  );
+};
+await snimek('_001_', 'karta Měsíce');
+/* fotografie objektu (sky/) a celá obloha s Mléčnou dráhou (pozadí z atributu style) */
+await page.evaluate(() => {
+  const S = window.S200.S;
+  S.jump(window.S200.sim.idx.get('earth'));
+  S.cam.alt = S.cam.altT = 60000;
+  window.S200.obloha.fast(true);
+  window.S200.obloha.open('m42');
+});
+await page.waitForFunction(() => !!document.querySelector('#dss [data-t="kde"]'), null, { timeout: 20000 });
+await page.evaluate(() => document.querySelector('#dss [data-t="kde"]').click());
+await page
+  .waitForFunction(
+    () => {
+      const sky = document.querySelector('.ss-sky'),
+        im = [...document.querySelectorAll('#dss img')];
+      return (
+        sky &&
+        /^url\("data:image\/webp/.test(sky.style.backgroundImage) &&
+        im.length &&
+        im.every((i) => i.src.startsWith('blob:') && i.complete && i.naturalWidth > 1)
+      );
+    },
+    null,
+    { timeout: 20000 }
+  )
+  .catch(() => {});
+const ob = await page.evaluate(() => ({
+  sky: (document.querySelector('.ss-sky') || { style: {} }).style.backgroundImage.slice(0, 22),
+  img: [...document.querySelectorAll('#dss img')].map((i) => i.src.slice(0, 5) + (i.naturalWidth > 1 ? '✓' : '✗')),
+}));
+ok(
+  ob.sky.startsWith('url("data:image/webp;') && ob.img.length > 0 && ob.img.every((x) => x === 'blob:✓'),
+  `obloha ze složky: Mléčná dráha jako data URL, fotografie ${ob.img.length}× blob (${ob.img.join(' ')})`
+);
+await page.screenshot({ path: path.join(out, 'obloha_kde.jpg'), type: 'jpeg', quality: 82 });
+await snimek('_002_', 'M 42 „Kde to je“');
+await page.evaluate(() => window.S200.obloha.close());
+await page.waitForTimeout(500);
 await page.click('#tools [data-a="more"]');
 await page.waitForTimeout(300);
 await page.click('#b-scrsh');
 await page.waitForFunction(() => !Screenshoter.state().zapnuto, null, { timeout: 20000 });
-ok(!(await page.evaluate(() => document.getElementById('screenshoter-ui'))), 'vypnuto: 📷 ani panel nezůstaly');
+ok(
+  await page.evaluate(
+    () =>
+      !document.getElementById('screenshoter-ui') &&
+      document.querySelector('#b-scrsh').textContent === '📷 Zapnout Screenshoter'
+  ),
+  'vypnuto: 📷 nezůstal, popisek zpět „Zapnout“'
+);
 
 /* skript s daty se po načtení odstraní (na konci, až doběhne, co se ještě načítá) */
 const skr = await page
