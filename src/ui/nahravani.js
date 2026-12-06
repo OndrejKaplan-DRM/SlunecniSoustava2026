@@ -1,4 +1,6 @@
 /* 2.4b: nahrávání testu – Screenshoter (repo OndrejKaplan-DRM/Screenshoter, kopie v src/vendor/screenshoter.js).
+   2.6: Screenshoter 0.3.0 – zapnutí rovnou nahrává (bez Začít), ukládá do Screenshots/ ve složce aplikace, snímek WebP s XMP,
+   dvojí ťuknutí pravým Ctrl = série s klipem.
    2.5: zapíná a vypíná se poslední položkou hlavního menu ☰ („📷 Zapnout / Vypnout Screenshoter“); dál i adresou
    ?nahravani nebo #nahravani a z tajného menu. Dokud není zapnutý, nic nedělá: žádné posluchače, tlačítko ani zvuk
    (Screenshoter.start je přidá, Screenshoter.vypni je všechny odebere).
@@ -151,46 +153,61 @@ export function createNahravani(S, A, ui) {
     if (b) b.textContent = zapnuto() ? '📷 Vypnout Screenshoter' : '📷 Zapnout Screenshoter';
   }
 
-  /* zapnout (běží-li už, jen ukázat panel Screenshoteru) */
-  async function start() {
+  /* volby Screenshoteru 0.3.0 (README repa Screenshoter, „Vložení do aplikace“) */
+  const slozkova = () => !!window.S200_SLOZKA;
+  function volby(extra) {
+    return Object.assign(
+      {
+        app: 'S200',
+        nazev: 'Sluneční soustava 200',
+        verze: stav().verze,
+        /* verze ve složce: složka aplikace s index.html → Screenshots/; verze v jednom souboru: libovolná složka */
+        slozka: 'Screenshots',
+        kotva: slozkova() ? ['index.html'] : [],
+        napovedaSlozky: slozkova()
+          ? '[scr] vyber složku Sluneční soustavy 200 (tu s index.html); Screenshots/ si v ní najdu nebo vytvořím'
+          : '[scr] vyber složku pro snímky (třeba Obrázky); Screenshots/ si v ní najdu nebo vytvořím',
+        /* stav se bere při stisku: probudit kreslení, ať je WebGL v nejbližším snímku prohlížeče vykreslené */
+        stav: () => {
+          S.wake();
+          return stav();
+        },
+        pod,
+        zarizeni: () => {
+          const b = document.body.classList;
+          if (b.contains('mob')) return { k: 'm', n: 'mobil' };
+          if (b.contains('tab')) return { k: 't', n: 'tablet' };
+          if (screen.width >= 2400) return { k: 'v', n: 'velká obrazovka' };
+          return { k: 'p', n: 'počítač' };
+        },
+        vykresli: () => S.wake(),
+        /* ikona 📷 vpravo dole nad lištou těles (vpravo nahoře je karta tělesa) */
+        poloha: [-56, -150],
+        /* schovat v kině (I) a při chůzi se zamčenou myší */
+        skryt: () => document.body.classList.contains('cine') || !!document.pointerLockElement,
+        poVypnuti: popisek /* ⏻ Vypnout v panelu Screenshoteru */,
+      },
+      extra
+    );
+  }
+  /* zapnout (běží-li už, jen ukázat panel). Volá se PŘÍMO z kliknutí bez await před SH.start – v témže kliknutí se otevře
+     výběr složky nebo dotaz na povolení uložené složky. */
+  function start(extra) {
     if (zapnuto()) return SH.panel(true);
     udalosti();
-    const zap = SH.start({
-      app: 'S200',
-      nazev: 'Sluneční soustava 200',
-      verze: stav().verze,
-      stav,
-      pod,
-      zarizeni: () => {
-        const b = document.body.classList;
-        if (b.contains('mob')) return { k: 'm', n: 'mobil' };
-        if (b.contains('tab')) return { k: 't', n: 'tablet' };
-        if (screen.width >= 2400) return { k: 'v', n: 'velká obrazovka' };
-        return { k: 'p', n: 'počítač' };
-      },
-      /* WebGL bez preserveDrawingBuffer: probudit kreslení, složení obrazu pak běží ve snímku po vykreslení scény */
-      vykresli: () => S.wake(),
-      poVypnuti: popisek /* ⏻ Vypnout v panelu Screenshoteru */,
-    });
-    popisek(); /* start() zapne klávesu a 📷 hned; složku a panel dokončí asynchronně */
-    await zap;
-    if (SH.state().ulozeni === 'pamet')
-      SH.toast(
-        window.S200_SLOZKA
-          ? '📁 Kam ukládat: v panelu „Vybrat složku“ (nebo „Povolit“) a zvol AppScrnShts ve složce Sluneční soustavy 200.'
-          : '📁 Kam ukládat: v panelu „Vybrat složku“ (nebo „Povolit“), třeba Obrázky – vznikne v ní AppScrnShts.',
-        10000
-      );
+    const p = SH.start(volby(extra));
+    popisek();
+    return Promise.resolve(p).then(() => popisek());
   }
   /* položka menu ☰ */
-  async function prepni() {
-    if (zapnuto()) await SH.vypni();
-    else await start();
-    popisek();
+  function prepni() {
+    if (zapnuto()) return Promise.resolve(SH.vypni()).then(() => popisek());
+    return start();
   }
 
-  if (/[?&]nahravani\b/.test(location.search) || /^#nahravani\b/.test(location.hash)) start();
-  S.bus.on('nahravani', start);
+  /* zapnutí adresou (bez kliknutí): bez dialogu, ukládá se do paměti prohlížeče, složku jde vybrat podržením 📷 */
+  if (/[?&]nahravani\b/.test(location.search) || /^#nahravani\b/.test(location.hash)) start({ vybratSlozku: false });
+  S.bus.on('nahravani', () => start());
   S.bus.on('screenshoter', prepni);
   return { start, prepni, stav, pod, aktivni: zapnuto };
 }

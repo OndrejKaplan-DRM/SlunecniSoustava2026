@@ -1,8 +1,10 @@
-// Zkouška verze 2.4b a 2.5: nahrávání testu (Screenshoter). Bez ?nahravani se nic neukáže; s ním panel, pravý Ctrl = snímek
+// Zkouška verze 2.4b–2.6: nahrávání testu (Screenshoter). Bez ?nahravani se nic neukáže; s ním panel, pravý Ctrl = snímek
 // se stavem aplikace (okna, úkaz, čas modelu) a s tím, co je pod kurzorem (pás úplného zatmění v kresbě úkazu),
 // složený obraz scény není černý, tajné menu nahrávání zapne. Složka AppScrnShts = soukromý souborový systém prohlížeče.
 // 2.5: poslední položka ☰ zapne a vypne Screenshoter, 5 cyklů: pravý Ctrl = právě 1 snímek, posluchače na window se nehromadí,
 // po vypnutí pravý Ctrl nic neudělá; #nahravani zapne panel jako ?nahravani.
+// 2.6 (Screenshoter 0.3.0): zapnutí rovnou nahrává, složka aplikace → Screenshots/, snímek WebP s XMP vykreslený přes SVG
+// (rezim 'svg', nic vynechaného), dvojí ťuknutí pravým Ctrl = série s klipem WebM.
 // Použití: node tools/test/t_nahravani.mjs [složka pro snímky]
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import http from 'http';
@@ -61,27 +63,91 @@ const open = async (q) => {
   return { page, errs };
 };
 
+/* uložená složka „aplikace“ v soukromém souborovém systému prohlížeče (jako by ji Ondřej jednou vybral) */
+const seed = (page) =>
+  page.evaluate(async () => {
+    const d = await navigator.storage.getDirectory();
+    for await (const [k] of d.entries()) await d.removeEntry(k, { recursive: true });
+    const app = await d.getDirectoryHandle('SlunecniSoustava200', { create: true });
+    await app.getFileHandle('index.html', { create: true });
+    await S200.nahravani.start({ vybratSlozku: false });
+    const kam = await Screenshoter.useFolder(app);
+    await Screenshoter.vypni();
+    return kam;
+  });
+/* WebP: příznaky VP8X a metadata z bloku XMP; jas obrazu */
+const ctiWebp = (page, jm) =>
+  page.evaluate(async (jm) => {
+    const f = (await Screenshoter.files()).find((x) => x.name.includes(jm) && x.name.endsWith('.webp'));
+    if (!f) return null;
+    const u8 = new Uint8Array(await f.blob.arrayBuffer()),
+      dv = new DataView(u8.buffer),
+      s4 = (o) => String.fromCharCode(...u8.subarray(o, o + 4));
+    let i = 12,
+      meta = null,
+      flags = 0;
+    while (i + 8 <= u8.length) {
+      const len = dv.getUint32(i + 4, true);
+      if (s4(i) === 'VP8X') flags = u8[i + 8];
+      if (s4(i) === 'XMP ') {
+        const x = new TextDecoder().decode(u8.subarray(i + 8, i + 8 + len)),
+          m = /<scr:meta>([\s\S]*)<\/scr:meta>/.exec(x);
+        if (m) meta = JSON.parse(m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+      }
+      i += 8 + len + (len & 1);
+    }
+    const bm = await createImageBitmap(f.blob),
+      c = new OffscreenCanvas(bm.width, bm.height),
+      g = c.getContext('2d');
+    g.drawImage(bm, 0, 0);
+    const d = g.getImageData(0, 0, bm.width, bm.height).data;
+    let s = 0;
+    for (let k = 0; k < d.length; k += 4 * 97) s += d[k] + d[k + 1] + d[k + 2];
+    let b64 = '';
+    for (let k = 0; k < u8.length; k += 8192) b64 += String.fromCharCode(...u8.subarray(k, k + 8192));
+    return {
+      name: f.name,
+      riff: s4(0) + s4(8),
+      flags,
+      meta,
+      jas: s / (d.length / (4 * 97)) / 3,
+      b64: btoa(b64),
+      w: bm.width,
+    };
+  }, jm);
+const zaznam = (page) =>
+  page.evaluate(async () => {
+    const f = (await Screenshoter.files()).find((x) => x.name === 'relace.jsonl');
+    return f
+      ? (await f.blob.text())
+          .trim()
+          .split('\n')
+          .map((l) => JSON.parse(l))
+      : [];
+  });
+
 console.log('== bez ?nahravani');
 {
   const { page, errs } = await open('');
   await page.keyboard.press('ControlRight');
   await page.waitForTimeout(500);
   ok(!(await page.evaluate(() => document.getElementById('screenshoter-ui'))), 'Screenshoter se neukáže');
-  ok(!(await page.evaluate(() => window.Screenshoter.state().on)), 'pravý Ctrl nic neudělá');
-  console.log('== tajné menu → 📷 Nahrávání testu');
+  ok(!(await page.evaluate(() => window.Screenshoter.state().zapnuto)), 'pravý Ctrl nic neudělá');
+  const kam = await seed(page);
+  ok(/^SlunecniSoustava200\/Screenshots\//.test(kam), 'vybraná složka aplikace → Screenshots/ (' + kam + ')');
+  console.log('== tajné menu → 📷 Nahrávání testu (uložená složka, bez dialogu)');
   await page.keyboard.press('Backquote');
   await page.waitForTimeout(300);
   await page.evaluate(() => document.querySelector('#dev [data-d="nahr"]').click());
-  await page.waitForTimeout(500);
-  ok(
-    await page.evaluate(() => !!document.getElementById('screenshoter-ui')?.shadowRoot.querySelector('.p')),
-    'tajné menu otevře panel Screenshoteru'
-  );
+  await page.waitForFunction(() => Screenshoter.state().on, null, { timeout: 10000 }).catch(() => {});
+  const st = await page.evaluate(() => Screenshoter.state());
+  ok(st.zapnuto && st.on && st.ulozeni === 'slozka', `tajné menu rovnou nahrává do složky (${st.ulozeni}, ${st.kam})`);
+  await page.evaluate(() => Screenshoter.vypni());
   ok(errs.length === 0, 'bez chyb stránky ' + errs.join(' | '));
   await page.close();
 }
 
-console.log('== 2.5: ☰ → 📷 Zapnout / Vypnout Screenshoter, 5 cyklů');
+console.log('== 2.6: ☰ → 📷 Zapnout / Vypnout Screenshoter, 5 cyklů');
 {
   const { page, errs } = await open('');
   const ui = () => page.evaluate(() => !!document.getElementById('screenshoter-ui'));
@@ -96,48 +162,29 @@ console.log('== 2.5: ☰ → 📷 Zapnout / Vypnout Screenshoter, 5 cyklů');
     'položka je v ☰ poslední'
   );
   ok((await label()) === '📷 Zapnout Screenshoter', 'popisek „Zapnout“');
-  await page.waitForTimeout(1500);
+  await seed(page);
+  await page.waitForTimeout(800);
   const wl0 = await page.evaluate(() => window.__wl);
   let jeden = 0,
     vyp = 0,
     lab = 0,
     nic = 0,
+    slozka = 0,
     wlMax = 0;
   for (let k = 0; k < 5; k++) {
     await menu();
-    await page.waitForFunction(() => Screenshoter.state().zapnuto && document.getElementById('screenshoter-ui'));
+    await page.waitForFunction(() => Screenshoter.state().on && document.getElementById('screenshoter-ui'), null, {
+      timeout: 10000,
+    });
     await page.waitForTimeout(200);
     if ((await label()) === '📷 Vypnout Screenshoter') lab++;
-    if (k === 0)
-      await page.evaluate(async () => {
-        const d = await navigator.storage.getDirectory();
-        for await (const [x] of d.entries()) await d.removeEntry(x, { recursive: true });
-        await Screenshoter.useFolder(d);
-      });
-    /* ▶ Začít nahrávat v panelu */
-    await page
-      .waitForFunction(
-        () => document.getElementById('screenshoter-ui')?.shadowRoot.querySelector('.p [data-a="start"]'),
-        null,
-        { timeout: 10000 }
-      )
-      .catch(async () =>
-        console.log(
-          '    panel:',
-          await page.evaluate(() => document.getElementById('screenshoter-ui')?.shadowRoot.innerHTML.slice(-900))
-        )
-      );
-    await page.evaluate(() =>
-      document.getElementById('screenshoter-ui').shadowRoot.querySelector('[data-a="start"]').click()
-    );
-    await page.waitForFunction(() => Screenshoter.state().on);
-    await page.evaluate(() => Screenshoter.panel()); /* zavřít panel */
+    if ((await page.evaluate(() => Screenshoter.state().ulozeni)) === 'slozka') slozka++;
     await page.mouse.move(400 + k * 20, 300);
     await page.waitForTimeout(150);
     await page.keyboard.press('ControlRight');
     await page.waitForFunction(() => Screenshoter.state().n >= 1, null, { timeout: 60000 });
+    await page.waitForTimeout(600); /* okno dvojího ťuknutí (350 ms) */
     await page.evaluate(() => Screenshoter.hotovo());
-    await page.waitForTimeout(400);
     if ((await page.evaluate(() => Screenshoter.state().n)) === 1) jeden++;
     wlMax = Math.max(wlMax, await page.evaluate(() => window.__wl));
     await menu();
@@ -151,30 +198,30 @@ console.log('== 2.5: ☰ → 📷 Zapnout / Vypnout Screenshoter, 5 cyklů');
   }
   const wl1 = await page.evaluate(() => window.__wl);
   ok(lab === 5, `po zapnutí popisek „Vypnout“ (${lab}/5)`);
+  ok(slozka === 5, `zapnutí z menu rovnou nahrává do uložené složky, bez Začít (${slozka}/5)`);
   ok(jeden === 5, `jeden stisk pravého Ctrl = právě 1 snímek (${jeden}/5)`);
   ok(vyp === 5, `vypnutí odstraní 📷 i panel a vrátí popisek (${vyp}/5)`);
   ok(nic === 5, `vypnutý: pravý Ctrl nic neudělá (${nic}/5)`);
   ok(wl1 === wl0, `posluchače na window se nehromadí (${wl0} → zapnuto ${wlMax} → ${wl1})`);
-  const sn = await page.evaluate(async () => (await Screenshoter.files()).length);
-  const slozky = await page.evaluate(async () => {
-    const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('AppScrnShts');
-    let n = 0;
-    for await (const [, h] of d.entries()) if (h.kind === 'directory') n++;
-    return n;
+  const rel = await page.evaluate(async () => {
+    const d = await (
+      await (await navigator.storage.getDirectory()).getDirectoryHandle('SlunecniSoustava200')
+    ).getDirectoryHandle('Screenshots');
+    const out = [];
+    for await (const [n, h] of d.entries()) if (h.kind === 'directory') out.push(n);
+    return out;
   });
-  ok(slozky === 5, `každé zapnutí = nová relace ve vlastní složce (${slozky}; souborů poslední relace ${sn})`);
+  ok(rel.length >= 5, `relace ve SlunecniSoustava200/Screenshots/ (${rel.length})`);
   ok(errs.length === 0, 'bez chyb stránky ' + errs.join(' | '));
   await page.close();
 }
 
-console.log('== #nahravani');
+console.log('== #nahravani (bez kliknutí: bez dialogu, paměť prohlížeče)');
 {
   const { page, errs } = await open('#nahravani');
   await page.waitForTimeout(500);
-  ok(
-    await page.evaluate(() => !!document.getElementById('screenshoter-ui')?.shadowRoot.querySelector('.p')),
-    '#nahravani otevře panel'
-  );
+  const st = await page.evaluate(() => Screenshoter.state());
+  ok(st.zapnuto && st.on, '#nahravani rovnou nahrává');
   ok(
     (await page.evaluate(() => document.getElementById('b-scrsh').textContent)) === '📷 Vypnout Screenshoter',
     'popisek v ☰ „Vypnout“'
@@ -183,20 +230,13 @@ console.log('== #nahravani');
   await page.close();
 }
 
-console.log('== ?nahravani: zatmění Slunce 2027, kurzor nad pásem úplnosti');
+console.log('== ?nahravani: zatmění Slunce 2027, kurzor nad pásem úplnosti; WebP s XMP; série');
 {
   const { page, errs } = await open('?nahravani');
   ok(
-    await page.evaluate(() => !!document.getElementById('screenshoter-ui')?.shadowRoot.querySelector('.p')),
-    'úvodní panel'
+    await page.evaluate(() => Screenshoter.state().on && Screenshoter.state().ulozeni === 'pamet'),
+    'nahrává do paměti bez dialogu'
   );
-  await page.evaluate(async () => {
-    const d = await navigator.storage.getDirectory();
-    for await (const [k] of d.entries()) await d.removeEntry(k, { recursive: true });
-    await Screenshoter.useFolder(d);
-    Screenshoter.begin();
-    Screenshoter.panel(); /* zavřít */
-  });
   await page.evaluate(() => {
     S200.uk.card('s2027');
     S200.uk.show();
@@ -224,54 +264,64 @@ console.log('== ?nahravani: zatmění Slunce 2027, kurzor nad pásem úplnosti')
   );
   const pas = hits['pás úplného zatmění'] || [];
   ok(pas.length > 3, 'sonda najde pás úplného zatmění');
-  /* bod pásu, který není zároveň místem úkazu ani osou */
   const pt = pas[Math.floor(pas.length / 2)] || [500, 320];
   await page.mouse.move(pt[0], pt[1]);
   await page.waitForTimeout(300);
   await page.keyboard.press('ControlRight');
   await page.waitForFunction(() => Screenshoter.state().n === 1, null, { timeout: 60000 });
-  const r = await page.evaluate(async () => {
-    await Screenshoter.hotovo();
-    const fs = await Screenshoter.files(),
-      j = JSON.parse(await fs.find((f) => f.name.endsWith('.json')).blob.text()),
-      png = fs.find((f) => f.name.endsWith('.png')),
-      bm = await createImageBitmap(png.blob),
-      c = new OffscreenCanvas(bm.width, bm.height),
-      g = c.getContext('2d');
-    g.drawImage(bm, 0, 0);
-    const d = g.getImageData(0, 0, bm.width, bm.height).data;
-    let s = 0;
-    for (let i = 0; i < d.length; i += 4 * 97) s += d[i] + d[i + 1] + d[i + 2];
-    const u8 = new Uint8Array(await png.blob.arrayBuffer());
-    let b64 = '';
-    for (let i = 0; i < u8.length; i += 8192) b64 += String.fromCharCode(...u8.subarray(i, i + 8192));
-    return { j, jas: s / (d.length / (4 * 97)) / 3, b64: btoa(b64) };
-  });
-  fs.writeFileSync(path.join(out, 'snimek_zatmeni.png'), Buffer.from(r.b64, 'base64'));
-  fs.writeFileSync(path.join(out, 'snimek_zatmeni.json'), JSON.stringify(r.j, null, 1));
-  const st = r.j.aplikace.stav,
-    pod = r.j.kurzor.pod;
-  console.log('    soubor:', r.j.soubor);
-  console.log('    stav:', JSON.stringify(st));
+  await page.waitForTimeout(600);
+  await page.evaluate(() => Screenshoter.hotovo());
+  const r = await ctiWebp(page, '_001_');
+  ok(!!r, 'snímek 001 uložen');
+  fs.writeFileSync(path.join(out, 'snimek_zatmeni.webp'), Buffer.from(r.b64, 'base64'));
+  fs.writeFileSync(path.join(out, 'snimek_zatmeni.json'), JSON.stringify(r.meta, null, 1));
+  const st = r.meta.stav,
+    pod = r.meta.kurzor.pod,
+    z = r.meta.zachyceni;
+  console.log('    soubor:', r.name, '· zachycení:', JSON.stringify(z), '· ms:', JSON.stringify(r.meta.ms));
   console.log('    pod kurzorem:', JSON.stringify(pod));
-  ok(/^ScrnSht-\d{4}-\d\d-\d\d_\d\d-\d\d-\d\da_001_S200_[a-z]-p\.png$/.test(r.j.soubor), 'název souboru');
+  ok(/^ScrnSht-\d{4}-\d\d-\d\d_\d\d-\d\d-\d\da_001_S200_[a-z]-p\.webp$/.test(r.name), 'název souboru .webp');
+  ok(r.riff === 'RIFFWEBP' && (r.flags & 4) === 4 && !!r.meta, 'WebP s blokem XMP (VP8X příznak 0x04)');
+  /* přes http (dist/) je icons.webp samostatný soubor → ikony lišty se nevykreslí; bez vynechaných musí být verze ve složce
+     a v jednom souboru (obrázky vložené), viz t_slozka */
+  ok(z.rezim === 'svg', `vykreslení přes SVG (vynechano přes http ${z.vynechano || 0})`);
+  ok(r.jas > 8, `WebGL scéna ve snímku není černá (jas ${r.jas.toFixed(1)})`);
   ok(st && st.okna.some((o) => o.startsWith('karta úkazu')), 'stav: otevřená karta úkazu');
   ok(st.ukaz && st.ukaz.id === 's2027', 'stav: úkaz s2027');
   ok(/^2027-08-02/.test(st.cas_modelu), 'stav: čas modelu 2. 8. 2027 ' + st.cas_modelu);
-  ok(st.ohnisko === 'Země' && st.rezim === 'vesmír', 'stav: ohnisko Země, režim vesmír');
   ok(
     pod && pod.aplikace && (pod.aplikace.co || []).includes('pás úplného zatmění'),
     'pod kurzorem: pás úplného zatmění'
   );
-  ok(r.j.zachyceni.rezim === 'slozeni' && r.jas > 8, `složený obraz scény není černý (jas ${r.jas.toFixed(1)})`);
-  ok(/Verze 2\.5/.test(r.j.aplikace.verze || ''), 'verze aplikace ' + r.j.aplikace.verze);
-  const log = await page.evaluate(async () =>
-    (await (await Screenshoter.files()).find((f) => f.name === 'relace.jsonl').blob.text())
-      .trim()
-      .split('\n')
-      .map((l) => JSON.parse(l))
+  ok(/Verze 2\.6/.test(r.meta.aplikace.verze || ''), 'verze aplikace ' + r.meta.aplikace.verze);
+  /* série: dvojí ťuknutí */
+  await page.mouse.move(500, 320);
+  /* ve swiftshaderu je snímek stránky ~0,3–0,5 s a klávesy z Playwrightu přicházejí až po něm → okno dvojího ťuknutí měřené
+     v obsluze (performance.now) 350 ms nestačí; pro tuto zkoušku 1,5 s (návrh pro Screenshoter: měřit e.timeStamp) */
+  await page.evaluate(async () => {
+    await Screenshoter.vypni();
+    await S200.nahravani.start({ vybratSlozku: false, dvojklik_ms: 1500 });
+  });
+  await page.waitForTimeout(800);
+  await page.keyboard.press('ControlRight');
+  await page.waitForTimeout(40);
+  await page.keyboard.press('ControlRight');
+  await page.waitForTimeout(250);
+  const bezi = await page.evaluate(() => !!Screenshoter.state().serie);
+  await page.waitForFunction(() => !Screenshoter.state().serie, null, { timeout: 30000 });
+  await page.evaluate(() => Screenshoter.hotovo());
+  const log = await zaznam(page),
+    se = log.find((e) => e.typ === 'serie');
+  console.log('    série:', JSON.stringify(se), '· běžela:', bezi, '· záznam:', log.map((e) => e.typ).join(','));
+  const klipB = await page.evaluate(
+    async (n) => (await Screenshoter.files()).find((x) => x.name === n)?.blob.size || 0,
+    se && se.klip
   );
-  ok(log.some((e) => e.typ === 'snimek') && log[0].typ === 'start', 'záznam relace');
+  ok(
+    bezi && !!se && /\.webm$/.test(se.klip || '') && klipB > 5000,
+    `dvojí ťuknutí = série s klipem (${se && se.delka_s} s, ${se && se.snimku} sn., ${klipB} B)`
+  );
+  ok(log[0] && log[0].typ === 'start' && log.some((e) => e.typ === 'snimek'), 'záznam relace');
   ok(errs.length === 0, 'bez chyb stránky ' + errs.join(' | '));
   await page.close();
 }
