@@ -10,18 +10,39 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] zvuk a výkon ověřit na skutečných zařízeních (Lenovo T460, telefon, tablet, televize);
 - [ ] položku ☰ „📷 Zapnout Screenshoter“ schovat (jen `?nahravani` / tajné menu) – je pro testování, ne pro děti.
 
-## Iterace 31 → verze 2.6 (větev `iterace-31` z `iterace-30`, rozpracováno 6. 12. 2026)
-Zadání Ondřeje (6. 12. 02:24, odpovědi na otázky z 29. 11.).
-- [x] Přistání 3 s místo 5,5 s (`T_DOWN`); `t_24` 12/12, `t_23` 16/16. Vzlet zatím 4,8 s (otázka).
-- [ ] Slunce a Měsíc na povrchu zvětšené „jako okno“: K = tan(fov/2) / tan(9°) (obrazovka 14″ z ~55 cm zabírá svisle ~18°) →
-      při poli 68° ×4,3, při přiblížení na 18° a méně ×1; všechna tělesa stejně (poměry zůstanou, „Slunce odsud“ platí),
-      velká tělesa stlačit f(D) = max(D, 10°·tanh(K·D/10°)); během přistání K plynule 1 → K po křivce přistání, vzlet zpět;
-      u zatmění (vzdálenost Slunce–Měsíc < ~5°) plynule na ×1; v panelu z povrchu údaj „kotouče ×4,3“ (klik = skutečná velikost).
-      Čeká na Ondřejovo číslo (×4,3 nebo víc).
-- [ ] Jezera a moře Titanu (kapalný metan a etan, hladina skoro bez vln) – maska jezer z pramene (Cassini), místo přistání u
-      Ligeia Mare; voda z Planetky s barvou a drsností pro Titan. Ověřit plochy a souřadnice z pramenů (z paměti: Kraken Mare
-      ~400 000 km², Ligeia Mare ~126 000 km²). Lávová jezera Io jen na „ano“.
-- [ ] Pak: Screenshoter 0.3.0 (sešna A) → první skutečná relace → úkoly `Z-MMDD-NNN` + revize faktů a textů pro školy.
+## Iterace 31 → verze 2.6 (větev `iterace-31` z `iterace-30`, 6. 12. 2026)
+Zadání Ondřeje (6. 12. 02:24 a 02:39, odpovědi na otázky z 29. 11.; 02:44 zapojit Screenshoter 0.3.0).
+
+### Hotovo
+- [x] Přistání 3 s místo 5,5 s (`T_DOWN`), vzlet 2,6 s (`T_UP`, Ondřej „~2,6 s“); `t_24` 12/12, `t_23` 16/16.
+- [x] Slunce a Měsíc z povrchu zvětšené „jako okno“ (Ondřej 1(a) ×4,3): K = max(1, tan(fov/2) / tan 9°) – při poli 68° ×4,26, při
+      přiblížení na 18° a méně ×1; všechna tělesa stejně (poměry zůstanou, „Slunce odsud“ platí); velké kotouče stlačené
+      a′ = max(a, 5°·tanh(k·a/5°)); během přistání K plynule 1 → K (`diskRamp` po křivce přistání), při vzletu zpět; u zatmění
+      (vzdálenost středů < K·(aS + aj)) plynule na ×1 = skutečná velikost; tlačítko „⊙ ×4,3 / ⊙ skutečné“ v panelu z povrchu.
+      Zkouška `t_26` 12/12 (Měsíc z Prahy ×4,18, zatmění v Luxoru ×1, 8 h později ×4,0, přistání monotónně, ×1 ve vesmíru).
+- [x] Screenshoter 0.3.0 (repo Screenshoter, větev `standardy` `ab2be39`, `tools/build.py --kopie`) v `src/vendor/` beze změn.
+      Položka ☰ volá `Screenshoter.start()` přímo v obsluze kliknutí (výběr složky v témže kliknutí); volby `slozka: 'Screenshots'`,
+      `kotva: ['index.html']` (jen ve verzi ve složce), `poloha: [-56, -150]` (vpravo dole nad lištou těles), `skryt` (kino,
+      zamčená myš při chůzi), `stav`, `pod`, `vykresli`, `poVypnuti`; `begin()` a `enableScreens()` z 2.5 pryč; `?nahravani`
+      a `#nahravani` startují s `vybratSlozku: false`.
+- [x] Verze ve složce: `icons.webp` vložené jako data URL; fotografie objektů (`sky/`) obalené v `data/` – `<img>` z innerHTML
+      dostane blob (pozorovatel změn DOM), pozadí v atributu `style` (Mléčná dráha) data URL; `Screenshots/` místo `AppScrnShts/`;
+      nový `NAVOD.txt`.
+- [x] Oprava nalezená zkouškou: scéna objektu na obloze (fotky mlhovin) brala klávesnici a pravý Ctrl k Screenshoteru nedošel;
+      samotné modifikační klávesy teď propouští.
+- [x] Zkoušky: `t_nahravani` 33/33 (menu → zapnout → pravý Ctrl = 1 WebP s XMP, `rezim: 'svg'`; dvojí ťuknutí = série s klipem
+      `.webm`; 5× zapnout a vypnout, posluchače 32 → 42 → 32, pak jeden stisk = právě jeden snímek; `#nahravani`), `t_slozka`
+      19/19 ze souboru (snímek karty i scény M 42: WebP v `Screenshots/<relace>/`, `rezim: 'svg'`, `vynechano` 0).
+
+### Neuděláno / zbývá
+- [ ] Jezera a moře Titanu (kapalný metan a etan, hladina skoro bez vln) – maska jezer z pramene (Cassini), přistání u Ligeia Mare;
+      lávová jezera Io (Loki Patera) – Ondřej 6. 12. „ano“. Plochy a souřadnice z pramenů (z paměti, neověřeno: Kraken Mare
+      ~400 000 km², Ligeia Mare ~126 000 km²).
+- [ ] První skutečná relace Ondřeje s 2.6 (T460, hlasovka) → úkoly `Z-MMDD-NNN`; poznatky k nástroji → vzkaz na větvi
+      `vzkaz-z-s200-2` repa Screenshoter. Pak revize faktů a textů pro školy.
+- [ ] Neověřeno v sandboxu: skutečný dialog výběru složky a „Povolit“ z `file://` na Windows (zkouška ho nahrazuje složkou v paměti).
+- [ ] Dvojí ťuknutí v swiftshaderu nefunguje s 350 ms (vykreslení blokuje hlavní vlákno ~0,5 s a keyup přijde pozdě) – zkouška
+      používá 1 500 ms; na T460 změřit. Návrh pro sešnu A: měřit podle `e.timeStamp`.
 
 ## Iterace 30 → verze 2.5 (větev `iterace-30` z `iterace-29`, 5. 12. 2026)
 Zadání Ondřeje (5. 12. 21:32): Screenshoter jako funkce S200 – poslední položka hlavní nabídky ☰, nesmí nic rušit; snímky do složky

@@ -4,6 +4,17 @@ Každý záznam: **datum – rozhodnutí** · proč · co to stojí / kdy to př
 Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem nebo v mezích zadání. Podrobné změny verzí: `docs/ZMENY.md`.
 
 ## Postup a správa repa
+- **6. 12. 2026 (O → K)** – 2.6: Screenshoter 0.3.0 se zapíná **jedním kliknutím** v ☰; výběr složky aplikace (s `index.html`)
+  proběhne v témže kliknutí, snímky jdou do `Screenshots/` vedle `index.html` (dřív `AppScrnShts/`, výběr složky přímo).
+  Ve verzi ve složce musí být obrázky v obraze stránky jako data URL nebo blob – vykreslení přes SVG obrázek ze souboru nepřečte
+  a počítá ho do `vynechano`. Proto `icons.webp` vložené do `index.html` a fotografie objektů obalené v `data/` jako ostatní data
+  (+ 33 % velikosti u 2,9 MB fotek, zanedbatelné). Kontrola: `t_slozka` (snímek karty i scény M 42 s `vynechano` 0).
+- **6. 12. 2026 (K)** – Scéna objektu na obloze dál „má klávesnici pro sebe“, ale samotné Ctrl, Alt, Shift a Meta propouští:
+  nejsou zkratkou aplikace a pravý Ctrl je spoušť Screenshoteru (jinak nad fotkou mlhoviny snímek nešel). Kdyby jiná část
+  aplikace brala klávesy přes `stopImmediatePropagation` v zachytávací fázi na `window`, platí totéž.
+- **6. 12. 2026 (O)** – Kotouče Slunce a Měsíce z povrchu **×4,3 „jako okno“** (1(a)), vzlet **~2,6 s**, u zatmění skutečná velikost,
+  jezera Titanu a lávová jezera Io „ano“. Výpočet zvětšení: K = tan(fov/2) / tan 9° (obrazovka 14″ z ~55 cm zabírá svisle ~18°,
+  tedy stejný úhel na obloze jako v okně), u úzkého pole ×1; zatmění se pozná podle vzdálenosti středů proti K·(aS + aj).
 - **6. 12. 2026 (O)** – Odpovědi na otázky z 29. 11.: přistání zrychlit z 5,5 s na **3 s** („zkusíme to“); po první relaci mají
   přednost **opravy z relace a revize faktů a textů pro školy**; kapalina jen tam, kde opravdu je a kde se dá přistát (Titan);
   **2.1–2.4b sloučeno do `main`** (rychlé převinutí na `f5df026`). Slunce a Měsíc na povrchu zvětšit „úměrně“ a plynule během

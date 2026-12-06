@@ -9,7 +9,7 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
 
 ## Stav větví (aktualizuj při každé změně)
 - `main` = `f5df026` – verze 2.4b (6. 12. 2026 sloučeno s Ondřejovým „ano“ z `iterace-29`; předtím 2.0 = `7a0831c`). Na webu
-  (`gh-pages`) je pořád starší stav `iterace-24` (62 objektů).
+  (`gh-pages`) je od 6. 12. 2026 také 2.4b (`8faf5f7`).
 - `iterace-25` – verze 2.1 (zkušební, 24. 11. 2026): atmosféry a složení, srovnání ve dvojici, pásy, pohled z povrchu s panelem
   a vodítky, kalibrace poloh proti JPL Horizons, referenční snímky. Regrese prošla (viz `TODO.md`). Do `main` jen s Ondřejovým „ano“.
 - `iterace-26` – verze 2.2 a 2.2b (zkušební, 24. 11. 2026, z `iterace-25`): krajina a obloha z povrchu (rozptyl světla, výškové mapy
@@ -26,7 +26,10 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
 - `iterace-30` – verze 2.5 (zkušební, 5. 12. 2026, z `iterace-29`): Screenshoter 0.2.0 jako poslední položka ☰ (zapnout / vypnout),
   verze ve složce na disk (`tools/build/build_slozka.mjs`, složka `AppScrnShts`). Zkoušky `t_nahravani`, `t_slozka`. Do `main` jen
   s Ondřejovým „ano“.
-- `iterace-31` – rozpracovaná 2.6 (z `iterace-30`): přistání 3 s; dál zvětšení kotoučů Slunce a Měsíce na povrchu, jezera Titanu.
+- `iterace-31` – verze 2.6 (zkušební, 6. 12. 2026, z `iterace-30`): Screenshoter 0.3.0 (zapnutí jedním kliknutím v ☰, výběr složky
+  aplikace v témže kliknutí, `Screenshots/` vedle `index.html`, WebP s XMP, série s klipem), přistání 3 s a vzlet 2,6 s, kotouče
+  Slunce a Měsíce z povrchu ×K „jako okno“ (u zatmění ×1). Zkoušky `t_26`, `t_nahravani`, `t_slozka`. Do `main` jen
+  s Ondřejovým „ano“. Rozpracováno dál: jezera Titanu a lávová jezera Io.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 
 ## Spuštění
@@ -43,10 +46,11 @@ node tools/test/krajina_snimky.mjs /tmp/kraj [jméno,…]   # 25 pohledů z povr
 node tools/test/pristani_snimky.mjs /tmp/pr            # tok přistání v 5 snímcích (karta, míření, sestup, povrch, vzlet kolečkem)
 node tools/test/t_23.mjs /tmp/t23                       # 2.3: úvod, řada karty, dvojklik, sestup, zajímavosti, chůze, oblaka, prstence
 node tools/test/t_24.mjs /tmp/t24                       # 2.4: předání kamer, žádný odlet omylem, dvojí Esc, let napodruhé, oslnění, Měsíc v noci
-node tools/test/t_nahravani.mjs /tmp/tn                 # 2.4b: nahrávání testu (Screenshoter), pod kurzorem pás úplného zatmění
+node tools/test/t_nahravani.mjs /tmp/tn                 # 2.6: Screenshoter 0.3 z ☰ (WebP+XMP, svg, série, 5 cyklů), pás úplného zatmění
+node tools/test/t_26.mjs /tmp/t26                       # 2.6: kotouče Slunce a Měsíce z povrchu, přistání 3 s, vzlet 2,6 s
 node tools/build/build_offline.mjs /tmp/S200.html --hi   # jeden soubor HTML na flashku (musí mít < 400 MB)
-node tools/build/build_slozka.mjs /tmp/S200_slozka       # 2.5: složka na disk (index.html + data/ + AppScrnShts/ + NAVOD.txt)
-node tools/test/t_slozka.mjs /tmp/S200_slozka/SlunecniSoustava200_v2_5   # složka z file://; CHROME=1 xvfb-run -a … = skutečný Chrome
+node tools/build/build_slozka.mjs /tmp/S200_slozka       # 2.5: složka na disk (index.html + data/ + Screenshots/ + NAVOD.txt)
+node tools/test/t_slozka.mjs /tmp/S200_slozka/SlunecniSoustava200_v2_6   # složka z file://; CHROME=1 xvfb-run -a … = skutečný Chrome
 ```
 Další zkoušky v prohlížeči (`t_preload`, `t_karty`, `t_displej`, `t_pasy`, `t_obloha`, `t_scena`, `t_povrch`, `t_l2`, `t_okna`, `t_hi`)
 spouštěj **po jedné** a během nich nic nesestavuj. Playwright je globálně v `/home/claude/.npm-global/lib/node_modules/playwright`,
@@ -78,8 +82,8 @@ spouštěj **po jedné** a během nich nic nesestavuj. Playwright je globálně 
 - Před koncem sešny aktualizuj `TODO.md` a `DECISIONS.md` a commitni je.
 
 ## Testovací relace (Screenshoter)
-Od 2.5 se zapíná poslední položkou ☰ („📷 Zapnout Screenshoter“, `src/ui/nahravani.js`); ve verzi ve složce ukládá do `AppScrnShts/`
-vedle `index.html`. Ondřej posílá zip snímků (`AppScrnShts/<relace>/`) a hlasovky. Zpracování: repo `OndrejKaplan-DRM/Screenshoter` (`CLAUDE.md` tam),
+Od 2.6 (Screenshoter 0.3.0) se zapíná poslední položkou ☰ („📷 Zapnout Screenshoter“, `src/ui/nahravani.js`) – v témže kliknutí
+výběr složky aplikace; ukládá WebP do `Screenshots/<relace>/` vedle `index.html`. Ondřej posílá zip relace a hlasovky. Zpracování: repo `OndrejKaplan-DRM/Screenshoter` (`CLAUDE.md` tam),
 `python3 -I tools/zpracuj_relaci.py <zipy> --out /tmp/relace`. Úkoly do `TODO.md` jako `Z-MMDD-NNN`, podklady do
 `zpetna-vazba/RRRR-MM-DD/` přes `tools/zpetna_vazba.py uloz` (jen `RELACE.md` + náhledy 640 px, ne plné PNG ani mřížky).
 **Repo nesmí bobtnat:** po každé relaci `python3 -I tools/zpetna_vazba.py prehled zpetna-vazba` (repo Screenshoter); limit 15 MB,
@@ -90,6 +94,9 @@ vedle `index.html`. Ondřej posílá zip snímků (`AppScrnShts/<relace>/`) a hl
 - Testovací háčky: `window.S200 = { S, ui, sim, A, mob, zv, orient, uk, sk, F, obloha, povrch }`; úvod zavřeš `#sp-go`.click().
 - Verze ve složce (2.5): z `file://` Chrome nedovolí `fetch` sousedních souborů a obrázek ze souboru znečistí plátno – data musí
   jít přes zavaděč v `index.html` (`data/<cesta>.js`, blob). Nový způsob načítání souborů v aplikaci = ověřit `t_slozka`.
+  Obrázek v obraze stránky (ikony, fotky, pozadí) musí být data URL nebo blob, jinak ho Screenshoter nevykreslí (`vynechano`).
+- Klávesy: kdo bere klávesnici přes `stopImmediatePropagation` na `window`, musí propustit samotné Ctrl/Alt/Shift/Meta
+  (pravý Ctrl = snímek Screenshoteru; scéna oblohy ho 2.6 dřív spolkla).
   `decodeAudioData` odpojí ArrayBuffer (délku čti předem).
 - `pkill -f <vzor>` zabije i vlastní shell – procesy ukončuj podle PID.
 - Horizons: tělesa s kladnou západní délkou chtějí východní délku se záporným znaménkem (Mars, Měsíc, Io…); záporná délka sama nic neznamená.

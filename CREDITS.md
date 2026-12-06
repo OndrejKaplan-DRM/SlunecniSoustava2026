@@ -1,11 +1,17 @@
 # Sluneční soustava 200 – autoři, zdroje a licence
 
-Stav k 5. 12. 2026, verze 2.5 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–2.5).
+Stav k 6. 12. 2026, verze 2.6 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–2.6).
 
 ## Autorství
 - Námět, zadání, odborná kontrola a testování: **Ing. Ondřej Kaplan, Ph.D.** (ondrej.kaplan@gmail.com).
 - Kód napsaly podle jeho zadání modely **Claude Fable 5.2** a od verze 2.1 též **Claude Opus 5.5** (Anthropic). Vývoj probíhal po iteracích ve větvích `iterace-N`; každou verzi hlídají automatické testy (`npm test`, `npm run test:fakta`).
 - Aplikace je zdarma, bez reklam a bez registrace. Neodesílá žádné údaje; nastavení a postup hry ukládá jen do úložiště prohlížeče.
+
+## Verze 2.6: Screenshoter 0.3.0, rychlejší přistání, kotouče Slunce a Měsíce z povrchu
+
+Vlastní kód, žádný vnější zdroj. `src/vendor/screenshoter.js` je kopie Screenshoteru 0.3.0 (beze změn; snímky WebP
+s metadaty, složka `Screenshots/` vedle `index.html`). Zvětšení kotoučů Slunce a Měsíce z povrchu (×K podle zorného pole,
+u zatmění skutečná velikost) je vlastní výpočet; velikost na obloze dál z poloměrů a vzdáleností těles (NASA fact sheets).
 
 ## Verze 2.5: Screenshoter v nabídce ☰, verze ve složce
 
