@@ -1752,6 +1752,62 @@ export function createEngine(canvas, overlay) {
     skip = 0,
     raf = 0;
   const v4 = new THREE.Vector3();
+  /* 2.6: zvětšení kotoučů na obloze z povrchu „jako okno“ (Ondřej 6. 12., volba a). Na výšku 68° zorného pole se vejde na
+     obrazovku, která z oka zabírá jen ~18° (14″ z ~55 cm) – oknem té velikosti by byl Měsíc K = tan(fov/2) / tan(9°) ≈ 4,3×
+     větší. Všechna tělesa stejně (poměry zůstanou), velké kotouče se stlačí (zdánlivý poloměr nejvýš ~5°), při užším poli
+     K → 1 (dalekohled = skutečnost). Plynule během přistání a vzletu (S.diskRamp 0 → 1 po křivce výšky) a plynule zpět na ×1,
+     když se kotouč tělesa blíží ke Slunci (zatmění, přechod) – jinak by zvětšené kotouče zakryly Slunce dřív a déle. */
+  const DISK_A = 5 * DEG,
+    TAN9 = Math.tan(9 * DEG);
+  S.realDisc = false; /* v panelu z povrchu „skutečná velikost“ */
+  S.diskRamp = null; /* 0–1 během přistání a vzletu (pristani.js, povrch.js) */
+  S.disk = { k: 1, K: 1, w: 0, g: 1 };
+  function diskSet() {
+    const d = S.disk;
+    let w = 0;
+    if (S.trans && S.diskRamp != null) w = S.diskRamp;
+    else if (S.surf) w = S.surf.desc && S.diskRamp != null ? S.diskRamp : 1;
+    const fk = S.trans && S.diskFov > 0 ? S.diskFov : fovNow /* během přechodu podle cílového pole na povrchu */,
+      K = Math.max(1, Math.tan((fk * DEG) / 2) / TAN9);
+    let g = 1;
+    if (w > 0 && K > 1.0001) {
+      const C = S.camPos,
+        sx = P[SUN * 3] - C[0],
+        sy = P[SUN * 3 + 1] - C[1],
+        sz = P[SUN * 3 + 2] - C[2],
+        ds = Math.hypot(sx, sy, sz),
+        aS = Math.atan(B[SUN].R / Math.max(1, ds));
+      for (let j = 0; j < N; j++) {
+        if (j === SUN || (S.surf && j === S.surf.i) || (S.trans && j === S.diskSkip)) continue;
+        const x = P[j * 3] - C[0],
+          y = P[j * 3 + 1] - C[1],
+          z = P[j * 3 + 2] - C[2],
+          dj = Math.hypot(x, y, z);
+        if (dj >= ds) continue; /* za Sluncem ho zakrýt nemůže */
+        const aj = Math.atan(B[j].R / Math.max(1, dj));
+        if (aj < aS * 0.01) continue; /* tak malé, že kotouč Slunce viditelně nezakryje */
+        const sep = Math.acos(Math.max(-1, Math.min(1, (x * sx + y * sy + z * sz) / (dj * ds)))),
+          sum = aS + aj,
+          a = K * sum,
+          t = Math.max(0, Math.min(1, (sep - a) / a));
+        g = Math.min(g, t * t * (3 - 2 * t));
+      }
+    }
+    d.K = K;
+    d.w = w;
+    d.g = g;
+    const k = S.realDisc ? 1 : 1 + (K - 1) * w * g;
+    if (Math.abs(k - d.k) > 1e-4) wake();
+    d.k = k;
+  }
+  /* násobek poloměru tělesa s úhlovým poloměrem a (rad) pro současné zvětšení */
+  S.diskM = (a) => {
+    const k = S.disk.k;
+    if (k <= 1.0001 || !(a > 0)) return 1;
+    const a2 = Math.max(a, DISK_A * Math.tanh((k * a) / DISK_A));
+    return Math.tan(Math.min(a2, 1.4)) / Math.tan(Math.min(a, 1.4));
+  };
+
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dtR = Math.min(0.1, (now - last) / 1000),
@@ -1776,6 +1832,7 @@ export function createEngine(canvas, overlay) {
     if (S.ltOn) S.ltSun = applyLightTime(S.surf.i, S.jd);
     else clearLightTime();
     updateCamera(dt);
+    diskSet();
     if (belts.update(S.camPos, F, cam.alt, PR, dt)) wake();
     const C = S.camPos,
       big = [];
@@ -1788,8 +1845,10 @@ export function createEngine(canvas, overlay) {
       const dist = rel.length(),
         z = rel.dot(fwd),
         rm = shape[i].rmax,
-        pr = (rm / dist) * F;
+        dm = S.disk.k > 1.0001 && !(S.surf && i === S.surf.i) ? S.diskM(Math.atan(B[i].R / Math.max(1, dist))) : 1,
+        pr = (rm / dist) * F * dm;
       r.dist = dist;
+      r.dm = dm;
       r.z = z;
       r.pr = pr;
       if (z > 0) {
@@ -1865,7 +1924,7 @@ export function createEngine(canvas, overlay) {
             }
           }
         basis(i, S.jd, m9);
-        const s = b.R;
+        const s = b.R * dm; /* 2.6: zvětšení kotoučů z povrchu */
         mesh.matrix.set(
           m9[0] * s,
           m9[3] * s,

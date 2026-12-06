@@ -1115,7 +1115,8 @@ export function createKrajina(S, renderer) {
         hz = Math.max(-0.05, hProf ? hProf[Math.min(359, Math.floor((Math.atan2(d[0], d[1]) / DEG + 360) % 360))] : 0);
       return Math.max(0, Math.min(1, (el - hz + r) / (2 * r + 0.002)));
     };
-    const rS = Math.max(0.0012, Math.atan(RS / Math.max(1, S.R[SUN].dist)));
+    const rS0 = Math.max(0.0012, Math.atan(RS / Math.max(1, S.R[SUN].dist))),
+      rS = rS0 * (S.diskM ? S.diskM(rS0) : 1); /* 2.6: zvětšený kotouč (engine.js S.diskM) */
     let g0 = lum(Edir) * X * vis(sE, rS);
     const m0 = Math.max(Edir[0], Edir[1], Edir[2], 1e-12);
     g0 = Math.min(1.8, g0) * fk;
@@ -1124,7 +1125,8 @@ export function createKrajina(S, renderer) {
     gu.uC0.value.set((Edir[0] / m0) * g0, (Edir[1] / m0) * g0 * 0.97, (Edir[2] / m0) * g0 * 0.9);
     let g1 = 0;
     if (bestJ >= 0) {
-      const rJ = Math.max(0.0008, Math.atan(B[bestJ].R / Math.max(1, S.R[bestJ].dist))),
+      const rJ0 = Math.max(0.0008, Math.atan(B[bestJ].R / Math.max(1, S.R[bestJ].dist))),
+        rJ = rJ0 * (S.diskM ? S.diskM(rJ0) : 1),
         m1 = Math.max(Epl[0], Epl[1], Epl[2], 1e-12);
       /* těleso září, jen když je hlavním zdrojem světla (Měsíc v noci, Země na noční straně Měsíce): podle podílu
          jeho světla na celkovém osvětlení krajiny */
@@ -1267,10 +1269,12 @@ export function createKrajina(S, renderer) {
     /* 2.4: voda – světlo Slunce a Měsíce pro odlesky (stejné jednotky jako Lambertovo světlo krajiny), vlny v čase */
     if (ter && ter.hasWater) {
       U.uSunC.value.set(Edir[0] * X, Edir[1] * X, Edir[2] * X);
-      U.uSunAR.value = Math.max(0.0012, Math.atan(RS / Math.max(1, S.R[SUN].dist)));
+      const aSun = Math.max(0.0012, Math.atan(RS / Math.max(1, S.R[SUN].dist)));
+      U.uSunAR.value = aSun * (S.diskM ? S.diskM(aSun) : 1);
       if (bestJ >= 0) {
         U.uMoonC.value.set(Epl[0] * X, Epl[1] * X, Epl[2] * X);
-        U.uMoonAR.value = Math.max(0.0008, Math.atan(B[bestJ].R / Math.max(1, S.R[bestJ].dist)));
+        const aM = Math.max(0.0008, Math.atan(B[bestJ].R / Math.max(1, S.R[bestJ].dist)));
+        U.uMoonAR.value = aM * (S.diskM ? S.diskM(aM) : 1);
         mvDir.set(pE[0], pE[2], -pE[1]).transformDirection(terCam.matrixWorldInverse);
         U.uMoonV.value.copy(mvDir);
       } else U.uMoonC.value.set(0, 0, 0);
@@ -1373,10 +1377,11 @@ export function createKrajina(S, renderer) {
     su.uPre.value = expS;
     cu.uExp.value = 1;
     cu.uOpq.value = oc ? 1 : 0;
-    cu.uSunR.value = Math.max(
-      0.0012,
-      Math.atan(RS / dS)
-    ); /* úhlový poloměr Slunce (min. ~0,07°, ať je vidět i z Pluta) */
+    {
+      /* úhlový poloměr Slunce (min. ~0,07°, ať je vidět i z Pluta); 2.6: zvětšený jako kotouč v obraze scény */
+      const a = Math.max(0.0012, Math.atan(RS / dS));
+      cu.uSunR.value = a * (S.diskM ? S.diskM(a) : 1);
+    }
     cu.uSat.value = atm ? atm.sat || 1 : 1;
     /* mnohonásobný rozptyl přibližně: okolní záře úměrná světlu oblohy a odrazu od země */
     if (atm) {

@@ -8,6 +8,7 @@ import { siteFrame } from '../core/misto.js';
 import {
   T_DOWN,
   T_UP,
+  diskRamp,
   EL_DOWN,
   FOV_ORBIT,
   eyeKm,
@@ -139,6 +140,7 @@ export function createPovrch(S, A, ui) {
       `<div class="sf-r"><span class="sf-dir"></span><span class="sf-sun"></span></div>` +
       `<div class="sf-b"><select aria-label="Najít těleso na obloze"></select>` +
       `<button data-s="out" title="Širší zorné pole (kolečko myši)">−</button><span class="sf-fov"></span><button data-s="in" title="Užší zorné pole – dalekohled (kolečko myši)">+</button>` +
+      `<button data-s="disc" class="sf-disc${S.realDisc ? ' sel' : ''}" title="Kotouče Slunce, Měsíce a těles jsou zvětšené tak, jak by vypadaly oknem velikosti tvé obrazovky (zorné pole je širší než obrazovka v tvém oku). U Slunce při zatmění a při přiblížení dalekohledem skutečné. Klik = skutečná velikost.">⊙</button>` +
       (hasAir
         ? AIR[b.id].opaque
           ? `<button data-s="air" class="${q.air ? '' : 'sel'}" title="${q.air ? 'Vystoupat nad oblačnost: odtud je vidět Slunce i hvězdy' : 'Zpátky na skutečný povrch pod oblaky'}">${q.air ? '☁ Nad oblaka' : '🌫 Pod oblaky'}</button>`
@@ -165,7 +167,10 @@ export function createPovrch(S, A, ui) {
       t1 = `${q.track >= 0 ? 'sleduji: ' + B[q.track].cs + ' · ' : ''}směr ${wind(q.az)} · ${Math.abs(Math.round(q.el / DEG))}° ${q.el >= 0 ? 'nad obzorem' : 'pod obzorem'}`,
       se = sd.el / DEG,
       t2 = `☀ ${se > 0.3 ? 'Slunce ' + Math.round(se) + '° nad obzorem' : se > -6 ? 'Slunce na obzoru – soumrak' : 'noc, Slunce pod obzorem'}`,
-      t3 = fov >= 10 ? Math.round(fov) + '°' : num(fov, 1) + '°';
+      t3 = fov >= 10 ? Math.round(fov) + '°' : num(fov, 1) + '°',
+      dk = bar.querySelector('.sf-disc'),
+      t4 = S.realDisc ? '⊙ skutečné' : S.disk && S.disk.k > 1.05 ? '⊙ ×' + num(S.disk.k, 1) : '⊙ ×1';
+    if (dk && dk.textContent !== t4) dk.textContent = t4;
     if (d && d.textContent !== t1) d.textContent = t1;
     if (s && s.textContent !== t2) s.textContent = t2;
     if (f && f.textContent !== t3) f.textContent = t3;
@@ -291,6 +296,8 @@ export function createPovrch(S, A, ui) {
       return S.wake();
     }
     const alt = altAt(u, d.a0, d.aE, d.hS);
+    S.diskRamp = diskRamp(u);
+    S.diskFov = d.fovT;
     q.hOff = Math.max(0, (alt - d.aE) * 1000);
     /* pohled se zvedá od kolmo dolů k obzoru po celou spodní část sestupu (je vidět obzor, barva oblohy a opar) */
     const uv = tiltAt(alt, d.aE, d.hS);
@@ -306,6 +313,9 @@ export function createPovrch(S, A, ui) {
     const a = asc,
       u = (performance.now() - a.t0) / 1000 / T_UP,
       alt = altAt(1 - Math.min(1, u), a.a1, a.aE, a.hS);
+    S.diskRamp = diskRamp(1 - Math.min(1, u));
+    S.diskSkip = a.i;
+    S.diskFov = a.fov0;
     if (S.surf && S.surf.i === a.i) {
       const q = S.surf;
       if (alt < a.hS && u < 1) {
@@ -516,7 +526,13 @@ export function createPovrch(S, A, ui) {
     if (a === 'exit') exit();
     else if (a === 'in') S.zoom(1 / 1.7);
     else if (a === 'out') S.zoom(1.7);
-    else if (a === 'air') {
+    else if (a === 'disc') {
+      S.realDisc = !S.realDisc;
+      b.classList.toggle('sel', S.realDisc);
+      A.play('a_tick');
+      S.wake();
+      tick(true);
+    } else if (a === 'air') {
       q.air = !q.air;
       A.play('a_tick');
       draw();

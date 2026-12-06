@@ -8,7 +8,7 @@
 import { B, P, SUN, shape } from '../core/sim.js';
 import { subPoint, siteFrame } from '../core/misto.js';
 import { PLACES } from '../data/mista.js';
-import { T_DOWN, eyeKm, handKm, smooth, altAt, orbitUpAz, siteDrop } from './prechod.js';
+import { T_DOWN, eyeKm, handKm, smooth, altAt, orbitUpAz, siteDrop, diskRamp } from './prechod.js';
 
 const DEG = Math.PI / 180;
 /* vzdálenost dvou míst na kouli ve stupních */
@@ -109,6 +109,9 @@ export function createPristani(S, A, ui, P0) {
       siteFrame(i, st.lat, st.lon, S.jd, fo);
       const drop = siteDrop(i, fo, shape[i].rmax),
         alt = altAt(Math.min(1, u), st.a0, eyeKm(i), st.hS);
+      S.diskRamp = diskRamp(u);
+      S.diskSkip = i; /* těleso pod kamerou se do útlumu u Slunce nepočítá */
+      S.diskFov = 68; /* zvětšení podle cílového zorného pole na povrchu, ne podle přechodného */
       if (alt > st.hS && u < 1) {
         /* natočit kameru po hlavní kružnici nad místo (hotovo ve 40 % sestupu), ať těleso pod kamerou neodskočí */
         const a = st.d0,

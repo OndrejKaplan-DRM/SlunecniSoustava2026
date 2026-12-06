@@ -6,7 +6,7 @@
 import { B } from '../core/sim.js';
 
 export const T_DOWN = 3.0; /* s, přistání (oběžná dráha → oči); 2.6: z 5,5 s na 3 s (Ondřej 6. 12.: „zrychli na 3 s, zkusíme to“) */
-export const T_UP = 4.8; /* s, vzlet (oči → oběžná dráha) */
+export const T_UP = 2.6; /* s, vzlet (oči → oběžná dráha); 2.6: z 4,8 s úměrně přistání (Ondřej 6. 12.) */
 export const EL_DOWN = (-89.5 * Math.PI) / 180;
 export const FOV_ORBIT = 45; /* zorné pole kamery oběžné dráhy (engine FOV) */
 
@@ -52,6 +52,9 @@ export function uAt(h, a0, aE, hS) {
   return (lo + hi) / 2;
 }
 /* jak daleko je pohled od „kolmo dolů“ (0) k cílovému směru (1) podle výšky: rychle už ve výšce několika km (obzor, obloha) */
+/* 2.6: podíl zvětšení kotoučů na obloze (0 na oběžné dráze → 1 u očí) podle průběhu přechodu v čase u ∈ ⟨0, 1⟩ –
+   rovnoměrně přes celé přistání (podle výšky by většina nárůstu připadla na poslední vteřinu); vzlet = 1 − u */
+export const diskRamp = (u) => smooth(0.05, 0.95, u);
 export function tiltAt(alt, aE, hS) {
   const t = Math.max(0, Math.min(1, Math.log(hS / Math.max(alt, aE)) / Math.log(hS / aE)));
   return 1 - Math.pow(1 - t, 4);
