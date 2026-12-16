@@ -1,12 +1,15 @@
 // Soustava 200 – témata Výprav vesmírem (3.0). 25 míst; díl c má téma TEMATA[(c − 1) mod 25] a variantu ⌊(c − 1) / 25⌋.
 // Prázdné místo (null) = téma se teprve píše; jeho čtyři díly jsou ve výběru „připravuje se“.
 import slunce from './t_slunce.js';
+import vznik from './t_vznik.js';
+import prstence from './t_prstence.js';
+import mesice from './t_mesice.js';
 
 export const TEMATA = [
   slunce, // 001, 026, 051, 076
-  null, // 002 Jak to všechno začalo (vznik soustavy)
-  null, // 003 Prstence
-  null, // 004 Ohnivé a ledové měsíce
+  vznik, // 002, 027, 052, 077
+  prstence, // 003, 028, 053, 078
+  mesice, // 004, 029, 054, 079
   null, // 005 Do nitra obrů
   null, // 006 Neviditelný štít (magnetosféry, polární záře)
   null, // 007 Výprava do středu světů (průřezy)
