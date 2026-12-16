@@ -1,0 +1,56 @@
+// Soustava 200 – zdroje Výprav vesmírem (3.0). Každá scéna uvádí klíče svých zdrojů (pole z); v aplikaci se ukážou
+// tlačítkem 📚 během výpravy. n = co to je, u = adresa, o = co z něj výprava bere (pro kontrolu). Stav ověření: prosinec 2026
+// (adresy ověřené, že existují; věty s čísly zkontrolované proti stránkám, viz docs/VYPRAVY.md).
+export const ZDROJE = {
+  nssdc_fs: { n: 'NASA NSSDC: Planetary Fact Sheet (průměry, dny, roky, sklon os, teploty)', u: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/' },
+  nssdc_slunce: { n: 'NASA NSSDC: Sun Fact Sheet', u: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html' },
+  nssdc_mesic: { n: 'NASA NSSDC: Moon Fact Sheet', u: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html' },
+  nssdc_pluto: { n: 'NASA NSSDC: Pluto Fact Sheet', u: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html' },
+  nasa_slunce: {
+    n: 'NASA Science: Sun – Facts (170 000 let záření z jádra, 1,3 milionu Zemí, jádro 15 milionů °C, koróna, skvrny, budoucnost)',
+    u: 'https://science.nasa.gov/sun/facts/',
+  },
+  nasa_merkur: { n: 'NASA Science: Mercury – Facts', u: 'https://science.nasa.gov/mercury/facts/' },
+  nasa_venuse: { n: 'NASA Science: Venus – Facts', u: 'https://science.nasa.gov/venus/facts/' },
+  nasa_zeme: { n: 'NASA Science: Earth – Facts', u: 'https://science.nasa.gov/earth/facts/' },
+  nasa_mesic: { n: 'NASA Science: Earth’s Moon – Facts', u: 'https://science.nasa.gov/moon/facts/' },
+  nasa_mars: { n: 'NASA Science: Mars – Facts', u: 'https://science.nasa.gov/mars/facts/' },
+  nasa_jupiter: { n: 'NASA Science: Jupiter – Facts', u: 'https://science.nasa.gov/jupiter/facts/' },
+  nasa_saturn: { n: 'NASA Science: Saturn – Facts', u: 'https://science.nasa.gov/saturn/facts/' },
+  nasa_uran: { n: 'NASA Science: Uranus – Facts', u: 'https://science.nasa.gov/uranus/facts/' },
+  nasa_neptun: { n: 'NASA Science: Neptune – Facts', u: 'https://science.nasa.gov/neptune/facts/' },
+  nasa_pluto: { n: 'NASA Science: Pluto – Facts', u: 'https://science.nasa.gov/dwarf-planets/pluto/facts/' },
+  nasa_ceres: { n: 'NASA Science: Ceres – Facts', u: 'https://science.nasa.gov/dwarf-planets/ceres/facts/' },
+  nasa_planetky: { n: 'NASA Science: Asteroids – Facts', u: 'https://science.nasa.gov/solar-system/asteroids/facts/' },
+  nasa_titan: { n: 'NASA Science: Titan', u: 'https://science.nasa.gov/saturn/moons/titan/' },
+  nasa_triton: { n: 'NASA Science: Triton', u: 'https://science.nasa.gov/neptune/moons/triton/' },
+  nasa_phobos: { n: 'NASA Science: Phobos', u: 'https://science.nasa.gov/mars/moons/phobos/' },
+  nasa_apollo: { n: 'NASA: The Apollo Program', u: 'https://www.nasa.gov/the-apollo-program/' },
+  nasa_llr: {
+    n: 'NASA Science: Earth’s Moon – Facts (vzdalování asi 3,8 cm za rok, měřené laserem od odražečů Apolla)',
+    u: 'https://science.nasa.gov/moon/facts/',
+  },
+  messenger_led: { n: 'NASA: mise MESSENGER (vodní led v trvale zastíněných kráterech u pólů Merkuru)', u: 'https://science.nasa.gov/mission/messenger/' },
+  messenger_jadro: { n: 'NASA: mise MESSENGER (velké železné jádro, smršťování planety)', u: 'https://science.nasa.gov/mission/messenger/' },
+  venera13: { n: 'NASA NSSDC: Venera 13 (vysílala z povrchu 127 minut)', u: 'https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1981-106D' },
+  nasa_perseverance: { n: 'NASA: Mars 2020 Perseverance (kráter Jezero, dávná delta)', u: 'https://science.nasa.gov/mission/mars-2020-perseverance/' },
+  nasa_voyager2_uran: { n: 'NASA: Voyager 2 (průlet u Uranu 1986: 10 nových měsíců, 2 prstence)', u: 'https://science.nasa.gov/mission/voyager/voyager-2/' },
+  nasa_nh: { n: 'NASA: New Horizons (průlet u Pluta 14. 7. 2015)', u: 'https://science.nasa.gov/mission/new-horizons/' },
+  nasa_grs: { n: 'NASA Science: Jupiter (Velká rudá skvrna, její zmenšování)', u: 'https://science.nasa.gov/jupiter/' },
+  nasa_prstence: { n: 'NASA Science: Saturn (prstence z vodního ledu, tloušťka)', u: 'https://science.nasa.gov/saturn/' },
+  iess_prstence: { n: 'Iess a kol. (2019), Science 364: hmotnost prstenců z gravitace (Cassini) → stáří asi 10–100 milionů let; spor trvá', u: 'https://www.science.org/doi/10.1126/science.aat2965' },
+  mpc_mesice: { n: 'Minor Planet Center (počty měsíců obřích planet, stav k dubnu 2026 jako na kartách aplikace)', u: 'https://minorplanetcenter.net/' },
+  parker_2024: {
+    n: 'NASA: Parker Solar Probe Makes History With Closest Pass to Sun (24. 12. 2024: 6,1 milionu km nad povrchem, 692 000 km/h)',
+    u: 'https://science.nasa.gov/missions/parker-solar-probe/nasas-parker-solar-probe-makes-history-with-closest-pass-to-sun/',
+  },
+  nasa_max2024: {
+    n: 'NASA a NOAA: Sun Reaches Maximum Phase in 11-Year Solar Cycle (vyhlášeno 15. 10. 2024)',
+    u: 'https://science.nasa.gov/science-research/heliophysics/nasa-noaa-sun-reaches-maximum-phase-in-11-year-solar-cycle/',
+  },
+  nasa_obloha: {
+    n: 'NASA Space Place: Why Is the Sky Blue? a NASA/JPL PIA19400: Sunset in Mars’ Gale Crater (Curiosity, 2015 – namodralý západ)',
+    u: 'https://spaceplace.nasa.gov/blue-sky/ ; https://science.nasa.gov/photojournal/sunset-in-mars-gale-crater/',
+  },
+  gough1981: { n: 'Gough (1981), Solar Physics 74: mladé Slunce svítilo asi o 30 % slaběji', u: 'https://ui.adsabs.harvard.edu/abs/1981SoPh...74...21G' },
+};

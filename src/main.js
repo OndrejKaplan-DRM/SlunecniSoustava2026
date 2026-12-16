@@ -14,6 +14,7 @@ import { createFlags } from './core/flags.js';
 import { createSuperkarta } from './ui/superkarta.js';
 import { createObloha } from './ui/obloha.js';
 import { createPovrch } from './ui/povrch.js';
+import { createVyprava } from './ui/vyprava.js';
 let S;
 try {
   S = createEngine(document.getElementById('gl'), document.getElementById('ov'));
@@ -67,5 +68,7 @@ S.bus.on('mode', (k) => F.setKid(k));
 const chuze = createChuze(S, A, ui);
 /* 2.4b: nahrávání testu (Screenshoter) – jen s ?nahravani nebo z tajného menu */
 const nahravani = createNahravani(S, A, ui);
+/* 3.0: Výpravy vesmírem – namluvené prohlídky s průvodkyní */
+const vyprava = (ui.vyprava = createVyprava(S, A, ui, povrch, obloha));
 S.start();
-window.S200 = { S, ui, sim, A, mob, zv, orient, uk, sk, F, obloha, povrch, misto, chuze, nahravani };
+window.S200 = { S, ui, sim, A, mob, zv, orient, uk, sk, F, obloha, povrch, misto, chuze, nahravani, vyprava };

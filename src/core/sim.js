@@ -338,10 +338,13 @@ export function orbitSamples(i, jd, n, out, ph) {
     o = B[i].orbit,
     ts = [];
   if (Pd < 365.25 * 400) {
+    /* 3.0: jeden celý oběh DO MINULOSTI (stopa jako v NASA Eyes): od tělesa dozadu, body zhuštěné u tělesa;
+       ph = podíl oběhu za tělesem (0 u tělesa, 1 o celý oběh zpět) – stopa slábne až do ztracena */
     for (let k = 0; k <= n; k++) {
-      const u = (k / n) * 2 - 1;
-      ts.push(jd + Pd * 0.5 * u * u * u);
-      if (ph) ph[k] = u === 0 ? 0 : u < 0 ? -0.5 * u * u * u : 1 - 0.5 * u * u * u;
+      const s = 1 - k / n,
+        back = s * s;
+      ts.push(jd - Pd * back);
+      if (ph) ph[k] = back;
     }
   } else {
     // dlouhé a otevřené dráhy: úsek kolem přísluní + zhuštění kolem „teď“

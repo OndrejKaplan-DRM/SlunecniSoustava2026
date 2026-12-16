@@ -1247,6 +1247,11 @@ export function createUI(S, A) {
     mode() {
       setMode(!G.kid);
     },
+    vypravy() {
+      POPS.forEach((s) => toggle(s, false));
+      if (document.body.classList.contains('cine')) act.cine();
+      if (api.vyprava) api.vyprava.otevri();
+    },
     tut() {
       POPS.forEach((s) => toggle(s, false));
       if (document.body.classList.contains('cine')) act.cine();
@@ -2239,6 +2244,8 @@ export function createUI(S, A) {
     });
   };
   $('#sp-tut').onclick = () => begin($('#sp-tut'), () => tut.start());
+  /* 3.0: Výpravy vesmírem – výběr namluvené prohlídky hned z úvodní obrazovky */
+  if ($('#sp-vy')) $('#sp-vy').onclick = () => begin($('#sp-vy'), () => api.vyprava && api.vyprava.otevri());
   $('#sp-go').onclick = () => begin($('#sp-go'), () => A.play('orbit_on'));
   $('#help [data-a="tut"]').onclick = () => act.tut();
   A.kidMood = G.kid;
@@ -2252,6 +2259,7 @@ export function createUI(S, A) {
   };
   $('#cineoff').onclick = () => act.cine();
   $('#sp-tut').addEventListener('click', () => PL.whenReady().then(startMusic));
+  if ($('#sp-vy')) $('#sp-vy').addEventListener('click', () => PL.whenReady().then(startMusic));
   $('#sp-go').addEventListener('click', () => PL.whenReady().then(startMusic));
   {
     const h = (location.hash || '').slice(1).replace(/-/g, '_');

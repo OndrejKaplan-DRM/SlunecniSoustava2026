@@ -1156,7 +1156,8 @@ export function createEngine(canvas, overlay) {
     oPh = new Float32Array(ORB_N + 1);
   /* 1.9 mizející dráhy (vzor NASA Eyes): čára je nejjasnější těsně za tělesem a slábne proti směru pohybu,
      takže je směr oběhu vidět i při zastaveném čase. S.orbFade = false vrátí rovnoměrnou čáru. */
-  const ORB_LO = 0.2,
+  /* 3.0: konec stopy se ztrácí skoro do nuly (dřív 0,2 – stopa pak působila jako rovnoměrná elipsa) */
+  const ORB_LO = 0.03,
     ORB_GAIN = 1.9,
     orbFull = { value: 0 };
   function orbitLine(i) {
@@ -1199,9 +1200,9 @@ export function createEngine(canvas, overlay) {
       c = ca.array;
     for (let k = 0; k <= ORB_N; k++) {
       const q = 1 - oPh[k],
-        w = fade ? 1 + 0.55 * q ** 9 : 1; /* u tělesa je stopa o něco bělejší */
+        w = fade ? 1 + 0.9 * q ** 14 : 1; /* u tělesa je stopa výrazně bělejší (výraznější začátek) */
       c[k * 4] = c[k * 4 + 1] = c[k * 4 + 2] = w;
-      c[k * 4 + 3] = fade ? ORB_LO + (1 - ORB_LO) * q ** 1.7 : 1;
+      c[k * 4 + 3] = fade ? ORB_LO + (1 - ORB_LO) * q ** 1.5 : 1;
     }
     ca.needsUpdate = true;
     o.fade = fade;

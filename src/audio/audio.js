@@ -606,9 +606,11 @@ export const ambOf = (i) => {
 };
 
 export function createAudio(S) {
-  const A = { on: true, vol: 0.55, mvol: 0.8, ctx: null, count: COUNT };
+  const A = { on: true, vol: 0.55, mvol: 0.8, vvol: 0.9, ctx: null, count: COUNT };
   let master,
     musBus,
+    vBus,
+    duckK = 1,
     nbuf,
     amb = null,
     ambKey = '',
@@ -626,13 +628,14 @@ export function createAudio(S) {
       A.on = s.on;
       A.vol = s.vol;
       if (typeof s.mvol === 'number') A.mvol = s.mvol;
+      if (typeof s.vvol === 'number') A.vvol = s.vvol;
     }
   } catch (e) {
     /* nic */
   }
   const save = () => {
     try {
-      localStorage.setItem('s200snd', JSON.stringify({ on: A.on, vol: A.vol, mvol: A.mvol }));
+      localStorage.setItem('s200snd', JSON.stringify({ on: A.on, vol: A.vol, mvol: A.mvol, vvol: A.vvol }));
     } catch (e) {
       /* nic */
     }
@@ -657,6 +660,10 @@ export function createAudio(S) {
     musBus = A.ctx.createGain();
     musBus.gain.value = A.on ? A.mvol : 0;
     musBus.connect(cmp); // skladby mají vlastní hlasitost, nezávislou na zvucích
+    /* 3.0: hlas průvodkyně (výpravy, tutoriál) – vlastní hlasitost; při řeči se hudba ztiší (A.duck) */
+    vBus = A.ctx.createGain();
+    vBus.gain.value = A.on ? A.vvol : 0;
+    vBus.connect(cmp);
     nbuf = A.ctx.createBuffer(1, A.ctx.sampleRate * 2, A.ctx.sampleRate);
     const d = nbuf.getChannelData(0);
     for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1;
@@ -1463,14 +1470,29 @@ export function createAudio(S) {
     A.on = v;
     if (master) {
       master.gain.setTargetAtTime(v ? A.vol : 0, A.ctx.currentTime, 0.05);
-      musBus.gain.setTargetAtTime(v ? A.mvol : 0, A.ctx.currentTime, 0.05);
+      musBus.gain.setTargetAtTime(v ? A.mvol * duckK : 0, A.ctx.currentTime, 0.05);
+      vBus.gain.setTargetAtTime(v ? A.vvol : 0, A.ctx.currentTime, 0.05);
     }
     save();
   };
   A.setMVol = (v) => {
     A.mvol = v;
-    if (musBus && A.on) musBus.gain.setTargetAtTime(v, A.ctx.currentTime, 0.05);
+    if (musBus && A.on) musBus.gain.setTargetAtTime(v * duckK, A.ctx.currentTime, 0.05);
     save();
+  };
+  /* 3.0: hlas průvodkyně */
+  A.setVVol = (v) => {
+    A.vvol = v;
+    if (vBus && A.on) vBus.gain.setTargetAtTime(v, A.ctx.currentTime, 0.05);
+    save();
+  };
+  A.voiceBus = () => {
+    A.unlock();
+    return vBus;
+  };
+  A.duck = (on) => {
+    duckK = on ? 0.32 : 1;
+    if (musBus && A.on) musBus.gain.setTargetAtTime(A.mvol * duckK, A.ctx.currentTime, on ? 0.25 : 0.9);
   };
   A.setVol = (v) => {
     A.vol = v;
