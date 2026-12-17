@@ -4,7 +4,7 @@
 // Ovládají ho příběhy (ui/pribeh_akce.js) a panel „Nitro Slunce“ (ui/nitro.js); bez nich nestojí nic (nic se nevytváří).
 import * as THREE from 'three';
 import { createRez } from './nitro_rez.js';
-import { createKonvekce } from './nitro_konvekce.js';
+import { createProud } from './nitro_proud.js';
 import { createObjem } from './nitro_objem.js';
 import { createNit } from './nitro_nit.js';
 import { createSklenice } from './sklenice.js';
@@ -18,7 +18,8 @@ export function createNitro(S, renderer) {
   const N = {};
   /* ---- řez a zvon na kotouči ---- */
   let rez = null,
-    konv = null;
+    proud = null;
+  const P = () => proud || ((proud = createProud(() => S.wake())), proud.nacti(), proud);
   const R = { o: 0, nuz: 0, t0: 0, smer: 0, a0: 0, u0: 0 },
     Z = { s: 0, cil: 0, t: 0 },
     VR = { v: [0, 0, 0], cil: [0, 0, 0], plan: null };
@@ -87,13 +88,12 @@ export function createNitro(S, renderer) {
       hyb += Math.abs(d);
     }
     if (R.o > 0 && !rez) {
-      konv = konv || createKonvekce();
-      rez = createRez(konv.tex);
+      rez = createRez(P().tex);
       mesh.add(rez.group);
     }
-    if (R.o > 0) konv.bez(dt);
-    else if (R.smer > 0) ((konv = konv || createKonvekce()), konv.predehrej(9, 420)); /* zatímco jede nůž, plyn se rozběhne */
-    const a = rez ? rez.set(R.a0, R.o, t % 1000, VR.v, Rkm) : 0;
+    if (R.smer > 0) P(); /* zatímco jede nůž, proudění se načte */
+    if (R.o > 0) proud.bez(dt);
+    const a = rez ? rez.set(R.a0, R.o, t % 1000, VR.v, Rkm, proud.cas) : 0;
     U.uRez.value.set(R.a0, R.o > 0.002 ? a : 0, R.nuz, 0.55 * R.o);
     if (Math.abs(Z.cil - Z.s) > 0.002) Z.s += (Z.cil - Z.s) * Math.min(1, dt * 1.6);
     else Z.s = Z.cil;
@@ -131,14 +131,11 @@ export function createNitro(S, renderer) {
   const kamera = new THREE.PerspectiveCamera(50, 1, 0.02, 200);
   /* příprava dopředu po kouscích (šum pro pohled zevnitř, rozběh konvekce); příběh ji volá během prvních scén */
   N.priprav = (ms = 0) => {
-    if (!objem) objem = createObjem(renderer);
-    if (!konv) konv = createKonvekce();
-    if (ms) {
-      if (!objem.krokPripravy(ms)) return false;
-      return konv.predehrej(ms, 420);
-    }
-    return objem.pripraveno;
+    P();
+    if (!objem) objem = createObjem(renderer, proud.tex);
+    return (objem.pripraveno || (ms > 0 && objem.krokPripravy(ms))) && proud.stav !== 'nacita';
   };
+  N.proud = () => proud;
   N.uvnitr = () => I.on;
   N.stav = () => ({ on: I.on, r: I.r, cil: I.r1, rezim: I.rezim, tma: I.tma, bl: I.bl, o: R.o, zvon: Z.s });
   N.nit = () => nit || (nit = createNit());
@@ -213,6 +210,8 @@ export function createNitro(S, renderer) {
     ez = new THREE.Vector3(),
     Zv = new THREE.Vector3(0, 0, 1);
   N.kamera = kamera;
+  /* bod před kamerou ve vzdálenosti d (do strany x, nahoru y) */
+  N.pred = (d, x = 0, y = 0) => new THREE.Vector3(x, y, -d).applyMatrix4(M4);
   N.render = (W, H, dt, now) => {
     const t = now / 1000,
       u = clamp((now - I.t0) / I.T),
@@ -246,7 +245,8 @@ export function createNitro(S, renderer) {
     o.U.uZ.value = I.z;
     o.U.uT.value = t % 64;
     o.U.uTk.value = I.tk;
-    o.U.uK.value = K;
+    proud.bez(dt * 0.8);
+    o.U.uCas.value = proud.cas;
     o.V.uT.value = t % 64;
     o.V.uBl.value = clamp(I.bl);
     o.V.uTma.value = I.tma;
@@ -256,6 +256,7 @@ export function createNitro(S, renderer) {
     const ac = renderer.autoClear;
     renderer.autoClear = false;
     renderer.clearDepth();
+    if (I.rezim === 'plyn') o.jiskry(kamera, I.z, dr * K / Math.max(dt, 0.008), (0.25 + 0.75 * clamp((0.74 - r) / 0.04)) * clamp((r - 0.14) / 0.25) * (1 - I.tma));
     if (nit && nit.viditelna()) nit.kresli(renderer, kamera, W, H, dt, now);
     if (mik && I.rezim === 'mikro') mik.kresli(renderer, W, H, dt, now, I.tma);
     if (skl && skl.viditelna()) skl.kresli(renderer, W, H, dt, now);

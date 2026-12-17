@@ -34,20 +34,20 @@ void main(){ vO = position; vN = normalize(mat3(modelMatrix) * position); vP = (
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   #include <logdepthbuf_vertex>
 }`;
-/* konvektivní zóna: teplota z běžící simulace konvekce (nitro_konvekce.js), navíc jemný šum unášený nahoru a dolů */
+/* konvektivní zóna: teplota ze spočítaného proudění (nitro_proud.js), třikrát dokola po obvodu, navíc jemná kresba */
 const FS_KONV = /* glsl */ `
+precision highp sampler3D;
 ${ZAKLAD}
-varying vec2 vQ; varying vec3 vN; varying vec3 vP; uniform float uStr; uniform sampler2D tKo;
+varying vec2 vQ; varying vec3 vN; varying vec3 vP; uniform float uStr; uniform sampler3D tKo; uniform float uCas;
 void main(){
   #include <logdepthbuf_fragment>
   float r = length(vQ), th = atan(vQ.y, vQ.x), v = clamp((r - ${R_KONV}) / (1.0 - ${R_KONV}), 0.0, 1.0);
-  float x = (uStr > 0.5 ? -th : th) * 0.15915494 * 2.0 + 0.25 + uStr * 0.37;
-  vec2 k = texture2D(tKo, vec2(x, v * 0.969 + 0.0156)).rg; float T = (k.r * 255.0 - 45.0) / 185.0, w = (k.g * 255.0 - 128.0) / 110.0;
-  float js = fb(vec2(x * 190.0, v * 13.0 - uT * 0.55 * sign(w))) - 0.5;                      // jemná kresba ve směru proudu
-  float t = (T - 0.47) * 1.9 + 0.34 + js * 0.16 * (0.4 + min(1.0, abs(w)));
-  t += 0.34 * smoothstep(0.10, 0.0, v) + 0.45 * smoothstep(0.975, 1.0, v);
-  vec3 c = mix(vec3(0.050, 0.004, 0.0008), vec3(0.50, 0.075, 0.006), smoothstep(-0.30, 0.22, t));
-  c = mix(c, vec3(1.02, 0.285, 0.030), smoothstep(0.16, 0.52, t)); c = mix(c, vec3(2.1, 1.10, 0.33), smoothstep(0.50, 1.02, t));
+  float x = (uStr > 0.5 ? -th : th) * 0.15915494 * 3.0 + 0.25 + uStr * 0.37;
+  float T = texture(tKo, vec3(x, v * 0.994 + 0.003, uCas)).r, js = fb(vec2(x * 170.0, v * 15.0 - uT * 0.35 * sign(T - 0.5))) - 0.5;
+  float t = (T - 0.5) * 1.75 + 0.36 + js * 0.10;
+  t += 0.30 * smoothstep(0.06, 0.0, v) + 0.45 * smoothstep(0.975, 1.0, v);
+  vec3 c = mix(vec3(0.050, 0.004, 0.0008), vec3(0.50, 0.075, 0.006), smoothstep(-0.25, 0.24, t));
+  c = mix(c, vec3(1.02, 0.285, 0.030), smoothstep(0.18, 0.50, t)); c = mix(c, vec3(2.1, 1.10, 0.33), smoothstep(0.46, 0.92, t));
   c *= 1.0 + 1.0 * uZv3.x - 0.55 * max(uZv3.y, uZv3.z);
   gl_FragColor = vec4(ven(c) * uOp, 1.0);
   #include <colorspace_fragment>
@@ -146,6 +146,7 @@ export function createRez(tKo) {
   G.matrixAutoUpdate = true;
   G.visible = false;
   const uT = { value: 0 },
+    uCas = { value: 0 },
     uOp = { value: 1 },
     uZv3 = { value: new THREE.Vector3() },
     uV = { value: new THREE.Vector2(0, 0) };
@@ -164,7 +165,7 @@ export function createRez(tKo) {
     return o;
   };
   for (let s = 0; s < 2; s++) {
-    pridej(gK, mat(VS, FS_KONV, { uUhel: uh[s], uStr: { value: s }, tKo: { value: tKo } }));
+    pridej(gK, mat(VS, FS_KONV, { uUhel: uh[s], uStr: { value: s }, tKo: { value: tKo }, uCas }));
     pridej(gZ, mat(VS, FS_ZAR, { uUhel: uh2[s] }));
   }
   const koule = pridej(new THREE.SphereGeometry(R_KONV, 96, 64), mat(VS_K, FS_KOULE, { uV }, { side: THREE.FrontSide }));
@@ -187,8 +188,9 @@ export function createRez(tKo) {
   zare.renderOrder = 5;
   return {
     group: G,
-    /* a0 = azimut středu výseče (soustava tělesa), o = otevření 0–1, zv = [konvekce, záření, jádro] zvýraznění 0–1, Rkm */
-    set(a0, o, t, zv, Rkm) {
+    /* a0 = azimut středu výseče (soustava tělesa), o = otevření 0–1, zv = [konvekce, záření, jádro] zvýraznění 0–1, Rkm,
+       cas = místo ve smyčce proudění 0–1 */
+    set(a0, o, t, zv, Rkm, cas) {
       G.visible = o > 0.002;
       if (!G.visible) return;
       const a = 1.02 * o,
@@ -199,6 +201,7 @@ export function createRez(tKo) {
       uh2[1].value = a0 + b;
       uV.value.set(a0, b);
       uT.value = t;
+      uCas.value = cas;
       uZv3.value.set(zv[0], zv[1], zv[2]);
       uI.value = 1.1 * Math.max(0, Math.min(1, (o - 0.3) / 0.7));
       uS.value = Rkm * 0.95;

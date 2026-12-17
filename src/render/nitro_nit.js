@@ -19,7 +19,7 @@ void main(){
 }`;
 const FS = /* glsl */ `
 uniform float uPocet; uniform float uSila; uniform vec3 uBarva; uniform float uOcas; varying float vS; varying float vK; varying float vU;
-void main(){ float e = abs(vS), st = (uPocet - vK), a = exp(-e * e * 26.0) + 0.16 * exp(-e * e * 5.0);
+void main(){ float e = abs(vS), st = (uPocet - vK), a = exp(-e * e * 30.0) + 0.20 * exp(-e * e * 5.0);
   float hlava = exp(-st * 0.045), z = mix(0.30, 1.0, hlava) * smoothstep(uOcas, uOcas * 0.75, st);
   gl_FragColor = vec4(mix(uBarva, vec3(1.0, 0.98, 0.90), hlava * 0.8) * a * z * uSila, 1.0); }`;
 const VS_H = /* glsl */ `uniform vec3 uP; uniform vec2 uRes; uniform float uV; varying vec2 vQ;
@@ -59,7 +59,7 @@ export function createNit(N = 5200) {
     h = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial(Object.assign({ uniforms: UH, vertexShader: VS_H, fragmentShader: FS_H }, spol)));
   m.frustumCulled = h.frustumCulled = false;
   scena.add(m, h);
-  const T = { on: false, n: 0, pos: new THREE.Vector3(), rych: 0, cil: 0, sila: 0, krok: 0.34, tah: 0.02, stred: new THREE.Vector3(0, 0, 0), skoku: 0, mer: 1, merCil: 1, prac: 0 };
+  const T = { on: false, n: 0, pos: new THREE.Vector3(), rych: 0, cil: 0, sila: 0, krok: 0.5, dos: 0, tah: 0.02, stred: new THREE.Vector3(0, 0, 0), skoku: 0, mer: 1, merCil: 1, prac: 0 };
   let sd = 20261217;
   const rnd = () => ((sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0), sd / 4294967296);
   function krok(smer, delka) {
@@ -108,9 +108,10 @@ export function createNit(N = 5200) {
       T.stred.copy(stred);
       T.pos.copy(stred);
       T.rych = krokuZaS;
-      T.krok = opt.krok || 0.34;
-      T.tah = opt.tah === undefined ? 0.02 : opt.tah;
+      T.krok = opt.krok || 0.5;
+      T.tah = opt.tah === undefined ? 0.012 : opt.tah;
       T.prac = 0;
+      T.sam = T.dos = 0;
       U.uPocet.value = 0;
       U.uStred.value.copy(stred);
       U.uOcas.value = opt.ocas || 1e9;
@@ -125,7 +126,12 @@ export function createNit(N = 5200) {
       for (let i = 0; i < odrazu; i++) krok();
     },
     meritko(v) {
+      T.sam = 0;
       T.merCil = v;
+    },
+    /* držet klubko v poloměru r (jednotky scény) */
+    vejdi(r) {
+      T.sam = r;
     },
     zhasni() {
       T.cil = 0;
@@ -142,19 +148,23 @@ export function createNit(N = 5200) {
       T.sila += (T.cil - T.sila) * Math.min(1, dt * 2.2);
       if (T.cil === 0 && T.sila < 0.01) T.on = false;
       T.prac += T.rych * dt;
-      let max = 400;
+      let max = 60;
       while (T.prac >= 1 && max--) {
         krok();
         T.prac--;
       }
       T.prac = Math.min(T.prac, 3);
+      /* rychlé bloudění: oddalovat tak, aby se klubko (roste s odmocninou počtu skoků) pořád vešlo do obrazu */
+      const dd = T.pos.distanceTo(T.stred);
+      T.dos = Math.max(T.dos * (1 - 0.15 * dt), dd);
+      if (T.sam) T.merCil = Math.min(1, T.sam / Math.max(1e-3, T.dos));
       /* kreslený konec dobíhá plynule za spočítaným */
       const d = T.n - U.uPocet.value;
       U.uPocet.value += Math.min(d, Math.max(T.rych * dt, d * Math.min(1, dt * 7)));
       T.mer += (T.merCil - T.mer) * Math.min(1, dt * 1.4);
       U.uMer.value = T.mer;
       U.uRes.value.set(W / 2, H / 2);
-      U.uTl.value = 3.1;
+      U.uTl.value = 5.2 * Math.max(0.5, Math.sqrt(T.mer)) * (H / 720);
       U.uSila.value = T.sila;
       const q = Math.max(0, Math.min(T.n - 1, Math.floor(U.uPocet.value))),
         f = Math.min(1, U.uPocet.value - q),

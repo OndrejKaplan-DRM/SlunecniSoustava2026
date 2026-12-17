@@ -1,68 +1,69 @@
-// Soustava 200 – pohled zevnitř Slunce (3.1, F-SLU-04). Kamera visí v plynu v hloubce r (1 = povrch, 0 = střed) a shader
-// pochoduje po paprsku polem, které se s hloubkou mění: nahoře sloupy vařícího plynu (horký stoupá, chladnější klesá), pod
-// 0,713 R klid s jemným přechodem, u středu jen světlo ze všech stran. Z klidné zóny je nad hlavou vidět bouřlivý „strop“.
-// Kreslí se do malého cíle (asi třetina rozlišení, plyn je stejně měkký) a zvětší se hladkým filtrem – zvládne to i HD 520.
-// Tvary a rychlosti jsou ilustrace, hranice vrstev a přístroje jsou z Modelu S.
+// Soustava 200 – pohled zevnitř Slunce (3.1, F-SLU-04). Kamera visí v plynu v hloubce r (1 = povrch, 0 = střed). Ve vařící
+// vrstvě stojí kolem ní v několika vzdálenostech válcové „závěsy“ se spočítaným prouděním (nitro_proud.js): horký plyn
+// stoupá, chladnější klesá, mezi nimi je vidět dál. Dole je zářící dno, nahoře temný povrch zespodu; pod 0,713 R klid, jen
+// jiskření, a nad hlavou bouřlivý „strop“; u středu světlo ze všech stran. Obraz se kreslí v menším rozlišení a zvětší
+// hladkým filtrem. Tvary a rychlosti jsou ilustrace, hranice vrstev a přístroje jsou z Modelu S.
+// Slepá ulička: objem krokovaný po paprsku (měkká mlha beze tvarů) a plochy sloupů ze šumu (vypadaly jako skály).
 import * as THREE from 'three';
 import { R_KONV } from './nitro_rez.js';
+import { SMYCKA } from './nitro_proud.js';
 
 const QVS = /* glsl */ `varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-const KROKU = 46;
-/* Obraz: kolem kamery stojí sloupy plynu (horké stoupají, chladnější klesají), dole je zářící hladina (dno vařící vrstvy),
-   z klidné zóny pod ní je vidět jako bouřlivý strop. Plochy se hledají krokováním podle odhadu vzdálenosti, mezi nimi září
-   mlha: zdola světlo, nahoře tma. */
+const ZAVESU = 4;
 const OBJEM_FS = /* glsl */ `
 precision highp sampler3D;
-uniform sampler3D tN; uniform mat3 uM; uniform vec2 uTan; uniform float uR; uniform float uZ; uniform float uT; uniform float uTk; uniform float uK;
+uniform sampler3D tN; uniform sampler3D tKo; uniform mat3 uM; uniform vec2 uTan; uniform float uR; uniform float uZ; uniform float uT; uniform float uTk; uniform float uCas;
 varying vec2 vUv;
 float hsh(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-vec2 hs2(vec2 p){ return vec2(hsh(p), hsh(p + 17.31)); }
-/* vrací (vzdálenost k povrchu, výška hrbolů 0–1, druh: 1 horký sloup, −1 chladný, 0 hladina) */
-vec3 mapa(vec3 p){
-  float zd = (${R_KONV} - uR) * uK;                      // výška dna vařící vrstvy vůči kameře
-  vec3 o = vec3(1e3, 0.5, 0.0);
-  if (p.z > zd - 3.0 && uR + p.z / uK < 1.02) {
-    vec2 g = p.xy / 5.2, gi = floor(g); float bd = 1e3, bi = 0.0; vec2 bc = vec2(0.0); float br = 1.0;
-    for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) { vec2 c = gi + vec2(float(i), float(j)) + floor(fract(g) - 0.5) + 0.0; vec2 h = hs2(c);
-      vec2 q = (c + 0.22 + 0.56 * h) * 5.2; float lq = length(q); if (lq < 3.1) q *= 3.1 / max(lq, 0.2);       // kolem kamery volno
-      q += 0.55 * vec2(sin(p.z * 0.31 + h.x * 6.28 + uTk * 0.12), cos(p.z * 0.27 + h.y * 6.28 - uTk * 0.10));
-      float r = 0.62 + 0.75 * h.y, d = length(p.xy - q) - r; if (d < bd) { bd = d; bi = h.x; bc = q; br = r; } }
-    float sm = bi > 0.36 ? 1.0 : -1.0; vec3 w = vec3(p.xy, p.z + uZ - sm * uTk * (sm > 0.0 ? 0.95 : 1.15));
-    if (bd < 2.6) { float n = texture(tN, w * vec3(0.115, 0.115, 0.088)).g * 0.62 + texture(tN, w * vec3(0.30, 0.30, 0.23) + 0.31).g * 0.38; o = vec3(bd - (n - 0.18) * 1.75 * (sm > 0.0 ? 1.0 : 0.8), n, sm); }
-    else o = vec3(bd - 1.15, 0.5, sm);
-    /* dno: z vršku (kamera nad ním) zářící hladina, zespodu strop */
-    float n2 = texture(tN, vec3(p.xy * 0.060, uTk * 0.012)).g * 0.65 + texture(tN, vec3(p.xy * 0.17 + 0.4, uTk * 0.030)).g * 0.35;
-    float dd = (p.z - zd) + (uR > ${R_KONV} ? -(n2 - 0.5) * 1.1 : (n2 - 0.30) * 2.3); dd = uR > ${R_KONV} ? dd : -dd;
-    if (dd < o.x) o = vec3(dd, n2, 0.0);
-  } else if (p.z < zd) { float n2 = texture(tN, vec3(p.xy * 0.060, uTk * 0.012)).g * 0.65 + texture(tN, vec3(p.xy * 0.17 + 0.4, uTk * 0.030)).g * 0.35;
-    if (uR <= ${R_KONV}) o = vec3((zd - p.z) - (n2 - 0.30) * 2.3, n2, 0.0); }
-  return o;
-}
+const float RK = ${R_KONV};
+/* vzdálenosti závěsů v násobcích výšky vrstvy, od nejvzdálenějšího */
+float vzd(int k){ return k == 0 ? 2.9 : k == 1 ? 1.85 : k == 2 ? 1.12 : 0.66; }
+vec3 hork(float s, float y){ vec3 c = mix(vec3(0.42, 0.050, 0.0035), vec3(1.15, 0.27, 0.024), smoothstep(0.04, 0.24, s)); c = mix(c, vec3(3.3, 1.75, 0.50), smoothstep(0.20, 0.62, s)); return c * (1.25 - 0.45 * y); }
 void main(){
   vec3 d = normalize(uM * vec3((vUv * 2.0 - 1.0) * uTan, -1.0));
-  float hl = clamp((1.0 - uR) / (1.0 - ${R_KONV}), 0.0, 1.0), nad = smoothstep(${R_KONV} - 0.002, ${R_KONV} + 0.002, uR), u = clamp(uR / ${R_KONV}, 0.0, 1.0), jad = 1.0 - smoothstep(0.02, 0.36, uR);
-  /* barva mlhy podle směru: zdola světlo */
-  vec3 nahoru = mix(vec3(0.030, 0.0035, 0.0005), vec3(0.17, 0.030, 0.003), hl), dolu = mix(vec3(0.46, 0.105, 0.010), vec3(1.55, 0.66, 0.135), hl);
-  vec3 klidN = mix(vec3(0.80, 0.34, 0.075), vec3(0.20, 0.040, 0.0038), pow(u, 0.9)), klidD = mix(vec3(1.9, 0.98, 0.29), vec3(0.50, 0.135, 0.015), pow(u, 0.9));
-  float k = 0.5 - 0.5 * d.z; vec3 ml = mix(mix(klidN, klidD, k * k), mix(nahoru, dolu, pow(k, 1.6)), nad); ml = mix(ml, vec3(8.0, 7.0, 5.2), jad * jad);
-  float hu = mix(0.055, 0.115, nad) + 0.5 * jad;
-  float t = 0.25 + hsh(gl_FragCoord.xy + fract(uT) * 61.0) * 0.18, tr = 1.0; vec3 col = vec3(0.0), h = vec3(1e3); bool zas = false;
-  if (uR > 0.52) for (int i = 0; i < ${KROKU}; i++) { h = mapa(d * t); if (h.x < 0.012 * t) { zas = true; break; } t += max(0.035, h.x * 0.62); if (t > 34.0) break; }
-  if (zas) {
-    vec3 p = d * t; vec2 e = vec2(0.05 + 0.012 * t, 0.0);
-    vec3 n = normalize(vec3(mapa(p + e.xyy).x, mapa(p + e.yxy).x, mapa(p + e.yyx).x) - h.x);
-    float js = texture(tN, vec3(p.xy, p.z + uZ - h.z * uTk * 1.0) * 0.82).g, v = clamp(h.y * 0.80 + js * 0.28, 0.0, 1.0), sv = 1.0 - smoothstep(0.30, 0.66, v), zd2 = max(0.0, -n.z), hr = max(0.0, dot(n, -d));
-    vec3 c;
-    if (h.z > 0.5) c = mix(vec3(0.22, 0.030, 0.0025), mix(vec3(1.5, 0.46, 0.055), vec3(3.4, 1.9, 0.55), hl), sv * sv) + dolu * zd2 * 0.50 + vec3(0.9, 0.28, 0.03) * pow(1.0 - hr, 3.0) * 0.35;   // horký: rozžhavené rýhy
-    else if (h.z < -0.5) c = mix(vec3(0.018, 0.0016, 0.0003), vec3(0.30, 0.045, 0.004), sv * sv) + dolu * zd2 * 0.34;                                              // chladný: tmavý, jen podsvícený
-    else if (uR > ${R_KONV}) c = mix(vec3(0.95, 0.30, 0.035), vec3(3.0, 1.65, 0.46), sv) * (0.75 + 0.5 * hr);                                                        // hladina shora
-    else c = mix(vec3(0.060, 0.0075, 0.0008), vec3(1.15, 0.34, 0.038), smoothstep(0.62, 0.30, h.y)) * (0.55 + 0.9 * zd2) + vec3(1.9, 0.72, 0.11) * sv * sv * 0.55;  // strop zespodu
-    float f = exp(-hu * t); col = mix(ml, c, f);
-  } else col = ml;
-  /* klid: sotva znatelné chvění světla */
-  if (nad < 1.0) { float n = texture(tN, d * 0.21 + vec3(0.0, 0.0, uTk * 0.004 + uZ * 0.012)).r; col *= 1.0 + (n - 0.5) * 0.36 * (1.0 - nad) * (1.0 - 0.8 * jad); }
+  float vc = (uR - RK) / (1.0 - RK), nad = smoothstep(-0.006, 0.006, vc), u0 = clamp(uR / RK, 0.0, 1.0), jad = 1.0 - smoothstep(0.02, 0.36, uR), hl = clamp(1.0 - vc, 0.0, 1.0);
+  float k = 0.5 - 0.5 * d.z, lr = max(length(d.xy), 1e-3);
+  /* záře plynu podle směru: zdola světlo */
+  vec3 nahoru = mix(vec3(0.012, 0.0012, 0.0002), vec3(0.055, 0.0075, 0.0007), hl), dolu = mix(vec3(0.26, 0.034, 0.0026), vec3(0.50, 0.095, 0.0085), hl);
+  vec3 klidN = mix(vec3(0.95, 0.29, 0.042), vec3(0.115, 0.0135, 0.0010), pow(u0, 0.85)), klidD = mix(vec3(2.4, 1.02, 0.22), vec3(0.42, 0.066, 0.0050), pow(u0, 0.85));
+  vec3 vari = mix(nahoru, dolu, pow(k, 1.7)), klid = mix(klidN, klidD, k * k), col;
+  if (vc > -0.02) { col = vari;
+    /* dno a povrch zespodu */
+    if (d.z < 0.0) { float t = max(vc, 0.02) / -d.z; vec2 p = d.xy * t; float n = texture(tN, vec3(p * 0.42, uTk * 0.020)).g, m = texture(tN, vec3(p * 1.15 + 0.3, uTk * 0.045)).g;
+      float b = 1.0 - smoothstep(0.30, 0.74, n * 0.62 + m * 0.38); col = mix(col, mix(vec3(0.34, 0.040, 0.0028), vec3(2.9, 1.20, 0.22), b * b * b), exp(-0.38 * t)); }
+    else { float t = max(1.0 - vc, 0.01) / max(d.z, 1e-3); vec2 p = d.xy * t; float n = texture(tN, vec3(p * 1.5, uTk * 0.03)).g, m = texture(tN, vec3(p * 4.1, uTk * 0.05)).g;
+      col = mix(col, mix(vec3(0.010, 0.0009, 0.0001), vec3(0.36, 0.062, 0.0055), smoothstep(0.40, 0.66, n * 0.6 + m * 0.4)), exp(-0.50 * t)); }
+    for (int i = 0; i < ${ZAVESU}; i++) { float fi = float(i), ro = vzd(i), a0 = 2.1 * fi + 0.7, ca = cos(a0), sa = sin(a0); vec2 q = vec2(ca * d.x + sa * d.y, ca * d.y - sa * d.x);
+      float ph = atan(q.y, q.x), t = ro / lr, y = vc + t * d.z, x = ph * ro / ${SMYCKA.delka.toFixed(1)} + 0.173 * fi;
+      float ok = smoothstep(3.14159, 2.55, abs(ph)) * smoothstep(-0.005, 0.03, y) * smoothstep(1.005, 0.97, y);           // šev válce je v mezeře
+      if (i > 1) ok *= smoothstep(-0.25, 0.35, cos(ph * (i == 2 ? 2.0 : 3.0) + fi * 1.7) + (i == 2 ? 0.35 : 0.0));         // blízké závěsy jen místy
+      float js = texture(tN, vec3(x * 7.0, y * 2.3 - uTk * 0.05, fi * 0.19)).g - 0.46;
+      vec3 w = vec3(x, clamp(y, 0.0, 1.0) * 0.994 + 0.003, uCas + 0.37 * fi); float T = textureLod(tKo, w, 0.0).r, G = textureLod(tKo, w, 3.6).r;
+      float s = (T - 0.5) * 2.0; if (i > 0) s *= smoothstep(0.0, 0.085, y + 0.03 * js) * smoothstep(1.0, 0.94, y); s += js * 0.55 * smoothstep(0.02, 0.35, abs(s)); float g = max(0.0, (G - 0.5) * 2.0);
+      float h = smoothstep(0.045, 0.20, s), c = smoothstep(-0.05, -0.24, s);
+      vec3 ch = hork(s, y), cc = mix(vec3(0.060, 0.0075, 0.0006), vec3(0.012, 0.0010, 0.0002), smoothstep(-0.10, -0.5, s)) + dolu * 0.10 * (1.0 - y);
+      float f = exp(-0.30 * t);
+      if (i == 0) { float q = (T - 0.5) * 1.85 + 0.36 + js * 0.10; vec3 z = mix(vec3(0.020, 0.0016, 0.0002), vec3(0.30, 0.040, 0.0030), smoothstep(-0.20, 0.26, q)); z = mix(z, vec3(0.80, 0.150, 0.011), smoothstep(0.22, 0.55, q)); z = mix(z, vec3(3.2, 1.50, 0.34), smoothstep(0.48, 0.95, q));
+        col = mix(col, mix(vari, z, 0.35 + 0.65 * f), 0.94 * smoothstep(-0.005, 0.03, y) * smoothstep(1.005, 0.97, y)); continue; }                // nejdál stojí celá stěna proudění
+      col += (hork(0.22, y) * g * 0.75 * f) * ok;
+      col = mix(col, mix(vari, ch, f), h * 0.95 * ok); col = mix(col, mix(vari, cc, f), c * 0.90 * ok); }
+  } else col = klid;
+  if (vc < 0.0) { /* klidná zóna: strop z bouře nad hlavou mizí v záři, čím hlouběji jsme */
+    col = klid; if (d.z > 0.0) { float t = -vc / max(d.z, 1e-3); vec2 p = d.xy * t; float n = texture(tN, vec3(p * 0.50, uTk * 0.016)).g, m = texture(tN, vec3(p * 1.5 + 0.4, uTk * 0.040)).g, b = n * 0.64 + m * 0.36;
+      vec3 s = mix(vec3(0.030, 0.0030, 0.0003), vec3(0.62, 0.105, 0.0080), smoothstep(0.60, 0.42, b)); s = mix(s, vec3(2.4, 0.90, 0.14), smoothstep(0.40, 0.24, b)); col = mix(col, s, exp(-1.15 * t)); }
+    float n = texture(tN, d * 0.23 + vec3(0.0, 0.0, uTk * 0.005 + uZ * 0.012)).r; col *= 1.0 + (n - 0.5) * 0.40 * (1.0 - 0.8 * jad); }
+  col = mix(col, vec3(9.5, 8.0, 5.0) * (0.75 + 0.5 * k), jad * jad);
   gl_FragColor = vec4(col, 1.0);
 }`;
+/* jiskry kolem kamery: v klidu body, při ponoru čárky – bez nich není v rovnoměrné záři poznat pohyb */
+const JIS_VS = /* glsl */ `
+attribute vec4 aP; uniform float uZ; uniform float uVz; uniform float uT; varying vec2 vQ; varying float vA;
+void main(){ const float B = 22.0; vec3 p = (fract(aP.xyz + vec3(0.0, 0.0, -uZ / B)) - 0.5) * B; float l = length(p);
+  vec3 c = (viewMatrix * vec4(p, 1.0)).xyz, ax = normalize((viewMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xyz); float w = 0.010 + 0.010 * aP.w * aP.w, L = w + min(1.6, abs(uVz) * 0.035);
+  vec3 si = normalize(cross(ax, normalize(c))); c += si * position.x * w * 2.2 + ax * position.y * L * 2.2 * (L > w * 1.5 ? 1.0 : 1.0); if (L < w * 1.5) c = (viewMatrix * vec4(p, 1.0)).xyz + vec3(position.xy * w * 2.2, 0.0);
+  vQ = position.xy; float tw = pow(max(0.0, sin(uT * (0.7 + 1.9 * aP.w) + aP.x * 60.0)), 6.0); vA = smoothstep(B * 0.5, B * 0.22, l) * smoothstep(0.5, 1.6, l) * mix(tw, 0.75, smoothstep(0.02, 0.2, abs(uVz) * 0.05));
+  gl_Position = projectionMatrix * vec4(c, 1.0); }`;
+const JIS_FS = /* glsl */ `varying vec2 vQ; varying float vA; uniform float uSila; void main(){ float d = dot(vQ, vQ), a = exp(-d * 7.0) + 0.25 * exp(-d * 2.2); gl_FragColor = vec4(vec3(1.0, 0.86, 0.62) * a * vA * uSila * smoothstep(1.0, 0.6, d), 1.0); }`;
 const SLOZ_FS = /* glsl */ `
 uniform sampler2D tA; uniform vec2 uPx; uniform float uExp; uniform float uBl; uniform float uT; uniform float uTma; uniform vec3 uTmaC;
 varying vec2 vUv;
@@ -74,7 +75,7 @@ vec4 bik(vec2 uv){ /* hladké zvětšení: kubický B-spline čtyřmi dotazy */
   return (texture2D(tA, h0) * g0.x + texture2D(tA, vec2(h1.x, h0.y)) * g1.x) * g0.y + (texture2D(tA, vec2(h0.x, h1.y)) * g0.x + texture2D(tA, h1) * g1.x) * g1.y; }
 void main(){
   vec3 c = bik(vUv).rgb; vec2 q = vUv - 0.5; float v = 1.0 - dot(q, q) * 0.55;
-  c = 1.0 - exp(-c * uExp * v); c = mix(c, uTmaC, uTma); c = mix(c, vec3(1.0, 0.965, 0.88), uBl);
+  c *= uExp * v; float lu = dot(c, vec3(0.3, 0.55, 0.15)); c = max(vec3(0.0), mix(vec3(lu), c, 1.06)); c = 1.0 - exp(-c); c = mix(c, uTmaC, uTma); c = mix(c, vec3(1.0, 0.965, 0.88), uBl);
   c = pow(max(c, 0.0), vec3(1.0 / 2.2)) + (hsh(gl_FragCoord.xy + fract(uT) * 91.0) - 0.5) / 160.0;
   gl_FragColor = vec4(c, 1.0);
 }`;
@@ -163,19 +164,20 @@ function* sumGen(n = 64) {
   return D;
 }
 
-export function createObjem(renderer) {
+export function createObjem(renderer, tKo) {
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
     tri = new THREE.BufferGeometry();
   tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   const U = {
       tN: { value: null },
+      tKo: { value: null },
+      uCas: { value: 0 },
       uM: { value: new THREE.Matrix3() },
       uTan: { value: new THREE.Vector2(1, 1) },
       uR: { value: 1 },
       uZ: { value: 0 },
       uT: { value: 0 },
       uTk: { value: 0 },
-      uK: { value: 40 },
     },
     V = {
       tA: { value: null },
@@ -193,6 +195,7 @@ export function createObjem(renderer) {
     s.add(m);
     return s;
   };
+  U.tKo.value = tKo;
   const s1 = scena(OBJEM_FS, U),
     s2 = scena(SLOZ_FS, V);
   let rt = null,
@@ -226,7 +229,7 @@ export function createObjem(renderer) {
   O.kresli = (W, H, kval) => {
     while (!O.pripraveno) O.krokPripravy(50);
     const pr = renderer.getPixelRatio(),
-      k = (kval >= 2 ? 0.42 : kval === 1 ? 0.34 : 0.26) * Math.min(1, pr),
+      k = (kval >= 2 ? 0.6 : kval === 1 ? 0.46 : 0.34) * Math.min(1, pr),
       w = Math.max(64, Math.round(W * k)),
       h = Math.max(48, Math.round(H * k));
     if (!rt || rt.width !== w || rt.height !== h) {
@@ -241,6 +244,29 @@ export function createObjem(renderer) {
     renderer.setRenderTarget(null);
     renderer.autoClear = ac;
     renderer.render(s2, cam);
+  };
+  /* jiskry */
+  const JU = { uZ: { value: 0 }, uVz: { value: 0 }, uT: U.uT, uSila: { value: 1 } };
+  let js = null;
+  O.jiskry = (kamera, z, vz, sila) => {
+    if (!js) {
+      const g = new THREE.InstancedBufferGeometry(),
+        n = 1600,
+        a = new Float32Array(n * 4);
+      for (let i = 0; i < a.length; i++) a[i] = Math.random();
+      g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+      g.setIndex([0, 1, 2, 0, 2, 3]);
+      g.setAttribute('aP', new THREE.InstancedBufferAttribute(a, 4));
+      g.instanceCount = n;
+      const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: JU, vertexShader: JIS_VS, fragmentShader: JIS_FS, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      m.frustumCulled = false;
+      js = new THREE.Scene();
+      js.add(m);
+    }
+    JU.uZ.value = z;
+    JU.uVz.value += (vz - JU.uVz.value) * 0.2;
+    JU.uSila.value = sila;
+    if (sila > 0.01) renderer.render(js, kamera);
   };
   O.zahod = () => {
     if (rt) rt.dispose();
