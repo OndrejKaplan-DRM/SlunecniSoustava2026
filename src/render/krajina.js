@@ -362,6 +362,7 @@ export function createKrajina(S, renderer) {
     uSunFrac: { value: 1 },
     uLS: { value: 0 },
     uSunV: { value: new THREE.Vector3(0, 1, 0) },
+    uPros: { value: new THREE.Vector3(0, 0, 0) } /* 3.1: světlo Slunce pro protisvětlo (listí, tráva) */,
     uHobs: { value: 0 },
     uHsc: { value: 8 },
     /* 2.3: pohyb oblačné vrstvy obrů */
@@ -404,7 +405,7 @@ export function createKrajina(S, renderer) {
       sh.fragmentShader = sh.fragmentShader
         .replace(
           '#include <common>',
-          `#include <common>\nvarying vec3 vWp;${vis ? '\nvarying float vVis;' : ''}\nuniform sampler2D uSkyL, uDet;\nuniform vec2 uRes;\nuniform float uExpS, uFogOn, uDetK, uDetS, uDetR, uNight, uSunFrac, uLS, uHobs, uHsc;\nuniform vec3 uExt, uNG, uSunV;\n${TONE}${deck ? DECK_PARS : ''}${water ? WATER_PARS : ''}${water && detail === true ? '\nvarying vec2 vPz;\n#define ZEME_PZ 1' : ''}`
+          `#include <common>\nvarying vec3 vWp;${vis ? '\nvarying float vVis;' : ''}\nuniform sampler2D uSkyL, uDet;\nuniform vec2 uRes;\nuniform float uExpS, uFogOn, uDetK, uDetS, uDetR, uNight, uSunFrac, uLS, uHobs, uHsc;\nuniform vec3 uExt, uNG, uSunV, uPros;\n${TONE}${deck ? DECK_PARS : ''}${water ? WATER_PARS : ''}${water && detail === true ? '\nvarying vec2 vPz;\n#define ZEME_PZ 1' : ''}`
         )
         .replace(
           '#include <color_fragment>',
@@ -441,7 +442,22 @@ export function createKrajina(S, renderer) {
                ph = acos(clamp(dot(uSunV, vv), -1.0, 1.0)),
                ls = min(6.0, 2.0 / (mu0 + mu + 0.04)) * (1.0 + 0.5 * exp(-ph / 0.09)) * (1.0 - 0.25 * ph / 3.1416);
              reflectedLight.directDiffuse *= mix(1.0, ls, uLS * uSunFrac);
-           }`
+           }
+           /* 3.1: protisvětlo – listí a tráva světlo propouštějí, proti nízkému Slunci se okraje korun a stébla rozzáří */
+           #if defined(STROM) || defined(ZEME_PZ)
+           { float pr = pow(max(dot(-normalize(vViewPosition), uSunV), 0.0), 7.0); vec3 sb = mix(uPros, vec3(dot(uPros, vec3(0.2126, 0.7152, 0.0722))), 0.30);
+             #ifdef STROM
+             float ok = 1.0 - abs(normalize(normal).z); vec3 pk = diffuseColor.rgb * vec3(1.10, 1.0, 0.45) * (0.26 + 2.3 * ok * ok);
+             #else
+             /* tráva jen tam, kam Slunce opravdu svítí: zastínění se pozná z poměru přímého světla k nezastíněnému (dlouhé stíny stromů) */
+             vec3 pk = diffuseColor.rgb * vec3(1.12, 1.0, 0.45) * 0.95 * (1.0 - vPz.x);
+             #if NUM_DIR_LIGHTS > 0
+             { float m0 = max(dot(normalize(normal), directionalLights[0].direction), 0.0); vec3 pl = diffuseColor.rgb * directionalLights[0].color * m0 * RECIPROCAL_PI;
+               pk *= mix(0.12, 1.0, clamp(dot(reflectedLight.directDiffuse, vec3(1.0)) / max(dot(pl, vec3(1.0)), 1e-5), 0.0, 1.0)); }
+             #endif
+             #endif
+             reflectedLight.directDiffuse += pk * sb * pr; }
+           #endif`
         )
         .replace(
           '#include <opaque_fragment>',
@@ -1487,7 +1503,8 @@ export function createKrajina(S, renderer) {
       Xg = brightOf(E) / (0.2 * Math.max(E, 3e-6)); /* pod úplňkem se oko už dál nepřizpůsobí (jinak by noc zhnědla) */
     /* oko i fotoaparát se přizpůsobí i jasné obloze v záběru (západ Slunce): když by se obloha přepálila, expozice se
        sníží – krajina potmavne, obloha zůstane barevná (napůl mezi „podle země“ a „podle oblohy“) */
-    let X = Xg;
+    let X = Xg,
+      kL = 1;
     if (atm) {
       enu([v.fwd.x, v.fwd.y, v.fwd.z], f, tmp);
       const h = Math.hypot(tmp[0], tmp[1]) || 1,
@@ -1505,6 +1522,9 @@ export function createKrajina(S, renderer) {
         Lv = Math.max(l1, l2, l3) * toa * (atm.gain || 1),
         Xs = 0.5 / (Math.PI * Math.max(1e-14, Lv));
       X = Xg * Math.pow(Math.min(1, Xs / Xg), 0.78);
+      /* 3.1: oko se přizpůsobuje i místně – při pohledu proti nízkému Slunci vidí zároveň barevnou oblohu i louku pod ní.
+         Krajina dostane zpátky část světla, o které ji připravila expozice podle oblohy (dřív černé siluety a černá tráva). */
+      kL = Math.min(3.4, Math.pow(Xg / X, 0.62));
       stat.Lv = Lv;
     }
     sunShadow();
@@ -1512,7 +1532,8 @@ export function createKrajina(S, renderer) {
     const gm = 1 + 2.2 * (S.gamma || 0);
     X *= gm;
     /* krajina: světla (intenzita × π, Lambert dělí π) */
-    const K = Math.PI * X;
+    const K = Math.PI * X * kL;
+    U.uPros.value.set(Edir[0], Edir[1], Edir[2]).multiplyScalar(sz > -0.01 && !oc ? X * kL * 1.5 : 0);
     glareSet(v, f, Edir, X, bestJ, Epl, E);
     /* 2.4: voda – světlo Slunce a Měsíce pro odlesky (stejné jednotky jako Lambertovo světlo krajiny), vlny v čase */
     if (ter && ter.hasWater) {
@@ -1557,7 +1578,7 @@ export function createKrajina(S, renderer) {
       gr = Eh.map((c) => c * 0.12 * K);
     /* noční vidění: chybějící světlo do jasu NIGHT_B doplní namodralé „okolní světlo“ (oko přivyklé tmě) */
     const Bn = NIGHT_B * gm,
-      have = 0.2 * E * X,
+      have = 0.2 * E * X * kL,
       nvA = Math.max(0, Bn - have) / 0.2,
       nightF = Math.min(1, nvA / (Bn / 0.2));
     hemL.color.setRGB(

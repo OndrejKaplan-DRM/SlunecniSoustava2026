@@ -4,7 +4,8 @@
 const R = (t, a, x) => Object.assign({ t }, a ? { a } : {}, x || {});
 
 /* místo a čas prvního i posledního obrazu: jarní ráno, Slunce krátce po východu (pohled musí být oba dny stejný) */
-const OKNO = 'pristat:earth,50.05,14.2,slunce=3.2,od=2027-05-12,az=68,el=4,fov=62';
+const OKNO = 'pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-12,az=68,el=4,fov=62',
+  RANO = 'chvile:50.52,15.22,slunce=3.2,od=2027-05-12'; /* jen čas toho rána (kapitoly bez pohledu z okna) */
 
 export default {
   id: 'p01',
@@ -24,7 +25,7 @@ export default {
       z: ['nssdc_slunce'],
       fn: ['F-SLU-01', 'F-SLU-06'],
       r: [
-        R('Dobré ráno. Slunce se právě přehouplo přes obzor a svítí ti rovnou do okna.', OKNO + '|hodiny:0,skryt', { o: 'Jarní ráno u Prahy, Slunce tři stupně nad obzorem, louka a stromy v protisvětle.' }),
+        R('Dobré ráno. Slunce se právě přehouplo přes obzor a svítí ti rovnou do okna.', OKNO + '|hodiny:0,skryt', { o: 'Jarní ráno v Českém ráji, Slunce tři stupně nad obzorem, louka a stromy v protisvětle.' }),
         R('Teď. Na tvář ti dopadlo zrnko světla.', 'hodiny:0|zrnko:dopad', { o: 'Od Slunce přiletí zlatá jiskra a rozplyne se. Vlevo nahoře se rozsvítí hodiny: právě teď.' }),
         R('Je docela obyčejné. Za jedinou vteřinu jich na tebe dopadnou miliardy miliard.'),
         R('Ale kdyby umělo mluvit, mělo by co vyprávět. Zeptáme se ho na to, na co se lidé ptají dětí: kolik je ti let?'),
@@ -52,7 +53,7 @@ export default {
     },
     {
       id: 'p01.zvon',
-      od: 'let:sun,r=1.9|hodiny:499s|sklenice:vezmi',
+      od: RANO + '|let:sun,r=1.9|hodiny:499s|sklenice:vezmi',
       nazev: 'Zvon',
       cil: 'Vysvětlit, jak víme, co je uvnitř, a otevřít Slunce.',
       z: ['soho_zvuk', 'bison2009', 'model_s', 'msfc_nitro'],
@@ -68,7 +69,7 @@ export default {
     },
     {
       id: 'p01.dolu',
-      od: 'let:sun,r=0.9|hodiny:499s|sklenice:vezmi',
+      od: RANO + '|let:sun,r=0.9|hodiny:499s|sklenice:vezmi',
       nazev: 'Dolů',
       cil: 'Projít vařící vrstvou do ticha a na vlastní kůži zjistit, proč světlo nemůže ven.',
       z: ['model_s', 'msfc_nitro', 'mitalas1992'],
@@ -87,7 +88,7 @@ export default {
     },
     {
       id: 'p01.sklenice',
-      od: 'ponor:0.5|sklenice:vezmi',
+      od: RANO + '|ponor:0.5|sklenice:vezmi',
       nazev: 'Sklenice',
       cil: 'Tři měření. Dvě očekávaná, třetí převrátí všechno, co si posluchač o Slunci myslel.',
       z: ['model_s', 'nssdc_slunce', 'openstax_bmr'],
@@ -108,7 +109,7 @@ export default {
     },
     {
       id: 'p01.mikroskop',
-      od: 'ponor:0|sklenice:vytahni|sklenice:napln',
+      od: RANO + '|ponor:0|sklenice:vytahni|sklenice:napln',
       nazev: 'Mikroskop',
       cil: 'Najít důvod: trpělivost protonů. Zrnko světla se narodí před očima.',
       z: ['model_s', 'adelberger2011'],
@@ -127,7 +128,7 @@ export default {
     },
     {
       id: 'p01.ven',
-      od: 'ponor:0',
+      od: RANO + '|ponor:0',
       nazev: 'Cesta ven',
       cil: 'Projít 170 000 let spolu se světlem. Dějiny lidí jako stínohra na stěně z ohně.',
       z: ['mitalas1992', 'stix2003', 'si_neandertal', 'lr04', 'hublin2020', 'mzm_venuse', 'galileo_skvrny'],

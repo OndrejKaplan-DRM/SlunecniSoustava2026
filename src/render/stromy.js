@@ -368,6 +368,7 @@ export function buildStromy(o, ter, fbm, wake) {
     geo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0),
     aStr = new Float32Array(NMAX * 4);
   const mat = new THREE.MeshLambertMaterial({ map: T.a, normalMap: T.n, alphaTest: 0.36, side: THREE.FrontSide });
+  mat.defines = { STROM: 1 }; /* 3.1: protisvětlo v koruně (krajina.js, patch) */
   mat.userData.strom = { podzim: podzim ? 1 : 0, snih: o.snih || 0 };
   const im = new THREE.InstancedMesh(geo, mat, NMAX),
     m4 = new THREE.Matrix4(),
