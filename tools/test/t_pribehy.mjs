@@ -42,7 +42,7 @@ const V = {
   mikro: (x) => ['1', 'dvojice', 'cekej', 'fuze', 'foton', '0'].includes(x.a[0]),
   nit: (x) => ['1', 'hra', 'rychle', '0'].includes(x.a[0]),
   zpet: (x) => ['start', 'slunce', 'domu'].includes(x.a[0]) || +x.a[0] > 0,
-  hodiny: (x) => /^-?[\d.]+[rdhms]?$/.test(x.a[0]),
+  hodiny: (x) => x.a[0] === 'slunce' || /^-?[\d.]+[rdhms]?$/.test(x.a[0]),
   rozhrani: (x) => ['1', 'vypar'].includes(x.a[0]),
   foton: (x) => x.a[0] === 'dopad',
   let: (x) => x.a[0] === 'sun' || x.a[0] === 'earth',

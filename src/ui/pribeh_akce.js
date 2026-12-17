@@ -1,7 +1,7 @@
 // Soustava 200 – akce vyprávěných příběhů (3.1): co se děje, zatímco průvodkyně mluví. Doplňuje akce výprav (vyprava_akce.js)
 // o let po paprsku, řez a nitro Slunce, sklenici, mikroskop, stínohru a hodiny. Každá akce má rychlou podobu (rychle = true):
 // skok rovnou do výsledného stavu, aby šlo příběh kdekoli přerušit a navázat. Co akce vytvoří, uklidí cisto().
-import { SUN, EARTH, P, shape } from '../core/sim.js';
+import { SUN, EARTH, P, shape, updateAll } from '../core/sim.js';
 import { vzorek, CLOVEK } from '../core/slunce_nitro.js';
 import { createHud, ROK, DEN } from './pribeh_hud.js';
 import { createStinohra } from './stinohra.js';
@@ -102,7 +102,10 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       cisto();
     },
     hodiny(x, rychle) {
-      const s = casZ(x.a[0] || 0),
+      /* slunce = přesně tak dlouho, jak letí světlo z povrchu Slunce v den příběhu (stejné číslo ukáže i odpověď) */
+      const uSl = x.a[0] === 'slunce';
+      if (uSl) updateAll(S.jd);
+      const s = uSl ? AU_T() : casZ(x.a[0] || 0),
         skryt = x.a.includes('skryt');
       V.let = null;
       H.hodiny(s, rychle ? 0 : ms(x, 0), skryt);

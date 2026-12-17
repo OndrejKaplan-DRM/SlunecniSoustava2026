@@ -11,13 +11,13 @@ const TAU = Math.PI * 2,
   NS = 8 /* výseče kolem chodce: mimo záběr se nekreslí */,
   KROK = 4 /* po kolika metrech chůze se trsy doplní */,
   LOD = [
-    { R: 11, hust: 12, st: 6, seg: 2, sir: 0.0048, rad: 0.75, p0: 6, p1: 11, pk: 0.5 },
-    { R: 36, hust: 4.2, st: 5, seg: 1, sir: 0.0085, rad: 1.1, p0: 12, p1: 36, pk: 0.42 },
+    { R: 12, hust: 11, st: 15, seg: 2, sir: 0.0046, rad: 0.95, p0: 7, p1: 12, pk: 0.5 },
+    { R: 42, hust: 3.4, st: 13, seg: 1, sir: 0.0075, rad: 1.7, p0: 14, p1: 42, pk: 0.45 },
   ];
 
 /* výška (m) a hustota porostu podle podnebí; 0 = bez trávy */
 export function porost(kg, zima) {
-  const z = zima ? 0.6 : 1;
+  const z = zima ? 0.5 : 1;
   if (kg === 1 || kg === 2) return [0.24, 0.4];
   if (kg === 3) return [0.55, 0.75];
   if (kg === 4 || kg === 5) return [0, 0];
@@ -25,7 +25,7 @@ export function porost(kg, zima) {
   if (kg >= 8 && kg <= 10) return [0.26 * z, 0.8];
   if (kg === 29) return [0.09, 0.6];
   if (kg === 30) return [0, 0];
-  return [0.2 * z, 1];
+  return [0.3 * z, 1];
 }
 
 /* trs stébel: střednice ve vrcholech, šířka a ohyb až ve shaderu (stéblo se natáčí ke kameře a v dálce se rozšíří) */
@@ -42,25 +42,26 @@ function trs(L, seed) {
       bx = r * Math.cos(a),
       bz = r * Math.sin(a),
       la = a + (h(2) - 0.5) * 2.4 /* ohýbá se přibližně ven z trsu */,
-      ln = 0.12 + 0.5 * h(3) * h(3),
-      hb = 0.58 + 0.42 * h(4),
-      w = L.sir * (0.75 + 0.6 * h(5)),
-      ton = 0.84 + 0.32 * h(6),
-      zl = h(7) < 0.16 ? 1 : 0 /* suché stéblo */,
+      kl = b % 9 === 4 /* vyšší stéblo s klasem */,
+      ln = kl ? 0.1 + 0.16 * h(3) : 0.14 + 0.55 * h(3) * h(3),
+      hb = kl ? 1.25 + 0.4 * h(4) : 0.45 + 0.55 * h(4),
+      w = L.sir * (kl ? 0.62 : 0.75 + 0.6 * h(5)),
+      ton = 0.8 + 0.4 * h(6),
+      zl = kl || h(7) < 0.07 /* suché stéblo a klasy do žluta */,
       fa = h(8) * TAU,
       n0 = pos.length / 3;
     const bod = (t, s) => {
       pos.push(bx + Math.cos(la) * ln * t * t, hb * (t - 0.18 * ln * t * t), bz + Math.sin(la) * ln * t * t);
       nor.push(0, 1, 0);
-      const k = ton * (0.36 + 0.86 * Math.pow(t, 0.8));
-      col.push(k * (zl ? 1.75 : 1 + 0.12 * t), k * (zl ? 1.12 : 1), k * (zl ? 1.1 : 0.9 + 0.1 * t));
+      const k = ton * (0.34 + 0.94 * Math.pow(t, 0.75));
+      col.push(k * (zl ? 1 + 0.55 * t : 1 + 0.14 * t), k * (zl ? 1 + 0.06 * t : 1), k * (zl ? 1 + 0.15 * t : 0.92));
       st.push(s * w, t, fa, la + Math.PI / 2);
     };
     if (L.seg > 1) {
       bod(0, -1);
       bod(0, 1);
-      bod(0.52, -0.82);
-      bod(0.52, 0.82);
+      bod(kl ? 0.78 : 0.52, kl ? -2.1 : -0.85);
+      bod(kl ? 0.78 : 0.52, kl ? 2.1 : 0.85);
       bod(1, 0);
       ix.push(n0, n0 + 1, n0 + 2, n0 + 2, n0 + 1, n0 + 3, n0 + 2, n0 + 3, n0 + 4);
     } else {
@@ -99,7 +100,10 @@ function travaPatch(mat, L, uT) {
   /* trsy s vyšším pořadím mizí dřív (řidší porost v dálce), u hranice se zmenší všechny */
   float gp = mix(1.0, ${f(L.pk)}, smoothstep(${f(L.p0)}, ${f(L.p1)}, gd)),
     gg = clamp((gp - aTr.x) / 0.16, 0.0, 1.0) * (1.0 - smoothstep(${f(L.R * 0.74)}, ${f(L.R * 0.98)}, gd));
-  vSt = aSt.y;
+  /* v dálce se stébla barvou i prosvítáním vyrovnají půdě pod sebou – hranice porostu pak není vidět */
+  float gz = smoothstep(13.0, 38.0, gd);
+  vSt = mix(aSt.y, 0.53, gz);
+  vColor.rgb = mix(vColor.rgb, instanceColor.rgb, gz * 0.85);
   transformed *= vec3(mix(0.5, 1.0, gg), gg, mix(0.5, 1.0, gg));`
       )
       .replace(
@@ -125,12 +129,13 @@ function travaPatch(mat, L, uT) {
 /* patch = úprava materiálu z krajina.js (opar, expozice, protisvětlo) */
 export function createTrava(patch) {
   const uT = { value: 0 },
-    stat = { n: 0, ms: 0, px: 0 };
+    stat = { n: 0, ms: 0, mx: 0, staveb: 0 };
   let sady = null,
     cx = 1e9,
     cz = 1e9,
     lt = -1,
-    sc = null;
+    sc = null,
+    job = null /* rozpracovaná stavba: po kouscích mezi snímky, stará tráva zatím zůstává */;
   const m4 = new THREE.Matrix4(),
     qt = new THREE.Quaternion(),
     ps = new THREE.Vector3(),
@@ -161,13 +166,13 @@ export function createTrava(patch) {
       });
     });
   }
-  /* doplnit trsy kolem bodu (x, z) */
-  function postav(o, ter, x0, z0, lite) {
-    const t0 = performance.now(),
-      P = porost(o.kg, o.snih > 0 || o.zima),
-      b = [0, 0, 0, 0, 0, 0];
-    let n = 0;
-    for (const sada of sady) for (const im of sada) im.count = 0;
+  /* doplnit trsy kolem bodu (x, z); po několika buňkách vrací řízení. Pole se plní hned, do grafiky jdou až na konci. */
+  function* postav(o, ter, x0, z0, lite) {
+    const P = porost(o.kg, o.snih > 0 || o.zima),
+      b = [0, 0, 0, 0, 0, 0],
+      poc = sady.map((s) => s.map(() => 0));
+    let n = 0,
+      bu = 0;
     if (P[0] > 0)
       for (let l = 0; l < 2; l++) {
         const L = LOD[l],
@@ -184,6 +189,7 @@ export function createTrava(patch) {
             if (Math.hypot(mx - x0, mz - z0) > R + 2.2) continue;
             if (o.mesto && Math.hypot(mx - o.mesto.cx, mz - o.mesto.cz) < o.mesto.R * 0.95) continue;
             if (o.nechat && o.nechat(mx, mz) === 0) continue;
+            if (++bu % 10 === 0) yield;
             /* vyšší a hustší ostrůvky, mezi nimi sešlapaná místa */
             const f = fbm(mx / 13, mz / 13, o.seed + 301, 2),
               hp = Math.max(0.45, 0.95 + 0.9 * f),
@@ -208,8 +214,8 @@ export function createTrava(patch) {
               const s = Math.min(NS - 1, Math.floor(((Math.atan2(dz, dx) + TAU) % TAU) / (TAU / NS))),
                 im = sady[l][s],
                 ud = im.userData;
-              if (im.count >= ud.cap) continue;
-              const k = im.count++,
+              if (poc[l][s] >= ud.cap) continue;
+              const k = poc[l][s]++,
                 H = P[0] * hp * (0.72 + 0.56 * h(3)),
                 v = 0.86 + 0.3 * h(4),
                 su = h(5) * h(5) * 0.22;
@@ -233,8 +239,9 @@ export function createTrava(patch) {
           }
       }
     const yS = ter.gridY(x0 - ter.cx, z0 + ter.cy);
-    for (const sada of sady)
-      for (const im of sada) {
+    sady.forEach((sada, l) =>
+      sada.forEach((im, s) => {
+        im.count = poc[l][s];
         im.instanceMatrix.needsUpdate = im.instanceColor.needsUpdate = im.userData.aTr.needsUpdate = true;
         im.visible = im.count > 0;
         /* koule kolem výseče 45°: dotýká se vrcholu u chodce i krajních bodů oblouku */
@@ -242,10 +249,28 @@ export function createTrava(patch) {
           a = ((im.userData.s + 0.5) * TAU) / NS;
         im.boundingSphere.center.set(x0 + r * Math.cos(a), yS, z0 + r * Math.sin(a));
         im.boundingSphere.radius = r + 3;
-      }
+      })
+    );
     stat.n = n;
-    stat.ms = Math.round((performance.now() - t0) * 10) / 10;
-    stat.px = (stat.px || 0) + 1;
+    stat.staveb = (stat.staveb || 0) + 1;
+  }
+  /* pracovat nejvýš ms milisekund; stat.ms = čas celé stavby, stat.mx = nejdelší kousek */
+  function pracuj(ms) {
+    const t0 = performance.now();
+    let dt = 0;
+    while (job) {
+      const h = job.it.next().done;
+      dt = performance.now() - t0;
+      if (h) {
+        stat.ms = Math.round((job.t + dt) * 10) / 10;
+        stat.mx = Math.round(Math.max(job.mx, dt) * 10) / 10;
+        job = null;
+      } else if (dt > ms) {
+        job.t += dt;
+        job.mx = Math.max(job.mx, dt);
+        return;
+      }
+    }
   }
   return {
     stat: () => ({
@@ -272,10 +297,20 @@ export function createTrava(patch) {
     nova(scena) {
       sc = scena;
       cx = cz = 1e9;
+      lt = -1;
+      job = null;
       stat.n = 0;
     },
-    znovu() {
-      cx = cz = 1e9;
+    /* po přestavbě mřížky kolem chodce: trsy hned usadit na novou plochu, doplnit je pak po kouscích */
+    usad(ter) {
+      job = null;
+      cx = cz = 1e8;
+      for (const im of sady ? sady.flat() : []) {
+        const a = im.instanceMatrix.array,
+          xz = im.userData.xz;
+        for (let k = 0; k < im.count; k++) a[k * 16 + 13] = ter.gridY(xz[k * 2] - ter.cx, xz[k * 2 + 1] + ter.cy) - 0.01;
+        im.instanceMatrix.needsUpdate = true;
+      }
     },
     /* každý snímek na povrchu: chodec (x, z), výška kamery nad zemí; na jiných tělesech a z výšky nic */
     kolem(o, ter, x, z, vys, lite, cas) {
@@ -283,20 +318,28 @@ export function createTrava(patch) {
       if (!ma) {
         if (sady) for (const sada of sady) for (const im of sada) im.visible = false;
         cx = cz = 1e9;
+        job = null;
         return;
       }
       uT.value = cas % 5000;
       if (!sady) vyrob();
       if (sady[0][0].parent !== sc) for (const sada of sady) for (const im of sada) sc.add(im);
-      if (Math.hypot(x - cx, z - cz) < KROK && lt === (lite ? 1 : 0)) return;
+      if (job) return pracuj(2);
+      const L = lite ? 1 : 0;
+      if (Math.hypot(x - cx, z - cz) < KROK && lt === L) return;
+      /* poprvé na místě (a po změně kvality) najednou, při chůzi po kouscích */
+      const naraz = cx > 5e8 || lt !== L;
       cx = x;
       cz = z;
-      lt = lite ? 1 : 0;
-      postav(o, ter, x, z, lite);
+      lt = L;
+      job = { it: postav(o, ter, x, z, lite), t: 0, mx: 0 };
+      pracuj(naraz ? 1e9 : 2);
     },
+    /* zkoušky: rozpracovanou stavbu dokončit hned */
+    dokonci: () => pracuj(1e9),
     /* stín terénu se přepočítal (Slunce se pohnulo) */
     stin(ter) {
-      if (!sady || !ter || !ter.visAt) return;
+      if (!sady || !ter || !ter.visAt || job) return; /* rozpracovaná stavba si stín vezme sama */
       for (const sada of sady)
         for (const im of sada) {
           const a = im.instanceColor.array,

@@ -1806,7 +1806,7 @@ export function createKrajina(S, renderer) {
       ter
     );
     if (nearR) nearR.x = 1e9;
-    trava.znovu();
+    trava.usad(ter);
     hProf = job.hp;
     visKey = job.sl;
     visT = performance.now();
@@ -2030,7 +2030,7 @@ export function createKrajina(S, renderer) {
     on: () => !!S.surf && !S.surf.quiet && S.krajinaOn !== false,
     state: () => ({ ...stat, key, trava: trava.stat() }),
     travaKontrola: (mista) => trava.kontrola(ter, mista),
-    travaKolem: (x, z) => trava.kolem(lastO, ter, x, z, 0, false, 0),
+    travaKolem: (x, z, lite) => (trava.kolem(lastO, ter, x, z, 0, !!lite, 0), trava.dokonci()),
     /* zkoušky: uniformy krajiny */
     uni: U,
     glareU: glareMat.uniforms,

@@ -32,7 +32,7 @@
 | 0:54 | Za vteřinu a půl je dál než Měsíc. |  | `zpet:1.5` |
 | 0:57 | Za dvě minuty mine dráhu Venuše. Za pět dráhu Merkuru. | Dráhy Venuše a Merkuru proletí kolem jako obruče. | `zpet:300` |
 | 1:02 | A po osmi minutách je u Slunce. | Slunce vyplní obraz, kamera klesne těsně nad povrch. | `zpet:slunce` |
-| 1:05 | Podívej se zblízka. Každé světlé zrno je vrchol stoupajícího proudu plynu a je velké asi jako Francie. Za dvacet minut zmizí a nahradí ho jiné. | Granulace zblízka, zrna vznikají a zanikají. | `let:sun,r=0.03,naklon=62` |
+| 1:05 | Podívej se zblízka. Každé světlé zrno je vrchol stoupajícího proudu plynu a je velké asi jako Francie. Za dvacet minut zmizí a nahradí ho jiné. | Granulace zblízka, zrna vznikají a zanikají. | `let:sun,r=0.03,naklon=62` `hodiny:slunce,za=2500` |
 | 1:17 | Takže osm minut. Známe odpověď a můžeme domů? |  |  |
 | 1:22 | Ještě ne. Tenhle foton opravdu vznikl až tady, na povrchu. Jenže běžel jen poslední úsek dlouhé štafety. Kde vyběhl ten první? |  |  |
 
