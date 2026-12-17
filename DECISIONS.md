@@ -208,3 +208,28 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem ne
   Důvod: televize 4096 px přes HDMI se zvětšením systému dostala telefonní rozložení.
 - **Trvale (O)** – Osvědčený vzhled z atlasů (tenká světlá dráha, hvězdy s paprsky), žádná patina ani barevné experimenty; střídmost.
 - **Trvale (O)** – Na stránce nic z cizích serverů; vše v `dist/` nebo vložené v jednom souboru (běh z flashky bez internetu).
+
+## 3.0 (17. 12. 2026)
+- **Hlas výprav = ElevenLabs Eleven v4, hlas Katy.** Pocket TTS (CC-BY) neví o konci věty dopředu (Ondřej: „jako když čte žák
+  třetí třídy“), XTTS-v2 (jen nekomerční) má na konci vět zbytky slabik a na 2 jádrech je ~2× pomalejší než řeč. Ondřej
+  si předplatil ElevenLabs Creator (17. 12.; 131 tisíc kreditů/měsíc, Auto Top Up vypnuto). Zkouška 8 rodilých českých hlasů
+  × modely v4 a Multilingual v2 (stejný odstavec), pak finále 7 záběrů se srovnanou hlasitostí: Ondřej vybral Katy v4
+  (živá, výrazná; v měření největší pohyb výšky hlasu ±4,7 půltónu). Kristýna v4 v záloze (druhý hlas?). Multilingual v2 je
+  asi o 6 % pomalejší a plošší. Hlasy s příplatkem (rate 3,0) vynechány.
+- **Nahrávky po replikách s časy znaků** (`/with-timestamps`): začátky vět pro titulky bez Whisperu; previous_text/next_text
+  pro souvislou intonaci (neúčtují se – hlavička character-cost). Hlasitost −18 LUFS (rozdíl mezi hlasy byl až 26 dB).
+  Mono 24 kHz MP3 q7 (~32 kb/s). Klíč jen v `~/.eleven_key`, nikdy v repu.
+- **Kvíz:** předpona a vysvětlení zvlášť (jinak 5 kombinací na otázku). S nahrávkami chybějící repliku neříká hlas prohlížeče
+  (jiný hlas by rušil), jen titulky.
+- **Slunce bílé z vesmíru** (Ondřej 16. 12.): černé těleso 5 772 K vychází v sRGB lineárně (1; 0,88; 0,82), na obrazovce lehce
+  do růžova; oko se slunečnímu světlu přizpůsobí, proto teplá bílá (1; 0,95; 0,90). Ve filtrech H-alfa a EUV zůstávají barvy filtrů.
+  Okrajové ztmavení Cox (550 nm) 0,30 + 0,93 μ − 0,23 μ², pro obrazovku mocnina 1,2/1,4/1,7 (R/G/B) – zvýraznění, ne měření.
+- **Skvrny podle čísla skvrn SILSO**: ustálený počet skupin na celém Slunci ≈ R/7 (R ≈ 10 g + s, ~4,5 skvrny na skupinu,
+  polovina viditelná), vznik náhodný, ale opakovatelný (stejné datum = stejné Slunce); mimo data ilustrace (Hathaway 2011 rov. 2–3,
+  průměrné maximum 178,7; Maunderovo minimum 1645–1715 × 0,03). Velikosti skutečné – ze 3 poloměrů jsou skvrny malé, proto
+  `ukazSkvrnu` a scéna ve výpravě (srpen 2024).
+- **Klouzavý přílet:** vodorovný pohyb jen ve spodní části (po předání kamery), dosednutí o 60 m–1,5 km dál ve směru pohledu
+  (začátek letu nad místem zůstává kvůli plynulému předání z kamery oběžné dráhy); chodec začíná tam. Přistání 4 s (bylo 3 s).
+  Vlastní výklad zadání „snést se a chvilku klouzat“.
+- **Velikost verze na flashku:** Ondřej 17. 12. 02:20 – „bude to více souborů ve více složkách… zkusíme se držet do 1 GB“. Hlavní verze
+  na flashku je složka (`build_slozka.mjs`); nahrávky všech dílů (~150 MB) a krajinné modely se počítají do tohoto rozpočtu.

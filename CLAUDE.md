@@ -30,6 +30,9 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   aplikace v témže kliknutí, `Screenshots/` vedle `index.html`, WebP s XMP, série s klipem), přistání 3 s a vzlet 2,6 s, kotouče
   Slunce a Měsíce z povrchu ×K „jako okno“ (u zatmění ×1). Zkoušky `t_26`, `t_nahravani`, `t_slozka`. Do `main` jen
   s Ondřejovým „ano“. Rozpracováno dál: jezera Titanu a lávová jezera Io.
+- `iterace-32` – verze 3.0 (zkušební, 17. 12. 2026, z `iterace-31`): Výpravy vesmírem (vyprávěné díly, 9 témat × 4, zdroje, kvízy),
+  hlas průvodkyně ElevenLabs (Katy, v4; díly 1–2 namluvené v `dist/vo/`), Slunce bílé se skvrnami podle čísla skvrn SILSO,
+  dráhy s mizejícím koncem, klouzavý přílet (4 s). Do `main` jen s Ondřejovým „ano“. Klíč ElevenLabs jen v `~/.eleven_key`.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 
 ## Spuštění
@@ -64,7 +67,8 @@ spouštěj **po jedné** a během nich nic nesestavuj. Playwright je globálně 
    v Gitu, je pryč. Dlouhé výpočty musí ukládat průběžně a umět navázat.
 4. Commit končí řádky `Co-Authored-By: …` a `Claude-Session: …` podle pokynu sešny.
 5. Stránka nesmí nic načítat z cizích serverů. Každý vnější zdroj (data, mapy, texty, fotky) do `CREDITS.md` a do `zdroje/`.
-6. E-mail autora jen v nápovědě aplikace. Soubor na flashku pod 400 MB. Úpravy pro telefon nesmí změnit verzi pro počítač.
+6. E-mail autora jen v nápovědě aplikace. Verze na flashku = složka s více soubory (`build_slozka.mjs`), celkem do 1 GB (Ondřej 17. 12. 2026:
+   „zkusíme se držet do 1 GB“); jeden soubor HTML (`build_offline.mjs`) dál pod 400 MB. Úpravy pro telefon nesmí změnit verzi pro počítač.
 7. Repo `SolarSystemExperimentsRepo` (Kosmická výprava) je nezávislá „negativní kontrola“ – nečíst, nic z něj nepřebírat.
 8. Číslo verze a datum sestavení se píšou ručně: `dist/index.html` na dvou místech (úvod a nápověda), `README.md`, `CREDITS.md`.
 9. `dist/app.js` je výstup sestavení – při konfliktu nesloučit ručně, sestavit znovu.

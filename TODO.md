@@ -10,6 +10,40 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] zvuk a výkon ověřit na skutečných zařízeních (Lenovo T460, telefon, tablet, televize);
 - [ ] položku ☰ „📷 Zapnout Screenshoter“ schovat (jen `?nahravani` / tajné menu) – je pro testování, ne pro děti.
 
+## Iterace 32 → verze 3.0 (větev `iterace-32` z `iterace-31`, 16.–17. 12. 2026)
+Zadání Ondřeje 16. 12. 23:43 (velký skok: vyprávěné výpravy, 100 mutací, Slunce, dráhy, chůze, západy, kotouče, přistání, hry),
+17. 12. 00:39–02:11 (hlas: nejdřív Pocket TTS a XTTS – „není to ono“ → ElevenLabs Creator, hlas Katy v4).
+
+### Hotovo
+- [x] Dráhy jako NASA Eyes: vzorky jeden oběh zpět, ocas mizí (ORB_LO 0,03), hlava jasná a bělejší.
+- [x] Výpravy vesmírem (`src/ui/vyprava*.js`, `src/data/vypravy/`): díl c → téma (c−1) mod 25, varianta ⌊(c−1)/25⌋; jádro zastávek
+      se 4 variantami, 3 scény tématu + odbočka, poznámky u zastávek, 2 kvízové otázky, finále; kino režim, převzetí řízení
+      a návrat, 📚 zdroje u každé scény (99 zdrojů, každý odkaz ověřen), fotky NASA a EHT. Témata 001 Slunce, 002 Vznik,
+      003 Prstence, 004 Měsíce, 005 Obři, 006 Štít, 008 Voyagery, 010 Srdce Galaxie (černé díry), 011 Nejhlubší pohled
+      → 36 hratelných dílů.
+- [x] Hlas: ElevenLabs Eleven v4, hlas Katy (Ondřej 17. 12. 02:04 „nejlepší“, 02:11 „živé, výrazné“); namluveny díly 1 a 2
+      (115 replik, 5 372 kreditů; zkoušky hlasů asi 8 tisíc). Titulky po větách podle časů znaků z ElevenLabs, hlasitost −18 LUFS.
+      Ověřeno v prohlížeči (http i složka z file://): přehrávají se nahrávky, titulky jdou s řečí.
+- [x] Slunce: bílé z vesmíru (teplá bílá, okrajové ztmavení podle Coxe, v modré víc), zrnění, skupiny skvrn podle skutečného
+      čísla skvrn SILSO pro daný měsíc (1749–2026, předpověď NOAA do 2030, mimo data ilustrace), šířka podle Hathawaye,
+      rozdílná rotace; `S.ukazSkvrnu()`, akce `skvrna:k,r=…`; scéna o skvrnách vrací čas do srpna 2024 (nejvíc skvrn cyklu 25).
+- [x] Klouzavý přílet: spodní část sestupu letí vodorovně ve směru pohledu (60 m–1,5 km), přistání 4 s; `S.descU` pro zkoušky.
+- [x] Verze 3.0 ve 4 místech; složka obalí `vo/` a `vypravy/foto/` (t_slozka 19/19).
+
+### Neuděláno / další krok
+- [ ] Ondřej poslechne díly 1–2 v aplikaci na T460 → doladit texty (krátké věty, otázky, „!“ jen u senzací), pak namluvit zbytek
+      (odhad ~0,5 kreditu za znak; všech 36 dílů asi 33 tisíc kreditů, zbývá ~117 tisíc).
+- [ ] Průvodce ovládáním namluvit: jeho texty jsou psané pro obrazovku (klávesy, „=“, symboly, „Kdybys nevěděl“) – napsat
+      zvláštní mluvené znění pro 20 kapitol (dospělé a dětské), pak `vypis_pruvodce.mjs` a namluvit.
+- [ ] Zbývající témata (007, 009, 012–025) – každé s ověřenými zdroji.
+- [ ] Hry-intermezza (Ponorka do jádra Slunce, Útěk z černé díry, Pád do černé díry, rychlost blízká světlu).
+- [ ] Chůze: hloubka ostrosti, rychlejší pohyb, biomy Země podle polohy (lesy, louky, pouště, města), lepší stromy (teď kužely
+      a elipsoidy), srovnání s fotkami; západy (zlatá hodina, rudý soumrak, modrý západ na Marsu) zkontrolovat proti fotkám.
+- [ ] Kotouče na obloze: projít Měsíc a Slunce ve dne i v noci a z jiných těles (×4,3 „jako okno“ z 2.6 zůstává).
+- [ ] Vzlet zatím kolmo (klouzání jen při přistání).
+- [ ] Dětské menu: schovat víc funkcí.
+- [ ] Jeden soubor na flashku: s nahrávkami všech 100 dílů by přesáhl 400 MB – rozhodnout (nahrávky jen ve složce a na webu?).
+
 ## Iterace 31 → verze 2.6 (větev `iterace-31` z `iterace-30`, 6. 12. 2026)
 Zadání Ondřeje (6. 12. 02:24 a 02:39, odpovědi na otázky z 29. 11.; 02:44 zapojit Screenshoter 0.3.0).
 
