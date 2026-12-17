@@ -30,6 +30,11 @@ Zadání Ondřeje 16. 12. 23:43 (velký skok: vyprávěné výpravy, 100 mutací
 - [x] Klouzavý přílet: spodní část sestupu letí vodorovně ve směru pohledu (60 m–1,5 km), přistání 4 s; `S.descU` pro zkoušky.
 - [x] Verze 3.0 ve 4 místech; složka obalí `vo/` a `vypravy/foto/` (t_slozka 19/19).
 
+- [x] **3.0b** (Ondřej 17. 12. 12:42): Slunce zase žluté (bílé jen chvíli ve výpravě s komentářem), Velká rudá skvrna je při zmínce
+      vidět (akce `nad`), výpravy občas použijí nástroje (noční strana s gamma, porovnání velikostí, reálný jas, osa a mřížka,
+      Venuše zblízka, Saturn z roviny prstenců, odvrácená strana Měsíce, Olympus Mons a Valles Marineris); oprava přistání před
+      západem. Zkouška `t_30b` (snímky + 8 kontrol), statická kontrola akcí všech 36 dílů (1 831 akcí, 0 chyb), t_vypravy 11/11, tut bez chyb.
+
 ### Neuděláno / další krok
 - [ ] Ondřej poslechne díly 1–2 v aplikaci na T460 → doladit texty (krátké věty, otázky, „!“ jen u senzací), pak namluvit zbytek
       (odhad ~0,5 kreditu za znak; všech 36 dílů asi 33 tisíc kreditů, zbývá ~117 tisíc).

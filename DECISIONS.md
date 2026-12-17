@@ -233,3 +233,24 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem ne
   Vlastní výklad zadání „snést se a chvilku klouzat“.
 - **Velikost verze na flashku:** Ondřej 17. 12. 02:20 – „bude to více souborů ve více složkách… zkusíme se držet do 1 GB“. Hlavní verze
   na flashku je složka (`build_slozka.mjs`); nahrávky všech dílů (~150 MB) a krajinné modely se počítají do tohoto rozpočtu.
+
+## 3.0b (17. 12. 2026, Ondřej 12:42 po poslechu dílu 1)
+- **Slunce zase žluté jako výchozí.** Ondřej: „je autenticky bílé… ale žluté vypadá líp; třeba by stačil jen komentář, chvíli
+  ukázat Slunce bílé a pak trvale přepnutí do žluté“. Bílé světlo počítá dál fyzikálně (okraj, zrna, skvrny podle SILSO), ale
+  barvu dává stupnice z 2.6 (`ramp`, stejný vzorec okraje), k ní mírná zrnitost i na celém kotouči; záře přes kotouč skoro jako ve 2.6
+  (útlum 0,25 místo 0,9). Skutečnou bílou zapíná jen výprava (`bila:1` → `bila:0` po větě): zastávka Slunce („Z vesmíru vypadá
+  bíle…“) a scéna Proč je Slunce žluté (bílé Slunce za okrajem Země z oběžné dráhy, potom přistání v Praze). Konec výpravy
+  bílou vždy vypne.
+- **Místo na tělese ukazuje akce `nad:těleso,šířka,délka[,r=…][,den]`.** Délka je ve stejné soustavě jako mapa (u = 0,5 + délka/360°,
+  shoduje se se `S.subPoint`). `den` posune čas nejvýš o ±0,6 dne k místnímu poledni (Velká rudá skvrna na denní straně; u Měsíce
+  a Pluta s dlouhým dnem nepomůže). Během letu se posune jen čas, kamera se plynule (2,2 s) natočí až po příletu.
+  Velká rudá skvrna podle obou map Jupiteru (1024 i 3600 px): −21,4° šířky, −89,3° délky – změřeno z barvy (R−B) v pásu 12–30° j. š.
+- **Nástroje ve výpravách střídmě** (Ondřej: „ale zase ne obsesivně, občas“): zhruba jedna varianta z každé zastávky jádra použije
+  nástroj – noční strana (`strana:úhel` od směru ke Slunci + `gamma:0,45`; při 1,0 noční strana splyne s denní a terminátor zmizí),
+  porovnání velikostí (`velikost:a,b`, okno je v kině vidět díky třídě `vy-cmp`, `zavri` po větě), reálný jas u Neptunu (`jas:1/0`),
+  osa a mřížka (`mrizka:1/0`: Země, Uran), Venuše zblízka (radarová mapa Magellan se prolne sama), prstence Saturnu z roviny
+  prstenců, odvrácená strana Měsíce, Olympus Mons a Valles Marineris. Mění se jen akce, ne texty → nahrávky platí dál.
+  Konec výpravy vrátí gamma, reálný jas, mřížku, okno porovnání a bílé Slunce; při návratu do výpravy se provede i úklid `po`.
+  „Postupná prohlídka osmi koulí“ chápu jako popis dnešního stavu (proto nuda), ne jako novou funkci – vlastní výklad.
+- **Oprava:** přistání „chvíli před západem“ (`pristat:…,zapad`) hledalo východ – příznak bez rovnítka je v rozboru poziční argument.
+
