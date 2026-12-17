@@ -153,6 +153,8 @@ ok(
   w1 && Math.hypot(w1.x, w1.z) > 0.6 && w1.grounded,
   `W: chodec ušel ${w1 && Math.hypot(w1.x, w1.z).toFixed(2)} m po zemi`
 );
+/* 3.0: po klouzavém příletu chodec nezačíná v počátku krajiny (až 1,5 km dál) – výška skoku se měří od nohou před skokem */
+const feet0 = await page.evaluate(() => window.S200.chuze.state().feet);
 await page.evaluate(() => window.S200.chuze.key('Space', true));
 await page
   .waitForFunction(() => (window.S200.chuze.state() || {}).grounded === false, null, { timeout: 20000 })
@@ -165,14 +167,20 @@ for (let k = 0; k < 20; k++) {
   if (s.grounded && k > 2) break;
   await page.waitForTimeout(300);
 }
-ok(top > 0.5, `mezerník: skok na Měsíci do výšky ${top.toFixed(2)} m`);
+ok(top - feet0 > 0.5, `mezerník: skok na Měsíci do výšky ${(top - feet0).toFixed(2)} m`);
 const rc = await page.evaluate(async () => {
+  /* 3.0: místo 50 m od chodce (ten po klouzavém příletu nestojí v počátku krajiny) */
   const K = window.S200.S.krajina,
-    g0 = K.ground(50, -10);
-  K.follow(50, -10);
+    w = window.S200.chuze.state(),
+    x = w.x + 50,
+    z = w.z - 10;
+  K.follow(w.x, w.z);
+  K.finishRecenter();
+  const g0 = K.ground(x, z);
+  K.follow(x, z);
   K.finishRecenter();
   const s = K.state();
-  return { rec: s.recenters, mx: s.recenterMax, near: s.nearN, d: Math.abs(K.ground(50, -10) - g0) };
+  return { rec: s.recenters, mx: s.recenterMax, near: s.nearN, d: Math.abs(K.ground(x, z) - g0) };
 });
 ok(rc.rec >= 1 && rc.d < 0.5, `přestavba mřížky kolem chodce: navazuje (rozdíl výšky ${rc.d.toFixed(2)} m)`);
 ok(rc.near > 20, `kameny kolem chodce: ${rc.near}`);

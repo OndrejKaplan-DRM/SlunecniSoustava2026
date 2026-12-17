@@ -1677,6 +1677,8 @@ export function createKrajina(S, renderer) {
     S.skyDim = 0;
   });
   function prep(i) {
+    /* 3.0b: atlas stromů načíst už při přípravě přistání na Zemi (ve složce z file:// trvá dekódování pár sekund) */
+    if (i >= 0 && B[i] && B[i].id === 'earth') stromyTex(() => S.wake && S.wake());
     if (i >= 0 && B[i]) return Promise.all([loadMap(B[i].id), loadDem(B[i].id)]);
     return Promise.resolve(null);
   }

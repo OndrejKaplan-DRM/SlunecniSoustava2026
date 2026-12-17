@@ -24,6 +24,7 @@ export function stromyTex(wake) {
   T.n.colorSpace = THREE.NoColorSpace;
   for (const t of [T.a, T.n]) t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   TEX = T;
+  if (typeof window !== 'undefined') window.__stromyTex = T; /* zkoušky */
   return T;
 }
 
