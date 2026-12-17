@@ -4,16 +4,19 @@ import slunce from './t_slunce.js';
 import vznik from './t_vznik.js';
 import prstence from './t_prstence.js';
 import mesice from './t_mesice.js';
+import obri from './t_obri.js';
+import stit from './t_stit.js';
+import voyager from './t_voyager.js';
 
 export const TEMATA = [
   slunce, // 001, 026, 051, 076
   vznik, // 002, 027, 052, 077
   prstence, // 003, 028, 053, 078
   mesice, // 004, 029, 054, 079
-  null, // 005 Do nitra obrů
-  null, // 006 Neviditelný štít (magnetosféry, polární záře)
+  obri, // 005, 030, 055, 080
+  stit, // 006, 031, 056, 081
   null, // 007 Výprava do středu světů (průřezy)
-  null, // 008 Nejvzdálenější posli lidstva (Voyagery)
+  voyager, // 008, 033, 058, 083
   null, // 009 Nebe z jiných světů (souhvězdí, Proxima)
   null, // 010 Srdce Galaxie (černé díry)
   null, // 011 Světlo z počátku času (hluboký vesmír, reliktní záření)

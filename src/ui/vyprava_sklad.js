@@ -43,10 +43,15 @@ export function epizoda(c) {
   bloky.push(blok(T.id + '.uvod' + (v % T.uvody.length), 'uvod', T.nazev, uv.r, uv.z));
   /* hloubkové scény: dvě z tématu (každá varianta jiná dvojice), jedna odbočka z jiného hotového tématu */
   const H = T.hloubky,
-    n = H.length,
-    a1 = H[v % n],
-    a2 = H[(v + 1 + Math.floor(v / n)) % n] !== a1 ? H[(v + 1 + Math.floor(v / n)) % n] : H[(v + 2) % n];
-  const vybrane = [a1, a2].filter((x, k, s) => x && s.indexOf(x) === k);
+    n = H.length;
+  /* tři scény tématu s krokem 2 (při pěti scénách sdílí dvě varianty téhož tématu nejvýš jednu až dvě) */
+  const vybrane = [];
+  for (let k = 0; k < Math.min(3, n); k++) {
+    const x = H[(v + 2 * k) % n];
+    if (!vybrane.includes(x)) vybrane.push(x);
+  }
+  for (let k = 0; vybrane.length < Math.min(3, n) && k < n; k++) if (!vybrane.includes(H[k])) vybrane.push(H[k]);
+  const a1 = vybrane[0];
   const jine = TEMATA.filter((x, k) => x && x.hloubky && x.hloubky.length && k !== ti);
   if (jine.length) {
     const J = jine[Math.floor(r() * jine.length)],

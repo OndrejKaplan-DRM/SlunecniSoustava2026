@@ -88,4 +88,40 @@ export const ZDROJE = {
   nasa_dragonfly: { n: 'NASA: Dragonfly (start nejdříve v červenci 2028, k Titanu koncem roku 2034)', u: 'https://science.nasa.gov/mission/dragonfly/' },
   esa_huygens: { n: 'NASA Science: Titan – Exploration (přistání evropského pouzdra Huygens 14. 1. 2005)', u: 'https://science.nasa.gov/saturn/moons/titan/exploration/' },
   kieffer2006: { n: 'Kieffer, Christensen a Titus (2006), Nature 442: gejzíry oxidu uhličitého na jižní polární čepičce Marsu', u: 'https://ui.adsabs.harvard.edu/abs/2006Natur.442..793K/abstract' },
+  nasa_jupiter_fakta: {
+    n: 'NASA Science: Jupiter – Facts (stlačený vodík jako kapalina, v polovině hloubky kovový vodík a dynamo, vejde se tisíc Zemí)',
+    u: 'https://science.nasa.gov/jupiter/facts/',
+  },
+  nasa_neptun_fakta: {
+    n: 'NASA Science: Neptune – Facts (nemá pevný povrch; přes 80 % hmotnosti horká hustá kapalina z vody, metanu a čpavku; jádro hmotné asi jako Země)',
+    u: 'https://science.nasa.gov/neptune/facts/',
+  },
+  nasa_galileo_sonda: { n: 'NASA: mise Galileo (u Jupiteru od prosince 1995, sestupové pouzdro do atmosféry)', u: 'https://science.nasa.gov/mission/galileo/' },
+  nasa_juno: { n: 'NASA: mise Juno (u Jupiteru od roku 2016)', u: 'https://science.nasa.gov/mission/juno/' },
+  wahl2017: { n: 'Wahl a kol. (2017), Geophysical Research Letters 44: rozmazané jádro Jupiteru z gravitace změřené Junem', u: 'https://ui.adsabs.harvard.edu/abs/2017GeoRL..44.4649W/abstract' },
+  kraus2017: { n: 'Kraus a kol. (2017), Nature Astronomy 1: vznik diamantů z uhlovodíků při tlaku jako v ledových obrech (pokus s lasery)', u: 'https://ui.adsabs.harvard.edu/abs/2017NatAs...1..606K/abstract' },
+  nasa_magnetosfera: {
+    n: 'NASA Science: Magnetospheres (magnetosféra Země jako bublina tvaru komety, chrání před zářením a před odnášením atmosféry slunečním větrem)',
+    u: 'https://science.nasa.gov/heliophysics/focus-areas/magnetosphere-ionosphere/',
+  },
+  spaceplace_zare: { n: 'NASA Space Place: What is an aurora? (kyslík září zeleně a rudě, dusík modře a fialově)', u: 'https://spaceplace.nasa.gov/aurora/' },
+  nasa_zare: { n: 'NASA Science: Auroras', u: 'https://science.nasa.gov/sun/auroras/' },
+  nasa_bour2024: {
+    n: 'NASA: How NASA Tracked the Most Intense Solar Storm in Decades (květen 2024, bouře G5, polární záře po celém světě)',
+    u: 'https://science.nasa.gov/science-research/heliophysics/how-nasa-tracked-the-most-intense-solar-storm-in-decades/',
+  },
+  nasa_maven: { n: 'NASA: MAVEN (únik atmosféry Marsu slunečním větrem)', u: 'https://science.nasa.gov/mission/maven/' },
+  nasa_explorer1: { n: 'NASA: Explorer 1 (1958, objev Van Allenových pásů)', u: 'https://science.nasa.gov/mission/explorer-1/' },
+  nasa_voyager2: { n: 'NASA: Voyager 2 (start 20. 8. 1977, jediná sonda u Uranu a Neptunu, v mezihvězdném prostoru od listopadu 2018)', u: 'https://science.nasa.gov/mission/voyager/voyager-2/' },
+  horizons_voyager: {
+    n: 'JPL Horizons, dotaz 17. 12. 2026: Voyager 1 172,7 AU od Slunce, 173,5 AU od Země (světlo 24,0 h); Voyager 2 144,7 AU, 145,4 AU (20,2 h)',
+    u: 'https://ssd.jpl.nasa.gov/horizons/',
+  },
+  nasa_tecka: { n: 'NASA: Voyager 1’s Pale Blue Dot (14. 2. 1990, 6 miliard km od Slunce; PIA23645)', u: 'https://science.nasa.gov/resource/voyager-1s-pale-blue-dot/' },
+  nasa_voyager_faq: {
+    n: 'NASA: Voyager – Frequently Asked Questions (kamery vypnuty 1990, RTG o 4 W méně ročně, spojení asi do 2036, AC+79 3888 za 38 200 let ve 1,7 ly)',
+    u: 'https://science.nasa.gov/mission/voyager/frequently-asked-questions/',
+  },
+  nasa_voyager_fs: { n: 'NASA: Voyager – Fact Sheet (Deep Space Network: Kalifornie, Madrid, Canberra)', u: 'https://science.nasa.gov/mission/voyager/fact-sheet/' },
+  nasa_zlata_deska: { n: 'NASA: Golden Record Contents (115 obrázků, zvuky Země, hudba, pozdravy v 55 jazycích)', u: 'https://science.nasa.gov/mission/voyager/golden-record-contents/' },
 };
