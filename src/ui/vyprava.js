@@ -73,6 +73,7 @@ body.mob #vy-okno { width: 70vw; right: 15vw; top: 14vh; transform: none; }
 body.cine.vy #toast { opacity: 0 !important; }
 body.cine.vy-ov #ov { opacity: 1; }
 body.cine.vy-karta #card { opacity: 1; pointer-events: auto; }
+body.cine.vy-cmp #cmp { opacity: 1; pointer-events: auto; }
 `;
 
 const PRO = { deti: '🧒 pro děti', vsichni: '🔭 pro zvídavé', znalci: '🎓 pro znalce' };
@@ -187,7 +188,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   function kino(on) {
     document.body.classList.toggle('cine', on);
     document.body.classList.toggle('vy', on);
-    if (!on) document.body.classList.remove('vy-karta', 'vy-ov');
+    if (!on) document.body.classList.remove('vy-karta', 'vy-ov', 'vy-cmp');
   }
   function ulozUI() {
     ulozeno = {
@@ -199,6 +200,9 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       sun: S.sunMode,
       rot: S.autoRot,
       cine: document.body.classList.contains('cine'),
+      gam: S.gamma,
+      real: S.realBright,
+      grid: !!(ui.X && ui.X.grid),
     };
   }
   function obnovUI() {
@@ -210,6 +214,12 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     S.conMode = ulozeno.con;
     if (S.sunMode !== ulozeno.sun) S.setSunMode(ulozeno.sun);
     S.autoRot = ulozeno.rot;
+    /* 3.0b: nástroje, které si výprava půjčila (zesvětlení noční strany, bílé Slunce, porovnání velikostí), vrátit */
+    if (S.gamma !== ulozeno.gam) S.setGamma(ulozeno.gam);
+    if (S.sunWhite) S.setSunWhite(false);
+    S.realBright = ulozeno.real;
+    if (ui.X && !!ui.X.grid !== ulozeno.grid && ui.act) ui.act('grid');
+    if (ui.toggle && document.querySelector('#cmp.on')) ui.toggle('#cmp', false);
     ulozeno = null;
     if (ui.refresh) ui.refresh();
   }
@@ -291,7 +301,8 @@ export function createVyprava(S, A, ui, povrch, obloha) {
         kviz.querySelectorAll('button').forEach((x, j) => x.classList.add(j === q.ok ? 'ok' : j === k ? 'ne' : 'x'));
         A.play(k === q.ok ? 'success' : 'click');
         /* 3.0: předpona („Správně!“) a vysvětlení jako dvě nahrávky za sebou (kombinace se nenamlouvají zvlášť) */
-        const pre = k === q.ok ? pick(['Správně!', 'Přesně tak!', 'Výborně!']) : k < 0 ? 'Odpověď zní:' : 'Tentokrát ne.';
+        const pre =
+          k === q.ok ? pick(['Správně!', 'Přesně tak!', 'Výborně!']) : k < 0 ? 'Odpověď zní:' : 'Tentokrát ne.';
         stav = 'hraje';
         const o1 = H.rekni(pre, null, () => titulek(pre));
         ovl = o1;
@@ -353,7 +364,10 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     /* scéna bloku až po rozehranou repliku: akce rychle (skokem), jen ty, které mění stav */
     const b = ep.bloky[bi];
     if (!b) return;
-    for (let k = 0; k < Math.min(ri, b.r.length); k++) ak.proved(b.r[k].a, true);
+    for (let k = 0; k < Math.min(ri, b.r.length); k++) {
+      ak.proved(b.r[k].a, true);
+      if (b.r[k].po) ak.proved(b.r[k].po, true); /* 3.0b: i úklid po dořečené větě (zavřít porovnání, vrátit jas) */
+    }
     if (b.r[ri]) {
       /* akce aktuální repliky provede hraj() znovu normálně */
     }

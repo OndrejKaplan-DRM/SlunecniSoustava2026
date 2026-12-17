@@ -115,6 +115,7 @@ export function createEngine(canvas, overlay) {
     poleFx: 0 /* 1 → 0: probliknutí planet a drah při pohledu přesně shora nebo zdola */,
     starNames: false,
     sunMode: 0,
+    sunWhite: false /* 3.0b: skutečná bílá barva Slunce (výchozí žlutá jako v atlasech) */,
     lock: false,
     gamma: 0,
     fps: 60,
@@ -736,6 +737,7 @@ export function createEngine(canvas, overlay) {
       uCor: { value: 0 },
       uAR: { value: isSun ? Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 1, 0)) : [] },
       uAB: { value: isSun ? Array.from({ length: 24 }, () => new THREE.Vector4(0, 0.5, 1, 0.03)) : [] },
+      uBila: { value: 0 },
     };
     const mat = new THREE.ShaderMaterial({
       uniforms: U,
@@ -812,6 +814,7 @@ export function createEngine(canvas, overlay) {
           uC: { value: new THREE.Vector3(...(isSun ? [1, 0.74, 0.42] : [0.7, 0.92, 1])) },
           uI: { value: 1 },
           uCore: { value: 0.1 },
+          uDiskD: { value: 0.25 },
           uRay: { value: isSun ? 1 : 0 },
           uCor: { value: 0 },
           uCR: { value: 0.06 },
@@ -916,6 +919,46 @@ export function createEngine(canvas, overlay) {
     }
   }
   S.slunceCyklus = () => Object.assign(cyklus(S.jd), { skupiny: SKV.list.length });
+  S.setSunWhite = (b) => {
+    S.sunWhite = !!b;
+    S.wake && S.wake();
+  };
+  /* 3.0b: místo tělesa (šířka, délka jako v mapě: délka = (u − 0,5)·360°, stejně jako S.subPoint) → směr kamery [yaw, pitch] */
+  const nadM = new Array(9);
+  const smerMista = (i, lat, lon, jd) => {
+    basis(i, jd, nadM);
+    const la = lat * DEG,
+      lo = lon * DEG,
+      bx = Math.cos(la) * Math.cos(lo),
+      by = Math.cos(la) * Math.sin(lo),
+      bz = Math.sin(la),
+      m = nadM;
+    return [bx * m[0] + by * m[3] + bz * m[6], bx * m[1] + by * m[4] + bz * m[7], bx * m[2] + by * m[5] + bz * m[8]];
+  };
+  S.smerNad = (i, lat, lon) => {
+    const v = smerMista(i, lat, lon, S.jd);
+    return [Math.atan2(v[2], v[0]), Math.asin(Math.max(-1, Math.min(1, v[1])))];
+  };
+  /* posunout čas nejvýš o ±0,6 dne tak, aby bylo místo co nejblíž místnímu poledni (Velká rudá skvrna na denní straně) */
+  S.polednePro = (i, lat, lon) => {
+    if (!B[i] || i === 0) return 0;
+    const sx = -P[i * 3],
+      sy = -P[i * 3 + 1],
+      sz = -P[i * 3 + 2],
+      sl = Math.hypot(sx, sy, sz) || 1,
+      jd0 = S.jd;
+    let best = -2,
+      bj = jd0;
+    for (let k = -96; k <= 96; k++) {
+      const jd = jd0 + (k * 0.6) / 96,
+        v = smerMista(i, lat, lon, jd),
+        d = (v[0] * sx + v[1] * sy + v[2] * sz) / sl;
+      if (d > best) ((best = d), (bj = jd));
+    }
+    S.jd = bj;
+    wake();
+    return bj - jd0;
+  };
   /* 3.0: kamera nad k-tou největší skupinou skvrn (výpravy a karta Slunce); vys = výška nad povrchem v poloměrech Slunce */
   S.ukazSkvrnu = (k = 0, vys) => {
     if (S.surf) return false;
@@ -1285,6 +1328,14 @@ export function createEngine(canvas, overlay) {
       l = Math.hypot(x, y, z);
     return [Math.atan2(z, x) + 0.65, Math.asin(y / l) * 0.5 + 0.18];
   }
+  /* 3.0b: směr z tělesa ke Slunci jako [yaw, pitch] kamery (výpravy: pohled na terminátor a noční stranu) */
+  S.smerKeSlunci = (i) => {
+    const x = -P[i * 3],
+      y = -P[i * 3 + 1],
+      z = -P[i * 3 + 2],
+      l = Math.hypot(x, y, z) || 1;
+    return [Math.atan2(z, x), Math.asin(y / l)];
+  };
   S.flyTo = (j, opts = {}) => {
     if (j < 0 || j >= N) return;
     /* 2.4: z povrchu se neodlétá jedním kliknutím – povrch napřed ukáže těleso na obloze, teprve druhá žádost vzlétne
@@ -1321,6 +1372,7 @@ export function createEngine(canvas, overlay) {
     };
   };
   S.flying = () => !!cam.fly;
+  S.cil = () => (cam.fly && cam.fly.to !== undefined ? cam.fly.to : S.focus); /* 3.0b: kam se právě letí (výpravy) */
   S.arriveAlt = (i) => arriveAlt(i);
   S.trans = false; /* 2.4: probíhá přistání nebo vzlet (vstup myši a kolečka se ignoruje) */
   S.cons = cons;
@@ -2041,6 +2093,7 @@ export function createEngine(canvas, overlay) {
           U.uMode.value = S.sunMode;
           U.uCor.value = S.sunMode === 3 ? sstep(5, 16, pr) : 0; /* z dálky zůstává Slunce vidět jako hvězda */
           U.uQ.value = S.quality;
+          U.uBila.value = S.sunWhite ? 1 : 0;
           obnovSkvrny(U);
           if (loops) {
             const lu = loops.material.uniforms;
@@ -2090,8 +2143,9 @@ export function createEngine(canvas, overlay) {
             (0.08 + 0.92 * Math.min(1, Math.max(0, dist / b.R - 1) / 7));
           /* 3.0: v bílém světle a při zatmění bílá záře (skutečná barva Slunce z vesmíru), ve filtrech barva filtru */
           if (S.sunMode === 1) g.uC.value.set(1, 0.45, 0.25);
-          else if (S.sunMode === 2) g.uC.value.set(1, 0.74, 0.42);
+          else if (S.sunMode === 2 || !S.sunWhite) g.uC.value.set(1, 0.74, 0.42);
           else g.uC.value.set(1, 0.93, 0.84);
+          if (g.uDiskD) g.uDiskD.value = S.sunWhite ? 0.9 : 0.25; /* žluté: záře přes kotouč skoro jako ve 2.6 */
           const kc = r.U.uCor.value;
           g.uCor.value = kc;
           if (kc > 0) {

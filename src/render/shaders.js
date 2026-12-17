@@ -132,7 +132,7 @@ vec3 spot(vec2 p, float s, float seed){ float r = length(p) / s; if (r > 1.5) re
 export const SUN_FS = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_fragment>
-uniform sampler2D tMap; uniform float uHasMap; uniform vec3 uCtr; uniform float uTime; uniform float uMode; uniform vec4 uFlare; uniform vec4 uAR[24]; uniform vec4 uAB[24]; uniform float uQ; uniform float uCor;
+uniform sampler2D tMap; uniform float uHasMap; uniform vec3 uCtr; uniform float uTime; uniform float uMode; uniform vec4 uFlare; uniform vec4 uAR[24]; uniform vec4 uAB[24]; uniform float uQ; uniform float uCor; uniform float uBila;
 varying vec3 vO; varying vec3 vN; varying vec3 vP;
 ${NOISE}
 ${SUNLIB}
@@ -169,7 +169,7 @@ void main(){
   float phi = atan(pL.y, pL.x) - atan(pF.y, pF.x), ql = length(q) / (a * 2.4 + 1e-4), arcs = pow(abs(sin(phi * 4.5 + hk(kb) * 6.0 + 1.6 * vn(o * 30.0 + kb))), 14.0);
   arcs *= smoothstep(0.30, 0.62, vn(vec3(phi * 2.2, kb, ql * 1.5))) * exp(-ql * ql) * smoothstep(0.0, 0.25, min(length(pL), length(pF)) / (a + 1e-4)) * step(30.0, G.w);
   vec3 cS = vec3(0.5, 0.7, 0.5), cM = cS, cG = cS;
-  if (wS > 0.01 && uMode > 0.5) cS = voro(o * 28.0, uTime * 0.6); if (wM > 0.01) cM = voro(o * 120.0 + 5.0, uTime * 2.0); if (wG > 0.01) cG = voro(o * 560.0 + 9.0, uTime * 7.0);
+  if (wS > 0.01 && (uMode > 0.5 || uBila < 0.5)) cS = voro(o * 28.0, uTime * 0.6); if (wM > 0.01) cM = voro(o * 120.0 + 5.0, uTime * 2.0); if (wG > 0.01) cG = voro(o * 560.0 + 9.0, uTime * 7.0);
   float bS = cellB(cS), bM = cellB(cM), bG = cellB(cG), eS = cS.y - cS.x;
   float big = vn(o * 3.0 + 1.7) * 0.6 + vn(o * 9.0 + uTime * 0.2) * 0.4, mid = vn(o * 45.0 + 3.0);
   vec3 col;
@@ -189,7 +189,13 @@ void main(){
     // barva disku: černé těleso 5 772 K vychází v sRGB (bílý bod D65) lineárně (1; 0,88; 0,82), lehce do růžova; oko se ale
     // slunečnímu světlu přizpůsobí a z vesmíru ho vidí bílé → teplá bílá (1; 0,95; 0,90). Umbra je chladnější → do červena
     vec3 tint = mix(vec3(1.0, 0.95, 0.90), vec3(1.0, 0.66, 0.46), max(sp.x, por * 0.6));
-    col = tint * I * ld * 0.95;
+    /* 3.0b (Ondřej 17. 12. 12:42 „bílé je autentické, ale žluté vypadá líp“): výchozí je osvědčená žlutá jako v atlasech (dřívější
+       barevná stupnice ramp), skutečnou bílou ukáže výprava o barvě Slunce (S.setSunWhite) */
+    if (uBila > 0.5) col = tint * I * ld * 0.95;
+    else {   /* žlutá: stupnice a okraj jako ve 2.6, k tomu mírná zrnitost viditelná i na celém kotouči (mimo skvrny) */
+      float vY = 0.60 * I + (wS * (bS - 0.62) * 0.20 + wM * (1.0 - wG) * (bM - 0.62) * 0.30 + wG * (gr - 0.73) * 0.24) * (1.0 - sp.y) * (1.0 - por);
+      col = ramp(vY * (0.60 + 0.40 * pow(mu, 0.5))) * (0.40 + 0.60 * pow(mu, 0.62)) * 1.12;
+    }
   } else if (uMode < 1.5) {                            // H-alfa: chromosféra
     float fib = vn(o * vec3(70.0, 70.0, 24.0) + uTime * 0.2), fil = 1.0 - abs(2.0 * vn(o * vec3(7.0, 7.0, 19.0) + 11.0) - 1.0);
     float net = 1.0 - smoothstep(0.0, 0.5, cS.x), thr = vn(o * vec3(150.0, 150.0, 60.0) + 2.0);
@@ -271,7 +277,7 @@ void main(){ vQ = position.xy; vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1
 export const GLOW_FS = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_fragment>
-uniform vec3 uC; uniform float uI; uniform float uCore; uniform float uRay; varying vec2 vQ;
+uniform float uDiskD; uniform vec3 uC; uniform float uI; uniform float uCore; uniform float uRay; varying vec2 vQ;
 // koronograf: uCor 0–1, uCR = poloměr kotouče v jednotkách čtverce, uAx = průmět severní osy Slunce na obrazovku,
 // uSt[k] = (průmět směru přilbového paprsku x, y; šířka v rad; síla)
 uniform float uCor; uniform float uCR; uniform vec2 uAx; uniform vec4 uSt[8];
@@ -299,7 +305,7 @@ void main(){
   float r = length(vQ); if (r > 1.0) discard;
   float x = max(r, uCore) / uCore;                 // 1 na okraji kotouče
   float a = uI * (1.6 / (x * x * x) + 0.05 / x) * pow(1.0 - r, 1.5);
-  a *= 1.0 - 0.9 * (1.0 - step(uCore, r)) * (1.0 - uCor);   // 3.0: přes kotouč jen slabě (jinak přepálí okrajové ztmavení a skvrny)
+  a *= 1.0 - uDiskD * (1.0 - step(uCore, r)) * (1.0 - uCor);   // 3.0: přes kotouč slaběji (jinak přepálí okrajové ztmavení a skvrny)
   float ang = atan(vQ.y, vQ.x); float st = pow(abs(cos(ang + 0.2)), 5.0) * 0.9 + 0.22 * sin(ang * 11.0 + 1.3) + 0.14 * sin(ang * 23.0 + 4.0) + 0.1 * sin(ang * 47.0);
   a *= 1.0 + uRay * st * smoothstep(1.0, 3.0, x) + uRay * 0.25 * smoothstep(1.0, 2.0, x);
   vec3 col = uC * a;

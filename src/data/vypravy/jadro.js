@@ -4,7 +4,15 @@
 // Zdroje: klíče do zdroje.js. Čísla odpovídají kartám těles (src/data/facts.js, katalog) – zkouška t_vypravy je porovnává.
 export const PORADI = ['slunce', 'merkur', 'venuse', 'zeme', 'mesic', 'mars', 'pas', 'jupiter', 'saturn', 'uran', 'neptun', 'kuiper', 'konec'];
 
-const V = (a, z, ...r) => ({ r: r.map((t, k) => (k === 0 ? { t, a } : { t })), z });
+/* replika je text, nebo { t, a, po } (a = akce na začátku věty, po = akce po dořečení); akce varianty patří první replice */
+const V = (a, z, ...r) => ({
+  r: r.map((x, k) => {
+    const o = typeof x === 'string' ? { t: x } : { ...x };
+    if (k === 0) o.a = o.a ? a + '|' + o.a : a;
+    return o;
+  }),
+  z,
+});
 
 export const JADRO = {
   slunce: {
@@ -13,12 +21,12 @@ export const JADRO = {
       V('let:sun,r=5|filtr:0|drahy:2', ['nasa_slunce'],
         'Začínáme u Slunce. Je to hvězda, žádný oheň: v jeho nitru se každou sekundu slučují stovky milionů tun vodíku na helium.',
         'Samo Slunce tvoří víc než devadesát devět procent hmotnosti celé Sluneční soustavy. Všechno ostatní, včetně nás, je jen drobotina, která kolem něj krouží.'),
-      V('let:sun,r=5|filtr:0|drahy:2', ['nasa_slunce', 'nssdc_slunce'],
+      V('let:sun,r=5|filtr:0|drahy:2|velikost:sun,earth', ['nasa_slunce', 'nssdc_slunce'],
         'Tady je Slunce. Kdyby bylo velké jako dveře, Země by vedle něj byla jen jako malá mince.',
-        'Je sto devětkrát širší než naše planeta a jeho světlo k nám letí osm minut a dvacet sekund. Když se na něj díváš, vidíš ho vždycky o kousek v minulosti.'),
+        { t: 'Je sto devětkrát širší než naše planeta a jeho světlo k nám letí osm minut a dvacet sekund. Když se na něj díváš, vidíš ho vždycky o kousek v minulosti.', po: 'zavri' }),
       V('let:sun,r=5|filtr:0|drahy:2', ['nasa_slunce'],
         'Slunci jsou asi čtyři a půl miliardy let a je zhruba v polovině svého života. Na povrchu má kolem pěti a půl tisíce stupňů, v jádru přes patnáct milionů.',
-        'Z vesmíru vypadá bíle. Ze Země ho vidíme nažloutlé, protože vzduch naší atmosféry rozptyluje modrou část jeho světla do stran, a proto je obloha modrá.'),
+        { t: 'Z vesmíru vypadá bíle. Ze Země ho vidíme nažloutlé, protože vzduch naší atmosféry rozptyluje modrou část jeho světla do stran, a proto je obloha modrá.', a: 'bila:1', po: 'bila:0' }),
       V('let:sun,r=5|filtr:0|drahy:2|toc:on', ['nasa_slunce'],
         'Všechno, co se ve Sluneční soustavě hýbe, krouží kolem této hvězdy. Slunce je obří koule žhavého plynu, hlavně vodíku a helia, tak velká, že by se do ní vešlo přes milion Zemí.',
         'A samo se přitom otáčí: na rovníku jednou za zhruba dvacet pět dní, u pólů pomaleji, asi za třicet pět dní.'),
@@ -29,7 +37,7 @@ export const JADRO = {
     varianty: [
       V('let:mercury,r=4|toc:on', ['nssdc_fs', 'nasa_merkur'],
         'Merkur, nejbližší planeta Slunce. Je jen o něco větší než náš Měsíc a skoro nemá vzduch.',
-        'Ve dne se tu povrch rozpálí na čtyři sta třicet stupňů a v noci klesne na mínus sto osmdesát.'),
+        { t: 'Ve dne se tu povrch rozpálí na čtyři sta třicet stupňů a v noci klesne na mínus sto osmdesát.', a: 'strana:110|gamma:0.45', po: 'gamma:0|strana:30' }),
       V('let:mercury,r=4|toc:on', ['nssdc_fs'],
         'Na Merkuru platí zvláštní kalendář. Kolem Slunce oběhne za osmdesát osm dní, ale jeden jeho sluneční den, od poledne do poledne, trvá sto sedmdesát šest pozemských dní.',
         'Den tu tedy trvá déle než celý rok.'),
@@ -49,7 +57,7 @@ export const JADRO = {
         'Pod hustými mraky má kolem čtyř set šedesáti stupňů, víc než Merkur, i když je od Slunce dál. Může za to skleníkový efekt obrovské atmosféry z oxidu uhličitého.'),
       V('let:venus,r=4|toc:on', ['nssdc_fs', 'nasa_venuse'],
         'Na povrchu Venuše je tlak asi devadesátkrát vyšší než u nás, jako by na tobě ležel kilometr oceánu.',
-        'Mraky z kapiček kyseliny sírové zakrývají celou planetu, takže její povrch jsme poznali hlavně radarem sondy Magellan.'),
+        { t: 'Mraky z kapiček kyseliny sírové zakrývají celou planetu, takže její povrch jsme poznali hlavně radarem sondy Magellan.', a: 'vys:1.1', po: 'vys:4' }),
       V('let:venus,r=4|toc:on', ['nssdc_fs'],
         'Venuše se točí pozpátku a velice pomalu: jedna otočka kolem osy jí trvá dvě stě čtyřicet tři dní, déle než její rok.',
         'Slunce by tam vycházelo na západě a zapadalo na východě, kdyby přes ty mraky bylo vůbec vidět.'),
@@ -67,9 +75,9 @@ export const JADRO = {
       V('let:earth,r=4|toc:on', ['nssdc_fs'],
         'Země je největší z kamenných planet. Kolem Slunce letí rychlostí asi třiceti kilometrů za sekundu.',
         'Za tu chvíli, než dořeknu tuhle větu, urazíme se vším všudy pár set kilometrů.'),
-      V('let:earth,r=4|toc:on', ['nssdc_fs'],
+      V('let:earth,r=4|mrizka:1|strana:75', ['nssdc_fs'],
         'Osa Země je skloněná asi o třiadvacet a půl stupně, a proto máme roční období.',
-        'Když je k Slunci přikloněná severní polokoule, máme u nás léto. V Austrálii je tou dobou zima.'),
+        { t: 'Když je k Slunci přikloněná severní polokoule, máme u nás léto. V Austrálii je tou dobou zima.', po: 'mrizka:0' }),
       V('let:earth,r=4|toc:on', ['nasa_zeme'],
         'Z vesmíru je Země krásná, ale její vzduch je jen tenká slupka.',
         'Kdyby byla Země velká jako školní globus, vrstva vzduchu, ve které vzniká počasí, by byla tenká asi jako tři listy papíru.'),
@@ -83,7 +91,7 @@ export const JADRO = {
         'A přesto tu cestu lidé urazili: v letech tisíc devět set šedesát devět až sedmdesát dva se po Měsíci prošlo dvanáct astronautů.'),
       V('let:moon,r=4', ['nasa_mesic'],
         'Měsíc k nám natáčí pořád stejnou tvář, protože se kolem své osy otočí přesně jednou za oběh.',
-        'Jeho odvrácenou stranu poprvé vyfotila až sovětská sonda Luna tři v roce tisíc devět set padesát devět.'),
+        { t: 'Jeho odvrácenou stranu poprvé vyfotila až sovětská sonda Luna tři v roce tisíc devět set padesát devět.', a: 'nad:moon,5,180|gamma:0.45', po: 'gamma:0' }),
       V('let:moon,r=4', ['nasa_llr'],
         'Měsíc se od nás každý rok vzdálí asi o necelé čtyři centimetry, zhruba tak rychle, jak rostou nehty.',
         'Měříme to laserem, jehož světlo se vrací od odražečů, které na Měsíci nechali astronauti Apolla.'),
@@ -98,9 +106,9 @@ export const JADRO = {
       V('let:mars,r=4|toc:on', ['nasa_mars', 'nssdc_fs'],
         'Mars, rudá planeta. Červenou barvu mu dává jemný prach s oxidy železa, tedy obyčejná rez.',
         'Je zhruba poloviční než Země a jeho den trvá jen o čtyřicet minut déle než náš.'),
-      V('let:mars,r=4|toc:on', ['nasa_mars'],
+      V('let:mars,r=4|nad:mars,18.65,-133.8,r=2.5,den', ['nasa_mars'],
         'Na Marsu stojí nejvyšší sopka Sluneční soustavy, Olympus Mons, vysoká přes dvacet kilometrů.',
-        'A kaňon Valles Marineris je dlouhý zhruba čtyři tisíce kilometrů. Natáhl by se přes celou šířku Spojených států.'),
+        { t: 'A kaňon Valles Marineris je dlouhý zhruba čtyři tisíce kilometrů. Natáhl by se přes celou šířku Spojených států.', a: 'nad:mars,-10,-65,r=2.5' }),
       V('let:mars,r=4|toc:on', ['nasa_mars', 'nasa_perseverance'],
         'Vzduch na Marsu je víc než stokrát řidší než náš a je hlavně z oxidu uhličitého. Kdysi ale po povrchu tekla voda: sondy našly vyschlá říční koryta, delty i jezerní usazeniny.',
         'Právě v jedné takové dávné deltě, v kráteru Jezero, jezdí vozítko Perseverance.'),
@@ -123,10 +131,10 @@ export const JADRO = {
   jupiter: {
     nazev: 'Jupiter',
     varianty: [
-      V('let:jupiter,r=4|toc:on', ['nssdc_fs', 'nasa_jupiter'],
+      V('let:jupiter,r=4|toc:on|velikost:jupiter,earth', ['nssdc_fs', 'nasa_jupiter'],
         'Jupiter, král planet. Je jedenáctkrát širší než Země a dvaapůlkrát hmotnější než všechny ostatní planety dohromady.',
-        'Nemá žádný pevný povrch, jen husté mraky, pod kterými plyn postupně přechází v kapalinu.'),
-      V('let:jupiter,r=4|toc:on', ['nasa_jupiter', 'nasa_grs'],
+        { t: 'Nemá žádný pevný povrch, jen husté mraky, pod kterými plyn postupně přechází v kapalinu.', po: 'zavri' }),
+      V('let:jupiter,r=4|nad:jupiter,-21.4,-89.3,r=2.6,den', ['nasa_jupiter', 'nasa_grs'],
         'Na Jupiteru zuří Velká rudá skvrna, bouře větší než celá Země, kterou lidé pozorují už nejméně sto padesát let.',
         'Za posledních sto let se ale zmenšila zhruba na polovinu a nikdo neví, jestli jednou nezmizí.'),
       V('let:jupiter,r=4|toc:on', ['nssdc_fs', 'nasa_jupiter'],
@@ -140,7 +148,7 @@ export const JADRO = {
   saturn: {
     nazev: 'Saturn',
     varianty: [
-      V('let:saturn,r=6|toc:on', ['nasa_saturn', 'nasa_prstence'],
+      V('let:saturn,r=6|nad:saturn,0.6,0,den', ['nasa_saturn', 'nasa_prstence'],
         'Saturn, planeta s prstenci. Jeho hlavní prstence mají v průměru skoro tři sta tisíc kilometrů, ale tlusté jsou většinou jen kolem deseti metrů.',
         'Kdyby měly šířku listu papíru, byly by mnohotisíckrát tenčí než ten papír.'),
       V('let:saturn,r=6|toc:on', ['nssdc_fs', 'nasa_saturn'],
@@ -149,17 +157,17 @@ export const JADRO = {
       V('let:saturn,r=6|toc:on', ['nasa_prstence', 'iess_prstence'],
         'Prstence jsou z kousků vodního ledu, od zrnek prachu až po kusy velké jako dům.',
         'Možná jsou mnohem mladší než planeta: podle měření sondy Cassini by mohly být staré jen desítky až stovky milionů let. Jiní vědci ale tvrdí, že mohou být prastaré.'),
-      V('let:saturn,r=6|toc:on', ['mpc_mesice', 'nasa_titan'],
+      V('let:saturn,r=6|toc:on|popisky:2', ['mpc_mesice', 'nasa_titan'],
         'Saturn má skoro tři sta známých měsíců, víc než kterákoli jiná planeta.',
-        'Největší z nich, Titan, je větší než planeta Merkur a jako jediný měsíc ve Sluneční soustavě má hustou atmosféru.'),
+        { t: 'Největší z nich, Titan, je větší než planeta Merkur a jako jediný měsíc ve Sluneční soustavě má hustou atmosféru.', po: 'popisky:1' }),
     ],
   },
   uran: {
     nazev: 'Uran',
     varianty: [
-      V('let:uranus,r=6|toc:on', ['nasa_uran'],
+      V('let:uranus,r=6|mrizka:1|strana:60', ['nasa_uran'],
         'Uran se kutálí po své dráze po boku: jeho osa je skloněná skoro o devadesát osm stupňů.',
-        'Každý jeho pól tak má dvaačtyřicet let nepřetržitého dne a potom dvaačtyřicet let noci.'),
+        { t: 'Každý jeho pól tak má dvaačtyřicet let nepřetržitého dne a potom dvaačtyřicet let noci.', a: 'gamma:0.45', po: 'gamma:0|mrizka:0' }),
       V('let:uranus,r=6|toc:on', ['nasa_uran'],
         'Uran objevil v roce tisíc sedm set osmdesát jedna William Herschel. Byla to první planeta nalezená dalekohledem.',
         'Je to ledový obr: pod modrozelenou atmosférou z vodíku, helia a metanu leží hustý plášť z vody, čpavku a metanu.'),
@@ -180,9 +188,9 @@ export const JADRO = {
       V('let:neptune,r=6|toc:on', ['nasa_neptun', 'nssdc_fs'],
         'Na Neptunu foukají nejrychlejší větry Sluneční soustavy, přes dva tisíce kilometrů za hodinu.',
         'Jedna cesta kolem Slunce mu trvá sto šedesát pět let, takže od svého objevu ho oběhl teprve jednou.'),
-      V('let:neptune,r=6|toc:on', ['nssdc_fs'],
+      V('let:neptune,r=6|toc:on|jas:1', ['nssdc_fs'],
         'Světlo Slunce letí k Neptunu přes čtyři hodiny a v poledne je tam asi devětsetkrát slabší než u nás.',
-        'I tak je ale Slunce odtud stovkykrát jasnější než náš Měsíc v úplňku.'),
+        { t: 'I tak je ale Slunce odtud stovkykrát jasnější než náš Měsíc v úplňku.', po: 'jas:0' }),
       V('let:neptune,r=6|toc:on', ['nasa_triton'],
         'Neptunův největší měsíc Triton obíhá pozpátku, proti směru otáčení planety. Nejspíš to bylo kdysi samostatné těleso z Kuiperova pásu, které Neptun chytil.',
         'Voyager dva na něm viděl gejzíry, které vyfukují dusík do výšky osmi kilometrů.'),
@@ -194,9 +202,9 @@ export const JADRO = {
       V('let:pluto,r=6|toc:on', ['nasa_pluto', 'nasa_nh'],
         'Za Neptunem začíná Kuiperův pás, říše ledových těles. Žije tu Pluto, které bylo do roku dva tisíce šest devátou planetou.',
         'Sonda New Horizons u něj v roce dva tisíce patnáct objevila obří ledovou planinu ve tvaru srdce.'),
-      V('let:pluto,r=6|toc:on', ['nasa_pluto', 'nssdc_pluto'],
+      V('let:pluto,r=6|toc:on|velikost:pluto,moon', ['nasa_pluto', 'nssdc_pluto'],
         'Pluto je menší než náš Měsíc a kolem Slunce oběhne za dvě stě čtyřicet osm let.',
-        'Jeho měsíc Cháron je tak velký, že obě tělesa krouží kolem společného bodu mezi nimi, jako dvojice tanečníků.'),
+        { t: 'Jeho měsíc Cháron je tak velký, že obě tělesa krouží kolem společného bodu mezi nimi, jako dvojice tanečníků.', po: 'zavri' }),
     ],
   },
 };

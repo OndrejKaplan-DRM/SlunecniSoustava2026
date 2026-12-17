@@ -82,7 +82,7 @@ export default {
       r: [
         R('Obři mají nejdivočejší počasí ve Sluneční soustavě. Nemají totiž povrch, který by vítr brzdil.', 'let:saturn,r=4|uhel:0,70|toc:on'),
         R('Na severním pólu Saturnu se točí obří šestiúhelník z mraků. Každá jeho strana je delší než průměr Země.'),
-        R('Velká rudá skvrna na Jupiteru je bouře, kterou lidé sledují nejméně sto padesát let.', 'let:jupiter,r=3'),
+        R('Velká rudá skvrna na Jupiteru je bouře, kterou lidé sledují nejméně sto padesát let.', 'let:jupiter,r=3|nad:jupiter,-21.4,-89.3,r=2.6,den'),
         R('A na Neptunu, přestože je od Slunce tak daleko, foukají nejrychlejší větry ze všech planet, přes dva tisíce kilometrů za hodinu. Odkud berou tolik energie, je stále záhadou.', 'let:neptune,r=4'),
       ],
     },
