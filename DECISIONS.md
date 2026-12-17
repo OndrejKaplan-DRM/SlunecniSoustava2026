@@ -239,7 +239,7 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem ne
   ukázat Slunce bílé a pak trvale přepnutí do žluté“. Bílé světlo počítá dál fyzikálně (okraj, zrna, skvrny podle SILSO), ale
   barvu dává stupnice z 2.6 (`ramp`, stejný vzorec okraje), k ní mírná zrnitost i na celém kotouči; záře přes kotouč skoro jako ve 2.6
   (útlum 0,25 místo 0,9). Skutečnou bílou zapíná jen výprava (`bila:1` → `bila:0` po větě): zastávka Slunce („Z vesmíru vypadá
-  bíle…“) a scéna Proč je Slunce žluté (bílé Slunce za okrajem Země z oběžné dráhy, potom přistání v Praze). Konec výpravy
+  bíle…“) a scéna Proč je Slunce žluté (let ke Slunci, zblízka bílé, potom přistání v Praze; ze Země vychází Slunce jen jako bílá tečka za okrajem, rozdíl by nebyl vidět). Konec výpravy
   bílou vždy vypne.
 - **Místo na tělese ukazuje akce `nad:těleso,šířka,délka[,r=…][,den]`.** Délka je ve stejné soustavě jako mapa (u = 0,5 + délka/360°,
   shoduje se se `S.subPoint`). `den` posune čas nejvýš o ±0,6 dne k místnímu poledni (Velká rudá skvrna na denní straně; u Měsíce

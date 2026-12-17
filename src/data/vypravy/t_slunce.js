@@ -90,8 +90,8 @@ export default {
       kotva: 'zeme',
       z: ['nasa_slunce', 'nasa_obloha'],
       r: [
-        /* 3.0b: nejdřív z oběžné dráhy bílé Slunce za okrajem Země, po druhé větě trvale žluté a přistání v Praze */
-        R('Teď ti ukážu jednu věc, kterou zná každý, a přitom ji vysvětlí málokdo. Přistaneme v Praze, chvíli před západem Slunce.', 'let:earth,r=4|strana:155|bila:1'),
+        /* 3.0b: nejdřív zblízka skutečně bílé Slunce, po druhé větě trvale žluté a přistání v Praze */
+        R('Teď ti ukážu jednu věc, kterou zná každý, a přitom ji vysvětlí málokdo. Přistaneme v Praze, chvíli před západem Slunce.', 'let:sun,r=5|filtr:0|bila:1'),
         R('Z vesmíru je Slunce bílé, protože vysílá všechny barvy najednou. Když ale jeho světlo prochází vzduchem, modrou část rozptylují molekuly dusíku a kyslíku do všech stran.', '', { po: 'bila:0|pristat:earth,50.09,14.42,slunce=8,zapad,pohled=sun' }),
         R('Proto je obloha modrá a Slunce v poledne trochu nažloutlé. A teď, nízko nad obzorem, prochází jeho světlo mnohem silnější vrstvou vzduchu.', 'cas:3'),
         R('Modrá a zelená se cestou rozptýlí skoro celá, zbude oranžová a rudá. Západ Slunce je vlastně obloha, ze které někde jinde, daleko na západě, vzniká modré poledne.'),
