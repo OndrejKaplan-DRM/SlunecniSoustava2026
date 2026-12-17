@@ -89,7 +89,8 @@ body.pribeh.vy-klid { cursor: none; } body.pribeh.vy-klid #vy-pill { opacity: 0;
 #vy-vyber .pbh:hover { background: #1d1006; } #vy-vyber .pbh .ob { aspect-ratio: 16/9; background: #1b0d04 center/cover; } #vy-vyber .pbh .tx { padding: 14px 18px 14px 0; font-size: 14px; line-height: 1.45; color: #e9dcc2; }
 #vy-vyber .pbh .tx b { display: block; font-size: 23px; line-height: 1.15; color: #ffe3a6; margin-bottom: 6px; } #vy-vyber .pbh .tx em { display: block; font-style: normal; margin-bottom: 9px; } #vy-vyber .pbh .tx .sp { display: inline-block; padding: 7px 16px; border-radius: 14px; background: #ffc857; color: #2a1600; font-weight: 600; }
 #vy-vyber .chys { margin: 0 0 18px; font-size: 13px; color: #a9b0c0; } #vy-vyber h4 { margin: 18px 0 4px; font-size: 16.5px; color: #ffd98a; }
-body.mob #vy-vyber .pbh { grid-template-columns: 1fr; } body.mob #vy-vyber .pbh .tx { padding: 0 14px 14px; }
+body.mob #vy-pill .kap button { width: 13px; } body.mob #vy-pill .jmk { display: none; } body.mob.land.pribeh #vy-tit { bottom: 54px; } body.mob:not(.land).pribeh #vy-tit { bottom: calc(9vh + 14px); }
+body.mob:not(.land) #vy-vyber .pbh { grid-template-columns: 1fr; } body.mob:not(.land) #vy-vyber .pbh .tx { padding: 0 14px 14px; }
 @keyframes vyIn { from { opacity: 0; transform: translateY(8px) translateX(var(--vx, 0)); } }
 body.cine.vy #toast { opacity: 0 !important; }
 body.cine.vy-ov #ov { opacity: 1; }
@@ -149,7 +150,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     pb = createPribehAkce(S, A, ui, povrch, ak); /* 3.1: akce vyprávěných příběhů */
   /* díl: číslo = výprava ze skladače, text = příběh (p01 …) */
   const dil = (c) => {
-    if (typeof c === 'number') return epizoda(c);
+    if (/^\d+$/.test(c)) return epizoda(+c);
     const p = pribeh(c);
     return p && p.bloky ? Object.assign({ c: p.id, pribeh: true, z: [] }, p) : null;
   };
@@ -195,7 +196,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       const st = stav === 'pauza';
       pill.innerHTML = `<button class="${st ? 'hl' : ''}" data-v="${st ? 'dal' : 'pauza'}" title="${st ? 'Pokračovat' : 'Pozastavit'} (mezerník)">${st ? '▶ Pokračovat' : '⏸'}</button><span class="kap">${ep.bloky
         .map((x, k) => `<button data-kap="${k}" class="${k === bi ? 'ted' : k < bi ? 'byl' : ''}" title="${x.nazev}" aria-label="Kapitola ${k + 1}: ${x.nazev}"></button>`)
-        .join('')}</span><span>${b ? b.nazev : ''}</span><button data-v="dalsi" title="Další věta (→)">⏭</button><button data-v="zdroje" title="Zdroje této kapitoly">📚</button><button data-v="konec" title="Ukončit příběh">✕</button>`;
+        .join('')}</span><span class="jmk">${b ? b.nazev : ''}</span><button data-v="dalsi" title="Další věta (→)">⏭</button><button data-v="zdroje" title="Zdroje této kapitoly">📚</button><button data-v="konec" title="Ukončit příběh">✕</button>`;
       return;
     }
     if (stav === 'pauza') {
@@ -683,8 +684,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   /* výběr dílu */
   let filtr = 'vse';
   function otevri() {
-    const s = seznam(),
-      hot = s.filter((x) => x.ok),
+    const hot = seznam().filter((x) => x.ok),
       rc = pamet.rozehrano && pamet.rozehrano.c,
       roz = rc && (hot.find((x) => x.c === rc) || (pribeh(rc) && { c: rc, nazev: pribeh(rc).nazev }));
     /* 3.1: nahoře příběhy (velká karta), pod nimi jen připravené výpravy – dřív tu bylo 100 dlaždic a většina zamčená */

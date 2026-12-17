@@ -312,6 +312,8 @@ export function createSklenice() {
     viditelna: () => D.on,
     zahrej: (renderer) => renderer.compile(scena, kam),
     stav: () => ({ on: D.on, hl: D.hl, vaha: D.vaha, srov: D.srov }),
+    /* kolik bodů CSS má jednotka scény ve vzdálenosti sklenice */
+    bodu: () => H0 / (2 * Math.tan((kam.fov * Math.PI) / 360) * Math.max(0.1, kam.position.z)),
     /* poloha kotvy na obrazovce v bodech CSS (pro popisky přístrojů) */
     kotva(jm) {
       const k = KOTVY[jm] || KOTVY.stred;

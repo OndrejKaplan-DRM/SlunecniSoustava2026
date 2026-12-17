@@ -94,6 +94,8 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     }
   }
 
+  /* kolik obrazu dole zabere posuvník s titulkem */
+  const dole = () => Math.min(0.66, 0.09 + 236 / innerHeight);
   const X = {
     /* uklidit scénu celého příběhu (začátek kapitoly, konec, ukončení) */
     cisto() {
@@ -121,7 +123,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       if (k === '0') return H.tipZavri();
       if (k === 'vysledek') return ((H.letMin = AU_T()), H.tipVysledek());
       if (rychle) return;
-      if (k === 'watt') N.sklenice().ram(0.1, 0.42);
+      if (k === 'watt') N.sklenice().ram(0.1, dole());
       return k === 'stari' ? H.tipStari() : H.tipWatt();
     },
     sklenice(x, rychle) {
@@ -147,7 +149,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
         H.pristroj('vaha', rychle);
       }
       if (k === 'watt') {
-        g().ram(0.1, 0.42, rychle);
+        g().ram(0.1, dole(), rychle);
         H.wattSkutecnost(n.W, rychle ? 0 : 5200);
       }
       if (k === 'srovnani') {
@@ -241,7 +243,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       }
       const n = N.nit();
       if (k === '1') {
-        n.zacni(N.pred(6.4, 0, 0.1), 5, { krok: 0.36, tah: 0.035 });
+        n.zacni(N.pred(6.4, 0, 0.1), 5, { krok: 0.36, tah: 0.06 });
         V.poc = null;
         return;
       }

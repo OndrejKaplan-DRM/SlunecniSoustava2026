@@ -46,6 +46,8 @@ for (const f of ls('vo')) if (/\.(mp3|json)$/.test(f)) obal.push('vo/' + f);
 for (const f of ls('vypravy/foto')) if (f.endsWith('.webp')) obal.push('vypravy/foto/' + f);
 /* 3.0b: atlas stromů krajiny Země */
 for (const f of ls('krajina')) if (/\.(webp|png)$/.test(f)) obal.push('krajina/' + f);
+/* 3.1: proudění ve vařící vrstvě Slunce */
+for (const f of ls('nitro')) if (f.endsWith('.webp')) obal.push('nitro/' + f);
 const used = new Set(
   (fs.readFileSync('src/audio/audio.js', 'utf8').match(/'z\d{3}'/g) || []).map((s) => s.slice(1, -1))
 );
@@ -68,6 +70,7 @@ const kopie = (p) => {
 for (const p of ['icon.svg', 'icon-180.png', 'maps/milkyway.webp', 'fonts/OFL.txt'])
   if (fs.existsSync('dist/' + p)) kopie(p);
 for (const f of ls('sky')) if (!f.endsWith('.webp')) kopie('sky/' + f);
+for (const f of ls('pribehy')) kopie('pribehy/' + f); /* 3.1: obrázky příběhů jsou jen pozadí dlaždic */
 fs.copyFileSync('dist/app.js', path.join(out, 'app.js'));
 
 /* zavaděč: nejdřív index obalených cest, pak S200_ASSETS, fetch a img.src */

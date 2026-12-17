@@ -334,7 +334,12 @@ export function createHud(S) {
   };
   H.pristroj = (jm, rychle) => {
     const n = vzorek(0);
-    if (jm === 'teplota') PR.tep = citac(pT, (x) => tis(Math.round(x / 1e5) * 1e5) + MEZ + '°C', n.T, rychle ? 0 : 1700, 'teplota');
+    const uzky = innerWidth < innerHeight; /* telefon na výšku: kratší zápis, při srovnání jen watty */
+    if (jm === 'druha' && uzky) {
+      PR.tep = PR.vah = null;
+      [pT, pV].forEach((e) => e.classList.remove('on'));
+    }
+    if (jm === 'teplota') PR.tep = citac(pT, (x) => (uzky ? des(x / 1e6, 1) + MEZ + 'mil.' : tis(Math.round(x / 1e5) * 1e5)) + MEZ + '°C', n.T, rychle ? 0 : 1700, 'teplota');
     if (jm === 'vaha') PR.vah = citac(pV, (x) => Math.round(x) + MEZ + 'kg', n.rho, rychle ? 0 : 1500, 'hmotnost 1 litru');
     if (jm === 'watt') PR.wat = citac(pW, (x) => des(x, 2) + MEZ + 'W', n.W, 0, 'nové teplo z 1 litru');
     if (jm === 'druha') PR.dr = citac(pC, (x) => des(x, 1) + MEZ + 'W', 100 / 75, rychle ? 0 : 900, 'z 1 litru člověka');
@@ -497,11 +502,11 @@ export function createHud(S) {
         s2 = q.kotva('cifernik'),
         s3 = q.kotva('vicko'),
         s4 = q.kotva('druha'),
-        m = Math.min(innerWidth, innerHeight * 1.9);
-      pT.style.cssText = `right:${innerWidth - s1[0] + m * 0.105}px;top:${s1[1] - 24}px`;
-      pV.style.cssText = `right:${innerWidth - s2[0] + m * 0.135}px;top:${s2[1] - 20}px;text-align:right`;
-      pW.style.cssText = `left:${s3[0]}px;top:${s3[1] - m * 0.066}px;transform:translateX(-50%);text-align:center`;
-      pC.style.cssText = `left:${s4[0]}px;top:${s3[1] - m * 0.066}px;transform:translateX(-50%);text-align:center`;
+        m = q.bodu();
+      pT.style.cssText = `right:${innerWidth - s1[0] + m * 0.56 + 8}px;top:${s1[1] - 24}px`;
+      pV.style.cssText = `right:${innerWidth - s2[0] + m * 0.74 + 8}px;top:${s2[1] - 20}px;text-align:right`;
+      pW.style.cssText = `left:${s3[0]}px;top:${s3[1] - m * 0.12 - 46}px;transform:translateX(-50%);text-align:center`;
+      pC.style.cssText = `left:${s4[0]}px;top:${s3[1] - m * 0.12 - 46}px;transform:translateX(-50%);text-align:center`;
     }
     if (VR.on) kresliVrs();
     if (B.v > 0) {

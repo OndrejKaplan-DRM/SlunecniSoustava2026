@@ -57,9 +57,11 @@ await page.click('#sp-vy');
 await page.waitForFunction(() => document.querySelector('#vy-vyber.on'), null, { timeout: 60000 });
 const vyb = await page.evaluate(() => ({
   e: document.querySelectorAll('#vy-vyber .e').length,
-  ok: document.querySelectorAll('#vy-vyber .e:not(.zam)').length,
+  p: document.querySelectorAll('#vy-vyber .pbh').length,
+  zam: document.querySelectorAll('#vy-vyber .zam').length,
 }));
-ok(vyb.e === 100 && vyb.ok >= 4, `výběr ukazuje 100 dílů, připravených ${vyb.ok}`);
+/* 3.1: jen připravené výpravy (dřív 100 dlaždic, většina zamčená) a nahoře příběhy */
+ok(vyb.e >= 36 && vyb.p >= 1 && !vyb.zam, `výběr ukazuje ${vyb.e} připravených výprav a ${vyb.p} příběh, nic zamčeného`);
 await page.screenshot({ path: path.join(out, 'vyber.jpg'), type: 'jpeg', quality: 80 });
 await page.click('#vy-vyber .e[data-c="001"]');
 await page.waitForTimeout(300);
