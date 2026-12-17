@@ -12,6 +12,7 @@ import { ATM, ATM_NAD, OVERCAST, OBRI, krajinaMista, KR } from '../data/krajiny.
 import { skyDir, sunAt, hemi, groundExt, ssa } from './atmo.js';
 import { buildTeren, buildTerenGen, buildRocks, buildTrees, seedOf, biome, nearRocks, rockGeo, fbm } from './teren.js';
 import { buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi, snih } from './stromy.js';
+import { buildBudovy, budovyPatch, nactiSvetla, zastavenost, mestoKruh } from './budovy.js';
 import HI_IDS from '../data/hi.json';
 import DEM from '../data/dem.json';
 const DEG = Math.PI / 180,
@@ -273,6 +274,7 @@ if (vWat > 0.5) {
 }`;
 export function createKrajina(S, renderer) {
   nactiKoppen(); /* 3.0b: podnebí pro skladbu lesa (86 kB), dřív než se poprvé přistane */
+  nactiSvetla(); /* 3.0b: noční světla (zástavba) z pomocné mapy Země */
   let terScene = null,
     ter = null,
     key = '',
@@ -286,7 +288,8 @@ export function createKrajina(S, renderer) {
     hm = null,
     mapCache = new Map(),
     stat = {},
-    stromStat = null;
+    stromStat = null,
+    budStat = null;
   const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
   black.needsUpdate = true;
   /* společné uniformy materiálů krajiny: mlha (vzdušná perspektiva) z obrazu oblohy, expozice, detail u nohou */
@@ -809,7 +812,7 @@ export function createKrajina(S, renderer) {
   function build(q) {
     const b = B[q.i],
       md = modeOf(b, q),
-      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}${b.id === 'earth' ? '|' + obdobi(q.lat, S.jd) + (kgAt(0, 0) >= 0 ? 'k' : '') : ''}`;
+      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}${b.id === 'earth' ? '|' + obdobi(q.lat, S.jd) + (kgAt(0, 0) >= 0 ? 'k' : '') + (zastavenost(0, 0) >= 0 ? 'z' : '') : ''}`;
     if (k === key && terScene) return;
     key = k;
     dispose();
@@ -891,6 +894,8 @@ export function createKrajina(S, renderer) {
       /* 3.0b: sníh v zimě podle podnebí (Köppen) */
       snih: b.id === 'earth' ? snih(kgAt(q.lat, q.lon), q.lat, S.jd) : 0,
     };
+    /* 3.0b: město (podle nočních světel) – v něm šedá dlažba a asfalt místo louky */
+    o.mesto = b.id === 'earth' ? mestoKruh(seed, Math.max(0, zastavenost(q.lat, q.lon))) : null;
     const t0 = performance.now();
     ter = buildTeren(o);
     ter.ls = T.ls || 0;
@@ -923,13 +928,19 @@ export function createKrajina(S, renderer) {
     o.jd = S.jd;
     o.pust = ter.kindAt(0, 0) === 3;
     o.kg = b.id === 'earth' ? kgAt(q.lat, q.lon) : -1;
+    /* 3.0b: vesnice a města podle nočních světel; stromy pak mimo zástavbu */
+    o.urb = b.id === 'earth' ? Math.max(0, zastavenost(q.lat, q.lon)) : 0;
+    const bud = b.id === 'earth' ? buildBudovy(o, ter, fbm) : { meshes: [], nechat: () => -1, n: 0 };
+    o.nechat = bud.nechat;
     let trees = b.id === 'earth' ? buildStromy(o, ter, fbm, () => S.wake && S.wake()) : [];
     if (b.id === 'earth' && !trees.length && stromyTex().chyba) trees = buildTrees(o, ter);
     stromStat = trees[0] && trees[0].userData.stat;
     rockMeshes = rocks;
-    for (const m of [...rocks, ...trees]) {
+    budStat = bud.n ? { n: bud.n, domy: bud.domy, bloky: bud.bloky, urb: Math.round(o.urb * 100) / 100 } : null;
+    for (const m of [...rocks, ...trees, ...bud.meshes]) {
       patch(m.material, false);
       if (m.material.userData.strom) stromyPatch(m.material);
+      if (m.material.userData.budova) budovyPatch(m.material);
       m.frustumCulled = false;
       terScene.add(m);
     }
@@ -949,6 +960,7 @@ export function createKrajina(S, renderer) {
       rocks: rocks.reduce((s, m) => s + m.count, 0),
       trees: trees.reduce((s, m) => s + m.count, 0),
       stromy: stromStat || null,
+      budovy: budStat,
       map: !!map,
       rMax: ter.rMax,
     };

@@ -349,7 +349,8 @@ export function buildStromy(o, ter, fbm, wake) {
     sc = new THREE.Vector3(),
     ps = new THREE.Vector3(),
     cc = new THREE.Color();
-  let n = 0;
+  let n = 0,
+    vyh = 0;
   for (let k = 0; k < 60000 && n < NMAX; k++) {
     const u = hash(k, 1, seed + 77),
       r = 60 * Math.pow(5000 / 60, u),
@@ -357,6 +358,13 @@ export function buildStromy(o, ter, fbm, wake) {
       x = r * Math.sin(th),
       z = -r * Math.cos(th);
     if (ter.kindAt(x, z) !== 2) continue;
+    /* 3.0b: v zástavbě stromy jen řídce (zahrady, parky) */
+    /* v zástavbě cílová hustota na m²: kandidátů je u pozorovatele víc (rozdělení po log r), proto pravděpodobnost ~ r² */
+    const hz = o.nechat ? o.nechat(x, z) : -1;
+    if (hz >= 0 && hash(k, 12, seed) >= (hz * 2 * Math.PI * Math.log(5000 / 60) * r * r) / 60000) {
+      vyh++;
+      continue;
+    }
     /* lesy v ostrůvcích, louky mezi nimi; keře a osamělé stromy i na loukách */
     const f = fbm(x / 900, z / 900, seed + 78, 4),
       solo = hash(k, 9, seed) < 0.04;
@@ -402,7 +410,7 @@ export function buildStromy(o, ter, fbm, wake) {
   if (im.instanceColor) im.instanceColor.needsUpdate = true;
   im.visible = T.ok === 2;
   if (!im.visible) T.cb.push(() => (im.visible = true));
-  im.userData.stat = { n, kg: o.kg, mix: mix.map((m) => m[0]).join(','), podzim, zima };
+  im.userData.stat = { n, kg: o.kg, mix: mix.map((m) => m[0]).join(','), podzim, zima, vyh };
   return n ? [im] : [];
 }
 

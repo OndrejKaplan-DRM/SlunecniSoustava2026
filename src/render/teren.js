@@ -406,6 +406,19 @@ export function* buildTerenGen(o) {
         c0 = c1 = 0.75;
         c2 = 0.8;
       }
+      /* 3.0b: ve městě dlažba a asfalt, jen parky zůstávají zelené (souřadnice jako v budovy.js: x, −y) */
+      if (o.mesto && bk !== 'more' && bk !== 'led') {
+        const M = o.mesto,
+          dc = Math.hypot(x - cx - M.cx, -(y - cy) - M.cz) / M.R;
+        if (dc < 1) {
+          const park = fbm(x / 260, y / 260, seed + 93, 3) > 0.22 ? 0.25 : 1,
+            m = (1 - Math.pow(dc, 6)) * 0.85 * park,
+            g = 0.085 + 0.03 * fbm(x / 9, y / 9, seed + 94, 2);
+          c0 += (g - c0) * m;
+          c1 += (g - c1) * m;
+          c2 += (g * 1.04 - c2) * m;
+        }
+      }
       /* 3.0b: sezónní sníh (o.snih z podnebí a data): souvisle, nebo ve skvrnách podle šumu */
       if (o.snih > 0 && bk !== 'more' && bk !== 'led') {
         const sm = o.snih >= 1 ? 1 : Math.max(0, Math.min(1, (fbm(x / 70, y / 70, seed + 91, 3) + o.snih - 0.5) * 4));
@@ -697,6 +710,8 @@ export function buildRocks(o, ter) {
       /* shluky: kameny u kráterů a v pásech */
       if (fbm(x / 40, z / 40, seed + 57, 2) < -0.25 + 0.2 * hash2(k, 3, seed)) continue;
       if (ter.kindAt(x, z) === 1) continue; /* ne v moři */
+      if (o.mesto && Math.hypot(x - o.mesto.cx, z - o.mesto.cz) < o.mesto.R * 0.95)
+        continue; /* 3.0b: ne na dlažbě města */
       const s = st.s0 * Math.pow(st.s1 / st.s0, Math.pow(hash2(k, si, seed + 58), st.p)),
         y = ter.yAt(x, z);
       eu.set(hash2(k, 4, seed) * 0.5 - 0.25, hash2(k, 5, seed) * TAU, hash2(k, 6, seed) * 0.5 - 0.25);
@@ -763,6 +778,7 @@ export function nearRocks(o, ter, wx, wz, out) {
         if (hash2(i * 2 + m, j, seed + 2) > pl) continue;
         if (fbm(x / 40, z / 40, o.seed + 57, 2) < -0.25 + 0.2 * hash2(i, j, seed + 3)) continue;
         if (ter.kindAt(x - ter.cx, z + ter.cy) === 1) continue;
+        if (o.mesto && Math.hypot(x - o.mesto.cx, z - o.mesto.cz) < o.mesto.R * 0.95) continue; /* 3.0b: ne na dlažbě */
         const fade = Math.min(1, (NEAR_R - d) / 10),
           s = s0 * Math.pow(s1 / s0, Math.pow(hash2(i * 2 + m, j, seed + 4), 2.4)) * fade,
           y = ter.yAt(x, z),
