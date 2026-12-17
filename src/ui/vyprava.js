@@ -290,14 +290,18 @@ export function createVyprava(S, A, ui, povrch, obloha) {
         ot.stop();
         kviz.querySelectorAll('button').forEach((x, j) => x.classList.add(j === q.ok ? 'ok' : j === k ? 'ne' : 'x'));
         A.play(k === q.ok ? 'success' : 'click');
-        const t =
-          (k === q.ok ? pick(['Správně!', 'Přesně tak!', 'Výborně!']) : k < 0 ? 'Odpověď zní:' : 'Tentokrát ne.') +
-          ' ' +
-          q.vysv;
+        /* 3.0: předpona („Správně!“) a vysvětlení jako dvě nahrávky za sebou (kombinace se nenamlouvají zvlášť) */
+        const pre = k === q.ok ? pick(['Správně!', 'Přesně tak!', 'Výborně!']) : k < 0 ? 'Odpověď zní:' : 'Tentokrát ne.';
         stav = 'hraje';
-        const o2 = H.rekni(t, null, (i, n) => titulek(vety(t).length === n ? vety(t)[i] : t));
-        ovl = o2;
-        await o2.hotovo;
+        const o1 = H.rekni(pre, null, () => titulek(pre));
+        ovl = o1;
+        const d1 = await o1.hotovo;
+        if (d1 !== 'stop' && moje === beh) {
+          const vs = vety(q.vysv);
+          const o2 = H.rekni(q.vysv, null, (i, n) => titulek(vs.length === n ? vs[i] : q.vysv));
+          ovl = o2;
+          await o2.hotovo;
+        }
         kviz.classList.remove('on');
         titulek('');
         if (moje === beh) done();
@@ -312,7 +316,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   function navnada(n) {
     navAkce = n;
-    nav.innerHTML = `👉 <b>Vyzkoušej sám:</b> ${n.t}<br><button>Ano, ukaž mi to</button>`;
+    nav.innerHTML = `👉 <b>Vyzkoušej si:</b> ${n.t}<br><button>Ano, ukaž mi to</button>`;
     nav.classList.add('on');
     clearTimeout(navT);
     navT = setTimeout(() => nav.classList.remove('on'), 11000);

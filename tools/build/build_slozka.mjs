@@ -29,7 +29,7 @@ const jmeno = 'SlunecniSoustava200_v' + ver.replace(/\./g, '_'),
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
-const MIME = { '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
+const MIME = { '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 /* tatáž data jako build_offline.mjs --hi (bez fotografií objektů – ty jsou soubory) */
 const obal = [];
 const ls = (d) => (fs.existsSync('dist/' + d) ? fs.readdirSync('dist/' + d) : []);
@@ -41,6 +41,9 @@ if (!bezL2)
     for (const f of ls('maps/l2/' + d)) if (f.endsWith('.webp')) obal.push(`maps/l2/${d}/${f}`);
 for (const f of ls('music')) if (MIME[path.extname(f)]) obal.push('music/' + f);
 for (const f of ls('sky')) if (f.endsWith('.webp')) obal.push('sky/' + f);
+/* 3.0: výpravy – nahrávky průvodkyně (vo/) a fotky (vypravy/foto/) */
+for (const f of ls('vo')) if (/\.(mp3|json)$/.test(f)) obal.push('vo/' + f);
+for (const f of ls('vypravy/foto')) if (f.endsWith('.webp')) obal.push('vypravy/foto/' + f);
 const used = new Set(
   (fs.readFileSync('src/audio/audio.js', 'utf8').match(/'z\d{3}'/g) || []).map((s) => s.slice(1, -1))
 );

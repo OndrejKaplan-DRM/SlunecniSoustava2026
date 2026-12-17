@@ -1,0 +1,31 @@
+// Výpis replik výprav k namluvení (3.0): node tools/vo/vypis.mjs [--dily 1,2] [--vse] > radky.json
+// Každá položka: h = klíč nahrávky (jako v aplikaci: klic(mluvene(text))), s = mluvený text, p/n = text předchozí a další
+// repliky v témže bloku (ElevenLabs je dostane jako souvislost pro intonaci, neplatí se za ně).
+import { epizoda } from '../../src/ui/vyprava_sklad.js';
+import { klic, mluvene } from '../../src/core/rec.js';
+
+const a = process.argv.slice(2);
+const dily = a.includes('--vse')
+  ? Array.from({ length: 100 }, (_, i) => i + 1)
+  : (a[a.indexOf('--dily') + 1] || '1').split(',').map(Number);
+const out = new Map();
+const pridej = (t, p, n) => {
+  const s = mluvene(t);
+  const h = klic(s);
+  if (!out.has(h)) out.set(h, { h, s, p: p ? mluvene(p) : '', n: n ? mluvene(n) : '' });
+};
+for (const c of dily) {
+  const e = epizoda(c);
+  if (!e || !e.bloky) continue;
+  for (const b of e.bloky) {
+    b.r.forEach((q, k) => pridej(q.s || q.t, k ? b.r[k - 1].s || b.r[k - 1].t : '', k + 1 < b.r.length ? b.r[k + 1].s || b.r[k + 1].t : ''));
+    if (b.kviz) {
+      pridej(b.kviz.qs || b.kviz.q);
+      for (const p of ['Správně!', 'Přesně tak!', 'Výborně!', 'Odpověď zní:', 'Tentokrát ne.']) pridej(p, '', b.kviz.vysv);
+      pridej(b.kviz.vysv, 'Správně!');
+    }
+  }
+}
+const L = [...out.values()];
+process.stderr.write(`replik ${L.length}, znaků ${L.reduce((x, r) => x + r.s.length, 0)}\n`);
+process.stdout.write(JSON.stringify(L, null, 0));

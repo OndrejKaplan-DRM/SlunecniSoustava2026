@@ -16,7 +16,7 @@ export function createHlas(A) {
     (cekam = fetch(AS('vo/index.json'))
       .then((r) => (r.ok ? r.json() : {}))
       .catch(() => ({}))
-      .then((j) => (H.index = j || {})));
+      .then((j) => ((H.index = j || {}), (H.pocet = Object.keys(H.index).length), H.index)));
   const url = (h) => {
     if (!urls.has(h))
       urls.set(
@@ -135,7 +135,7 @@ export function createHlas(A) {
     };
     A.duck(true);
     const zkusProhlizec = () => {
-      const v = H.zdroj !== 'titulky' && hlasProhlizece();
+      const v = H.zdroj !== 'titulky' && !(H.index && H.pocet > 0) && hlasProhlizece();
       if (!v) {
         ovl.zdroj = 'titulky';
         titulky(i.ms, null);

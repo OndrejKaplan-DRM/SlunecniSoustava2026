@@ -290,7 +290,7 @@ export function createPovrch(S, A, ui) {
     const q = S.surf;
     if (!q || !q.desc) return;
     const d = q.desc,
-      u = (performance.now() - d.t0) / 1000 / d.T;
+      u = S.descU !== undefined ? S.descU : (performance.now() - d.t0) / 1000 / d.T; /* S.descU: zkoušky (pevný okamžik sestupu) */
     if (u >= 1) {
       if (d.gD) glide(q, d, 1);
       q.desc = null;

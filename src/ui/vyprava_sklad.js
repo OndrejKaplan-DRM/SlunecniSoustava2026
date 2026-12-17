@@ -134,8 +134,8 @@ export function vsechnyRepliky() {
       for (const q of b.r) m.set(q.s || q.t, q);
       if (b.kviz) {
         m.set(b.kviz.qs || b.kviz.q, { t: b.kviz.q, s: b.kviz.qs });
-        for (const p of ['Správně!', 'Přesně tak!', 'Výborně!', 'Odpověď zní:', 'Tentokrát ne.'])
-          m.set(p + ' ' + b.kviz.vysv, { t: p + ' ' + b.kviz.vysv });
+        for (const p of ['Správně!', 'Přesně tak!', 'Výborně!', 'Odpověď zní:', 'Tentokrát ne.']) m.set(p, { t: p });
+        m.set(b.kviz.vysv, { t: b.kviz.vysv });
       }
     }
   }

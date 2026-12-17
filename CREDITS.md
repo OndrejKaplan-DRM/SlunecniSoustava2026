@@ -1,11 +1,26 @@
 # Sluneční soustava 200 – autoři, zdroje a licence
 
-Stav k 6. 12. 2026, verze 2.6 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–2.6).
+Stav k 17. 12. 2026, verze 3.0 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–3.0).
 
 ## Autorství
 - Námět, zadání, odborná kontrola a testování: **Ing. Ondřej Kaplan, Ph.D.** (ondrej.kaplan@gmail.com).
 - Kód napsaly podle jeho zadání modely **Claude Fable 5.2** a od verze 2.1 též **Claude Opus 5.5** (Anthropic). Vývoj probíhal po iteracích ve větvích `iterace-N`; každou verzi hlídají automatické testy (`npm test`, `npm run test:fakta`).
 - Aplikace je zdarma, bez reklam a bez registrace. Neodesílá žádné údaje; nastavení a postup hry ukládá jen do úložiště prohlížeče.
+
+## Verze 3.0: Výpravy vesmírem, Slunce se skvrnami podle cyklu
+
+- **Hlas průvodkyně:** ElevenLabs (elevenlabs.io), model Eleven v4, hlas „Katy“ z veřejné knihovny hlasů (rodilá česká mluvčí),
+  tarif Creator s komerční licencí pro řeč (účet Ondřeje Kaplana, prosinec 2026). Nahrávky v `dist/vo/` (klíč = obsah repliky),
+  postup `tools/vo/namluv_el.py`; zkoušené a nepoužité hlasy viz `DECISIONS.md`. Dřívější pokusy (Pocket TTS, XTTS-v2) se nepoužily.
+- **Texty výprav:** vlastní, každá scéna se zdroji (`src/data/vypravy/zdroje.js`, v aplikaci tlačítko 📚 Zdroje); fakta ověřena
+  na stránkách NASA, ESA, ESO, JPL Horizons, nobelprize.org a v článcích (ADS, arXiv) – úplný seznam v `zdroje.js`.
+- **Fotky ve výpravách** (`dist/vypravy/foto/`, původ v `zdroje/vypravy_foto.json`): NASA (images.nasa.gov, volné užití s uvedením
+  autora) a snímek černé díry Sgr A* – EHT Collaboration / ESO (eso2208-eht-mwa, CC BY 4.0).
+- **Číslo slunečních skvrn:** SILSO, Royal Observatory of Belgium, Brusel (měsíční řada verze 2 přes NOAA SWPC, roční průměry
+  1700–1748); předpověď cyklu 25 NOAA SWPC. Kopie dat `zdroje/slunce_cyklus/`, převod `tools/data/slunce_ssn.py`. Model skupin:
+  Hathaway (2011, Solar Physics 273, 221; arXiv 1108.1722) – tvar cyklu a střední šířka; Gnevyšev–Waldmeierovo pravidlo
+  (Petrovay a van Driel-Gesztelyi 1997); rozdílná rotace skvrn (Newton a Nunn 1951); okrajové ztmavení (Cox 2000, Allen's
+  Astrophysical Quantities, 550 nm).
 
 ## Verze 2.6: Screenshoter 0.3.0, rychlejší přistání, kotouče Slunce a Měsíce z povrchu
 
