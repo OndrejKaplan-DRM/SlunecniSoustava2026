@@ -35,6 +35,7 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [x] Cesta po hladině u nízkého Slunce bělavá, ne zlatá – opraveno 17. 12. (3.1), sonda `sonda_povrch.mjs`.
 - [x] Zlatá hodina proti Slunci: krajina skoro černá silueta – opraveno 17. 12. (3.1).
 - [ ] Duny ve stínu šedohnědé, poušť z dálky stále jednotvárná; města hrubá (bloky, dlažba) – 17. 12.
+- [x] Tečky na Zemi a v Mléčné dráze, noční obloha z povrchu bez hvězd – opraveno 17. 12. večer (3.1), `t_30b`.
 - [x] Louka zblízka hladká bez stébel (vidět v prvním obraze P01) – 17. 12. večer tráva kolem chodce (`src/render/trava.js`), zkouška `t_trava.mjs`.
 - [ ] Hloubka ostrosti: síla a výkon na T460 neověřeny (Ondřej) – 17. 12.
 - [ ] Ondřejovy snímky z 14:26 byly ze složky v3_0 (před stromy z atlasu a teplým Sluncem) – po zkoušce 3.1 nové připomínky.

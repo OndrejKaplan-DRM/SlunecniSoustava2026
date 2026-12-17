@@ -250,13 +250,13 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       }
       const n = N.nit();
       if (k === '1') {
-        n.zacni(N.predCil(6.4, 0, 0.1), 5, { krok: 0.36, tah: 0.06 });
+        n.zacni(N.predCil(6.4, 0, 0.55), 5, { krok: 0.36, tah: 0.06 });
         V.poc = null;
         return;
       }
       if (k === 'hra') {
         if (rychle) return;
-        if (!n.viditelna()) n.zacni(N.predCil(6.4, 0, 0.1), 0);
+        if (!n.viditelna()) n.zacni(N.predCil(6.4, 0, 0.55), 0);
         n.rychlost(0);
         V.poc = { druh: 'skutecne', od: n.stav().skoku };
         V.hra = { kliku: 0 };
@@ -272,7 +272,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
         });
       }
       if (k === 'rychle') {
-        if (!n.viditelna()) n.zacni(N.predCil(6.4, 0, 0.1), 0);
+        if (!n.viditelna()) n.zacni(N.predCil(6.4, 0, 0.55), 0);
         n.rychlost(rychle ? 600 : 70);
         n.vejdi(1.75);
         V.poc = { druh: 'rady', t0: performance.now() + (V.info ? V.info.ms : 5200) + 350 };

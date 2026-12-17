@@ -55,6 +55,57 @@ const priletu = async (max = 20000) => {
 };
 const ak = (a) => page.evaluate((a) => window.S200.vyprava.akce.proved(a), a);
 
+/* 3.1: tečky na mapách – u remízy derivací (shaders.js, švu délky) braly sousední body různou délku a nejhrubší stupeň mapy:
+   Země a Mléčná dráha byly poseté čtverečky. Podíl osamělých bodů v kotouči (o 45 úrovní jiných než medián okolí) pod 0,3 %. */
+for (const [id, r] of [
+  ['earth', 2.2],
+  ['mars', 2.2],
+]) {
+  await page.evaluate(
+    ([id, r]) => {
+      const { S, sim } = window.S200,
+        i = sim.idx.get(id);
+      document.body.classList.add('cine');
+      S.paused = true;
+      S.jd = 2461389.5;
+      S.jump(i);
+      S.cam.alt = S.cam.altT = sim.B[i].R * r;
+      S.wake();
+    },
+    [id, r]
+  );
+  await cekej(3500);
+  const b64 = (await page.screenshot({ type: 'png', clip: { x: 500, y: 240, width: 280, height: 280 } })).toString('base64');
+  const podil = await page.evaluate(async (b64) => {
+    const im = new Image();
+    im.src = 'data:image/png;base64,' + b64;
+    await im.decode();
+    const c = document.createElement('canvas');
+    c.width = im.width;
+    c.height = im.height;
+    const g = c.getContext('2d');
+    g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data,
+      L = (x, y) => {
+        const k = (y * c.width + x) * 4;
+        return 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2];
+      };
+    let n = 0,
+      z = 0;
+    for (let y = 1; y < c.height - 1; y++)
+      for (let x = 1; x < c.width - 1; x++) {
+        const o = [];
+        for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (i || j) o.push(L(x + i, y + j));
+        o.sort((a, b) => a - b);
+        z++;
+        if (Math.abs(L(x, y) - (o[3] + o[4]) / 2) > 45) n++;
+      }
+    return n / z;
+  }, b64);
+  ok(podil < 0.003, `${id}: osamělých bodů na kotouči ${(podil * 100).toFixed(2)} % (tečky z remízy u švu mapy)`);
+}
+await page.evaluate(() => document.body.classList.remove('cine'));
+
 // 1. Slunce: výchozí žluté, potom bílé
 await page.evaluate(() => {
   const { S } = window.S200;

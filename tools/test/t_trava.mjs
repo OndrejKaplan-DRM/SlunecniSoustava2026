@@ -109,6 +109,25 @@ const z = await page.evaluate(() => {
 });
 ok(z.a.n > 3000, `zpět na louce: ${z.a.n} trsů`);
 ok(z.b.n > 300 && z.b.n < z.a.n * 0.45, `úsporný režim: ${z.b.n} trsů místo ${z.a.n}, vrcholů ${z.b.vrch}`);
+/* 3.1: po snížení kvality stály u pozorovatele jiné stromy (první a poslední obraz příběhu P01 pak nebyl stejný) */
+const str = [];
+for (const q of [2, 0]) {
+  await jdi('moon', 0.67, 23.47, '2027-05-12T10:00:00Z');
+  str.push(
+    await page.evaluate(async (q) => {
+      const { S, vyprava } = window.S200;
+      S.quality = q;
+      vyprava.akce.proved('pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-12,az=68,el=4,fov=62');
+      for (let k = 0; k < 40; k++) {
+        S.quality = q;
+        await new Promise((r) => setTimeout(r, 60));
+        if (S.krajina.stromyDo(260).length) break;
+      }
+      return { b: S.krajina.stromyDo(260), n: S.krajina.state().stromy.n };
+    }, q)
+  );
+}
+ok(str[0].b.length > 100 && str[0].b.join() === str[1].b.join(), `úsporná krajina má do 260 m tytéž stromy (${str[0].b.length} a ${str[1].b.length}; celkem ${str[0].n} a ${str[1].n})`);
 console.log(errs.length ? [...new Set(errs)].join('\n') : 'bez chyb stránky');
 console.log(bad || errs.length ? `${bad} chyb z ${n}` : `vše v pořádku (${n} kontrol)`);
 await browser.close();

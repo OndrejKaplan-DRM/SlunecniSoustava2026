@@ -358,4 +358,9 @@ neztratí.
   se rozšíří na bod obrazu; žádná průhlednost (levné na slabé grafice). První pokus (5–6 stébel, 20 cm) vypadal jako
   strniště; pomohla výška 30 cm, klasy a vyrovnání barvy s půdou v dálce. V úsporné kvalitě čtvrtina vrcholů. Nová tráva
   jen tam, kde mapa ukazuje louku nebo les a podnebí ji dovolí; výška a hustota podle Köppena jsou odhad, ne měření.
+- **Závěr P01 má vlastní obraz:** neutrina jako tenké čáry od Slunce a při „I o půlnoci“ se čas vrátí k půlnoci a čáry
+  stoupají ze země. Popisek říká, že čáry jsou jen ilustrace. Je to zároveň háček na P02 Slunce o půlnoci.
+- **Noční obloha z povrchu:** oko přivyklé tmě se přizpůsobí i hvězdám (`uNoc`: slabé přidají víc než jasné), Mléčná dráha
+  jen o 40 % – barevný pruh by byl kýč. Dřív se přizpůsobila jen krajina a v noci na Zemi nebyly skoro žádné hvězdy.
+- **Tečky na mapách** (Země, Mléčná dráha) byly naše chyba, ne softwarové kreslení: remíza derivací u švu délky.
 - **Odhad délky řeči** se počítá z měření 487 nahrávek (77,5 ms na znak + 351 ms na větu − 287 ms), dřív 14 znaků/s.

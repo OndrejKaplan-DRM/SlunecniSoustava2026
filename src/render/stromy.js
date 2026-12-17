@@ -364,7 +364,10 @@ export function buildStromy(o, ter, fbm, wake) {
       denRoku(o.jd || 2461000, o.lat) < 170,
     tot = mix.reduce((s, m) => s + m[1], 0),
     /* hustota podle podnebí: poušť jen pár keřů, savana řídká */
-    NMAX = Math.round((o.lite ? 2600 : 7000) * Math.max(0.04, sk.h)),
+    /* 3.1: úsporná verze = tatáž krajina: všechny stromy do 260 m a čtvrtina vzdálených (dřív prvních 2 600 ze stejné řady –
+       po snížení kvality pak u pozorovatele stály jiné stromy než předtím) */
+    NPL = Math.round(7000 * Math.max(0.04, sk.h)),
+    NMAX = o.lite ? Math.ceil(NPL * 0.6) : NPL,
     geo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0),
     aStr = new Float32Array(NMAX * 4);
   const mat = new THREE.MeshLambertMaterial({ map: T.a, normalMap: T.n, alphaTest: 0.36, side: THREE.FrontSide });
@@ -377,8 +380,9 @@ export function buildStromy(o, ter, fbm, wake) {
     ps = new THREE.Vector3(),
     cc = new THREE.Color();
   let n = 0,
+    np = 0,
     vyh = 0;
-  for (let k = 0; k < 60000 && n < NMAX; k++) {
+  for (let k = 0; k < 60000 && np < NPL && n < NMAX; k++) {
     const u = hash(k, 1, seed + 77),
       r = 60 * Math.pow(5000 / 60, u),
       th = hash(k, 2, seed + 77) * TAU,
@@ -408,6 +412,8 @@ export function buildStromy(o, ter, fbm, wake) {
     if (solo && d !== 'ker' && hash(k, 10, seed) < 0.5) d = 'ker';
     const D = DRUHY[d];
     if (!D) continue;
+    np++;
+    if (o.lite && r > 260 && hash(k, 13, seed) > 0.25) continue;
     const vr = D[1][Math.floor(hash(k, 4, seed) * D[1].length) % D[1].length],
       H = D[0][0] + (D[0][1] - D[0][0]) * hash(k, 5, seed + 3),
       S = vr[1] * H,

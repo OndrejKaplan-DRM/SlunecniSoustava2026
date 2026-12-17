@@ -2030,6 +2030,17 @@ export function createKrajina(S, renderer) {
     adjust,
     on: () => !!S.surf && !S.surf.quiet && S.krajinaOn !== false,
     state: () => ({ ...stat, key, trava: trava.stat() }),
+    /* zkoušky: stromy do r metrů od středu krajiny (úsporná verze musí mít blízko tytéž) */
+    stromyDo: (r) => {
+      const out = [];
+      if (terScene)
+        terScene.traverse((m) => {
+          if (!m.isInstancedMesh || !m.userData.stat) return;
+          const a = m.instanceMatrix.array;
+          for (let k = 0; k < m.count; k++) if (Math.hypot(a[k * 16 + 12], a[k * 16 + 14]) < r) out.push(`${a[k * 16 + 12].toFixed(1)},${a[k * 16 + 14].toFixed(1)}`);
+        });
+      return out.sort();
+    },
     travaKontrola: (mista) => trava.kontrola(ter, mista),
     travaKolem: (x, z, lite) => (trava.kolem(lastO, ter, x, z, 0, !!lite, 0), trava.dokonci()),
     /* zkoušky: uniformy krajiny */

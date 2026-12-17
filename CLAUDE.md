@@ -137,7 +137,8 @@ Repo je připojené ke skillu sw-standardy (github.com/OndrejKaplan-DRM/STANDARD
 - `pkill -f <vzor>` zabije i vlastní shell – procesy ukončuj podle PID.
 - Horizons: tělesa s kladnou západní délkou chtějí východní délku se záporným znaménkem (Mars, Měsíc, Io…); záporná délka sama nic neznamená.
 - Testy proti Horizons nastavují stejné ΔT (`setDeltaT`): Horizons po roce 2027 drží 69 s, aplikace extrapoluje parabolou.
-- Ve swiftshaderu má Země zblízka „sníh“ z bílých kostiček – artefakt softwarového kreslení, je i v `main`.
+- „Sníh“ z bílých kostiček na Zemi a tečky v Mléčné dráze (v `main` a starších verzích) nebyly vada swiftshaderu, ale naše chyba:
+  výběr délky u švu mapy rozhodovalo zaokrouhlení (`fwidth(ua) < fwidth(ub)` – vždy s `+ 0.001`). Opraveno ve 3.1, hlídá `t_30b`.
 - Přechod (2.4): `povrch.exit()` je animovaný (4,8 s) a `S.flyTo` z povrchu napoprvé jen ukáže těleso – v testech
   `povrch.exit({ now: true })` nebo počkat na `!S.surf && !S.trans`; kolečko musí mít pauzu ≥ 350 ms před dávkou na okraji.
 - Chůze (2.3): v testech jen přes `S200.chuze.key('KeyW', true)` – zámek myši (`requestPointerLock`) v headless shellu nafukuje paměť
