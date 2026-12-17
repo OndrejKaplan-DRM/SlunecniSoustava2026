@@ -90,6 +90,18 @@ export function kgAt(lat, lon) {
   for (const [u, c] of n) if (c > best) ((best = c), (bv = u));
   return bv;
 }
+/* sníh na zemi v zimě podle podnebí (0 nic, 0–1 skvrny, 1 souvisle) – hrubé meze podle dne v roce, neověřeno proti měření
+   sněhové pokrývky: subarktické podnebí a tundra souvisle od poloviny října do května, kontinentální s teplým létem skvrnitě
+   od poloviny prosince do začátku března, s horkým létem skvrnitě v lednu a únoru */
+export function snih(kg, lat, jd) {
+  if (kg < 0) return 0;
+  const n = denRoku(jd, lat),
+    v = (a, b) => (a > b ? n >= a || n < b : n >= a && n < b);
+  if ([19, 20, 23, 24, 27, 28, 29].includes(kg)) return v(290, 130) ? 1 : v(275, 145) ? 0.5 : 0;
+  if ([18, 22, 26].includes(kg)) return v(349, 69) ? 0.35 : 0;
+  if ([17, 21, 25].includes(kg)) return v(349, 59) ? 0.35 : 0;
+  return 0;
+}
 /* skladba lesa: [druh, váha] a hustota (0–1) podle podnebí; bez mapy podle zeměpisné šířky */
 export function skladba(lat, jd, pust, kg = -1) {
   const L = Math.abs(lat),
@@ -330,7 +342,7 @@ export function buildStromy(o, ter, fbm, wake) {
     geo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0),
     aStr = new Float32Array(NMAX * 4);
   const mat = new THREE.MeshLambertMaterial({ map: T.a, normalMap: T.n, alphaTest: 0.36, side: THREE.FrontSide });
-  mat.userData.strom = { podzim: podzim ? 1 : 0 };
+  mat.userData.strom = { podzim: podzim ? 1 : 0, snih: o.snih || 0 };
   const im = new THREE.InstancedMesh(geo, mat, NMAX),
     m4 = new THREE.Matrix4(),
     qt = new THREE.Quaternion(),
@@ -399,11 +411,13 @@ export function stromyPatch(mat) {
   const ob = mat.onBeforeCompile,
     key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
   mat.customProgramCacheKey = () => key + 'strom';
-  const pod = mat.userData.strom ? mat.userData.strom.podzim : 0;
+  const pod = mat.userData.strom ? mat.userData.strom.podzim : 0,
+    sn = mat.userData.strom ? mat.userData.strom.snih || 0 : 0;
   mat.onBeforeCompile = (sh, r) => {
     if (ob) ob(sh, r);
     sh.uniforms.uAtl = { value: new THREE.Vector4(ATLAS.cols, ATLAS.rows, ATLAS.views, ATLAS.cell) };
     sh.uniforms.uPodzim = { value: pod };
+    sh.uniforms.uSnih = { value: sn };
     sh.vertexShader = sh.vertexShader
       .replace(
         '#include <common>',
@@ -438,7 +452,7 @@ export function stromyPatch(mat) {
     sh.fragmentShader = sh.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform vec4 uAtl; uniform float uPodzim; flat varying vec4 vStr; varying vec2 vQuv; flat varying float vList;'
+        '#include <common>\nuniform vec4 uAtl; uniform float uPodzim, uSnih; flat varying vec4 vStr; varying vec2 vQuv; flat varying float vList;'
       )
       .replace(
         '#include <map_fragment>',
@@ -461,6 +475,12 @@ export function stromyPatch(mat) {
     float gr = smoothstep(0.0, 0.05, sT.g - max(sT.r, sT.b) * 0.92), l = dot(sT.rgb, vec3(0.3, 0.59, 0.11));
     vec3 au = mix(vec3(0.62, 0.22, 0.04), vec3(0.85, 0.62, 0.1), vStr.w);
     sT.rgb = mix(sT.rgb, au * l * 2.4, gr * 0.85);
+  }
+  /* sníh na koruně: plochy obrácené nahoru (normála z atlasu) zbělají */
+  if (uSnih > 0.0) {
+    vec3 sN = mix(texture2D(normalMap, sUvA), texture2D(normalMap, sUvB), vStr.z).xyz * 2.0 - 1.0;
+    float sm = smoothstep(0.15, 0.6, sN.y) * uSnih;
+    sT.rgb = mix(sT.rgb, vec3(2.4), sm * 0.75);
   }
   diffuseColor *= sT;`
       )

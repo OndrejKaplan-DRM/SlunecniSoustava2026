@@ -270,4 +270,8 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem ne
 - **Výpravy namluvené všechny:** 36 hratelných dílů, 487 replik (372 nových za 17 425 kreditů, celkem asi 27,8 tisíce).
   Výslovnost cizích jmen a zkratek (Deep Space Network, Event Horizon Telescope, COBE, WMAP, MAVEN, SMACS, Huygens, Le Verrier…)
   přes `mluvene()` (src/core/rec.js) – jen u slov, která v hotových nahrávkách nebyla (jinak by se změnil klíč).
+- **Sezónní sníh podle podnebí** (zadání „sníh, zima“): souvislý ve subarktickém podnebí a tundře (Dfc, Dfd, Dwc, Dwd, Dsc, Dsd,
+  ET) zhruba od poloviny října do května, ve skvrnách (šum) v kontinentálním s teplým létem (Dfb…, Praha) od poloviny prosince
+  do začátku března a s horkým létem (Dfa…) v lednu a únoru. Na stromech zbělají plochy obrácené nahoru (normála z atlasu).
+  Meze jsou vlastní hrubý odhad podle dne v roce, neověřeno proti měření sněhové pokrývky; počasí (zda zrovna sněží) se nemodeluje.
 

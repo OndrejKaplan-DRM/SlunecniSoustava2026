@@ -11,7 +11,7 @@ import { AS } from '../core/asset.js';
 import { ATM, ATM_NAD, OVERCAST, OBRI, krajinaMista, KR } from '../data/krajiny.js';
 import { skyDir, sunAt, hemi, groundExt, ssa } from './atmo.js';
 import { buildTeren, buildTerenGen, buildRocks, buildTrees, seedOf, biome, nearRocks, rockGeo, fbm } from './teren.js';
-import { buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi } from './stromy.js';
+import { buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi, snih } from './stromy.js';
 import HI_IDS from '../data/hi.json';
 import DEM from '../data/dem.json';
 const DEG = Math.PI / 180,
@@ -888,6 +888,8 @@ export function createKrajina(S, renderer) {
       ground: gcol,
       dem,
       lite: document.body.classList.contains('mob') || S.quality < 1,
+      /* 3.0b: sníh v zimě podle podnebí (Köppen) */
+      snih: b.id === 'earth' ? snih(kgAt(q.lat, q.lon), q.lat, S.jd) : 0,
     };
     const t0 = performance.now();
     ter = buildTeren(o);

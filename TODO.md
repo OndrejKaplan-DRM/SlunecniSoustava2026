@@ -38,6 +38,7 @@ Zadání Ondřeje 16. 12. 23:43 (velký skok: vyprávěné výpravy, 100 mutací
 - [x] **Stromy v krajině Země** (Ondřej 17. 12. 02:17): atlas 30 variant z EZ-Tree (MIT) + vlastní palma, obdélníky natočené ke
       kameře s normálou koruny, skladba podle Köppena (Beck 2018), listnáče v zimě bez listí, na podzim žluté a oranžové.
       Ověřeno snímky: Praha (prosinec, červenec, říjen), tajga, Amazonie, Serengeti, Miami, Řím, Sahara.
+- [x] **Sezónní sníh** na zemi a na korunách podle podnebí a data (tajga souvisle, Praha ve skvrnách od poloviny prosince).
 - [x] **Namluveny všechny hratelné díly** (36 dílů, 487 replik; nově 372 za 17 425 kreditů). Výslovnost cizích jmen přes `mluvene()`.
 
 ### Neuděláno / další krok
