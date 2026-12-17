@@ -121,6 +121,8 @@ export function createAkce(S, A, ui, povrch, obloha, okno) {
       } else S.flyTo(i, alt ? { alt, force: true } : { force: true });
       if (x.o.yaw !== undefined) S.cam.yaw = +x.o.yaw * DEG;
       if (x.o.pitch !== undefined) S.cam.pitch = +x.o.pitch * DEG;
+      /* 3.1: naklon = odklon pohledu od středu tělesa k obzoru (°) – let nízko nad povrchem */
+      S.naklon((+x.o.naklon || 0) * DEG, rychle);
     },
     skok(x) {
       return AK.let(x, true);
@@ -245,7 +247,7 @@ export function createAkce(S, A, ui, povrch, obloha, okno) {
         const zapad = x.a.includes('zapad') || x.o.zapad !== undefined;
         S.jd = najdiSlunce(i, lat, lon, +x.o.slunce, zapad, x.o.od ? JD_ISO(x.o.od) : S.jd);
       }
-      const o = { landed: !rychle };
+      const o = { landed: !rychle && !x.a.includes('hned') }; /* 3.1: hned = bez sestupu z oběžné dráhy */
       if (x.o.pohled) o.track = id(x.o.pohled);
       if (x.o.az !== undefined) o.az = +x.o.az;
       if (x.o.el !== undefined) o.el = +x.o.el;
@@ -302,5 +304,5 @@ export function createAkce(S, A, ui, povrch, obloha, okno) {
     S.wake();
     return Promise.all(cek);
   }
-  return { proved, AK, mimoPovrch, EARTH, B };
+  return { proved, AK, mimoPovrch, najdiSlunce, EARTH, B };
 }

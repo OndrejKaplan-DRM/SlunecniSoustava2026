@@ -73,7 +73,7 @@ body.mob #vy-okno { width: 70vw; right: 15vw; top: 14vh; transform: none; }
 #vy-vyber .det.on { display: block; }
 #vy-vyber .det .pl { margin-top: 8px; font-size: 15px; padding: 7px 16px; background: rgba(255, 200, 87, 0.25); border-color: rgba(255, 200, 87, 0.8); }
 /* 3.1: příběhy – čisté plátno: viditelné je jen to, co je v seznamu povoleného (obraz, titulky, přístroje příběhu) */
-body.pribeh > *:not(#gl):not(#ov):not(#skyair):not(.vy-ui):not(.pb):not(svg.pb):not(script):not(style):not(#toast) { visibility: hidden !important; pointer-events: none !important; }
+body.pribeh:not(.pb-ui) > *:not(#gl):not(#ov):not(#skyair):not(.vy-ui):not(.pb):not(svg.pb):not(script):not(style):not(#toast) { visibility: hidden !important; pointer-events: none !important; }
 body.pribeh #cineoff { display: none !important; }
 body.pribeh #vy-pill { top: auto; bottom: 10px; transition: opacity 0.5s; background: rgba(8, 12, 22, 0.55); border-color: rgba(255, 255, 255, 0.14); z-index: 61; }
 body.pribeh.vy-klid { cursor: none; } body.pribeh.vy-klid #vy-pill { opacity: 0; }
@@ -301,7 +301,9 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       if (/(^|\|)(nad|strana|skvrna|velikost|pristat|pohled|obloha):/.test(r.a || '')) drzet = performance.now() + H.info(r.t, r.s).ms + 600;
       pb.info = H.info(r.t, r.s);
       pb.veta = pb.info.ms;
-      const cek = ak.proved(r.a);
+      /* první scénu příběhu připravila titulní karta, letadlo z oběžné dráhy by sem nepatřilo */
+      const cek = ak.proved(r.a, prvni);
+      prvni = false;
       if (r.ceka && !ep.pribeh) await cek;
       if (moje !== beh) return;
       if (r.n) navnada(r.n);

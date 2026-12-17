@@ -33,7 +33,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     const c = S.cam,
       R = shape[EARTH].rmax,
       [y, p] = S.smerKeSlunci(EARTH),
-      dy = 0.055 * Math.min(1, t / 60); /* kousek nad paprskem, ať jsou dráhy vidět jako obruče */
+      dy = 0.15 * Math.min(1, t / 90); /* kousek nad paprskem, ať jsou dráhy vidět jako obruče */
     if (kSlunci) {
       if (S.focus !== SUN) S.jump(SUN);
       c.yaw = y + Math.PI;
@@ -42,11 +42,12 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       c.alt = c.altT = d;
     } else {
       if (S.focus !== EARTH) S.jump(EARTH);
-      c.yaw = y + dy;
-      c.pitch = p + dy * 1.6;
+      c.yaw = y + dy * 0.5;
+      c.pitch = p + dy;
       c.alt = c.altT = Math.max(R * 0.05, t * C_KM);
     }
     c.ly = c.lp = 0;
+    S.naklon(0, true);
     S.wake();
   }
   const cam = { t: 0 };
@@ -79,7 +80,15 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       cam.t = Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * e);
     }
     naPaprsku(cam.t, L.kSlunci);
+    if (!L.kSlunci && L.b > 100 && L.b > L.a) {
+      const d = [
+        [138, 'dráha Venuše'],
+        [305, 'dráha Merkuru'],
+      ].find(([t]) => cam.t > t * 0.8 && cam.t < t * 1.45);
+      H.pocitadlo(d ? d[1] : null, '');
+    }
     if (u >= 1) {
+      H.pocitadlo(null);
       V.let = null;
       if (L.konec) L.konec();
     }
@@ -96,6 +105,11 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       V.let = null;
       H.hodiny(s, rychle ? 0 : ms(x, 0), skryt);
     },
+    /* jen čas: okamžik, kdy je na místě Slunce v dané výšce (bez přistání) */
+    chvile(x) {
+      S.paused = true;
+      S.jd = ak.najdiSlunce(EARTH, +x.a[0], +x.a[1], +x.o.slunce, false, Date.parse(x.o.od + 'T12:00:00Z') / 86400000 + 2440587.5);
+    },
     zrnko(x, rychle) {
       if (rychle) return;
       const d = S.surf ? poloha() : null;
@@ -105,8 +119,9 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     tip(x, rychle) {
       const k = x.a[0];
       if (k === '0') return H.tipZavri();
-      if (k === 'vysledek') return H.tipVysledek();
+      if (k === 'vysledek') return ((H.letMin = AU_T()), H.tipVysledek());
       if (rychle) return;
+      if (k === 'watt') N.sklenice().uhni(1);
       return k === 'stari' ? H.tipStari() : H.tipWatt();
     },
     sklenice(x, rychle) {
@@ -131,9 +146,13 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
         g().vaha(n.kg, rychle);
         H.pristroj('vaha', rychle);
       }
-      if (k === 'watt') H.wattSkutecnost(n.W, rychle ? 0 : 5200);
+      if (k === 'watt') {
+        g().uhni(1, rychle);
+        H.wattSkutecnost(n.W, rychle ? 0 : 5200);
+      }
       if (k === 'srovnani') {
         H.wattZavri();
+        g().uhni(0, rychle);
         g().srovnani(true, rychle);
         H.pristroj('watt', rychle);
         H.pristroj('druha', rychle);
@@ -207,7 +226,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       if (venku && !rychle) H.blesk(1, 1500);
       N.ponor(r, za, rychle);
       /* pohled: nahoře dolů do hloubky, v klidné zóně rovně, u středu taky */
-      N.mir(null, r > 0.74 ? -0.42 : r > 0.69 ? 0.34 : 0.02, rychle);
+      N.mir(null, r > 0.95 ? -0.42 : r > 0.7 ? -0.24 : r > 0.66 ? 0.34 : 0.02, rychle);
       N.rezim('plyn', rychle);
       H.hloubka(true);
     },
@@ -216,13 +235,13 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       if (k === '0') {
         V.hra = V.poc = null;
         H.pocitadlo(null);
-        document.body.classList.remove('pb-vstup');
+        document.body.classList.remove('pb-vstup', 'pb-hra');
         if (N.ma().nit) rychle ? N.nit().vypni() : N.nit().zhasni();
         return;
       }
       const n = N.nit();
       if (k === '1') {
-        n.zacni(N.pred(6.4, 0, 0.1), 5);
+        n.zacni(N.pred(6.4, 0, 0.1), 5, { krok: 0.36, tah: 0.035 });
         V.poc = null;
         return;
       }
@@ -232,13 +251,13 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
         n.rychlost(0);
         V.poc = { druh: 'skutecne', od: n.stav().skoku };
         V.hra = { kliku: 0 };
-        document.body.classList.add('pb-vstup');
+        document.body.classList.add('pb-vstup', 'pb-hra');
         return new Promise((ok) => {
           const t = setTimeout(() => V.hra && V.hra.hotovo(), 16000);
           V.hra.hotovo = () => {
             clearTimeout(t);
             V.hra = null;
-            document.body.classList.remove('pb-vstup');
+            document.body.classList.remove('pb-vstup', 'pb-hra');
             ok();
           };
         });
@@ -257,7 +276,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
         N.ven();
         Z.hukot(0);
         H.hloubka(false);
-        H.hodiny(8 * 60 + 11, 0);
+        H.hodiny(AU_T(), 0);
         naPaprsku(AU_T() * 0.9995, false);
         cam.t = AU_T();
         return;
@@ -270,9 +289,9 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       N.rezim('plyn', rychle);
       N.mir(null, +r > 0.74 ? 0.36 : 0.03, rychle);
       const n = N.nit();
-      if (!n.viditelna()) n.zacni(N.pred(6.4, 0, 1.1), 9, { tah: 0.03 });
+      if (!n.viditelna()) n.zacni(N.pred(6.4, 0.2, 1.05), 9, { krok: 0.34, tah: 0.05 });
       n.rychlost(9);
-      n.vejdi(1.2);
+      n.vejdi(0.95);
       H.hloubka(true);
     },
     mikro(x, rychle) {
@@ -319,6 +338,12 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       l = Math.hypot(dx, dy) || 1;
     n.strc(N.smer(dx / l, -dy / l), 0.75, 4 + Math.floor(Math.random() * 3));
     zvuk('tick');
+    const k = document.createElement('div');
+    k.className = 'pb-ruk';
+    k.style.left = e.clientX + 'px';
+    k.style.top = e.clientY + 'px';
+    document.body.appendChild(k);
+    setTimeout(() => k.remove(), 650);
     if (++V.hra.kliku >= 9) setTimeout(() => V.hra && V.hra.hotovo(), 900);
     return true;
   }
@@ -389,6 +414,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
   function cisto() {
     V.let = V.hra = V.poc = V.sway = V.vrs = V.poVzletu = null;
     cam.t = 0;
+    S.naklon(0, true);
     H.cisto();
     T.ukaz(null, true);
     Z.stop(0.2);

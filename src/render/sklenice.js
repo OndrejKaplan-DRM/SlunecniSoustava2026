@@ -253,7 +253,7 @@ export function createSklenice() {
   const A = vahaZ('#c8452f');
   let B = null;
 
-  const D = { on: false, t: 0, vaha: 0 /* kg na ručičce */, vCil: 0, hl: 0, hlCil: 0, prijezd: 0, pCil: 1, srov: 0, sCil: 0, vic: 1, vicCil: 1, a: 0, aCil: 1, pruh: 0 };
+  const D = { on: false, t: 0, vaha: 0 /* kg na ručičce */, vCil: 0, hl: 0, hlCil: 0, prijezd: 0, pCil: 1, srov: 0, sCil: 0, vic: 1, vicCil: 1, a: 0, aCil: 1, u: 0, uC: 0 };
   const KOTVY = { vicko: [0, 1.15], cifernik: [0, -0.52], stred: [0, 0.55], druha: [1.55, 0.55] };
   const v3 = new THREE.Vector3();
   let W0 = 1,
@@ -291,8 +291,13 @@ export function createSklenice() {
     zhasni() {
       D.aCil = 0;
     },
+    /* uhnout nahoru, když je dole posuvník (0–1) */
+    uhni(k, rychle) {
+      D.uC = k;
+      if (rychle) D.u = k;
+    },
     vypni() {
-      Object.assign(D, { on: false, prijezd: 0, hl: 0, hlCil: 0, vaha: 0, vCil: 0, srov: 0, sCil: 0, a: 0, aCil: 1, vic: 1 });
+      Object.assign(D, { on: false, prijezd: 0, hl: 0, hlCil: 0, vaha: 0, vCil: 0, srov: 0, sCil: 0, a: 0, aCil: 1, vic: 1, u: 0, uC: 0 });
     },
     viditelna: () => D.on,
     stav: () => ({ on: D.on, hl: D.hl, vaha: D.vaha, srov: D.srov }),
@@ -314,6 +319,7 @@ export function createSklenice() {
       if (D.aCil === 0 && D.a < 0.02) return S.vypni();
       D.hl = s(D.hl, D.hlCil, 1.9);
       D.srov = s(D.srov, D.sCil, 2.2);
+      D.u = s(D.u, D.uC, 3);
       /* ručička jde pružně k hodnotě (jedna otáčka = 160 kg) */
       D.vr = (D.vr || 0) + ((D.vCil - D.vaha) * 16 - (D.vr || 0) * 5.2) * dt;
       D.vaha += D.vr * dt;
@@ -324,6 +330,13 @@ export function createSklenice() {
         uz = asp < 1 ? 1.75 : 1;
       kam.aspect = asp;
       kam.fov = 30 * uz;
+      /* sklenice s váhou stojí mezi horním okrajem a titulky; s posuvníkem dole je menší a výš */
+      const vz = 8.6 + 3.1 * D.u,
+        pol = Math.tan((kam.fov * Math.PI) / 360) * vz,
+        str = 0.62 - (0.66 - 0.18 * D.u) * pol; /* horní okraj víčka (+ popisek) kus pod horním okrajem */
+      kam.position.set(0, str + 0.15, vz);
+      kam.lookAt(0, str, 0);
+      kam.updateMatrixWorld();
       kam.updateProjectionMatrix();
       const dx = -0.86 * hl(clamp(D.srov)) * (asp < 1 ? 0.8 : 1);
       scena.position.x = dx;

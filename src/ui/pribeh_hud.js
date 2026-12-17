@@ -64,12 +64,16 @@ body.pb-svetlo #pb-hl .uk .b { background: rgba(255, 255, 255, 0.72); }
 #pb-vrs path { fill: none; stroke: #fff3da; stroke-width: 1.5; }
 #pb-blesk { inset: 0; background: #fffbf0; opacity: 0; transition: none; z-index: 56; }
 #pb-zrno { left: 0; top: 0; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%; transition: none; mix-blend-mode: screen; background: radial-gradient(circle, #fff 0 3%, rgba(255,232,170,0.95) 5%, rgba(255,186,70,0.42) 16%, rgba(255,150,40,0.12) 38%, transparent 62%); }
-#pb-jis { inset: 0; width: 100%; height: 100%; opacity: 1; z-index: 59; }
+#pb-jis { inset: 0; width: 100%; height: 100%; opacity: 1; transition: none; z-index: 59; }
 /* odpaření rozhraní: na chvíli se ukáže celé rozhraní (bez vstupu), rozžhaví se a zmizí */
+body.pb-ui > *:not(.vy-ui):not(.pb) { pointer-events: none !important; }
 body.cine.pb-ui #dockwrap, body.cine.pb-ui #top, body.cine.pb-ui #tools, body.cine.pb-ui #time, body.cine.pb-ui #card.on, body.cine.pb-ui #list, body.cine.pb-ui #mini, body.cine.pb-ui #mission.on { opacity: 1; visibility: visible !important; pointer-events: none !important; }
 @keyframes pbVypar { 0% { filter: none; opacity: 1; transform: none; } 22% { filter: sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.5); opacity: 1; transform: translateY(1px) scaleY(1.015); } 55% { filter: sepia(1) saturate(7) hue-rotate(-18deg) brightness(2.6) blur(1.5px); opacity: 0.95; transform: translateY(-5px) scaleY(1.05) skewX(-2deg); } 100% { filter: sepia(1) saturate(4) brightness(4) blur(13px); opacity: 0; transform: translateY(-46px) scaleY(1.35) skewX(4deg); } }
 body.pb-ui .pb-hori { animation: pbVypar 1.5s cubic-bezier(.5,0,.8,.6) both; transform-origin: 50% 100%; }
 body.mob #pb-hl { width: 190px; } body.mob #pb-hod .h { font-size: 21px; } body.mob #pb-stari button { min-width: 128px; padding: 10px 12px; font-size: 15.5px; } body.mob #pb-watt .v span { display: none; } body.mob .pb-pr { font-size: 18px; }
+body.pb-hra, body.pb-hra canvas { cursor: crosshair !important; }
+.pb-ruk { position: fixed; z-index: 57; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 2px solid #ffe3a6; pointer-events: none; animation: pbRuk 0.6s ease-out both; }
+@keyframes pbRuk { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 body.kid #pb-stari button { font-size: 20px; } body.kid #pb-hod .h { font-size: clamp(25px, 2.9vw, 44px); }
 @media (prefers-reduced-motion: reduce) { #pb-skl, .pb { transition-duration: 0.01s; } }
 `;
@@ -149,7 +153,7 @@ export function createHud(S) {
     document.body.appendChild(e);
     return e;
   };
-  const hod = el('pb-hod', '<span class="l">zrnko světla vyletělo</span><span class="h n"></span><span class="t"></span>'),
+  const hod = el('pb-hod', '<span class="l">zrnko světla</span><span class="h n"></span><span class="t"></span>'),
     hl = el('pb-hl', '<div class="osa"></div><span class="z" style="top:14.3%;transform:translateY(-50%)">vaří se</span><span class="z" style="top:52%;transform:translateY(-50%)">stojí</span><span class="z" style="top:87.5%;transform:translateY(-50%)">jádro</span><div class="uk"><i></i><span class="b"><b class="n"></b><small class="n"></small></span></div>'),
     skl = el('pb-skl', IKO.sklenice),
     sta = el('pb-stari', `<div class="od">${TIPY.map((t, k) => `<button data-k="${k}">${t}</button>`).join('')}</div>`, 'pb pb-tip'),
@@ -250,7 +254,7 @@ export function createHud(S) {
   });
   H.tipVysledek = () => {
     tT.classList.remove('on');
-    vys.innerHTML = `${H.tip.stari >= 0 ? `<div class="r"><span>tvůj tip</span><b>${TIPY[H.tip.stari]}</b></div>` : ''}<div class="r sk"><span>cesta ze středu Slunce</span><b class="n">170${MEZ}000 let</b></div><div class="r"><span>vařící vrstvou</span><b>asi měsíc</b></div><div class="r"><span>od Slunce k tobě</span><b class="n">8 min 11 s</b></div>`;
+    vys.innerHTML = `${H.tip.stari >= 0 ? `<div class="r"><span>tvůj tip</span><b>${TIPY[H.tip.stari]}</b></div>` : ''}<div class="r sk"><span>cesta ze středu Slunce</span><b class="n">170${MEZ}000 let</b></div><div class="r"><span>vařící vrstvou</span><b>asi měsíc</b></div><div class="r"><span>od Slunce k tobě</span><b class="n">${kdy(H.letMin || 499).replace('před ', '')}</b></div>`;
     vys.classList.add('on');
   };
   H.tipZavri = () => {
@@ -422,7 +426,7 @@ export function createHud(S) {
       for (let i = 0; i < Math.min(70, 14 + (r.width * r.height) / 5200); i++)
         J.push({ x: r.left + Math.random() * r.width, y: r.top + Math.random() * r.height, z: k * 0.11 + 0.45 + Math.random() * 0.7, v: 60 + 130 * Math.random(), f: Math.random() * 7, s: 0.8 + 2 * Math.random() });
     });
-    jis = jis || el('pb-jis', '', 'pb on', 'canvas');
+    jis = jis || el('pb-jis', '', 'pb', 'canvas');
     jis.width = innerWidth;
     jis.height = innerHeight;
     H.J = { J, t0: performance.now() };

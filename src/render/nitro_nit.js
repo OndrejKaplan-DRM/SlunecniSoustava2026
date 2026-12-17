@@ -18,15 +18,16 @@ void main(){
   gl_Position = vec4(s / uRes * p.w, p.z, p.w); vS = position.y; vK = k; vU = 1.0;
 }`;
 const FS = /* glsl */ `
-uniform float uPocet; uniform float uSila; uniform vec3 uBarva; uniform float uOcas; varying float vS; varying float vK; varying float vU;
+uniform float uPocet; uniform float uSila; uniform vec3 uBarva; uniform float uOcas; uniform float uInk; varying float vS; varying float vK; varying float vU;
 void main(){ float e = abs(vS), st = (uPocet - vK), a = exp(-e * e * 30.0) + 0.20 * exp(-e * e * 5.0);
   float hlava = exp(-st * 0.045), z = mix(0.30, 1.0, hlava) * smoothstep(uOcas, uOcas * 0.75, st);
-  gl_FragColor = vec4(mix(uBarva, vec3(1.0, 0.98, 0.90), hlava * 0.8) * a * z * uSila, 1.0); }`;
+  /* uInk: v bílém světle jádra by sčítaná zlatá nebyla vidět → krycí tmavší zlatá (míchání s předem vynásobenou alfou) */
+  vec3 c = mix(uBarva, vec3(1.0, 0.98, 0.90), hlava * 0.8); c = mix(c, mix(vec3(0.74, 0.32, 0.02), vec3(0.90, 0.46, 0.03), hlava), uInk); float s = a * z * uSila; gl_FragColor = vec4(c * min(s, mix(9.0, 1.0, uInk)), min(1.0, s) * uInk); }`;
 const VS_H = /* glsl */ `uniform vec3 uP; uniform vec2 uRes; uniform float uV; varying vec2 vQ;
 void main(){ vQ = position.xy; vec4 p = projectionMatrix * viewMatrix * vec4(uP, 1.0); p.xy += position.xy * uV / uRes * p.w; gl_Position = p.w < 0.05 ? vec4(2.0) : p; }`;
-const FS_H = /* glsl */ `varying vec2 vQ; uniform float uSila; uniform float uT;
+const FS_H = /* glsl */ `varying vec2 vQ; uniform float uSila; uniform float uT; uniform float uInk;
 void main(){ float r = length(vQ); if (r > 1.0) discard; float a = exp(-r * r * 60.0) * 2.0 + 0.42 * exp(-r * r * 9.0); float an = atan(vQ.y, vQ.x);
-  a += 0.22 * pow(abs(cos(an * 2.0 + 0.4)), 22.0) * exp(-r * 4.2); gl_FragColor = vec4(vec3(1.0, 0.93, 0.74) * a * (1.0 - r) * uSila, 1.0); }`;
+  a += 0.22 * pow(abs(cos(an * 2.0 + 0.4)), 22.0) * exp(-r * 4.2); float s = a * (1.0 - r) * uSila; gl_FragColor = vec4(mix(vec3(1.0, 0.93, 0.74) * s, mix(vec3(0.94, 0.48, 0.02), vec3(1.0, 0.93, 0.66), exp(-r * r * 90.0)) * min(1.0, s * 1.5), uInk), min(1.0, s * 1.5) * uInk); }`;
 
 export function createNit(N = 5200) {
   const scena = new THREE.Scene(),
@@ -52,9 +53,10 @@ export function createNit(N = 5200) {
       uSila: { value: 0 },
       uOcas: { value: 1e9 },
       uBarva: { value: new THREE.Vector3(1.0, 0.72, 0.26) },
+      uInk: { value: 0 },
     },
-    UH = { uP: { value: new THREE.Vector3() }, uRes: U.uRes, uV: { value: 46 }, uSila: U.uSila, uT: { value: 0 } };
-  const spol = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending };
+    UH = { uP: { value: new THREE.Vector3() }, uRes: U.uRes, uV: { value: 46 }, uSila: U.uSila, uInk: U.uInk, uT: { value: 0 } };
+  const spol = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial(Object.assign({ uniforms: U, vertexShader: VS, fragmentShader: FS }, spol))),
     h = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial(Object.assign({ uniforms: UH, vertexShader: VS_H, fragmentShader: FS_H }, spol)));
   m.frustumCulled = h.frustumCulled = false;
@@ -144,6 +146,10 @@ export function createNit(N = 5200) {
     viditelna: () => T.on && (T.sila > 0.01 || T.cil > 0),
     stav: () => ({ skoku: T.skoku, posun: T.pos.distanceTo(T.stred) / T.krok, n: T.n }),
     hlava: () => UH.uP.value,
+    /* 0 = září v tmavším plynu, 1 = kreslí se tmavší zlatou do bílého světla */
+    ink(v) {
+      U.uInk.value = v;
+    },
     kresli(renderer, kam, W, H, dt, now) {
       T.sila += (T.cil - T.sila) * Math.min(1, dt * 2.2);
       if (T.cil === 0 && T.sila < 0.01) T.on = false;

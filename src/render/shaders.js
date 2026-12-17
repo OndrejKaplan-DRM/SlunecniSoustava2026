@@ -173,7 +173,7 @@ void main(){
   vec2 uv = vec2(fwidth(ua) < fwidth(ub) ? ua : ub, lat * 0.31830989 + 0.5);
   vec3 V = normalize(-(uCtr + vP)); float mu = max(dot(normalize(vN), V), 0.0);
   float px = length(fwidth(o)) + 1e-7;
-  float wS = 1.0 - smoothstep(0.10, 0.34, px * 28.0), wM = 1.0 - smoothstep(0.10, 0.34, px * 120.0), wG = (1.0 - smoothstep(0.10, 0.34, px * 560.0)) * step(0.5, uQ);
+  float wS = 1.0 - smoothstep(0.10, 0.34, px * 28.0), wM = 1.0 - smoothstep(0.10, 0.34, px * 120.0), wG = (1.0 - smoothstep(0.10, 0.34, px * 560.0)) * max(step(0.5, uQ), smoothstep(0.07, 0.035, px * 560.0)); wM *= 1.0 - smoothstep(0.85, 1.0, wG); /* 3.1: zblízka zrna i v nejnižší kvalitě – stačí jedno měřítko */
   wS *= 1.0 - wG; if (uQ < 1.5) wS *= 1.0 - wM;       // nejvýš dvě měřítka najednou (výkon)
   // 3.0: skupiny skvrn podle slunečního cyklu (src/core/slunce_aktivita.js): uAR = (směr, plocha v MSH), uAB = (sklon, seed, počet skvrn, polovina rozestupu)
   float bestS = 1e9, kb = 0.0; vec4 G = vec4(1.0, 0.0, 0.0, 0.0), GB = vec4(0.0, 0.5, 1.0, 0.03);
@@ -206,7 +206,10 @@ void main(){
     // 3.0: skutečná barva z vesmíru je bílá; okraj tmavne (Cox 2000, 550 nm: 0,30 + 0,93 μ − 0,23 μ²), v modré víc než v červené
     // zrna: světlé buňky s jasnějším středem, tmavé mezery (širší v uzlech); uvnitř zrn jemná struktura
     float eg = cG.y - cG.x, gr = smoothstep(0.0, 0.16, eg) * (0.86 + 0.28 * cG.z) * (1.0 - 0.30 * smoothstep(0.25, 0.85, cG.x));
-    if (wG > 0.3) gr += 0.07 * (vn(o * 2600.0 + vec3(0.0, 0.0, uTime * 9.0)) - 0.5) * smoothstep(0.0, 0.3, eg);
+    float bl = smoothstep(0.10, 0.03, px * 560.0);             /* 3.1: těsně nad povrchem – struktura uvnitř zrn, užší tmavé spáry s jasnými body */
+    if (wG > 0.3) { float mz = smoothstep(0.0, 0.3, eg); gr += 0.07 * (vn(o * 2600.0 + vec3(0.0, 0.0, uTime * 9.0)) - 0.5) * mz;
+      if (bl > 0.0) { vec3 oq = o + 0.00045 * vec3(vn(o * 1500.0 + cG.z * 9.0), vn(o * 1500.0 + 31.0), vn(o * 1500.0 + 67.0)); float j1 = vn(oq * 3300.0 + vec3(cG.z * 40.0, 0.0, uTime * 14.0)), j2 = vn(oq * 8200.0 + vec3(0.0, uTime * 22.0, cG.z * 17.0));
+        float g2 = smoothstep(0.0, 0.20, eg) * (0.84 + 0.22 * cG.z) * (1.10 - 0.34 * smoothstep(0.05, 0.62, cG.x)) + (j1 - 0.5) * 0.34 * mz + (j2 - 0.5) * 0.17 * mz + pow(j1, 5.0) * (1.0 - mz) * 1.2; gr = mix(gr, g2, bl); } }
     float I = 1.0 + wG * 0.42 * (gr - 0.73) + wM * (1.0 - wG) * 0.025 * (bM - 0.6) + (big - 0.5) * 0.015;
     float fac = ar * (1.0 - sp.y) * (0.35 + 0.65 * smoothstep(0.45, 0.75, vn(o * 70.0 + 4.0))) * pow(1.0 - mu, 1.6);
     I += fac * 0.55;                                   // fakule: jasná síť v aktivní oblasti, vidět hlavně u okraje
@@ -222,7 +225,7 @@ void main(){
        barevná stupnice ramp), skutečnou bílou ukáže výprava o barvě Slunce (S.setSunWhite) */
     if (uBila > 0.5) col = tint * I * ld * 0.95;
     else {   /* žlutá: stupnice a okraj jako ve 2.6, k tomu mírná zrnitost viditelná i na celém kotouči (mimo skvrny) */
-      float vY = 0.60 * I + (wS * (bS - 0.62) * 0.20 + wM * (1.0 - wG) * (bM - 0.62) * 0.30 + wG * (gr - 0.73) * 0.24) * (1.0 - sp.y) * (1.0 - por);
+      float vY = 0.60 * I + (wS * (bS - 0.62) * 0.20 + wM * (1.0 - wG) * (bM - 0.62) * 0.30 + wG * (gr - 0.73) * (0.24 + 0.22 * bl)) * (1.0 - sp.y) * (1.0 - por);
       col = ramp(vY * (0.60 + 0.40 * pow(mu, 0.5))) * (0.40 + 0.60 * pow(mu, 0.62)) * 1.12;
     }
   } else if (uMode < 1.5) {                            // H-alfa: chromosféra

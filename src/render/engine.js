@@ -1376,6 +1376,13 @@ export function createEngine(canvas, overlay) {
       f0: null,
     };
   };
+  let nakl = 0,
+    naklC = 0;
+  S.naklon = (rad, hned) => {
+    naklC = rad;
+    if (hned) nakl = rad;
+    wake();
+  };
   S.flying = () => !!cam.fly;
   S.cil = () => (cam.fly && cam.fly.to !== undefined ? cam.fly.to : S.focus); /* 3.0b: kam se právě letí (výpravy) */
   S.arriveAlt = (i) => arriveAlt(i);
@@ -1782,13 +1789,19 @@ export function createEngine(canvas, overlay) {
     fwd.copy(dv).negate();
     right.set(rYx, 0, rYz); /* = (fwd × Y) se znaménkem podle strany pólu; plynulé i přesně nad pólem */
     up.crossVectors(right, fwd);
-    if (cam.ly || cam.lp) {
-      const cl = Math.cos(cam.lp);
+    /* 3.1: příběh si umí pohled naklonit od středu tělesa k obzoru (S.naklon); mimo příběh je náklon 0 */
+    if (nakl !== naklC) {
+      nakl = Math.abs(naklC - nakl) < 1e-4 ? naklC : nakl + (naklC - nakl) * (1 - Math.exp(-dt * 1.1));
+      wake();
+    }
+    const lpk = cam.lp + nakl;
+    if (cam.ly || lpk) {
+      const cl = Math.cos(lpk);
       tmp
         .copy(fwd)
         .multiplyScalar(cl * Math.cos(cam.ly))
         .addScaledVector(right, cl * Math.sin(cam.ly))
-        .addScaledVector(up, Math.sin(cam.lp));
+        .addScaledVector(up, Math.sin(lpk));
       fwd.copy(tmp).normalize();
     }
     if (toDir !== null) {
