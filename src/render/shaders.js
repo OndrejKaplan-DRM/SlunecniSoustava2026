@@ -129,17 +129,46 @@ vec3 spot(vec2 p, float s, float seed){ float r = length(p) / s; if (r > 1.5) re
   float umb = 1.0 - smoothstep(0.36, 0.45, rr + (fil - 0.5) * 0.08), pen = 1.0 - smoothstep(0.90, 1.0, rr + (fil - 0.5) * 0.12);  // 3.0: hladší vnější okraj (dřív „pampeliška“)
   return vec3(umb, pen, fil); }
 `;
+/* 3.1 chvění Slunce: součet kruhových vln kolem deseti os (stejná čára barev ve fragment shaderu, hrubší vlny ve vertex shaderu) */
+const ZVON = /* glsl */ `
+float zvonF(vec3 o, float t){ float s = 0.0;
+  for (int k = 0; k < 11; k++) { float f = float(k), a = f * 2.39996, z = 1.0 - (f + 0.5) / 5.5; vec3 d = vec3(sqrt(1.0 - z * z) * vec2(cos(a), sin(a)), z);
+    s += cos(dot(o, d) * (46.0 + 3.7 * f) + f * 1.7) * cos(t * (3.1 + 0.23 * f) + f * 2.1); }
+  return s * 0.27; }
+`;
+const ZVON_V = /* glsl */ `
+float zvonV(vec3 o, float t){ float s = 0.0;
+  for (int k = 0; k < 5; k++) { float f = float(k), a = f * 2.39996 + 0.6, z = 1.0 - (f + 0.5) / 2.5; vec3 d = vec3(sqrt(1.0 - z * z) * vec2(cos(a), sin(a)), z);
+    s += cos(dot(o, d) * (5.0 + 1.3 * f) + f * 1.7) * cos(t * (3.1 + 0.31 * f) + f * 2.1); }
+  return s * 0.35; }
+`;
+export const SUN_VS = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+uniform vec3 uAbc; uniform vec4 uZv;
+varying vec3 vO; varying vec3 vN; varying vec3 vP;
+${ZVON_V}
+void main(){
+  vec3 n = normalize(position); vO = n; vec3 p = n * uAbc;
+  if (uZv.z > 0.0) p *= 1.0 + uZv.z * zvonV(n, uZv.y);
+  vN = normalize(mat3(modelMatrix) * normalize(n / uAbc)); vP = mat3(modelMatrix) * p;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  #include <logdepthbuf_vertex>
+}`;
 export const SUN_FS = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_fragment>
 uniform sampler2D tMap; uniform float uHasMap; uniform vec3 uCtr; uniform float uTime; uniform float uMode; uniform vec4 uFlare; uniform vec4 uAR[24]; uniform vec4 uAB[24]; uniform float uQ; uniform float uCor; uniform float uBila;
+uniform vec4 uRez; uniform vec4 uZv; /* 3.1: uRez = (azimut výseče, půlúhel, nůž 0–1, ztlumení slupky), uZv = (síla barev, čas, vychýlení, –) */
 varying vec3 vO; varying vec3 vN; varying vec3 vP;
 ${NOISE}
 ${SUNLIB}
+${ZVON}
 vec3 ramp(float v){ v = clamp(v, 0.0, 1.3); return v < 0.5 ? mix(vec3(0.22, 0.045, 0.004), vec3(0.90, 0.36, 0.035), v * 2.0) : mix(vec3(0.90, 0.36, 0.035), vec3(1.0, 0.80, 0.34), min(1.0, (v - 0.5) * 2.0)) * (1.0 + max(0.0, v - 1.0)); }
 void main(){
   #include <logdepthbuf_fragment>
   vec3 o = normalize(vO); float lat = asin(clamp(o.z, -1.0, 1.0)), lon = atan(o.y, o.x);
+  float dR = abs(mod(lon - uRez.x + PI, 2.0 * PI) - PI); if (uRez.y > 0.0 && dR < uRez.y) discard; /* 3.1: řez */
   float u0 = lon * 0.15915494 + 0.5, ua = fract(u0), ub = fract(u0 + 0.5) - 0.5;
   vec2 uv = vec2(fwidth(ua) < fwidth(ub) ? ua : ub, lat * 0.31830989 + 0.5);
   vec3 V = normalize(-(uCtr + vP)); float mu = max(dot(normalize(vN), V), 0.0);
@@ -219,6 +248,17 @@ void main(){
     col += vec3(1.0, 0.9, 0.6) * max(0.0, v - 1.05) * 0.9; col *= 0.78 + 0.5 * pow(1.0 - mu, 2.0);
   }
   col += vec3(1.0, 0.95, 0.85) * uFlare.w * exp(-(1.0 - dot(o, uFlare.xyz)) * 900.0) * 6.0;
+  if (uZv.x > 0.001) {                                // 3.1 zvon: modře, co se k nám blíží, červeně, co se vzdaluje (jako dopplerovské snímky)
+    float w = zvonF(o, uZv.y), aw = smoothstep(0.02, 0.85, abs(w)); vec3 dop = w > 0.0 ? vec3(0.05, 0.34, 0.95) : vec3(0.80, 0.06, 0.03);
+    float re = clamp((dFdx(w) - dFdy(w)) / max(px * 60.0, 1e-5), -1.0, 1.0);                   // vlnky vrhají světlo a stín
+    vec3 zak = col * vec3(0.55, 0.47, 0.55); col = mix(col, (mix(zak, dop, aw * 0.82) + 0.10 * max(re, 0.0)) * (1.0 + 0.55 * re) * (0.55 + 0.45 * pow(mu, 0.5)), uZv.x); }
+  if (uRez.z > 0.0) {                                  // 3.1 světelný nůž: zářící čára od pólu k pólu
+    float za = smoothstep(0.0, 0.05, uRez.z * 3.3 - (1.5708 - lat)), w2 = max(0.006, px * 1.6) / max(0.15, cos(lat));
+    float li = exp(-dR * dR / (w2 * w2)) * za, hl = exp(-dR * dR / (w2 * w2 * 60.0)) * za * 0.35;
+    float spic = exp(-pow(uRez.z * 3.3 - (1.5708 - lat), 2.0) * 220.0 - dR * dR * 260.0);
+    float k = 1.0 - smoothstep(0.0, 0.25, uRez.y); col += vec3(1.0, 0.93, 0.75) * (li * 2.2 + hl + spic * 2.5) * k; }
+  if (uRez.y > 0.0) col += vec3(1.0, 0.72, 0.34) * exp(-(dR - uRez.y) * 34.0 * max(0.15, cos(lat))) * 0.85;   // rozžhavená hrana řezu
+  col *= 1.0 - uRez.w;                                 // 3.1: oko se přizpůsobí světlu zevnitř, slupka potmaví
   col *= 1.0 - uCor;                                   // koronograf: zakrytý kotouč
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>

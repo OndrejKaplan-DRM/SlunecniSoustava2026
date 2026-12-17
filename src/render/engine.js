@@ -31,6 +31,7 @@ import * as SH from './shaders.js';
 import { siteFrame, applyLightTime, clearLightTime } from '../core/misto.js';
 import { createBelts } from './belts.js';
 import { createL2 } from './l2.js';
+import { createNitro } from './nitro.js';
 import { createKrajina } from './krajina.js';
 import { STAR_N, STAR_POS, STAR_MAG, STAR_TK, CON_LINES, CON_IDS, STAR_NAMES } from '../data/stardata.js';
 import { CON_CZ, STAR_CZ } from '../data/connames.js';
@@ -161,6 +162,8 @@ export function createEngine(canvas, overlay) {
   renderer.setClearColor(0x000000, 1);
   const krajina = createKrajina(S, renderer);
   S.krajina = krajina;
+  const nitro = createNitro(S, renderer); /* 3.1: nitro Slunce – řez, ponor, sklenice, mikroskop */
+  S.nitro = nitro;
   const scene = new THREE.Scene(),
     camera = new THREE.PerspectiveCamera(FOV, 1, 1, 1e12);
   camera.matrixAutoUpdate = false;
@@ -738,10 +741,12 @@ export function createEngine(canvas, overlay) {
       uAR: { value: isSun ? Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 1, 0)) : [] },
       uAB: { value: isSun ? Array.from({ length: 24 }, () => new THREE.Vector4(0, 0.5, 1, 0.03)) : [] },
       uBila: { value: 0 },
+      uRez: { value: new THREE.Vector4(0, 0, 0, 0) } /* 3.1: řez Sluncem (render/nitro.js) */,
+      uZv: { value: new THREE.Vector4(0, 0, 0, 0) } /* 3.1: chvění Slunce jako zvon */,
     };
     const mat = new THREE.ShaderMaterial({
       uniforms: U,
-      vertexShader: SH.BODY_VS,
+      vertexShader: isSun ? SH.SUN_VS : SH.BODY_VS,
       fragmentShader: isSun ? SH.SUN_FS : SH.BODY_FS,
     });
     const mesh = new THREE.Mesh(GEO[1], mat);
@@ -1439,6 +1444,7 @@ export function createEngine(canvas, overlay) {
     gIn = { kind: 'in' };
   S.zoom = (k) => {
     if (S.trans) return;
+    if (nitro.uvnitr()) return nitro.hloub(k);
     if (S.surf) {
       /* na povrchu kolečko nemění výšku, ale zorné pole (dalekohled); při nejširším poli další dávka ven = vzlet */
       const q = S.surf,
@@ -1480,6 +1486,7 @@ export function createEngine(canvas, overlay) {
   };
   S.rotate = (dx, dy) => {
     if (S.trans) return;
+    if (nitro.uvnitr()) return nitro.toc(dx, dy);
     if (S.surf) return surfTurn(dx, dy);
     const i = S.focus,
       k = Math.min(0.005, (cam.alt / shape[i].rmax) * ((2 * Math.tan((FOV * DEG) / 2)) / H));
@@ -1497,6 +1504,7 @@ export function createEngine(canvas, overlay) {
   };
   S.look = (dx, dy) => {
     if (S.trans) return;
+    if (nitro.uvnitr()) return nitro.toc(-dx, dy);
     if (S.surf) return surfTurn(-dx, dy);
     cam.ly = Math.max(-3.1, Math.min(3.1, cam.ly + dx * 0.0035));
     cam.lp = Math.max(-1.5, Math.min(1.5, cam.lp + dy * 0.0035));
@@ -2095,6 +2103,7 @@ export function createEngine(canvas, overlay) {
           U.uQ.value = S.quality;
           U.uBila.value = S.sunWhite ? 1 : 0;
           obnovSkvrny(U);
+          nitro.slunce(mesh, U, dt, now, b.R);
           if (loops) {
             const lu = loops.material.uniforms;
             lu.uI.value = (S.sunMode === 0 ? 0.0 : 1.0) * Math.min(1, pr / (S.sunMode === 3 ? 50 : 120));
@@ -2179,6 +2188,7 @@ export function createEngine(canvas, overlay) {
           I = 0.55 * A * sstep(b.R * 30, b.R * 3000, dist);
         }
         g.uCore.value = core / g.uS.value;
+        if (i === SUN) I *= nitro.zareK();
         g.uI.value = I;
         r.glow.visible = I > 0.003 && z > -g.uS.value;
         r.glow.matrix.makeTranslation(rel.x, rel.y, rel.z);
@@ -2336,7 +2346,8 @@ export function createEngine(canvas, overlay) {
       (1 + S.gamma * 1.2) * (S.disco ? 1.3 + 0.5 * Math.sin(now * 0.008) : 1) * (1 - 0.97 * S.skyDim);
     /* fotka Mléčné dráhy má 0,18° na bod: v dalekohledu (úzké zorné pole) by byla jen rozmazaná skvrna, proto slábne */
     skyMat.uniforms.uGain.value = (0.5 + S.gamma * 1.2) * (1 - S.skyDim) * (S.surf ? sstep(2.5, 14, fovNow) : 1);
-    if (kraj) krajina.render(scene, camera);
+    if (nitro.uvnitr()) nitro.render(W, H, dt, now);
+    else if (kraj) krajina.render(scene, camera);
     else renderer.render(scene, camera);
     drawOverlay(big);
     // návštěva, HUD, výkon
@@ -2388,6 +2399,7 @@ export function createEngine(canvas, overlay) {
   function drawOverlay(big) {
     const tk = S.txtK || 1; /* měřítko písma ve 2D vrstvě (režim velké obrazovky) */
     ctx.clearRect(0, 0, W, H);
+    if (nitro.uvnitr()) return; /* 3.1: uvnitř Slunce nejsou žádné popisky těles ani hvězd */
     if (S.conMode === 3 || S.starNames) {
       ctx.textBaseline = 'middle';
       const placed = (S.skyRects =
