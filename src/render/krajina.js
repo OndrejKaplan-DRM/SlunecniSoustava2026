@@ -74,7 +74,7 @@ out vec4 oC;
 uniform sampler2D tScene, tL, tT;
 uniform vec3 uRt, uUp, uFw, uMs, uNG;
 uniform vec2 uTan;
-uniform float uExp, uRefK, uMask, uOpq, uSat, uSunR;
+uniform float uExp, uRefK, uMask, uOpq, uSat, uSunR, uFov;
 uniform vec3 uS;
 ${TONE}
 void main(){
@@ -102,14 +102,29 @@ void main(){
   L = max(vec3(0.0), mix(vec3(lb), L, uSat));
   /* kotouč Slunce: v obraze scény má jas nejvýš 1, ve skutečnosti je mnohem jasnější než obloha – zesílit, ať po zeslabení
      v atmosféře zůstane jasně oranžový a nezmizí v záři kolem sebe */
-  float sm = 1.0 - smoothstep(uSunR * 0.85, uSunR * 1.25, acos(clamp(dot(dTrue, uS), -1.0, 1.0)));
+  float ang = acos(clamp(dot(dTrue, uS), -1.0, 1.0));
+  float sm = 1.0 - smoothstep(uSunR * 0.85, uSunR * 1.25, ang);
   vec3 st = s * Tt * (1.0 - uOpq) * (1.0 + 80.0 * sm);
+  /* 3.0b (Ondřej 17. 12.: „Slunce nemá hezkou barvu, tvar ani velikost“): kotouč z povrchu nepřepálit do bílé – barva podle
+     propustnosti vzduchu (poledne krémově žluté, nízko zlaté, u obzoru oranžové), kresba kotouče (skvrny, okraj) z obrazu scény */
+  float sunUp = smoothstep(-0.015, 0.02, uS.z);
+  vec3 hue = Tt / max(max(Tt.r, Tt.g), max(Tt.b, 1e-4));
+  vec3 warm = mix(vec3(1.0, 0.62, 0.30), vec3(1.0, 0.92, 0.76), smoothstep(0.02, 0.45, uS.z)) * pow(hue, vec3(0.65));
+  float ls = dot(s, vec3(0.2126, 0.7152, 0.0722));
+  vec3 disc = warm * mix(0.3, 1.0, smoothstep(0.04, 0.45, ls)) * sunUp * (1.0 - uOpq);
+  st = mix(st, disc, sm);
   float c = dot(st, vec3(0.2126, 0.7152, 0.0722));
   /* hvězda zmizí, když je slabší než jas oblohy kolem (práh kontrastu oka); Slunce ne */
   float m = mix(clamp(1.0 - uMask * lb / max(c, 1e-5), 0.0, 1.0), 1.0, sm);
   /* noční záře oblohy: u obzoru jasnější (van Rhijn); do prahu viditelnosti hvězd se nepočítá */
   vec3 ngl = uNG * (0.75 + 0.9 * pow(1.0 - clamp(d.z, 0.0, 1.0), 4.0));
-  oC = vec4(pow(st * m + L + ngl, vec3(1.0 / 2.2)), 1.0);
+  /* mírné oslnění kolem Slunce v plném rozlišení (obraz oblohy má jen čtvrtinové – zblízka byl kolem Slunce hranatý flek) */
+  float mu = max(dot(dTrue, uS), 0.0);
+  /* aureola kolem Slunce (rozptyl na prachu dopředu) má barvu prošlého slunečního světla – teplá, ne modrobílá */
+  float wa = 0.6 * pow(mu, 80.0) * sunUp * (1.0 - uOpq);
+  L = mix(L, vec3(dot(L, vec3(0.2126, 0.7152, 0.0722))) * warm * 1.08, wa);
+  vec3 halo = warm * (0.16 * pow(mu, 30.0) + 0.55 * pow(mu, 1400.0)) * sunUp * (1.0 - uOpq) * (1.0 - sm) * smoothstep(6.0, 30.0, uFov);
+  oC = vec4(pow(st * m + L + halo + ngl, vec3(1.0 / 2.2)), 1.0);
 }`;
 const lin = (v) => Math.pow(v, 2.2);
 const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
@@ -560,6 +575,7 @@ export function createKrajina(S, renderer) {
       uOpq: { value: 0 },
       uSat: { value: 1 },
       uSunR: { value: 0.0047 },
+      uFov: { value: 68 },
       uNG: { value: new THREE.Vector3() },
       uS: skyMat.uniforms.uS,
     },
@@ -1144,10 +1160,11 @@ export function createKrajina(S, renderer) {
       rS = rS0 * (S.diskM ? S.diskM(rS0) : 1); /* 2.6: zvětšený kotouč (engine.js S.diskM) */
     let g0 = lum(Edir) * X * vis(sE, rS);
     const m0 = Math.max(Edir[0], Edir[1], Edir[2], 1e-12);
-    g0 = Math.min(1.8, g0) * fk;
+    g0 = Math.min(1.1, g0) * fk; /* 3.0b: mírnější oslnění (Ondřej: „pohledem proti mírně oslňuje“) */
     gu.uS0.value.set(sE[0], sE[1], sE[2]);
     gu.uR0.value = rS;
-    gu.uC0.value.set((Edir[0] / m0) * g0, (Edir[1] / m0) * g0 * 0.97, (Edir[2] / m0) * g0 * 0.9);
+    /* 3.0b: teplá záře (bílou oko u Slunce nevnímá – jako na fotografiích a v Planetce 8) */
+    gu.uC0.value.set((Edir[0] / m0) * g0, (Edir[1] / m0) * g0 * 0.88, (Edir[2] / m0) * g0 * 0.68);
     let g1 = 0;
     if (bestJ >= 0) {
       const rJ0 = Math.max(0.0008, Math.atan(B[bestJ].R / Math.max(1, S.R[bestJ].dist))),
@@ -1406,6 +1423,7 @@ export function createKrajina(S, renderer) {
       /* úhlový poloměr Slunce (min. ~0,07°, ať je vidět i z Pluta); 2.6: zvětšený jako kotouč v obraze scény */
       const a = Math.max(0.0012, Math.atan(RS / dS));
       cu.uSunR.value = a * (S.diskM ? S.diskM(a) : 1);
+      cu.uFov.value = v && v.fov ? v.fov : 68;
     }
     cu.uSat.value = atm ? atm.sat || 1 : 1;
     /* mnohonásobný rozptyl přibližně: okolní záře úměrná světlu oblohy a odrazu od země */
@@ -1454,8 +1472,11 @@ export function createKrajina(S, renderer) {
     stat.bright = brightOf(E);
   }
   function ensureTargets(w, h) {
-    const sw = Math.max(64, Math.round(w / 4)),
-      shh = Math.max(40, Math.round(h / 4));
+    /* 3.0b: při přiblížení (úzké zorné pole) obloha v jemnějším rozlišení – kolem Slunce byly zvětšené body obrazu vidět */
+    const fv = V && V.fov ? V.fov : 68,
+      dv = fv < 8 ? 1 : fv < 24 ? 2 : 4,
+      sw = Math.max(64, Math.round(w / dv)),
+      shh = Math.max(40, Math.round(h / dv));
     if (!rtScene || rtScene.width !== w || rtScene.height !== h) {
       if (rtScene) rtScene.dispose();
       rtScene = new THREE.WebGLRenderTarget(w, h, { samples: S.quality >= 1 ? 4 : 0 });
