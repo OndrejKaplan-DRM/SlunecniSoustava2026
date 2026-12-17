@@ -124,4 +124,14 @@ export const ZDROJE = {
   },
   nasa_voyager_fs: { n: 'NASA: Voyager – Fact Sheet (Deep Space Network: Kalifornie, Madrid, Canberra)', u: 'https://science.nasa.gov/mission/voyager/fact-sheet/' },
   nasa_zlata_deska: { n: 'NASA: Golden Record Contents (115 obrázků, zvuky Země, hudba, pozdravy v 55 jazycích)', u: 'https://science.nasa.gov/mission/voyager/golden-record-contents/' },
+  nasa_cerne_diry: { n: 'NASA Science: Black Holes (horizont událostí, z něhož neunikne ani světlo; Sagittarius A*)', u: 'https://science.nasa.gov/universe/black-holes/' },
+  eso_sgra: {
+    n: 'ESO eso2208: první snímek černé díry v srdci Galaxie (12. 5. 2022; 4 miliony Sluncí, 27 000 světelných let, na obloze jako kobliha na Měsíci)',
+    u: 'https://www.eso.org/public/news/eso2208-eht-mw/',
+  },
+  eso_s2: { n: 'ESO eso1825: hvězda S2 v květnu 2018 méně než 20 miliard km od Sgr A*, rychlost skoro 3 % rychlosti světla', u: 'https://www.eso.org/public/news/eso1825/' },
+  nobel2020: { n: 'Nobelova cena za fyziku 2020 (Penrose; Genzel a Ghez za objev supermasivního objektu ve středu Galaxie)', u: 'https://www.nobelprize.org/prizes/physics/2020/summary/' },
+  hawking1974: { n: 'Hawking (1974), Nature 248: Black hole explosions? (předpověď záření černých děr)', u: 'https://ui.adsabs.harvard.edu/abs/1974Natur.248...30H/abstract' },
+  eso_s2b: { n: 'ESO eso2006: S2 oběhne Sgr A* jednou za 16 let, v nejbližším bodě skoro 3 % rychlosti světla (2020)', u: 'https://www.eso.org/public/news/eso2006/' },
+  stiny_prehled: { n: 'Black hole images: A Review (arXiv 2301.00113, 2023): stín asi 2,5× větší než horizont, fotonová sféra', u: 'https://arxiv.org/abs/2301.00113' },
 };

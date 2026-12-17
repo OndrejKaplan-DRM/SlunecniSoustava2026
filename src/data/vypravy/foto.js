@@ -16,5 +16,6 @@ export const FOTO = {
   zare_iss: F('zare_iss', 'Polární záře z Mezinárodní vesmírné stanice', 'Foto: NASA/JSC (iss023e058455)'),
   jupiter_zare: F('jupiter_zare', 'Polární záře Jupiteru v ultrafialovém světle (Hubble, 2016)', 'Foto: NASA/GSFC (hubble-captures-vivid-auroras-in-jupiters-atmosphere_28000029525_o)'),
   phobos_zatmeni: F('phobos_zatmeni', 'Phobos přechází přes Slunce, jak ho vyfotilo vozítko Perseverance (2022)', 'Foto: NASA/JPL-Caltech/ASU/MSSS/SSI (PIA25179)'),
+  sgra: F('sgra', 'První snímek černé díry v srdci naší Galaxie, Sagittarius A* (Event Horizon Telescope, 2022)', 'Foto: EHT Collaboration (ESO, eso2208-eht-mwa, CC BY 4.0)'),
   slunce_vlny: F('slunce_vlny', 'Slunce ve dvou vlnových délkách ultrafialového světla (SDO): chromosféra a koróna', 'Foto: NASA/GSFC/Solar Dynamics Observatory (PIA20214)'),
 };

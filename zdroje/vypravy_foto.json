@@ -82,5 +82,14 @@
   "title": "Webb_first_deep_field_SMACS_0723",
   "credit": "NASA ESA CSA STScI",
   "date": "2022:07:12"
+ },
+ "sgra": {
+  "eso_id": "eso2208-eht-mwa",
+  "url": "https://cdn.eso.org/images/screen/eso2208-eht-mwa.jpg",
+  "page": "https://www.eso.org/public/images/eso2208-eht-mwa/",
+  "title": "First image of the black hole at the heart of the Milky Way (Sgr A*)",
+  "credit": "EHT Collaboration",
+  "licence": "CC BY 4.0 (https://www.eso.org/public/outreach/copyright/)",
+  "date": "12 May 2022"
  }
 }

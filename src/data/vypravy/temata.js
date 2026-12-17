@@ -7,6 +7,7 @@ import mesice from './t_mesice.js';
 import obri from './t_obri.js';
 import stit from './t_stit.js';
 import voyager from './t_voyager.js';
+import cernadira from './t_cernadira.js';
 
 export const TEMATA = [
   slunce, // 001, 026, 051, 076
@@ -18,7 +19,7 @@ export const TEMATA = [
   null, // 007 Výprava do středu světů (průřezy)
   voyager, // 008, 033, 058, 083
   null, // 009 Nebe z jiných světů (souhvězdí, Proxima)
-  null, // 010 Srdce Galaxie (černé díry)
+  cernadira, // 010, 035, 060, 085
   null, // 011 Světlo z počátku času (hluboký vesmír, reliktní záření)
   null, // 012 Hvězdy, které vybuchly (supernovy)
   null, // 013 Tanec stínů (zatmění)
