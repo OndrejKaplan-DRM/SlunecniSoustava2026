@@ -30,9 +30,11 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   aplikace v témže kliknutí, `Screenshots/` vedle `index.html`, WebP s XMP, série s klipem), přistání 3 s a vzlet 2,6 s, kotouče
   Slunce a Měsíce z povrchu ×K „jako okno“ (u zatmění ×1). Zkoušky `t_26`, `t_nahravani`, `t_slozka`. Do `main` jen
   s Ondřejovým „ano“. Rozpracováno dál: jezera Titanu a lávová jezera Io.
-- `iterace-32` – verze 3.0 (zkušební, 17. 12. 2026, z `iterace-31`): Výpravy vesmírem (vyprávěné díly, 9 témat × 4, zdroje, kvízy),
-  hlas průvodkyně ElevenLabs (Katy, v4; díly 1–2 namluvené v `dist/vo/`), Slunce bílé se skvrnami podle čísla skvrn SILSO,
-  dráhy s mizejícím koncem, klouzavý přílet (4 s). Do `main` jen s Ondřejovým „ano“. Klíč ElevenLabs jen v `~/.eleven_key`.
+- `iterace-32` – verze 3.0b (zkušební, 17. 12. 2026, z `iterace-31`): Výpravy vesmírem (vyprávěné díly, 9 témat × 4, zdroje, kvízy;
+  všech 36 dílů namluvených v `dist/vo/`, hlas ElevenLabs Katy v4), Slunce žluté (bílé jen ve výpravě) se skvrnami podle SILSO,
+  akce výprav `nad`/`strana`/`gamma`/`velikost`/`jas`/`mrizka`/`bila`, stromy z atlasu EZ-Tree podle Köppena a ročního období
+  (`src/render/stromy.js`, `tools/krajina/stromy/`), dráhy s mizejícím koncem, klouzavý přílet (4 s). Do `main` jen s Ondřejovým
+  „ano“. Klíč ElevenLabs jen v `~/.eleven_key`.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 
 ## Spuštění
@@ -51,6 +53,7 @@ node tools/test/t_23.mjs /tmp/t23                       # 2.3: úvod, řada kart
 node tools/test/t_24.mjs /tmp/t24                       # 2.4: předání kamer, žádný odlet omylem, dvojí Esc, let napodruhé, oslnění, Měsíc v noci
 node tools/test/t_nahravani.mjs /tmp/tn                 # 2.6: Screenshoter 0.3 z ☰ (WebP+XMP, svg, série, 5 cyklů), pás úplného zatmění
 node tools/test/t_26.mjs /tmp/t26                       # 2.6: kotouče Slunce a Měsíce z povrchu, přistání 3 s, vzlet 2,6 s
+node tools/test/t_30b.mjs /tmp/t30b                     # 3.0b: žluté/bílé Slunce, akce výprav (nad, strana, velikost, jas, mřížka), západ
 node tools/build/build_offline.mjs /tmp/S200.html --hi   # jeden soubor HTML na flashku (musí mít < 400 MB)
 node tools/build/build_slozka.mjs /tmp/S200_slozka       # 2.5: složka na disk (index.html + data/ + Screenshots/ + NAVOD.txt)
 node tools/test/t_slozka.mjs /tmp/S200_slozka/SlunecniSoustava200_v2_6   # složka z file://; CHROME=1 xvfb-run -a … = skutečný Chrome
