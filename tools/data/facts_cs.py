@@ -14,7 +14,7 @@ F = {
  'Eugenia': ('Eugenia má vlastní měsíček. Jmenuje se Malý princ.', 'Planetka hlavního pásu (~190 km) se dvěma měsíci; první, Petit-Prince, byl objeven roku 1998 ze Země pomocí adaptivní optiky.'),
  'Elektra': ('Elektra má tři měsíčky – nejvíc ze všech planetek.', 'První známá čtyřnásobná planetka: tři měsíce objevené v letech 2003, 2014 a 2021.'),
  'Astraea': ('Astraeu objevil pošťák, který hledal planetky 15 let.', 'Pátá objevená planetka (1845). Karl Hencke, poštovní úředník a amatér, jí ukončil 38leté čekání od objevu Vesty.'),
- 'Sun': ('Slunce je obrovská hvězda. Svítí a hřeje celou Sluneční soustavu.', 'Koule žhavého plynu (73 % vodíku, 25 % helia), v jádru 15 milionů °C. Světlo k Zemi letí 8 min 20 s. Otočka rovníku 25 dní, u pólů 35 dní.'),
+ 'Sun': ('Slunce je obrovská hvězda. Svítí a hřeje celou Sluneční soustavu.', 'Koule žhavého plynu (73 % vodíku, 25 % helia), v jádru 15 milionů °C. Světlo k Zemi letí 8 min 20 s. Otočka rovníku 25 dní, u pólů 35 dní. Z vesmíru je bílé, žluté a při západu rudé ho barví až vzduch.'),
  'Mercury': ('Merkur je nejmenší planeta a je nejblíž Slunci. Ve dne je tam horko a v noci mráz.', 'Den 430 °C, noc −180 °C. Den tam (od poledne do poledne) trvá 176 pozemských dní. Obří pánev Caloris má průměr 1 550 km.'),
  'Venus': ('Venuše je zahalená do mraků. Je to nejteplejší planeta, ještě teplejší než Merkur.', 'Tlak 92 barů, teplota 465 °C (skleníkový efekt CO₂). Točí se pozpátku a jedna otočka trvá déle než její rok (243 vs. 225 dní). Mraky z kyseliny sírové.'),
  'Earth': ('Země je náš domov. Modrá planeta s oceány, mraky a životem.', 'Poloměr 6 371 km, 71 % povrchu kryjí oceány. Jediné známé těleso se životem a s kapalnou vodou na povrchu. Osa skloněná o 23,4° dělá roční období.'),

@@ -119,6 +119,12 @@ export function createAkce(S, A, ui, povrch, obloha, okno) {
     popisky(x) {
       S.labMode = +x.a[0];
     },
+    skvrna(x, rychle) {
+      /* 3.0: kamera nad největší (k-tou) skupinou skvrn; r = výška v poloměrech Slunce */
+      const vys = x.o.r ? +x.o.r : 0;
+      S.ukazSkvrnu(+x.a[0] || 0, vys);
+      if (rychle && vys) S.cam.alt = S.cam.altT;
+    },
     souhvezdi(x) {
       S.conMode = +x.a[0];
     },

@@ -43,13 +43,15 @@ export default {
       id: 'slunce.skvrny',
       nazev: 'Skvrny, protuberance a erupce',
       kotva: 'slunce',
-      z: ['nasa_slunce', 'nasa_max2024'],
+      z: ['nasa_slunce', 'nasa_max2024', 'silso'],
       r: [
         R('Podívej se na tmavé skvrny na povrchu. Nejsou to díry, jsou to místa, kde silné magnetické pole brzdí přísun tepla zevnitř.', 'let:sun,r=2.2|filtr:0|cas:5'),
         R('Skvrna je o tisíc až dva tisíce stupňů chladnější než okolí, proto se zdá tmavá. Kdyby ale jedna samotná visela na noční obloze, zářila by jasněji než úplněk.'),
         R('Počet skvrn kolísá v jedenáctiletém cyklu. Vrcholu toho současného dosáhlo Slunce na přelomu let dva tisíce dvacet čtyři a dva tisíce dvacet pět.'),
-        R('Teď přepnu filtr na vodíkovou čáru H alfa. Na okraji Slunce uvidíš protuberance: obří smyčky plazmatu, které drží magnetické pole.', 'filtr:1'),
-        R('Když se takové pole náhle přepojí, vzplane erupce. Je to nejmohutnější výbuch ve Sluneční soustavě, s energií miliard vodíkových bomb.', 'filtr:2'),
+        R('Nejvíc skvrn za celý cyklus napočítali astronomové v srpnu dva tisíce dvacet čtyři. Vrátím teď čas právě tam a přiblížím největší skupinu.', 'datum:2024-08-08|cas:stop|skvrna:0,r=0.6'),
+        R('Tmavý střed skvrny se jmenuje umbra a světlejší vláknitý lem kolem ní penumbra. Největší skvrny bývají větší než celá Země.', 'vys:0.25'),
+        R('Teď přepnu filtr na vodíkovou čáru H alfa. Na okraji Slunce uvidíš protuberance: obří smyčky plazmatu, které drží magnetické pole.', 'filtr:1|vys:1.4'),
+        R('Když se takové pole náhle přepojí, vzplane erupce. Je to nejmohutnější výbuch ve Sluneční soustavě, s energií miliard vodíkových bomb.', 'filtr:2', { po: 'filtr:0|cas:ted' }),
       ],
     },
     {

@@ -1,5 +1,6 @@
 // Soustava 200 – vykreslování a kamera. Skutečná měřítka: 1 jednotka = 1 km, kamera je vždy v počátku (plovoucí počátek),
 // polohy těles se odečítají v 64 bitech. Těleso menší než ~1 px se nekreslí jako koule, ale jako značka na 2D plátně.
+import { skupiny, cyklus } from '../core/slunce_aktivita.js';
 import { AS } from '../core/asset.js';
 import HI_IDS from '../data/hi.json';
 import * as THREE from 'three';
@@ -733,7 +734,8 @@ export function createEngine(canvas, overlay) {
       uFlare: { value: new THREE.Vector4(1, 0, 0, 0) },
       uQ: { value: 2 },
       uCor: { value: 0 },
-      uAR: { value: isSun ? Array.from({ length: 16 }, (_, k) => AR[k] || new THREE.Vector3(0, 0, 1)) : [] },
+      uAR: { value: isSun ? Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 1, 0)) : [] },
+      uAB: { value: isSun ? Array.from({ length: 24 }, () => new THREE.Vector4(0, 0.5, 1, 0.03)) : [] },
     };
     const mat = new THREE.ShaderMaterial({
       uniforms: U,
@@ -888,12 +890,56 @@ export function createEngine(canvas, overlay) {
       });
     }
   }
-  // magnetické smyčky a protuberance nad aktivními oblastmi (poloha z jasných míst mapy EUV)
-  const AR = (CAT.sunAR || []).map((a) => {
-    const lo = a[0] * DEG,
-      la = a[1] * DEG;
-    return new THREE.Vector3(Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la));
-  });
+  /* 3.0: skupiny skvrn podle slunečního cyklu (skutečné číslo skvrn SILSO pro daný měsíc, src/core/slunce_aktivita.js);
+     nad nimi magnetické smyčky, protuberance a erupce. Přepočet, když se datum posune o víc než čtvrt hodiny. */
+  const AR = [],
+    SKV = { jd: -1e9, list: [] };
+  function obnovSkvrny(U) {
+    if (Math.abs(S.jd - SKV.jd) < 0.01) return;
+    SKV.jd = S.jd;
+    const L = (SKV.list = skupiny(S.jd, 24));
+    AR.length = 0;
+    for (let k = 0; k < 24; k++) {
+      const g = L[k],
+        v = U.uAR.value[k],
+        w = U.uAB.value[k];
+      if (!g) {
+        v.set(0, 0, 1, 0);
+        w.set(0, 0.5, 1, 0.03);
+        continue;
+      }
+      const lo = g.lon * DEG,
+        la = g.lat * DEG;
+      v.set(Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la), g.A);
+      w.set(g.sklon, g.seed, g.n, g.roz);
+      AR.push(new THREE.Vector3(v.x, v.y, v.z));
+    }
+  }
+  S.slunceCyklus = () => Object.assign(cyklus(S.jd), { skupiny: SKV.list.length });
+  /* 3.0: kamera nad k-tou největší skupinou skvrn (výpravy a karta Slunce); vys = výška nad povrchem v poloměrech Slunce */
+  S.ukazSkvrnu = (k = 0, vys) => {
+    if (S.surf) return false;
+    if (S.focus !== SUN) S.jump(SUN);
+    SKV.jd = -1e9;
+    obnovSkvrny(R[SUN].U);
+    const g = SKV.list[Math.min(k, SKV.list.length - 1)];
+    if (!g) return false;
+    const m = new Array(9);
+    basis(SUN, S.jd, m);
+    const lo = g.lon * DEG,
+      la = g.lat * DEG,
+      bx = Math.cos(la) * Math.cos(lo),
+      by = Math.cos(la) * Math.sin(lo),
+      bz = Math.sin(la),
+      vx = bx * m[0] + by * m[3] + bz * m[6],
+      vy = bx * m[1] + by * m[4] + bz * m[7],
+      vz = bx * m[2] + by * m[5] + bz * m[8];
+    S.autoRot = false;
+    cam.yaw = Math.atan2(vz, vx);
+    cam.pitch = Math.asin(Math.max(-1, Math.min(1, vy)));
+    if (vys) cam.altT = vys * shape[SUN].rmax;
+    return true;
+  };
   /* koronograf: přilbové paprsky v soustavě Slunce [šířka °, délka °, šířka rad, síla] – ilustrace, rozložení jako kolem maxima cyklu */
   const STREAM = [
     [8, 20, 0.3, 1],
@@ -921,6 +967,7 @@ export function createEngine(canvas, overlay) {
         uMode: U.uMode,
         uFlare: U.uFlare,
         uAR: U.uAR,
+        uAB: U.uAB,
         uI: { value: 0 },
         uErupt: { value: 0 },
       },
@@ -1994,6 +2041,7 @@ export function createEngine(canvas, overlay) {
           U.uMode.value = S.sunMode;
           U.uCor.value = S.sunMode === 3 ? sstep(5, 16, pr) : 0; /* z dálky zůstává Slunce vidět jako hvězda */
           U.uQ.value = S.quality;
+          obnovSkvrny(U);
           if (loops) {
             const lu = loops.material.uniforms;
             lu.uI.value = (S.sunMode === 0 ? 0.0 : 1.0) * Math.min(1, pr / (S.sunMode === 3 ? 50 : 120));
@@ -2002,7 +2050,16 @@ export function createEngine(canvas, overlay) {
           }
           flare.next -= dt;
           if (flare.t < 0 && flare.next <= 0 && AR.length) {
-            flare.k = flare.force !== undefined ? flare.force : Math.floor(Math.random() * AR.length);
+            /* erupce: větší skupina = častěji (výběr podle plochy) */
+            let k = 0;
+            if (flare.force !== undefined) k = Math.min(flare.force, AR.length - 1);
+            else {
+              let sum = 0;
+              for (const g of SKV.list) sum += g.A;
+              let x = Math.random() * sum;
+              while (k < AR.length - 1 && (x -= SKV.list[k].A) > 0) k++;
+            }
+            flare.k = k;
             flare.force = undefined;
             flare.t = 0;
             U.uFlare.value.set(AR[flare.k].x, AR[flare.k].y, AR[flare.k].z, 0);
@@ -2031,7 +2088,10 @@ export function createEngine(canvas, overlay) {
           I =
             (S.sunMode === 2 ? 0.8 : S.sunMode === 1 ? 0.35 : 0.3) *
             (0.08 + 0.92 * Math.min(1, Math.max(0, dist / b.R - 1) / 7));
-          g.uC.value.set(1, S.sunMode === 1 ? 0.45 : 0.74, S.sunMode === 1 ? 0.25 : 0.42);
+          /* 3.0: v bílém světle a při zatmění bílá záře (skutečná barva Slunce z vesmíru), ve filtrech barva filtru */
+          if (S.sunMode === 1) g.uC.value.set(1, 0.45, 0.25);
+          else if (S.sunMode === 2) g.uC.value.set(1, 0.74, 0.42);
+          else g.uC.value.set(1, 0.93, 0.84);
           const kc = r.U.uCor.value;
           g.uCor.value = kc;
           if (kc > 0) {

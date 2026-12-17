@@ -134,4 +134,8 @@ export const ZDROJE = {
   hawking1974: { n: 'Hawking (1974), Nature 248: Black hole explosions? (předpověď záření černých děr)', u: 'https://ui.adsabs.harvard.edu/abs/1974Natur.248...30H/abstract' },
   eso_s2b: { n: 'ESO eso2006: S2 oběhne Sgr A* jednou za 16 let, v nejbližším bodě skoro 3 % rychlosti světla (2020)', u: 'https://www.eso.org/public/news/eso2006/' },
   stiny_prehled: { n: 'Black hole images: A Review (arXiv 2301.00113, 2023): stín asi 2,5× větší než horizont, fotonová sféra', u: 'https://arxiv.org/abs/2301.00113' },
+  silso: {
+    n: 'SILSO, Royal Observatory of Belgium: měsíční číslo slunečních skvrn (verze 2); nejvyšší měsíc cyklu 25 je srpen 2024 (216,0), vyhlazené maximum říjen 2024 (160,9)',
+    u: 'https://www.sidc.be/SILSO/datafiles',
+  },
 };
