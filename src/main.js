@@ -15,6 +15,7 @@ import { createSuperkarta } from './ui/superkarta.js';
 import { createObloha } from './ui/obloha.js';
 import { createPovrch } from './ui/povrch.js';
 import { createVyprava } from './ui/vyprava.js';
+import { createOdklad } from './ui/odklad.js';
 let S;
 try {
   S = createEngine(document.getElementById('gl'), document.getElementById('ov'));
@@ -71,4 +72,5 @@ const nahravani = createNahravani(S, A, ui);
 /* 3.0: Výpravy vesmírem – namluvené prohlídky s průvodkyní */
 const vyprava = (ui.vyprava = createVyprava(S, A, ui, povrch, obloha));
 S.start();
-window.S200 = { S, ui, sim, A, mob, zv, orient, uk, sk, F, obloha, povrch, misto, chuze, nahravani, vyprava };
+const odklad = createOdklad(S); /* 3.0: okna se po chvíli sama zasunou do boku (záložka je vrátí) */
+window.S200 = { S, ui, sim, A, mob, zv, orient, uk, sk, F, obloha, povrch, misto, chuze, nahravani, vyprava, odklad };

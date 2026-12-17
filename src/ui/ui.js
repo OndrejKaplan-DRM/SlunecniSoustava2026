@@ -2066,6 +2066,7 @@ export function createUI(S, A) {
     actions: act /* a sem přidávají akce pro položky nabídky ☰ */,
   };
   const tut = createTutorial(S, A, api);
+  S.tut = tut; /* 3.0: odklad oken (src/ui/odklad.js) se během ukázky nezasouvá */
   api.tut = tut;
   document.body.classList.toggle('kid', G.kid);
   if (G.kid) $('#top h1').innerHTML = '🚀 Vesmírná výprava <small>200</small>';
