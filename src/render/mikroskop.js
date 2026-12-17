@@ -118,6 +118,7 @@ export function createMikroskop() {
         if (m === 'fuze') D.cas = 4;
       }
     },
+    zahrej: (renderer) => (renderer.compile(sT, cO), renderer.compile(scena, kam), renderer.compile(sP, cO)),
     stav: () => ({ rezim: D.rezim, cas: D.cas, bl: D.bl, zr: D.zr }),
     vypni() {
       Object.assign(D, { rezim: 'volne', zr: 0, zrC: 0, bl: 0, ne: 0, pole: 0, ost: 1, ostC: 1, rych: 1, rychC: 1 });

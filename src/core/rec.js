@@ -57,7 +57,12 @@ export function mluvene(t) {
 }
 
 /* doba čtení bez nahrávky (titulky nebo hlas prohlížeče): asi 14 znaků za sekundu, aspoň 1,6 s */
-export const dobaCteni = (t) => Math.max(1600, Math.round((String(t).length / 14) * 1000));
+/* 3.1: odhad podle změřených 487 nahrávek hlasu Katy (chyba mediánu do 4 %): 77,5 ms na znak + 351 ms na větu − 287 ms */
+export const dobaCteni = (t) => {
+  const s = String(t).trim(),
+    v = (s.match(/[.!?…](?=\s|$)/g) || ['.']).length;
+  return Math.max(1300, Math.round(77.5 * s.length + 351 * v - 287));
+};
 
 /* Rozdělení na věty – STEJNÉ jako v tools/vo/namluv.py (věty se namlouvají zvlášť a index zná jejich začátky v ms) */
 export function vety(t) {

@@ -144,6 +144,7 @@ export function createNit(N = 5200) {
       T.cil = 0;
     },
     viditelna: () => T.on && (T.sila > 0.01 || T.cil > 0),
+    zahrej: (renderer) => renderer.compile(scena, new THREE.PerspectiveCamera()),
     stav: () => ({ skoku: T.skoku, posun: T.pos.distanceTo(T.stred) / T.krok, n: T.n }),
     hlava: () => UH.uP.value,
     /* 0 = září v tmavším plynu, 1 = kreslí se tmavší zlatou do bílého světla */

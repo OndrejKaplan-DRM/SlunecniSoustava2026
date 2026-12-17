@@ -425,6 +425,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   /* 3.1: titulní karta, pod ní se připraví první scéna; potom teprve začne vyprávění */
   async function zacniPribeh(moje) {
     if (ui.closePops) ui.closePops();
+    if (ui.nitro) ui.nitro.zavri();
     S.autoRot = false;
     S.orbMode = 2;
     S.labMode = 0;
@@ -445,7 +446,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       const ceka = () => {
         if (moje !== beh) return res();
         const t = performance.now() - t0;
-        if ((t > 3000 && krajina) || t > 11000) return res();
+        if ((t > 3000 && krajina && pb.zahrato) || t > 14000) return res();
         S.wake();
         setTimeout(ceka, 120);
       };
@@ -455,7 +456,9 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     if (moje !== beh) return;
     prvni = !bi && !ri;
     await new Promise((r) => setTimeout(r, 900));
-    if (moje === beh) hraj(moje);
+    if (moje !== beh) return;
+    ukazOvladani(4200);
+    hraj(moje);
   }
   let prvni = false,
     klidT = 0;

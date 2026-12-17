@@ -1,0 +1,104 @@
+// Statická zkouška příběhů (3.1, npm run test:pribehy): bez prohlížeče, za vteřinu. Hlídá, že každá akce existuje a má platné
+// parametry, kapitoly mají výchozí stav a zdroje, funkce jsou zapsané a každé číslo vyprávění sedí s modelem nebo pramenem.
+import fs from 'fs';
+import { createRequire } from 'module';
+import { pathToFileURL } from 'url';
+const esbuild = createRequire(process.cwd() + '/package.json')('esbuild');
+const nacti = async (f) => {
+  const o = `/tmp/_pb_${f.replace(/\W/g, '_')}.mjs`;
+  await esbuild.build({ entryPoints: [f], bundle: true, format: 'esm', platform: 'node', outfile: o, logLevel: 'error', loader: { '.json': 'json' } });
+  return import(pathToFileURL(o).href + '?' + Date.now());
+};
+let n = 0,
+  bad = 0;
+const ok = (c, m) => {
+  n++;
+  if (!c) {
+    bad++;
+    console.log('  CHYBA ' + m);
+  }
+};
+const { PRIBEHY } = await nacti('src/data/pribehy/index.js'),
+  { ZDROJE } = await nacti('src/data/vypravy/zdroje.js'),
+  { vzorek, CLOVEK, BAZEN_J, R_KM } = await nacti('src/core/slunce_nitro.js'),
+  { SCENY } = await nacti('src/ui/stinohra.js'),
+  FN = JSON.parse(fs.readFileSync('tools/pribehy/funkce.json', 'utf8'));
+const akce = new Set();
+for (const f of ['src/ui/vyprava_akce.js', 'src/ui/pribeh_akce.js']) for (const m of fs.readFileSync(f, 'utf8').matchAll(/^    ([a-z]+)\((?:x[^)]*)?\) \{/gm)) akce.add(m[1]);
+const rozeber = (s) =>
+  String(s || '')
+    .split('|')
+    .filter(Boolean)
+    .map((x) => {
+      const k = x.indexOf(':');
+      return { n: k < 0 ? x : x.slice(0, k), a: k < 0 ? [] : x.slice(k + 1).split(',').filter((y) => !y.includes('=')), o: Object.fromEntries((k < 0 ? [] : x.slice(k + 1).split(',')).filter((y) => y.includes('=')).map((y) => y.split('='))) };
+    });
+const V = {
+  ponor: (x) => +x.a[0] >= 0 && +x.a[0] <= 1,
+  cesta: (x) => x.a[0] === 'ven' || (+x.a[0] >= 0 && +x.a[0] <= 1),
+  stin: (x) => x.a[0] === '0' || !!SCENY[x.a[0]],
+  tip: (x) => ['stari', 'watt', 'vysledek', '0'].includes(x.a[0]),
+  sklenice: (x) => ['vezmi', 'vytahni', 'napln', 'teplota', 'vaha', 'watt', 'srovnani', '0'].includes(x.a[0]),
+  mikro: (x) => ['1', 'dvojice', 'cekej', 'fuze', 'zrnko', '0'].includes(x.a[0]),
+  nit: (x) => ['1', 'hra', 'rychle', '0'].includes(x.a[0]),
+  zpet: (x) => ['start', 'slunce', 'domu'].includes(x.a[0]) || +x.a[0] > 0,
+  hodiny: (x) => /^-?[\d.]+[rdhms]?$/.test(x.a[0]),
+  rozhrani: (x) => ['1', 'vypar'].includes(x.a[0]),
+  zrnko: (x) => x.a[0] === 'dopad',
+  let: (x) => x.a[0] === 'sun' || x.a[0] === 'earth',
+  pristat: (x) => Math.abs(+x.a[1]) <= 90 && Math.abs(+x.a[2]) <= 180,
+  chvile: (x) => Math.abs(+x.a[0]) <= 90 && !!x.o.slunce && !!x.o.od,
+};
+for (const p of PRIBEHY.filter((x) => x.bloky)) {
+  console.log(`== ${p.id} ${p.nazev}`);
+  ok(p.nazev && p.otazka && p.zaver && p.pro, p.id + ': chybí název, otázka, závěr nebo pro koho je');
+  for (const b of p.bloky) {
+    ok(typeof b.od === 'string', `${b.id}: chybí výchozí stav kapitoly (od)`);
+    ok((b.z || []).length > 0, `${b.id}: bez zdroje`);
+    for (const z of b.z || []) ok(ZDROJE[z] && ZDROJE[z].n, `${b.id}: zdroj ${z} není v zdroje.js`);
+    for (const f of b.fn || []) ok(FN[f] || (Array.isArray(FN.funkce) && FN.funkce.some((x) => x.id === f)) || JSON.stringify(FN).includes(`"${f}"`), `${b.id}: funkce ${f} není ve funkce.json`);
+    for (const r of b.r) {
+      for (const x of [...rozeber(r.a), ...rozeber(r.po)]) {
+        ok(akce.has(x.n), `${b.id}: neznámá akce ${x.n}`);
+        if (V[x.n]) ok(V[x.n](x), `${b.id}: ${x.n}:${x.a.join(',')} má neplatný parametr`);
+      }
+      ok(r.t.length <= 260, `${b.id}: replika má ${r.t.length} znaků (nejvýš 260)`);
+      ok(!/!/.test(r.t), `${b.id}: vykřičník v „${r.t.slice(0, 40)}“`);
+      for (const v of r.t.split(/(?<=[.?])\s/)) ok(v.split(' ').length <= 30, `${b.id}: věta má ${v.split(' ').length} slov: „${v.slice(0, 50)}…“`);
+      ok(!!r.ceka === /(^|\|)(tip:(stari|watt)|nit:hra)/.test(r.a || ''), `${b.id}: čekání na posluchače nesedí s akcí „${r.a}“`);
+    }
+    for (const x of rozeber(b.od)) ok(akce.has(x.n) && (!V[x.n] || V[x.n](x)), `${b.id}: výchozí stav – akce ${x.n}:${x.a.join(',')}`);
+  }
+}
+/* čísla vyprávění P01: [úsek textu, spočítaná hodnota, od, do] – každé musí ve scénáři opravdu být */
+const c0 = vzorek(0),
+  c = 299792.458,
+  AU = 149597870.7,
+  d = AU * 1.0098 /* 12. 5. 2027 */,
+  txt = PRIBEHY[0].bloky.flatMap((b) => b.r.map((r) => r.t)).join(' ');
+const CISLA = [
+  ['Za vteřinu a půl je dál než Měsíc', 1.5 * c, 406700, 1e9, 'km, odzemí Měsíce 406 700 km'],
+  ['Za dvě minuty mine dráhu Venuše', (d - 0.7233 * AU) / c / 60, 1.9, 2.6, 'min'],
+  ['Za pět dráhu Merkuru', (d - 0.3871 * AU) / c / 60, 4.5, 5.7, 'min'],
+  ['po osmi minutách je u Slunce', (d - R_KM) / c / 60, 8, 8.6, 'min'],
+  ['pět a půl tisíce stupňů', 5772 - 273, 5400, 5600, '°C (IAU 2015)'],
+  ['hluboký dvě stě tisíc kilometrů', (1 - 0.713) * R_KM, 190000, 210000, 'km'],
+  ['Sto tisíc stupňů. Milion. Dva miliony', vzorek(0.714).T / 1e6, 2, 2.5, 'mil. K na dně vařící vrstvy'],
+  ['Uletí sotva milimetr', vzorek(0.5).draha, 0.4, 1.4, 'mm v 0,5 R'],
+  ['Skoro šestnáct milionů stupňů', c0.C / 1e6, 15.4, 16, 'mil. °C'],
+  ['Přes sto padesát kilogramů', c0.kg, 150, 160, 'kg'],
+  ['čtyřicet olympijských bazénů', c0.J / BAZEN_J, 37, 45, 'bazénů'],
+  ['Čtvrt wattu', c0.W, 0.22, 0.29, 'W'],
+  ['asi pětkrát víc než litr středu', CLOVEK.W / CLOVEK.l / c0.W, 4.4, 5.6, '×'],
+  ['stovky kilometrů za vteřinu', Math.sqrt((3 * 1.380649e-23 * c0.T) / 1.67262e-27) / 1000, 300, 900, 'km/s'],
+  ['čeká miliardy let', (c0.X / 1.6726e-24 / c0.eps) * ((26.73e6 / 4) * 1.602e-12) / 3.156e7 / 1e9, 2, 12, 'mld. let'],
+  ['Prošel celým Sluncem za dvě vteřiny', R_KM / c, 2, 2.6, 's'],
+  ['šedesát pět miliard', (3.828e33 / (26.2e6 * 1.602e-12)) * 2 / (4 * Math.PI * (AU * 1e5) ** 2) / 1e9, 60, 70, 'mld./cm²/s'],
+];
+for (const [t, v, a, b, j] of CISLA) {
+  ok(txt.includes(t), `číslo „${t}“ už v textu není – oprav zkoušku`);
+  ok(v >= a && v <= b, `„${t}“: model dává ${v.toPrecision(4)} ${j}, čekáno ${a}–${b}`);
+  console.log(`  ${v >= a && v <= b ? 'ok' : '!!'}  ${t} → ${v.toPrecision(4)} ${j}`);
+}
+console.log(`${n} kontrol, ${bad} chyb`);
+process.exit(bad ? 1 : 0);

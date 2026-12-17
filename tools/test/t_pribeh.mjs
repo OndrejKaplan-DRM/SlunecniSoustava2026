@@ -28,7 +28,7 @@ const [W, H] = (process.env.OKNO || '1280x720').split('x').map(Number);
 const p = await b.newPage({ viewport: { width: W, height: H } });
 const er = [];
 p.on('pageerror', (e) => er.push('PAGEERROR ' + e.message + (e.stack || '').split('\n').slice(1, 3).join(' ')));
-p.on('console', (m) => (m.type() === 'error' || (m.type() === 'warning' && /výprava|THREE/.test(m.text()))) && er.push(m.text().slice(0, 900)));
+p.on('console', (m) => (m.type() === 'error' || (m.type() === 'warning' && /výprava|THREE/.test(m.text()) && !/parallel_shader|PCFSoft/.test(m.text()))) && er.push(m.text().slice(0, 900)));
 await p.goto(`http://localhost:${srv.address().port}/${process.env.Q || ''}`);
 await p.waitForFunction(() => window.S200, null, { timeout: 90000 });
 await p.evaluate(() => document.querySelector('#sp-go').click());

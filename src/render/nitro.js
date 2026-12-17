@@ -87,10 +87,8 @@ export function createNitro(S, renderer) {
       VR.v[k] += d * Math.min(1, dt * 5);
       hyb += Math.abs(d);
     }
-    if (R.o > 0 && !rez) {
-      rez = createRez(P().tex);
-      mesh.add(rez.group);
-    }
+    if (R.o > 0 && !rez) rez = createRez(P().tex);
+    if (rez && !rez.group.parent) mesh.add(rez.group);
     if (R.smer > 0) P(); /* zatímco jede nůž, proudění se načte */
     if (R.o > 0) proud.bez(dt);
     const a = rez ? rez.set(R.a0, R.o, t % 1000, VR.v, Rkm, proud.cas) : 0;
@@ -102,7 +100,7 @@ export function createNitro(S, renderer) {
     if (R.o > 0 || Z.s > 0 || hyb > 0.01) S.wake(); /* stěny řezu se vaří i v klidu */
   };
   N.zareK = () => 1 - 0.72 * R.o; /* vnější záře přes otevřený řez slaběji */
-  N.rezStav = () => ({ o: R.o, a0: R.a0, zvon: Z.s });
+  N.rezStav = () => ({ o: R.o, a0: R.a0, zvon: Z.s, cil: R.smer ? R.smer > 0 : R.o > 0.5 });
 
   /* ---- uvnitř ---- */
   const I = {
@@ -136,6 +134,25 @@ export function createNitro(S, renderer) {
     return (objem.pripraveno || (ms > 0 && objem.krokPripravy(ms))) && proud.stav !== 'nacita';
   };
   N.proud = () => proud;
+  /* zahřátí po krocích (jeden krok na zavolání, vrací true, až je hotovo): textura proudění na grafiku, šum a překlad shaderů
+     řezu, vnitřku, niti, sklenice a mikroskopu – bez toho by první řez nebo ponor na chvíli zastavil obraz */
+  const KR = [
+    () => N.priprav(8),
+    () => (renderer.initTexture(proud.tex), true),
+    () => (!rez && (rez = createRez(proud.tex)), true),
+    () => (renderer.compile(rez.group, HS.k || kamera, HS.s), true),
+    () => (objem.zahrej(), true),
+    () => (N.nit().zahrej(renderer), true),
+    () => (N.sklenice().zahrej(renderer), true),
+    () => (N.mikro().zahrej(renderer), true),
+  ];
+  const HS = { s: null, k: null };
+  N.scena = (s, k) => Object.assign(HS, { s, k });
+  let kr = 0;
+  N.zahrej = () => {
+    if (kr < KR.length && KR[kr]()) kr++;
+    return kr >= KR.length;
+  };
   N.uvnitr = () => I.on;
   N.stav = () => ({ on: I.on, r: I.r, cil: I.r1, rezim: I.rezim, tma: I.tma, bl: I.bl, o: R.o, zvon: Z.s });
   N.nit = () => nit || (nit = createNit());

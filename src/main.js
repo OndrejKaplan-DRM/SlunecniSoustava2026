@@ -15,6 +15,7 @@ import { createSuperkarta } from './ui/superkarta.js';
 import { createObloha } from './ui/obloha.js';
 import { createPovrch } from './ui/povrch.js';
 import { createVyprava } from './ui/vyprava.js';
+import { createNitroPanel } from './ui/nitro.js';
 import { createOdklad } from './ui/odklad.js';
 let S;
 try {
@@ -71,6 +72,8 @@ const chuze = createChuze(S, A, ui);
 const nahravani = createNahravani(S, A, ui);
 /* 3.0: Výpravy vesmírem – namluvené prohlídky s průvodkyní */
 const vyprava = (ui.vyprava = createVyprava(S, A, ui, povrch, obloha));
+/* 3.1: nástroje z příběhu o Slunci k volnému použití (karta Slunce, Superkarta, ☰) */
+const nitroPanel = (ui.nitro = createNitroPanel(S, A, ui, vyprava.pribeh));
 S.start();
 const odklad = createOdklad(S); /* 3.0: okna se po chvíli sama zasunou do boku (záložka je vrátí) */
-window.S200 = { S, ui, sim, A, mob, zv, orient, uk, sk, F, obloha, povrch, misto, chuze, nahravani, vyprava, odklad };
+window.S200 = { S, ui, sim, A, mob, zv, orient, uk, sk, F, obloha, povrch, misto, chuze, nahravani, vyprava, odklad, nitro: nitroPanel };

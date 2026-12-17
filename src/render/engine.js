@@ -166,6 +166,7 @@ export function createEngine(canvas, overlay) {
   S.nitro = nitro;
   const scene = new THREE.Scene(),
     camera = new THREE.PerspectiveCamera(FOV, 1, 1, 1e12);
+  nitro.scena(scene, camera); /* 3.1: kvůli překladu shaderů řezu dopředu */
   camera.matrixAutoUpdate = false;
   const ctx = overlay.getContext('2d');
   let W = 1,

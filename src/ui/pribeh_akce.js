@@ -121,7 +121,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       if (k === '0') return H.tipZavri();
       if (k === 'vysledek') return ((H.letMin = AU_T()), H.tipVysledek());
       if (rychle) return;
-      if (k === 'watt') N.sklenice().uhni(1);
+      if (k === 'watt') N.sklenice().ram(0.1, 0.42);
       return k === 'stari' ? H.tipStari() : H.tipWatt();
     },
     sklenice(x, rychle) {
@@ -147,12 +147,12 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
         H.pristroj('vaha', rychle);
       }
       if (k === 'watt') {
-        g().uhni(1, rychle);
+        g().ram(0.1, 0.42, rychle);
         H.wattSkutecnost(n.W, rychle ? 0 : 5200);
       }
       if (k === 'srovnani') {
         H.wattZavri();
-        g().uhni(0, rychle);
+        g().ram(0.11, 0.2, rychle);
         g().srovnani(true, rychle);
         H.pristroj('watt', rychle);
         H.pristroj('druha', rychle);
@@ -395,11 +395,11 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
         H.vrstva(u >= c[2] ? 3 : u >= c[1] ? 2 : 1);
       }
       if (V.poc) krokPocitadla(now);
-      if (N.uvnitr()) {
-        const r = N.stav().r,
-          m = N.stav().rezim === 'mikro';
-        Z.hukot(m ? 0 : Math.max(0, Math.min(1, (r - 0.712) / 0.06)));
-      }
+    }
+    if (N.uvnitr()) {
+      const r = N.stav().r,
+        m = N.stav().rezim === 'mikro';
+      Z.hukot(m ? 0 : Math.max(0, Math.min(1, (r - 0.712) / 0.06)));
     }
     H.krok(now);
     if (V.on || V.trvale) requestAnimationFrame(V.krok);
@@ -442,9 +442,9 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       cisto();
       V.on = false;
     },
-    /* příprava textur pro nitro po kouscích, ať první ponor neškubne */
+    /* příprava nitra po krocích mezi snímky, ať první řez ani ponor neškubne */
     predem() {
-      if (V.on && !N.priprav(6)) setTimeout(V.predem, 60);
+      if (V.on && !(V.zahrato = N.zahrej())) setTimeout(V.predem, 45);
     },
     preskoc() {
       H.preskoc();

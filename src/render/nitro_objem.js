@@ -268,6 +268,18 @@ export function createObjem(renderer, tKo) {
     JU.uSila.value = sila;
     if (sila > 0.01) renderer.render(js, kamera);
   };
+  /* překlad shaderů dopředu: nakreslí se jeden malý snímek do vlastního cíle */
+  O.zahrej = () => {
+    const c = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, depthBuffer: false }),
+      t0 = renderer.getRenderTarget();
+    renderer.setRenderTarget(c);
+    renderer.render(s1, cam);
+    V.tA.value = c.texture;
+    renderer.setRenderTarget(t0);
+    renderer.compile(s2, cam);
+    V.tA.value = rt ? rt.texture : null;
+    c.dispose();
+  };
   O.zahod = () => {
     if (rt) rt.dispose();
     rt = null;

@@ -322,6 +322,7 @@ export function createSuperkarta(S, A, ui) {
         ? `<div><canvas id="sk-orb" width="330" height="130"></canvas><small>tvar dráhy (pohled kolmo na ni), ● poloha teď</small></div>`
         : '') +
       `</div>` +
+      (i === SUN ? sec('🧰', 'Nástroje', '<p><a data-nitro="1">Nitro Slunce</a> – rozkrojit ho, poslechnout si jeho chvění, ponořit se až do středu, nabrat litr plynu na váhu a podívat se na něj mikroskopem. <a data-pribeh="p01">Pustit příběh Oheň, který nespěchá</a></p>', true) : '') +
       sec('📐', 'Rozměry a hmota', s1, true) +
       sec('🛰', 'Dráha', s2, true) +
       sec('📍', 'Právě teď', s4, false) +
@@ -471,6 +472,9 @@ export function createSuperkarta(S, A, ui) {
   $('#sk').addEventListener('click', (ev) => {
     const a = ev.target.closest('[data-sk]'),
       f = ev.target.closest('[data-fly]');
+    /* 3.1: nástroje příběhů u tělesa, ke kterému patří */
+    if (ev.target.closest('[data-nitro]')) return (ui.toggle('#sk', false), ui.nitro.otevri());
+    if (ev.target.closest('[data-pribeh]')) return (ui.toggle('#sk', false), ui.vyprava.spust(ev.target.closest('[data-pribeh]').dataset.pribeh));
     if (a) open(+a.dataset.sk);
     if (f) {
       ui.toggle('#sk', false);

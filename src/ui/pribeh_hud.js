@@ -343,6 +343,12 @@ export function createHud(S) {
       [pT, pV, pW, pC].forEach((e) => e.classList.remove('on'));
     }
   };
+  /* hotové texty (panel Nitro Slunce: vzorek z libovolné hloubky) */
+  H.pristrojR = (r, T) => {
+    PR.tep = citac(pT, () => T.teplota, 1, 0, 'teplota');
+    PR.vah = citac(pV, () => T.vaha, 1, 0, 'hmotnost 1 litru');
+    PR.wat = citac(pW, () => T.watt, 1, 0, 'nové teplo z 1 litru');
+  };
   /* ---- počítadlo ---- */
   H.pocitadlo = (a, b) => {
     poc.classList.toggle('on', !!a);
@@ -507,6 +513,7 @@ export function createHud(S) {
       if (u >= 1) {
         G.t0 = 0;
         zrn.classList.remove('on');
+        zrn.style.opacity = '';
       } else {
         const e = cl(u / 0.62),
           q = e * e * e,
@@ -534,6 +541,7 @@ export function createHud(S) {
     C.T = W.T = 0;
     B.v = 0;
     ble.style.opacity = 0;
+    zrn.style.opacity = '';
     G.t0 = 0;
     kl.remove('pb-svetlo', 'pb-vstup');
   };

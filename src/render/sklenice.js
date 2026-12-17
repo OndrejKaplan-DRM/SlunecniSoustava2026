@@ -253,7 +253,7 @@ export function createSklenice() {
   const A = vahaZ('#c8452f');
   let B = null;
 
-  const D = { on: false, t: 0, vaha: 0 /* kg na ručičce */, vCil: 0, hl: 0, hlCil: 0, prijezd: 0, pCil: 1, srov: 0, sCil: 0, vic: 1, vicCil: 1, a: 0, aCil: 1, u: 0, uC: 0 };
+  const D = { on: false, t: 0, vaha: 0 /* kg na ručičce */, vCil: 0, hl: 0, hlCil: 0, prijezd: 0, pCil: 1, srov: 0, sCil: 0, vic: 1, vicCil: 1, a: 0, aCil: 1, r: [0.11, 0.2], rC: [0.11, 0.2] };
   const KOTVY = { vicko: [0, 1.15], cifernik: [0, -0.52], stred: [0, 0.55], druha: [1.55, 0.55] };
   const v3 = new THREE.Vector3();
   let W0 = 1,
@@ -265,6 +265,7 @@ export function createSklenice() {
       D.vCil = D.vaha = 0.4;
       if (rychle) D.prijezd = D.a = 1;
       J.st.uniforms.tT.value = T1;
+      D.vlastni = false;
     },
     napln(rychle) {
       D.hlCil = 1;
@@ -272,7 +273,16 @@ export function createSklenice() {
       D.vicCil = 0;
       D.vicT = rychle ? -9 : D.t;
       if (rychle) D.vic = 1;
-      J.st.uniforms.tT.value = T2;
+      if (!D.vlastni) J.st.uniforms.tT.value = T2;
+    },
+    /* vlastní štítek: odkud litr je */
+    popis(text) {
+      J.st.uniforms.tT.value = stitek([
+        ['OKURKY', 52, 84, '#2f6b3f', 1],
+        [text, text.length > 16 ? 48 : 70, 160, '#8a3b00'],
+        ['1 litr', 50, 224, '#3a3a3a'],
+      ]);
+      D.vlastni = true;
     },
     vaha(kg, rychle) {
       D.vCil = kg;
@@ -291,15 +301,16 @@ export function createSklenice() {
     zhasni() {
       D.aCil = 0;
     },
-    /* uhnout nahoru, když je dole posuvník (0–1) */
-    uhni(k, rychle) {
-      D.uC = k;
-      if (rychle) D.u = k;
+    /* volné pásmo obrazu: podíl výšky nahoře a dole, který patří titulkům, posuvníku nebo panelu */
+    ram(a, b, rychle) {
+      D.rC = [a, b];
+      if (rychle) D.r = [a, b];
     },
     vypni() {
-      Object.assign(D, { on: false, prijezd: 0, hl: 0, hlCil: 0, vaha: 0, vCil: 0, srov: 0, sCil: 0, a: 0, aCil: 1, vic: 1, u: 0, uC: 0 });
+      Object.assign(D, { on: false, prijezd: 0, hl: 0, hlCil: 0, vaha: 0, vCil: 0, srov: 0, sCil: 0, a: 0, aCil: 1, vic: 1, r: [0.11, 0.2], rC: [0.11, 0.2] });
     },
     viditelna: () => D.on,
+    zahrej: (renderer) => renderer.compile(scena, kam),
     stav: () => ({ on: D.on, hl: D.hl, vaha: D.vaha, srov: D.srov }),
     /* poloha kotvy na obrazovce v bodech CSS (pro popisky přístrojů) */
     kotva(jm) {
@@ -319,7 +330,7 @@ export function createSklenice() {
       if (D.aCil === 0 && D.a < 0.02) return S.vypni();
       D.hl = s(D.hl, D.hlCil, 1.9);
       D.srov = s(D.srov, D.sCil, 2.2);
-      D.u = s(D.u, D.uC, 3);
+      D.r = D.r.map((x, k) => s(x, D.rC[k], 3));
       /* ručička jde pružně k hodnotě (jedna otáčka = 160 kg) */
       D.vr = (D.vr || 0) + ((D.vCil - D.vaha) * 16 - (D.vr || 0) * 5.2) * dt;
       D.vaha += D.vr * dt;
@@ -330,10 +341,11 @@ export function createSklenice() {
         uz = asp < 1 ? 1.75 : 1;
       kam.aspect = asp;
       kam.fov = 30 * uz;
-      /* sklenice s váhou stojí mezi horním okrajem a titulky; s posuvníkem dole je menší a výš */
-      const vz = 8.6 + 3.1 * D.u,
-        pol = Math.tan((kam.fov * Math.PI) / 360) * vz,
-        str = 0.62 - (0.66 - 0.18 * D.u) * pol; /* horní okraj víčka (+ popisek) kus pod horním okrajem */
+      /* sklenice s váhou (výška 2,26) a popisek nad víčkem se vejdou do volného pásma obrazu */
+      const tg = Math.tan((kam.fov * Math.PI) / 360),
+        hv = 2.72 / Math.max(0.2, 1 - D.r[0] - D.r[1]),
+        vz = Math.max(hv / (2 * tg), asp < 1 ? 3.9 / (2 * tg * asp) : 0),
+        str = 1.72 - (0.5 - D.r[0]) * 2 * tg * vz;
       kam.position.set(0, str + 0.15, vz);
       kam.lookAt(0, str, 0);
       kam.updateMatrixWorld();

@@ -625,7 +625,7 @@ export function createUI(S, A) {
       ];
     const sunBox =
       i === SUN
-        ? `<div class="sunf"><button data-a="sunf" class="pri">🔆 Filtr: ${SUNN[S.sunMode]} (V)</button><p>${SUNF[S.sunMode]} <small>Skvrny a erupce jsou ilustrace: poloha podle aktivních oblastí snímku SDO, ne dnešní stav.</small></p><p class="sunw">${K() ? '⚪ <b>Víš, že Slunce je bílé?</b> Z vesmíru svítí čistě bíle, protože v jeho světle jsou všechny barvy duhy dohromady. Žluté ho vidíme jen ze Země: vzduch rozhází modré světlo po celé obloze (proto je nebe modré) a k nám od Slunce dojde víc žluté. Při západu letí světlo vzduchem nejdelší cestou, a tak je Slunce oranžové až červené.' : '⚪ <b>Skutečná barva Slunce je bílá.</b> Vyzařuje všechny barvy viditelného světla v podobné míře, takže mimo atmosféru se jeví jako bílé. Ze Země vypadá nažloutle, protože vzduch rozptyluje krátké vlnové délky (modrou) do všech směrů – Rayleighův rozptyl, proto je obloha modrá – a v přímém svazku jich ubude. U obzoru prochází světlo delší dráhou vzduchem, proto je Slunce oranžové až červené. Žlutooranžový odstín v tomto modelu je zavedená kreslířská konvence, ne skutečná barva.'}</p></div>`
+        ? `<div class="sunf"><button data-a="nitro" class="pri" title="Rozkrojit Slunce, ponořit se do něj a nabrat litr jeho středu">🔪 ${K() ? 'Rozkrojit Slunce' : 'Nitro: řez, ponor, vzorek'}</button> <button data-a="sunf" class="pri">🔆 Filtr: ${SUNN[S.sunMode]} (V)</button><p>${SUNF[S.sunMode]} <small>Skvrny a erupce jsou ilustrace: poloha podle aktivních oblastí snímku SDO, ne dnešní stav.</small></p><p class="sunw">${K() ? '⚪ <b>Víš, že Slunce je bílé?</b> Z vesmíru svítí čistě bíle, protože v jeho světle jsou všechny barvy duhy dohromady. Žluté ho vidíme jen ze Země: vzduch rozhází modré světlo po celé obloze (proto je nebe modré) a k nám od Slunce dojde víc žluté. Při západu letí světlo vzduchem nejdelší cestou, a tak je Slunce oranžové až červené.' : '⚪ <b>Skutečná barva Slunce je bílá.</b> Vyzařuje všechny barvy viditelného světla v podobné míře, takže mimo atmosféru se jeví jako bílé. Ze Země vypadá nažloutle, protože vzduch rozptyluje krátké vlnové délky (modrou) do všech směrů – Rayleighův rozptyl, proto je obloha modrá – a v přímém svazku jich ubude. U obzoru prochází světlo delší dráhou vzduchem, proto je Slunce oranžové až červené. Žlutooranžový odstín v tomto modelu je zavedená kreslířská konvence, ne skutečná barva.'}</p></div>`
         : '';
     const fx = factsOf(b, { moons: MOONS[b.id], sunAU: inf.sun / AU, isSun: i === SUN }),
       ib = fx.length
@@ -1154,6 +1154,8 @@ export function createUI(S, A) {
     },
     more() {
       toggle('#more');
+      /* 3.1: oddíl bez viditelné položky (dětské rozhraní) neukazovat ani nadpisem */
+      document.querySelectorAll('#more .sek').forEach((x) => x.classList.toggle('prazdna', ![...x.querySelectorAll('button')].some((b) => getComputedStyle(b).display !== 'none')));
     },
     /* 2.5: poslední položka ☰ – zapnout / vypnout Screenshoter (src/ui/nahravani.js) */
     scrsh() {
@@ -1246,6 +1248,11 @@ export function createUI(S, A) {
     },
     mode() {
       setMode(!G.kid);
+    },
+    nitro() {
+      POPS.forEach((s) => toggle(s, false));
+      if (document.body.classList.contains('cine')) act.cine();
+      if (api.nitro) api.nitro.otevri();
     },
     vypravy() {
       POPS.forEach((s) => toggle(s, false));
@@ -2063,6 +2070,7 @@ export function createUI(S, A) {
     time: timeAct,
     refresh,
     pops: POPS /* moduly s vlastními okny (obloha.js) se sem zapisují, aby se okna zavírala navzájem a na Esc */,
+    closePops: () => POPS.forEach((s) => toggle(s, false)),
     actions: act /* a sem přidávají akce pro položky nabídky ☰ */,
   };
   const tut = createTutorial(S, A, api);

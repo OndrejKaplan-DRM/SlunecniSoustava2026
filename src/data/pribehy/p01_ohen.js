@@ -43,7 +43,7 @@ export default {
       fn: ['F-SLU-01'],
       r: [
         R('Pustíme čas pozpátku. Zrnko se odlepí od tvé tváře a letí tam, odkud přišlo.', 'zpet:start', { o: 'Vzlet z louky, Země se zmenší, kamera letí pozpátku po paprsku. Hodiny couvají.' }),
-        R('Za vteřinu a čtvrt je dál než Měsíc.', 'zpet:1.28'),
+        R('Za vteřinu a půl je dál než Měsíc.', 'zpet:1.5'),
         R('Za dvě minuty mine dráhu Venuše. Za pět dráhu Merkuru.', 'zpet:300', { o: 'Dráhy Venuše a Merkuru proletí kolem jako obruče.' }),
         R('A po osmi minutách je u Slunce.', 'zpet:slunce', { o: 'Slunce vyplní obraz, kamera klesne těsně nad povrch.' }),
         R('Podívej se, jak je tu živo. Každé tohle světlé zrno je vrcholek sloupu vroucího plynu, velký asi jako Francie. Za dvacet minut se rozplyne a na jeho místě je jiné.', 'let:sun,r=0.03,naklon=62', { o: 'Granulace zblízka, zrna se rodí a zanikají.' }),
