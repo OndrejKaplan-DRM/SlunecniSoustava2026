@@ -328,7 +328,7 @@ co ještě neviděl – nejen ve vesmíru, ale i v rámci softwarové aplikace�
 neztratí.
 
 - **První díl = Slunce zevnitř, hrdina = světlo na tvé tváři** (P01 Slunce nespěchá). Proč: Ondřejovy náměty (řez, ponorka,
-  vzorkovač, váha, mikroskop) tu mají důvod a pointu: litr středu Slunce hřeje pětkrát méně než litr člověka.
+  vzorkovač, váha, mikroskop) tu mají důvod a pointu: litr lidského těla vyrábí pětkrát víc tepla než litr středu Slunce.
 - **Postaveno bez čekání na schválení textu** (výjimka z pravidla v `docs/NARATIVNI_DILY.md`, Ondřej napsal „pokračuj“ a nebyl
   u počítače). Text se dá dál levně měnit, nic není namluvené. Nenamlouvat, dokud neřekne ano.
 - **Vyprávění přepsáno 17. 12. v 19:39 po připomínce Ondřeje** („obraty nejsou přesné ani běžné“, podklad: posudek Gemini).
@@ -363,4 +363,15 @@ neztratí.
 - **Noční obloha z povrchu:** oko přivyklé tmě se přizpůsobí i hvězdám (`uNoc`: slabé přidají víc než jasné), Mléčná dráha
   jen o 40 % – barevný pruh by byl kýč. Dřív se přizpůsobila jen krajina a v noci na Zemi nebyly skoro žádné hvězdy.
 - **Tečky na mapách** (Země, Mléčná dráha) byly naše chyba, ne softwarové kreslení: remíza derivací u švu délky.
+- **Rozhraní se na povrchu Slunce ukáže celé a teprve pak se odpaří.** Do večera 17. 12. se vypařila jen mapka: lišty zakryly černé
+  pruhy kina a karta i dolní řada měly v kině průhlednost 0. Zkouška přitom hlásila 14 ze 14, protože hlídala jen to, co je navíc.
+  Teď hlídá i to, co má být vidět, překryvy textů, černé pruhy a název kapitoly v ovládání (`t_pribeh`).
+- **Ráno příběhu je 24. 5., ne 12. 5. 2027:** Slunce vychází do mezery mezi stromy (azimut 60,7°). Předtím bylo celé za korunou
+  a věta „Slunce se právě vyhouplo nad obzor“ neměla obraz. Světlo letí 8 min 23 s (dřív 8 min 22 s).
+- **Nízké Slunce oblohu nahrazuje, nepřičítá se k ní** (`COMP_FS`, do 20° výšky): zlatý kotouč na zlaté obloze splynul. U obzoru
+  oranžový, výš zlatý, bez zčervenání vzduchem (Měsíc, Mars) skoro bílý.
+- **Stínohra podle skutečných předmětů:** Věstonická venuše podle fotografie originálu (dřív podle popisu: vypadala jako sněhulák
+  se zlýma očima), soška a ruce ve stejném měřítku. Stavitelé pyramid jsou prořezaní světle, na tmavé pyramidě nebyli vidět.
+- **P02 přestavěný na detektivku** (`docs/pribehy/P02_kostra.md`): posluchač fotí Slunce o půlnoci skrz Zemi, snímek skládá z neutrin
+  a vyjde mu necelá polovina. Skutečná historie má napětí, které si nemusíme vymýšlet (Fowler 1972, Sudbury 2002).
 - **Odhad délky řeči** se počítá z měření 487 nahrávek (77,5 ms na znak + 351 ms na větu − 287 ms), dřív 14 znaků/s.

@@ -650,3 +650,5 @@ Vyprávěný příběh Slunce nespěchá (9 kapitol, asi 8 minut, s titulky, zat
 pohled zevnitř do libovolné hloubky, zlatá nit s hrou, litr středu Slunce na kuchyňské váze, mikroskop s jednou fúzí, stínohra dějin,
 zvuk Slunce z naměřených kmitů. Nástroje zůstávají v panelu Nitro Slunce. Průvodce (příběhy a 36 výprav), ☰ po oddílech, zkouška
 dosažitelnosti funkcí. Oprava zlaté hodiny proti Slunci a zlaté cesty na moři, zrna na Slunci zblízka, tráva kolem chodce.
+Nízké Slunce z povrchu je nejjasnější místo obrazu (dřív splynulo se zlatou oblohou), noční obloha ze Země má hvězdy, zmizely
+bílé tečky na Zemi, Marsu a v Mléčné dráze.

@@ -76,7 +76,7 @@ body.cine.pb-ui #dockwrap, body.cine.pb-ui #dock, body.cine.pb-ui #top, body.cin
 body.pb-ui #vy-tit, body.mob.pb-ui #vy-tit { bottom: calc(var(--dk, 120px) + 22px); } body.pb-ui #vy-pill { opacity: 0; pointer-events: none; }
 @keyframes pbVypar { 0% { filter: none; opacity: 1; transform: none; } 22% { filter: sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.5); opacity: 1; transform: translateY(1px) scaleY(1.015); } 55% { filter: sepia(1) saturate(7) hue-rotate(-18deg) brightness(2.6) blur(1.5px); opacity: 0.95; transform: translateY(-5px) scaleY(1.05) skewX(-2deg); } 100% { filter: sepia(1) saturate(4) brightness(4) blur(13px); opacity: 0; transform: translateY(-46px) scaleY(1.35) skewX(4deg); } }
 body.pb-ui .pb-hori { animation: pbVypar 1.5s cubic-bezier(.5,0,.8,.6) both; transform-origin: 50% 100%; }
-body.mob #pb-hl { width: 190px; } body.mob.land #pb-hl { top: 54%; height: 41vh; } body.mob.land:has(#pb-hl.on) #pb-hod .t { display: none; } body.mob #pb-hod .h { font-size: 21px; } body.mob #pb-stari button { min-width: 128px; padding: 10px 12px; font-size: 15.5px; } body.mob #pb-watt .v span { display: none; } body.mob .pb-pr { font-size: 18px; }
+body.mob #pb-hl { width: 190px; } body.mob.land #pb-hl { top: 52%; height: 38vh; } body.mob.land:has(#pb-hl.on) #pb-hod .t { display: none; } body.mob #pb-hod .h { font-size: 21px; } body.mob #pb-stari button { min-width: 128px; padding: 10px 12px; font-size: 15.5px; } body.mob #pb-watt .v span { display: none; } body.mob .pb-pr { font-size: 18px; }
 body.pb-hra, body.pb-hra canvas { cursor: crosshair !important; }
 .pb-ruk { position: fixed; z-index: 57; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 2px solid #ffe3a6; pointer-events: none; animation: pbRuk 0.6s ease-out both; }
 @keyframes pbRuk { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1); opacity: 0; } }
@@ -623,7 +623,7 @@ export function createHud(S) {
       pT.style.cssText = `right:${innerWidth - s1[0] + m * 0.56 + 8}px;top:${s1[1] - 24}px`;
       pV.style.cssText = `right:${innerWidth - s2[0] + m * 0.74 + 8}px;top:${s2[1] - 20}px;text-align:right`;
       /* oba popisky ve stejné výšce nad víčky; druhá sklenice stojí o kousek výš (prázdná váha se neprohne) */
-      const yv = s3[1] - m * (PR.dr ? 0.17 : 0.12) - 14 - (pW.offsetHeight || 46);
+      const yv = s3[1] - m * (PR.dr ? 0.17 : 0.12) - Math.min(14, m * 0.09) - (pW.offsetHeight || 46);
       pW.style.cssText = `left:${s3[0]}px;top:${yv}px;transform:translateX(-50%);text-align:center`;
       pC.style.cssText = `left:${s4[0]}px;top:${yv}px;transform:translateX(-50%);text-align:center`;
     }
