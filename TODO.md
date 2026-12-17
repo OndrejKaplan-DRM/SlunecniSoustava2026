@@ -15,7 +15,7 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] **Text P01** (`docs/pribehy/P01_scenar.md`): přečíst a říct ano, nebo co změnit. Bez toho se nenamlouvá.
 - [ ] **Kostra P02** (`docs/pribehy/P02_kostra.md`, jedna strana): ano, nebo co změnit. Scénář píšu až potom.
 - [ ] **Tajemství `ELEVEN_API_KEY`** v nastavení repozitáře (Settings → Secrets and variables → Actions). Potom stačí zapsat
-      `tools/vo/davka.json` a GitHub Actions příběh namluví (asi 2 400 kreditů).
+      `tools/vo/davka.json` a GitHub Actions příběh namluví (asi 2 600 kreditů).
 - [ ] Zkouška 3.1 na T460: plynulost řezu, ponoru a louky s trávou na začátku (asi 350 tisíc vrcholů v záběru); zvuk zvonu a hukotu (v sandboxu ho neslyším).
 - [ ] Pořadí dalších dílů (`docs/pribehy/SERIE.md`): P02 Slunce o půlnoci / P03 Noc, kdy přibyl Měsíc / P04 Jiskřička.
 
@@ -26,8 +26,11 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [x] Přehrávač: titulní karta, kapitoly, klidový režim ovládání, pauza beze změny obrazu, úplný návrat stavu.
 - [x] Průvodce (příběhy + výpravy), ☰ po oddílech, telefony na výšku i na šířku.
 - [x] Zkoušky `test:pribehy` (1 320 kontrol, hlídá i texty rozhraní), `t_pribeh.mjs`, `t_nitro.mjs`, `t_trava.mjs`, `t_dosah.mjs`; sonda `sonda_nitro.mjs`.
-- [x] Celá regrese 17. 12. 20:35–21:27 na 3.1: 17 zkoušek bez chyb, `t_okna` 1 nález (řádek verze na úvodu iPhonu SE, opraveno). Neběželo: `t_displej`
-      (známý `tv_400` z `main`), `t_preload`, `t_karty`, `t_pasy` (naposledy zelené odpoledne před trávou).
+- [x] Celá regrese 17. 12. 20:35–21:27 na 3.1: 17 zkoušek bez chyb, `t_okna` 1 nález (řádek verze na úvodu iPhonu SE, opraveno).
+      Po večerních opravách znovu příběh (počítač, telefon na výšku i na šířku), `t_krajina`, `t_30b`, `t_26`, `t_trava`, `t_nitro`, `t_vypravy`,
+      `t_preload`, `t_karty`, `t_pasy`, `t_slozka` (19/19) bez chyb. Neběželo: `t_displej` (známý `tv_400` z `main`).
+- [x] Po prohlídce snímků opraveno: na povrchu Slunce se odpařila jen mapka místo celého rozhraní, Slunce prvního obrazu bylo schované
+      za stromem, popisky na víčkách sklenic, tvar a velikost Věstonické venuše, neviditelní stavitelé, jméno kapitoly v ovládání.
 - [x] Zlatá hodina proti Slunci, zlatá cesta na moři, zrna Slunce zblízka i v nejnižší kvalitě, tráva kolem chodce.
 
 ### Zbývá

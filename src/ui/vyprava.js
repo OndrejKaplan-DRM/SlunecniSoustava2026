@@ -111,6 +111,13 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     document.body.appendChild(e);
     return e;
   };
+  /* prvek s textem (ne HTML) a případně s akcí data-v */
+  const prv = (t, text, v) => {
+    const x = document.createElement(t);
+    if (text) x.textContent = text;
+    if (v) x.dataset.v = v;
+    return x;
+  };
   const st = document.createElement('style');
   st.textContent = CSS;
   document.head.appendChild(st);
@@ -374,7 +381,14 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       const q = b.kviz;
       stav = 'kviz';
       titulek('');
-      kviz.innerHTML = `<h4>❓ ${q.q}</h4><div class="od">${q.a.map((x, k) => `<button data-k="${k}">${x}</button>`).join('')}</div>`;
+      const od = prv('div');
+      od.className = 'od';
+      q.a.forEach((x, k) => {
+        const bt = prv('button', x);
+        bt.dataset.k = k;
+        od.append(bt);
+      });
+      kviz.replaceChildren(prv('h4', `❓ ${q.q}`), od);
       kviz.classList.add('on');
       const ot = H.rekni(q.q, q.qs, () => {});
       let hotovo = false;
@@ -411,7 +425,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   function navnada(n) {
     navAkce = n;
-    nav.innerHTML = `👉 <b>Vyzkoušej si:</b> ${n.t}<br><button>Ano, ukaž mi to</button>`;
+    nav.replaceChildren('👉 ', prv('b', 'Vyzkoušej si:'), ` ${n.t}`, prv('br'), prv('button', 'Ano, ukaž mi to'));
     nav.classList.add('on');
     clearTimeout(navT);
     navT = setTimeout(() => nav.classList.remove('on'), 11000);
@@ -598,12 +612,6 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       pamet.rozehrano = null;
       uloz();
       if (pribehu) {
-        const prv = (t, text, v) => {
-          const x = document.createElement(t);
-          x.textContent = text;
-          if (v) x.dataset.v = v;
-          return x;
-        };
         kon.replaceChildren(
           prv('h4', 'Konec příběhu'),
           prv('p', zaver),
@@ -625,8 +633,14 @@ export function createVyprava(S, A, ui, povrch, obloha) {
         return;
       }
       const dal = dalsiDil(c);
-      kon.innerHTML = `<h4>✨ Konec výpravy ${c}</h4><p>${ep.zaver || 'Díky, že jsi letěl se mnou.'}</p>
-        ${dal ? `<button data-v="dal">▶ Další výprava: ${dal.c} ${dal.nazev}</button> ` : ''}<button data-v="vyber">🗂 Všechny výpravy</button> <button data-v="x">Zavřít</button>`;
+      kon.replaceChildren(
+        prv('h4', `✨ Konec výpravy ${c}`),
+        prv('p', ep.zaver || 'Díky, že jsi letěl se mnou.'),
+        ...(dal ? [prv('button', `▶ Další výprava: ${dal.c} ${dal.nazev}`, 'dal'), ' '] : []),
+        prv('button', '🗂 Všechny výpravy', 'vyber'),
+        ' ',
+        prv('button', 'Zavřít', 'x')
+      );
       kon.classList.add('on');
       kon.onclick = (e) => {
         const v = e.target.closest('button') && e.target.closest('button').dataset.v;
@@ -737,6 +751,12 @@ export function createVyprava(S, A, ui, povrch, obloha) {
 
   /* výběr dílu */
   let filtr = 'vse';
+  /* rozsah délek „7 až 9“ spočítaný z dílů, ať text a dlaždice říkají totéž */
+  const delkyV = (a) => {
+    const m = a.map((x) => Math.round(x.min)),
+      [p, q] = [Math.min(...m), Math.max(...m)];
+    return p === q ? `${p}` : `${p} až ${q}`;
+  };
   function otevri() {
     const hot = seznam().filter((x) => x.ok),
       rc = pamet.rozehrano && pamet.rozehrano.c,
@@ -752,7 +772,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
           `<button class="pbh" data-p="${p.id}"><span class="ob" style="background-image:url('${AS('pribehy/' + p.id + '.webp')}')"></span><span class="tx"><b>${p.nazev}</b><em>${p.otazka}</em><span class="sp">${pamet.hotove.includes(p.id) ? '▶ Pustit znovu' : '▶ Pustit'}</span> &nbsp;asi ${Math.round(p.bloky.reduce((x, b) => x + b.r.reduce((y, r) => y + H.info(r.t, r.s).ms + (r.pauza || 420), 0), 0) / 60000)} minut</span></button>`
       ).join('')}
       ${ch.length ? `<p class="chys">Další příběhy se píšou: ${ch.map((p) => p.nazev).join(', ')}.</p>` : ''}
-      <h4>Výpravy po planetách</h4><p class="sub">${hot.length} okružních letů Sluneční soustavou, každý asi 10–15 minut na jiné téma. Kdykoli můžeš převzít řízení.</p>
+      <h4>Výpravy po planetách</h4><p class="sub">${hot.length} okružních letů Sluneční soustavou, každý na jiné téma a dlouhý asi ${delkyV(hot)} minut. Kdykoli můžeš převzít řízení.</p>
       <div class="fil">${['vse', 'deti', 'vsichni', 'znalci']
         .map(
           (f) => `<button data-f="${f}" class="${filtr === f ? 'on' : ''}">${f === 'vse' ? 'Všechny' : PRO[f]}</button>`
@@ -792,12 +812,27 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     if (b.dataset.c) {
       const e2 = epizoda(+b.dataset.c);
       const det = vyb.querySelector('.det');
-      det.innerHTML = `<b>${e2.c} · ${e2.nazev}</b> – ${e2.podtitul || ''}<br>${e2.popis || ''}<br><i style="color:#9aa3b5">${
-        PRO[e2.pro] || ''
-      } · ${e2.bloky
-        .filter((x) => x.druh !== 'most')
-        .map((x) => x.nazev)
-        .join(' → ')}</i><br><button class="pl" data-v="hraj" data-c="${e2.c}">▶ Spustit výpravu ${e2.c}</button>`;
+      const cesta = prv(
+          'i',
+          `${PRO[e2.pro] || ''} · ${e2.bloky
+            .filter((x) => x.druh !== 'most')
+            .map((x) => x.nazev)
+            .join(' → ')}`
+        ),
+        pust = prv('button', `▶ Spustit výpravu ${e2.c}`, 'hraj');
+      cesta.style.color = '#9aa3b5';
+      pust.className = 'pl';
+      pust.dataset.c = e2.c;
+      det.replaceChildren(
+        prv('b', `${e2.c} · ${e2.nazev}`),
+        ` – ${e2.podtitul || ''}`,
+        prv('br'),
+        e2.popis || '',
+        prv('br'),
+        cesta,
+        prv('br'),
+        pust
+      );
       det.classList.add('on');
       det.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }

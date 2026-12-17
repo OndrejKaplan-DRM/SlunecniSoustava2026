@@ -202,7 +202,9 @@ await page.click('#tools [data-a="more"]');
 await page.waitForTimeout(300);
 await page.screenshot({ path: path.join(out, 'menu.jpg'), type: 'jpeg', quality: 82 });
 ok(
-  await page.evaluate(() => document.querySelector('#more').lastElementChild.textContent === '📷 Zapnout Screenshoter'),
+  await page.evaluate(
+    () => [...document.querySelectorAll('#more button')].pop().textContent === '📷 Zapnout Screenshoter'
+  ),
   'poslední položka ☰ „📷 Zapnout Screenshoter“'
 );
 await page.click('#b-scrsh');

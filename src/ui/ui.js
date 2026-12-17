@@ -1525,8 +1525,28 @@ export function createUI(S, A) {
 
   // ---------- klávesnice ----------
   const keys = new Set();
+  /* 3.1: panel Nitro Slunce; vrací true, když klávesa patří panelu */
+  const nitroKlavesa = (e) => {
+    const n = api.nitro;
+    if (!n || !n.otevreno()) return false;
+    if (e.code === 'Escape') {
+      e.preventDefault();
+      n.zpet();
+      return true;
+    }
+    if (!n.stav().uvnitr) return false;
+    if (e.target && e.target.type === 'range') return true; /* posuvník hloubky si šipky řídí sám */
+    if (e.ctrlKey || e.altKey || e.metaKey || /^(F\d+|Tab|Enter|Space|Control|Alt|Shift|Meta)/.test(e.code))
+      return false;
+    const d = { ArrowDown: -0.03, ArrowUp: 0.03, PageDown: -0.1, PageUp: 0.1 }[e.code];
+    if (d) {
+      e.preventDefault();
+      n.hloubka(d);
+    }
+    return true; /* uvnitř Slunce nedávají zkratky aplikace (dráhy, seznam…) smysl */
+  };
   window.addEventListener('keydown', (e) => {
-    if (api.nitro && api.nitro.klavesa(e)) return; /* 3.1: panel Nitro Slunce */
+    if (nitroKlavesa(e)) return;
     if (e.target.tagName === 'INPUT' && e.target.type !== 'range') {
       if (e.key === 'Escape') {
         e.target.blur();

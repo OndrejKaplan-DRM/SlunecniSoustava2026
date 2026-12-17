@@ -306,29 +306,19 @@ export function createNitroPanel(S, A, ui, pb) {
     N.mir(null, r > 0.7 ? -0.24 : r > 0.66 ? 0.32 : 0.02);
   });
   sl.addEventListener('change', () => (U.tah = false));
-  /* klávesy: volá je společná obsluha v ui.js (jeden posluchač pro celou aplikaci); true = klávesa patří panelu.
-     Esc jde po vrstvách ven (mikroskop → sklenice → Slunce → panel), šipky a PgUp/PgDn mění hloubku. */
-  P.klavesa = (k) => {
-    if (!U.on) return false;
-    if (k.code === 'Escape') {
-      k.preventDefault();
-      if (U.mik) mikroskop(false);
-      else if (U.skl) sklenice(false);
-      else if (N.uvnitr()) ven();
-      else P.zavri();
-      kresli();
-      return true;
-    }
-    if (!N.uvnitr() || k.target === sl) return k.target === sl;
-    if (k.ctrlKey || k.altKey || k.metaKey || /^(F\d+|Tab|Enter|Space|Control|Alt|Shift|Meta)/.test(k.code))
-      return false;
-    const d = { ArrowDown: -0.03, ArrowUp: 0.03, PageDown: -0.1, PageUp: 0.1 }[k.code];
-    if (d && !U.mik) {
-      k.preventDefault();
-      if (U.skl) sklenice(false);
-      N.ponor(Math.max(0, Math.min(0.995, N.stav().cil + d)), 600);
-    }
-    return true; /* uvnitř Slunce nedávají zkratky aplikace (dráhy, seznam…) smysl */
+  /* klávesy mapuje společná obsluha v ui.js. zpet() = Esc, po vrstvách ven: mikroskop → sklenice → Slunce → panel;
+     hloubka(d) = šipky a PgUp/PgDn, d v poloměrech Slunce. */
+  P.zpet = () => {
+    if (U.mik) mikroskop(false);
+    else if (U.skl) sklenice(false);
+    else if (N.uvnitr()) ven();
+    else P.zavri();
+    kresli();
+  };
+  P.hloubka = (d) => {
+    if (U.mik || !N.uvnitr()) return;
+    if (U.skl) sklenice(false);
+    N.ponor(Math.max(0, Math.min(0.995, N.stav().cil + d)), 600);
   };
   /* odlet jinam nebo přistání panel zavře – nástroje patří ke Slunci */
   S.bus.on('fly', (j) => U.on && j !== SUN && P.zavri());
