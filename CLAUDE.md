@@ -4,7 +4,8 @@ Projekt **Sluneční soustava 200**: samostatný 3D model Sluneční soustavy v 
 měřítku a na skutečných drahách, dospělé a dětské rozhraní. Autor a zadavatel: Ondřej Kaplan (komunikace česky, tyká se, oslovení „Ondro“;
 AI vystupuje jako „Kristína“). Kód píše AI podle jeho zadání, on dělá odbornou kontrolu a zkouší na zařízeních.
 
-**Než začneš, přečti:** `TODO.md` (co se právě dělá a co je hotové), `DECISIONS.md` (proč je co tak, jak je), `ARCHITECTURE.md` (moduly).
+**Než začneš, přečti:** `TODO.md` (co se právě dělá a co je hotové), `DECISIONS.md` (proč je co tak, jak je), `ARCHITECTURE.md` (moduly),
+`docs/NARATIVNI_DILY.md` (od 17. 12. 2026 postup dalšího vývoje: nejdřív příběh dílu, pak funkce do něj, pak zkoušky).
 Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claude/Soustava200_predavka_*.md`); repo je ale hlavní zdroj pravdy.
 
 ## Stav větví (aktualizuj při každé změně)
@@ -34,7 +35,8 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   všech 36 dílů namluvených v `dist/vo/`, hlas ElevenLabs Katy v4), Slunce žluté (bílé jen ve výpravě) se skvrnami podle SILSO,
   akce výprav `nad`/`strana`/`gamma`/`velikost`/`jas`/`mrizka`/`bila`, stromy z atlasu EZ-Tree podle Köppena a ročního období
   (`src/render/stromy.js`, `tools/krajina/stromy/`), dráhy s mizejícím koncem, klouzavý přílet (4 s). Do `main` jen s Ondřejovým
-  „ano“. Klíč ElevenLabs jen v `~/.eleven_key`.
+  „ano“. Klíč ElevenLabs jen v `~/.eleven_key`. Krajina po připomínkách 17. 12. 14:26: kameny `src/render/kameny.js` (tvary, Golombek),
+  půda Marsu z fotky, duny a štěrk v poušti, hloubka ostrosti krajiny, skalisko uprostřed oceánu, okna na povrchu uklizená.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 
 ## Spuštění
@@ -54,6 +56,7 @@ node tools/test/t_24.mjs /tmp/t24                       # 2.4: předání kamer,
 node tools/test/t_nahravani.mjs /tmp/tn                 # 2.6: Screenshoter 0.3 z ☰ (WebP+XMP, svg, série, 5 cyklů), pás úplného zatmění
 node tools/test/t_26.mjs /tmp/t26                       # 2.6: kotouče Slunce a Měsíce z povrchu, přistání 3 s, vzlet 2,6 s
 node tools/test/t_30b.mjs /tmp/t30b                     # 3.0b: žluté/bílé Slunce, akce výprav (nad, strana, velikost, jas, mřížka), západ
+node tools/test/sonda_povrch.mjs /tmp/sonda '[["mars",18.44,77.45,25,120]]'   # sonda vzhledu: snímky z povrchu (těleso, š, d, Slunce °, odklon °)
 node tools/build/build_offline.mjs /tmp/S200.html --hi   # jeden soubor HTML na flashku (musí mít < 400 MB)
 node tools/build/build_slozka.mjs /tmp/S200_slozka       # 2.5: složka na disk (index.html + data/ + Screenshots/ + NAVOD.txt)
 node tools/test/t_slozka.mjs /tmp/S200_slozka/SlunecniSoustava200_v2_6   # složka z file://; CHROME=1 xvfb-run -a … = skutečný Chrome
@@ -97,7 +100,19 @@ výběr složky aplikace; ukládá WebP do `Screenshots/<relace>/` vedle `index.
 600 souborů, náhledy jen 3 posledních relací. Při „⚠ ZEPTEJ SE ONDŘEJE“ se zeptej, zda smazat staré náhledy, a teprve po „ano“
 `uklid … --ano`. Nová verze nástroje = zkopírovat `screenshoter.js` do `src/vendor/`.
 
+## Standardy
+Repo je připojené ke skillu sw-standardy (github.com/OndrejKaplan-DRM/STANDARDS, etapa S1, `project.json`, deník `.std/`).
+- Začátek sešny: `python3 STANDARDS/scripts/std.py session start "co dnes" --repo .`; záznamy při události (`std log dec|exp|bug|win|warn`,
+  `bug` vždy s `--ref` na zkoušku, `exp --res fail` vždy s `--revisit`); lekce v `.std/lessons.md`.
+- Konec: `std.py session end "shrnutí" --repo .`, deník spojit (ne přepsat) do `STANDARDS/denik/journal/soustava200.jsonl`
+  (`awk '!s[$0]++'`), `std.py digest --global STANDARDS/denik/journal --out STANDARDS/denik/global.md`, commit a push obou rep
+  (STANDARDS: `git pull --rebase`, smí se měnit jen deník, lekce a podněty).
+
 ## Pasti (stály čas)
+- Kameny (3.0b): rozmístění silným hashem `hS` (hash2 dává spirály), výška z `gridY` (ne `yAt`), po přestavbě mřížky `usadit`;
+  zkouška `kamenyLev` v t_23. Krajina kreslená do vlastního cíle (hloubka ostrosti) dává lineární barvy: sRGB a alfa řeší `DOF_FS`.
+- Kontroly barvy obzoru jen nad mořem (skalisko 30° s. š., 40° z. d.) – v Praze domy, na venkově les.
+- Uprostřed oceánu (pevnina > 25 km) `adjust` vrací stejné místo s `more: 1` (skalisko), u pobřeží posun na pevninu.
 - Testovací háčky: `window.S200 = { S, ui, sim, A, mob, zv, orient, uk, sk, F, obloha, povrch }`; úvod zavřeš `#sp-go`.click().
 - Verze ve složce (2.5): z `file://` Chrome nedovolí `fetch` sousedních souborů a obrázek ze souboru znečistí plátno – data musí
   jít přes zavaděč v `index.html` (`data/<cesta>.js`, blob). Nový způsob načítání souborů v aplikaci = ověřit `t_slozka`.

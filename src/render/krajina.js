@@ -11,7 +11,7 @@ import { AS } from '../core/asset.js';
 import { ATM, ATM_NAD, OVERCAST, OBRI, krajinaMista, KR } from '../data/krajiny.js';
 import { skyDir, sunAt, hemi, groundExt, ssa } from './atmo.js';
 import { buildTeren, buildTerenGen, buildTrees, seedOf, biome, fbm } from './teren.js';
-import { buildRocks, nearRocks, rockGeos, rockMat, usadit } from './kameny.js';
+import { buildRocks, nearRocks, rockGeos, rockMat, usadit, zem } from './kameny.js';
 import { buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi, snih, travaBarva } from './stromy.js';
 import { buildBudovy, budovyPatch, nactiSvetla, zastavenost, mestoKruh } from './budovy.js';
 import HI_IDS from '../data/hi.json';
@@ -1802,6 +1802,7 @@ export function createKrajina(S, renderer) {
           im.userData.base = new Float32Array(cap * 3);
           im.userData.xz = new Float32Array(cap * 2);
           im.userData.rt = new Float32Array(cap * 2);
+          im.userData.gr = new Float32Array(cap * 2);
           im.userData.near = 1;
           terScene.add(im);
           rockMeshes.push(im);
@@ -1845,6 +1846,8 @@ export function createKrajina(S, renderer) {
       ud.xz[j * 2] = d[o];
       ud.xz[j * 2 + 1] = d[o + 2];
       ud.rt[j * 2] = 0.45 * D * Math.max(d[o + 6], d[o + 7]);
+      ud.gr[j * 2] = 0.42 * D * Math.max(d[o + 6], d[o + 7]);
+      ud.gr[j * 2 + 1] = d[o + 8];
       ud.rt[j * 2 + 1] = d[o + 1] + D * (nearR.buf.geoH[d[o + 9]] || 0.5);
     }
     for (const im of ims)
@@ -2011,6 +2014,31 @@ export function createKrajina(S, renderer) {
         }
       }
       return out;
+    },
+    /* zkoušky (3.0b): posazení kamenů do R od bodu – spodek vůči nejnižšímu bodu viditelné mřížky pod kamenem (kladné =
+       levituje) a vršek nad zemí */
+    kamenyLev: (x, z, R = 40) => {
+      let n = 0,
+        lev = -1e9,
+        nad = 1e9;
+      if (!ter) return { n, lev, nad };
+      for (const m of rockMeshes) {
+        const xz = m.userData.xz,
+          gr = m.userData.gr,
+          rt = m.userData.rt,
+          a = m.instanceMatrix.array;
+        if (!xz || !rt) continue;
+        for (let k = 0; k < m.count; k++) {
+          const dx = xz[k * 2] - x,
+            dz = xz[k * 2 + 1] - z;
+          if (dx * dx + dz * dz > R * R) continue;
+          const g = zem(ter, xz[k * 2], xz[k * 2 + 1], gr ? gr[k * 2] : 0.02);
+          lev = Math.max(lev, a[k * 16 + 13] - g);
+          nad = Math.min(nad, rt[k * 2 + 1] - g);
+          n++;
+        }
+      }
+      return { n, lev, nad };
     },
     /* chodec daleko od středu mřížky (> 35 m): postavit ji kolem něj (po kouscích); kameny kolem chodce po 5 m */
     follow: (x, z) => {

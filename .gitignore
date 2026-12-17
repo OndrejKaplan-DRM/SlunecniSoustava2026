@@ -2,3 +2,9 @@ node_modules/
 tools/out/maps_png/
 __pycache__/
 *.pyc
+# std
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

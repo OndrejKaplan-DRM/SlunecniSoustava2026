@@ -10,6 +10,20 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] zvuk a výkon ověřit na skutečných zařízeních (Lenovo T460, telefon, tablet, televize);
 - [ ] položku ☰ „📷 Zapnout Screenshoter“ schovat (jen `?nahravani` / tajné menu) – je pro testování, ne pro děti.
 
+## Další vývoj: vyprávěné díly (Ondřej 17. 12. 16:20 a 16:26)
+Postup v `docs/NARATIVNI_DILY.md`: nejdřív kostra příběhu → scénář s časováním → schválení → funkce do příběhu → profil
+rozhraní dílu → zkoušky → namluvení. Nepřekombinovat, dát se dosledovat (tabulka díl → scéna → funkce → zkouška).
+- [ ] Kostry prvních dílů mluveného průvodce jako příběhy (Slunce zevnitř, Stvoření Měsíce …) – ke schválení.
+- [ ] Profil rozhraní dílu (seznam povoleného, předpoklady nástrojů, hluboký čas jako scéna) – návrh rozhraní v kódu až
+      podle prvního schváleného scénáře.
+
+## Chyby a připomínky (nezapomenout; nejvýš 20–30 % sešny, každá se zkouškou)
+- [ ] Cesta po hladině u nízkého Slunce bělavá, ne zlatá (záře oblohy kolem Slunce u obzoru bílá) – 17. 12.
+- [ ] Zlatá hodina proti Slunci: krajina skoro černá silueta (expozice) – 17. 12.
+- [ ] Duny ve stínu šedohnědé, poušť z dálky stále jednotvárná; města hrubá (bloky, dlažba) – 17. 12.
+- [ ] Hloubka ostrosti: síla a výkon na T460 neověřeny (Ondřej) – 17. 12.
+- [ ] Ondřejovy snímky z 14:26 byly ze složky v3_0 (před stromy z atlasu a teplým Sluncem) – po zkoušce 3.0b nové připomínky.
+
 ## Iterace 32 → verze 3.0 (větev `iterace-32` z `iterace-31`, 16.–17. 12. 2026)
 Zadání Ondřeje 16. 12. 23:43 (velký skok: vyprávěné výpravy, 100 mutací, Slunce, dráhy, chůze, západy, kotouče, přistání, hry),
 17. 12. 00:39–02:11 (hlas: nejdřív Pocket TTS a XTTS – „není to ono“ → ElevenLabs Creator, hlas Katy v4).

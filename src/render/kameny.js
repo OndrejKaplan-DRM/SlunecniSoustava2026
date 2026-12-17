@@ -260,7 +260,7 @@ const yGrid = (ter, x, z) => {
   return g < -1e8 ? ter.yAt(x, z) : g;
 };
 /* nejnižší bod viditelné mřížky pod kamenem (střed a 6 bodů obvodu) */
-function zem(ter, x, z, rr) {
+export function zem(ter, x, z, rr) {
   let y = yGrid(ter, x, z);
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * TAU;
@@ -472,7 +472,7 @@ export function usadit(meshes, ter) {
     const gr = im.userData.gr,
       xz = im.userData.xz,
       rt = im.userData.rt;
-    if (!gr || !xz) continue;
+    if (!gr || !xz || im.userData.near) continue;
     const a = im.instanceMatrix.array;
     for (let k = 0; k < im.count; k++) {
       const y = zem(ter, xz[k * 2], xz[k * 2 + 1], gr[k * 2]) - gr[k * 2 + 1],

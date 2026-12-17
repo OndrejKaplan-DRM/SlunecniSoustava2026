@@ -180,10 +180,22 @@ const rc = await page.evaluate(async () => {
   K.follow(x, z);
   K.finishRecenter();
   const s = K.state();
-  return { rec: s.recenters, mx: s.recenterMax, near: s.nearN, d: Math.abs(K.ground(x, z) - g0) };
+  return {
+    rec: s.recenters,
+    mx: s.recenterMax,
+    near: s.nearN,
+    d: Math.abs(K.ground(x, z) - g0),
+    /* 3.0b: kameny levitovaly (výška z jiné mřížky, než jaká se kreslí); aplikace volá follow každý snímek – kameny kolem
+       chodce se po přestavbě postaví znovu, velké se posadí hned při přestavbě */
+    kl: (K.follow(x, z), K.kamenyLev(x, z, 35)),
+  };
 });
 ok(rc.rec >= 1 && rc.d < 0.5, `přestavba mřížky kolem chodce: navazuje (rozdíl výšky ${rc.d.toFixed(2)} m)`);
 ok(rc.near > 20, `kameny kolem chodce: ${rc.near}`);
+ok(
+  rc.kl.n > 10 && rc.kl.lev < 0.03 && rc.kl.nad > 0,
+  `3.0b: kameny po přestavbě sedí na zemi (${rc.kl.n} kamenů, spodek nejvýš ${rc.kl.lev.toFixed(3)} m nad zemí, vršky nad zemí)`
+);
 const lock = await page.evaluate(() => {
   const S = window.S200.S;
   return S.surf && S.surf.el > -1.6 && typeof window.S200.chuze.jump === 'function';

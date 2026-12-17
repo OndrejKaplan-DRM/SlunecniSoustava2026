@@ -312,4 +312,13 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem ne
   zdmi v barvě písku (snímek: evropská vesnice uprostřed Sahary). Ve městě dlažba poloviční (mezi ulicemi zahrady).
 - **Okna na povrchu** („obloha samé okno“): nápověda po přistání dole nad dokem a dlouhá jen poprvé, pak jen místo; okno
   zajímavostí (`#surfp`) se po 12 s samo zasune do boku (odklad.js) jako ostatní.
+- **Zástavba podle nočních světel** (`src/render/budovy.js`, zadání 02:17 „budovy, vesnice, město“): míra zástavby v místě
+  = modrý kanál pomocné mapy Země `earth_aux.webp` (noční světla; zdroj viz CREDITS – Black Marble 2016), převod
+  clamp((B − 34) / 200). Od 0,04 vesnice (shluky domů se sedlovou střechou podél ulice, první 160–420 m od místa přistání,
+  ať jsou vidět), od 0,45 město (kruh o poloměru 900 + 3 200 · (urb − 0,45) m, bloky s okny po 3 m, nejbližší k pozorovateli,
+  věže jen nad 0,9 a ve 2 %), v noci okna svítí. Stromy v zástavbě řídce (zahrady 0,004/m², parky 0,0012/m²). Vlastní
+  hrubý model, ne data o skutečných budovách (OSM/GHSL by byly přesnější, ale velké) – otevřené.
+- **Zkouška posazení kamenů** (`kamenyLev` v krajině, kontrola v t_23): po přestavbě mřížky 50 m od chodce mají kameny do 35 m
+  spodek nejvýš 3 cm nad nejnižším bodem mřížky pod sebou a vršek nad zemí (dřív až 0,77 m nad zemí).
+- **Deník standardů** (sw-standardy, etapa S1) založen 17. 12. 16:23 na konci sešny; záznamy této sešny dopsány zpětně.
 

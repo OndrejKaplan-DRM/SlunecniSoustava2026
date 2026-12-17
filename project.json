@@ -1,0 +1,45 @@
+{
+  "name": "Sluneční soustava 200",
+  "id": "soustava200",
+  "stage": "S1",
+  "author": "Ondřej Kaplan",
+  "repo": "https://github.com/OndrejKaplan-DRM/slunecnisoustava2026",
+  "distribution": "free",
+  "ai": {
+    "tools": [
+      "Claude"
+    ],
+    "models": [
+      "Claude Opus 5.5"
+    ],
+    "tokens": "neznámé"
+  },
+  "env": {
+    "browser": "Chrome (Windows 10)",
+    "gpu_low": "Intel HD 520 (Lenovo T460)"
+  },
+  "profiles": {
+    "low": {
+      "device": "Lenovo T460: Core i5-6300U, Intel HD 520, 8 GB RAM",
+      "target_fps": 30,
+      "pixel_ratio_max": 1.0
+    }
+  },
+  "budgets": {},
+  "std": {
+    "stage": "S1",
+    "type": "app",
+    "std_version": "1.3.0",
+    "dist_committed": "GitHub Pages (gh-pages) a verze na flashku se staví z dist/",
+    "src_dirs": [
+      "src"
+    ],
+    "dist_dirs": [
+      "dist"
+    ],
+    "build": "esbuild"
+  },
+  "version": "3.0.0-b",
+  "license": "MIT",
+  "url": "https://ondrejkaplan-drm.github.io/SlunecniSoustava2026/"
+}
