@@ -1,0 +1,469 @@
+// Soustava 200 – stromy v krajině Země (3.0b): obrázky stromů z 8 stran (atlas z tools/krajina/stromy, EZ-Tree MIT + vlastní
+// palma) na obdélnících natočených ke kameře. Ukáže se pohled nejbližší směru, odkud se díváš (dva sousední se prolnou),
+// normála z atlasu dává koruně světlou a stinnou stranu podle skutečného Slunce. Druhy podle zeměpisné šířky, krajiny
+// v místě a ročního období (listnáče v zimě bez listí, na podzim žloutnou).
+import * as THREE from 'three';
+import { AS } from '../core/asset.js';
+import { ATLAS, DRUHY } from '../data/stromy.js';
+
+const TAU = Math.PI * 2;
+let TEX = null;
+/* atlas se načte jednou; dokud není načtený, stromy se nekreslí (prázdná textura by dala černé čtverce) */
+export function stromyTex(wake) {
+  if (TEX) return TEX;
+  const L = new THREE.TextureLoader(),
+    T = { ok: 0, cb: [] };
+  const hotovo = () => {
+    if (++T.ok === 2) for (const f of T.cb.splice(0)) f();
+    if (wake) wake();
+  };
+  T.a = L.load(AS('krajina/stromy_a.webp'), hotovo, undefined, () => (T.chyba = 1));
+  T.n = L.load(AS('krajina/stromy_n.webp'), hotovo, undefined, () => (T.chyba = 1));
+  T.a.colorSpace = THREE.SRGBColorSpace;
+  T.a.anisotropy = 4;
+  T.n.colorSpace = THREE.NoColorSpace;
+  for (const t of [T.a, T.n]) t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  TEX = T;
+  return T;
+}
+
+/* den v roce na severní polokouli (jižní posunutá o půl roku) */
+function denRoku(jd, lat) {
+  const d = new Date((jd - 2440587.5) * 86400000),
+    n = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86400000;
+  return lat < 0 ? (n + 182.5) % 365.25 : n;
+}
+/* roční období listnáčů mírného pásu: 0 léto, 1 podzim (žloutnou), 2 zima (bez listí) */
+export function obdobi(lat, jd) {
+  const L = Math.abs(lat);
+  if (L < 30) return 0;
+  const n = denRoku(jd, lat),
+    /* ve vyšších šířkách padá listí dřív a raší později */
+    p0 = 268 - (L - 30) * 0.9,
+    z0 = 312 - (L - 30) * 1.1,
+    z1 = 105 + (L - 30) * 1.0;
+  if (n >= z0 || n < z1) return 2;
+  if (n >= p0) return 1;
+  return 0;
+}
+/* Köppen-Geigerova klasifikace podnebí (Beck a kol. 2018, CC BY 4.0; tools/data/koppen.py): mapa 2160 × 1080, hodnota = třída
+   1 Af, 2 Am, 3 Aw, 4 BWh, 5 BWk, 6 BSh, 7 BSk, 8–10 Cs*, 11–13 Cw*, 14 Cfa, 15 Cfb, 16 Cfc, 17–28 D*, 29 ET, 30 EF, 0 moře */
+let KG = null,
+  KGp = null;
+export function nactiKoppen() {
+  if (KGp) return KGp;
+  KGp = fetch(AS('krajina/koppen.png'))
+    .then((r) => r.blob())
+    .then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }))
+    .then((bm) => {
+      const c = document.createElement('canvas');
+      c.width = bm.width;
+      c.height = bm.height;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(bm, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data,
+        v = new Uint8Array(c.width * c.height);
+      for (let k = 0; k < v.length; k++) v[k] = d[k * 4];
+      KG = { w: c.width, h: c.height, v };
+      return KG;
+    })
+    .catch(() => null);
+  return KGp;
+}
+/* třída v místě; u pobřeží (moře v buňce) nejčastější třída pevniny v okolí */
+export function kgAt(lat, lon) {
+  if (!KG) return -1;
+  const y0 = Math.floor(((90 - lat) / 180) * KG.h),
+    x0 = Math.floor((((lon + 180) % 360) / 360) * KG.w);
+  const at = (x, y) => KG.v[Math.max(0, Math.min(KG.h - 1, y)) * KG.w + (((x % KG.w) + KG.w) % KG.w)];
+  const v = at(x0, y0);
+  if (v) return v;
+  const n = new Map();
+  for (let dy = -3; dy <= 3; dy++)
+    for (let dx = -3; dx <= 3; dx++) {
+      const u = at(x0 + dx, y0 + dy);
+      if (u) n.set(u, (n.get(u) || 0) + 1);
+    }
+  let best = 0,
+    bv = 0;
+  for (const [u, c] of n) if (c > best) ((best = c), (bv = u));
+  return bv;
+}
+/* skladba lesa: [druh, váha] a hustota (0–1) podle podnebí; bez mapy podle zeměpisné šířky */
+export function skladba(lat, jd, pust, kg = -1) {
+  const L = Math.abs(lat),
+    s = obdobi(lat, jd),
+    /* listnáče shazují listí jen tam, kde je zima (mírný pás bez suchého léta, kontinentální, studená step) */
+    opad = kg < 0 ? L >= 30 : kg === 7 || (kg >= 14 && kg <= 28 && !(kg === 14 && L < 30)),
+    zima = opad && s === 2,
+    podz = opad && s === 1,
+    dub = zima ? 'dub_z' : 'dub',
+    jas = zima ? 'jasan_z' : 'jasan',
+    bri = zima ? 'briza_z' : podz ? 'briza_p' : 'briza';
+  const R = (mix, h) => ({ mix, h, zima, podzim: podz });
+  if (kg >= 0) {
+    if (kg === 1 || kg === 2)
+      return R(
+        [
+          ['tropicky', 0.7],
+          ['palma', 0.12],
+          ['ker', 0.18],
+        ],
+        1
+      );
+    if (kg === 3)
+      return R(
+        [
+          ['akacie', 0.58],
+          ['ker', 0.32],
+          ['tropicky', 0.05],
+          ['palma', 0.05],
+        ],
+        0.4
+      );
+    if (kg === 4 || kg === 5)
+      return R(
+        kg === 4
+          ? [
+              ['ker', 0.85],
+              ['akacie', 0.15],
+            ]
+          : [['ker', 1]],
+        0.06
+      );
+    if (kg === 6)
+      return R(
+        [
+          ['akacie', 0.4],
+          ['ker', 0.6],
+        ],
+        0.25
+      );
+    if (kg === 7)
+      return R(
+        [
+          ['ker', 0.7],
+          ['borovice', 0.3],
+        ],
+        0.22
+      );
+    if (kg >= 8 && kg <= 10)
+      return R(
+        [
+          ['borovice', 0.35],
+          ['dub', 0.3],
+          ['ker', 0.25],
+          ['palma', kg === 8 ? 0.1 : 0],
+        ],
+        0.7
+      );
+    if (kg === 11)
+      return R(
+        [
+          ['tropicky', 0.35],
+          ['dub', 0.25],
+          ['palma', 0.1],
+          ['ker', 0.3],
+        ],
+        0.8
+      );
+    if (kg === 12 || kg === 13)
+      return R(
+        [
+          ['borovice', 0.3],
+          ['dub', 0.3],
+          ['tropicky', 0.15],
+          ['ker', 0.25],
+        ],
+        0.75
+      );
+    if (kg === 14)
+      return R(
+        [
+          [dub, 0.3],
+          ['borovice', 0.25],
+          [jas, 0.1],
+          ['palma', L < 33 ? 0.1 : 0],
+          ['ker', 0.25],
+        ],
+        0.85
+      );
+    if (kg === 15 || kg === 16)
+      return R(
+        [
+          [dub, 0.24],
+          [jas, 0.14],
+          [bri, 0.1],
+          ['smrk', 0.26],
+          ['borovice', 0.16],
+          ['ker', 0.1],
+        ],
+        0.85
+      );
+    if ([17, 18, 21, 22, 25, 26].includes(kg))
+      return R(
+        [
+          ['smrk', 0.3],
+          ['borovice', 0.2],
+          [dub, 0.2],
+          [bri, 0.15],
+          [jas, 0.05],
+          ['ker', 0.1],
+        ],
+        0.9
+      );
+    if (kg >= 17 && kg <= 28)
+      return R(
+        [
+          ['smrk', 0.55],
+          ['borovice', 0.2],
+          [bri, 0.2],
+          ['ker', 0.05],
+        ],
+        0.85
+      );
+    if (kg === 29) return R([['ker', 1]], 0.15);
+    if (kg === 30) return R([], 0);
+  }
+  if (L > 70) return R([['ker', 1]], 0.15);
+  if (pust)
+    return R(
+      L < 30
+        ? [
+            ['akacie', 0.55],
+            ['ker', 0.45],
+          ]
+        : [
+            ['ker', 0.7],
+            ['borovice', 0.3],
+          ],
+      0.3
+    );
+  if (L < 15)
+    return R(
+      [
+        ['tropicky', 0.7],
+        ['palma', 0.12],
+        ['ker', 0.18],
+      ],
+      1
+    );
+  if (L < 25)
+    return R(
+      [
+        ['tropicky', 0.4],
+        ['palma', 0.22],
+        ['akacie', 0.13],
+        ['ker', 0.25],
+      ],
+      0.8
+    );
+  if (L < 36)
+    return R(
+      [
+        ['borovice', 0.35],
+        [dub, 0.25],
+        ['ker', 0.25],
+        ['palma', 0.15],
+      ],
+      0.75
+    );
+  if (L < 50)
+    return R(
+      [
+        [dub, 0.24],
+        [jas, 0.14],
+        [bri, 0.1],
+        ['smrk', 0.26],
+        ['borovice', 0.16],
+        ['ker', 0.1],
+      ],
+      0.85
+    );
+  if (L < 60)
+    return R(
+      [
+        ['smrk', 0.42],
+        ['borovice', 0.24],
+        [bri, 0.2],
+        [dub, 0.05],
+        ['ker', 0.09],
+      ],
+      0.9
+    );
+  return R(
+    [
+      ['smrk', 0.55],
+      ['borovice', 0.2],
+      [bri, 0.2],
+      ['ker', 0.05],
+    ],
+    0.85
+  );
+}
+const LISTNAC = new Set(['dub', 'jasan', 'briza', 'tropicky', 'akacie', 'ker']);
+
+function hash(ix, iy, s) {
+  let h = (ix * 374761393 + iy * 668265263 + s * 2147483647) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/**
+ * Stromy kolem místa přistání (jen Země). o = { seed, lat, jd, lite }, ter = krajina (yAt, kindAt), fbm = šum krajiny.
+ * Vrací pole s jedním InstancedMesh (nebo prázdné, když se atlas nenačetl).
+ */
+export function buildStromy(o, ter, fbm, wake) {
+  const T = stromyTex(wake);
+  if (T.chyba) return [];
+  if (!DRUHY) return [];
+  const seed = o.seed,
+    pust = o.pust,
+    sk = skladba(o.lat, o.jd || 2451545, pust, o.kg === undefined ? -1 : o.kg),
+    mix = sk.mix.filter((m) => m[1] > 0),
+    podzim = sk.podzim,
+    zima = sk.zima,
+    tot = mix.reduce((s, m) => s + m[1], 0),
+    /* hustota podle podnebí: poušť jen pár keřů, savana řídká */
+    NMAX = Math.round((o.lite ? 2600 : 7000) * Math.max(0.04, sk.h)),
+    geo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0),
+    aStr = new Float32Array(NMAX * 4);
+  const mat = new THREE.MeshLambertMaterial({ map: T.a, normalMap: T.n, alphaTest: 0.36, side: THREE.FrontSide });
+  mat.userData.strom = { podzim: podzim ? 1 : 0 };
+  const im = new THREE.InstancedMesh(geo, mat, NMAX),
+    m4 = new THREE.Matrix4(),
+    qt = new THREE.Quaternion(),
+    sc = new THREE.Vector3(),
+    ps = new THREE.Vector3(),
+    cc = new THREE.Color();
+  let n = 0;
+  for (let k = 0; k < 60000 && n < NMAX; k++) {
+    const u = hash(k, 1, seed + 77),
+      r = 60 * Math.pow(5000 / 60, u),
+      th = hash(k, 2, seed + 77) * TAU,
+      x = r * Math.sin(th),
+      z = -r * Math.cos(th);
+    if (ter.kindAt(x, z) !== 2) continue;
+    /* lesy v ostrůvcích, louky mezi nimi; keře a osamělé stromy i na loukách */
+    const f = fbm(x / 900, z / 900, seed + 78, 4),
+      solo = hash(k, 9, seed) < 0.04;
+    if (f < (pust || sk.h < 0.5 ? 0.3 : 0.12) && !solo) continue;
+    /* druh podle skladby */
+    let w = hash(k, 3, seed + 79) * tot,
+      d = mix[0][0];
+    for (const [id, v] of mix) {
+      if ((w -= v) <= 0) {
+        d = id;
+        break;
+      }
+    }
+    if (solo && d !== 'ker' && hash(k, 10, seed) < 0.5) d = 'ker';
+    const D = DRUHY[d];
+    if (!D) continue;
+    const vr = D[1][Math.floor(hash(k, 4, seed) * D[1].length) % D[1].length],
+      H = D[0][0] + (D[0][1] - D[0][0]) * hash(k, 5, seed + 3),
+      S = vr[1] * H,
+      y = ter.yAt(x, z) + vr[2] * H - 0.15;
+    ps.set(x, y, z);
+    sc.set(S, S, 1);
+    qt.identity();
+    m4.compose(ps, qt, sc);
+    im.setMatrixAt(n, m4);
+    /* barva: listí lesa je tmavší než louka (koruny se navzájem stíní); jehličnany ještě tmavší */
+    const v = 0.85 + 0.3 * hash(k, 6, seed),
+      tm = d === 'smrk' || d === 'borovice' ? 0.3 : d.endsWith('_z') ? 0.42 : 0.34;
+    cc.setRGB(tm * v, tm * v * (0.95 + 0.1 * hash(k, 7, seed)), tm * v);
+    im.setColorAt(n, cc);
+    aStr[n * 4] = vr[0];
+    aStr[n * 4 + 1] = hash(k, 8, seed) * TAU;
+    /* 1 = listnáč (na podzim žloutne), 2 = keř v zimě (suché hnědé větvičky místo listí) */
+    aStr[n * 4 + 2] = d === 'ker' && zima ? 2 : LISTNAC.has(d) ? 1 : 0;
+    aStr[n * 4 + 3] = hash(k, 11, seed);
+    n++;
+  }
+  im.count = n;
+  geo.setAttribute('aStr', new THREE.InstancedBufferAttribute(aStr, 4));
+  im.castShadow = false;
+  im.receiveShadow = false;
+  im.instanceMatrix.needsUpdate = true;
+  if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  im.visible = T.ok === 2;
+  if (!im.visible) T.cb.push(() => (im.visible = true));
+  im.userData.stat = { n, kg: o.kg, mix: mix.map((m) => m[0]).join(','), podzim, zima };
+  return n ? [im] : [];
+}
+
+/* úprava materiálu stromů – volá se PO patch() krajiny (obal jejího onBeforeCompile) */
+export function stromyPatch(mat) {
+  const ob = mat.onBeforeCompile,
+    key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
+  mat.customProgramCacheKey = () => key + 'strom';
+  const pod = mat.userData.strom ? mat.userData.strom.podzim : 0;
+  mat.onBeforeCompile = (sh, r) => {
+    if (ob) ob(sh, r);
+    sh.uniforms.uAtl = { value: new THREE.Vector4(ATLAS.cols, ATLAS.rows, ATLAS.views, ATLAS.cell) };
+    sh.uniforms.uPodzim = { value: pod };
+    sh.vertexShader = sh.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nattribute vec4 aStr; uniform vec4 uAtl; flat varying vec4 vStr; varying vec2 vQuv; flat varying float vList;'
+      )
+      .replace(
+        '#include <uv_vertex>',
+        `#include <uv_vertex>
+  /* obdélník natočený ke kameře kolem svislé osy; pohled z atlasu podle směru ke kameře v soustavě stromu */
+  vec3 sO = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+  float sS = length(instanceMatrix[0].xyz);
+  vec2 dW = cameraPosition.xz - sO.xz; float dL = length(dW); dW = dL > 1e-3 ? dW / dL : vec2(0.0, 1.0);
+  float vf = fract((atan(dW.x, dW.y) - aStr.y) / 6.2831853) * uAtl.z, v0 = floor(vf);
+  vStr = vec4(aStr.x + mod(v0, uAtl.z), aStr.x + mod(v0 + 1.0, uAtl.z), vf - v0, aStr.w);
+  vList = aStr.z; vQuv = uv;
+  vec3 sR = vec3(dW.y, 0.0, -dW.x);
+  vec3 sP = sO + sR * (position.x * sS) + vec3(0.0, position.y * sS, 0.0);`
+      )
+      .replace(
+        '#include <defaultnormal_vertex>',
+        '#include <defaultnormal_vertex>\n  transformedNormal = normalize((viewMatrix * vec4(dW.x, 0.0, dW.y, 0.0)).xyz);'
+      )
+      .replace(
+        '#include <project_vertex>',
+        'vec4 mvPosition = viewMatrix * vec4(sP, 1.0);\n  gl_Position = projectionMatrix * mvPosition;'
+      )
+      .replace('vWp = (modelMatrix * wpK).xyz;', 'vWp = sP;');
+    const NFM = THREE.ShaderChunk.normal_fragment_maps.replaceAll(
+      'texture2D( normalMap, vNormalMapUv )',
+      'mix( texture2D( normalMap, sUvA ), texture2D( normalMap, sUvB ), vStr.z )'
+    );
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform vec4 uAtl; uniform float uPodzim; flat varying vec4 vStr; varying vec2 vQuv; flat varying float vList;'
+      )
+      .replace(
+        '#include <map_fragment>',
+        `vec2 sQ = clamp(vQuv, vec2(0.004), vec2(0.996));
+  /* číslo buňky zaokrouhlit (interpolace může dát 54,99999 → jiný řádek atlasu = cizí strom v obdélníku) */
+  float sIA = floor(vStr.x + 0.5), sIB = floor(vStr.y + 0.5);
+  vec2 sCA = vec2(sIA - uAtl.x * floor((sIA + 0.5) / uAtl.x), floor((sIA + 0.5) / uAtl.x));
+  vec2 sCB = vec2(sIB - uAtl.x * floor((sIB + 0.5) / uAtl.x), floor((sIB + 0.5) / uAtl.x));
+  vec2 sUvA = vec2((sCA.x + sQ.x) / uAtl.x, 1.0 - (sCA.y + 1.0 - sQ.y) / uAtl.y);
+  vec2 sUvB = vec2((sCB.x + sQ.x) / uAtl.x, 1.0 - (sCB.y + 1.0 - sQ.y) / uAtl.y);
+  vec4 sT = mix(texture2D(map, sUvA), texture2D(map, sUvB), vStr.z);
+  /* zmenšeniny textury ztrácejí pokrytí listím – průhlednost se podle stupně zmenšení zesílí */
+  vec2 sTx = vec2(fwidth(sUvA.x) * uAtl.x * uAtl.w, fwidth(sUvA.y) * uAtl.y * uAtl.w);
+  sT.a *= min(1.9, 1.0 + 0.3 * max(0.0, log2(max(max(sTx.x, sTx.y), 1e-4))));
+  /* podzim: zelené listí listnáčů do žluta a oranžova (kmen a větve zůstávají) */
+  if (vList > 1.5) {   /* keř v zimě: bez zeleně */
+    float l = dot(sT.rgb, vec3(0.3, 0.59, 0.11));
+    sT.rgb = l * vec3(0.95, 0.72, 0.5) * 1.1;
+  } else if (uPodzim > 0.5 && vList > 0.5) {
+    float gr = smoothstep(0.0, 0.05, sT.g - max(sT.r, sT.b) * 0.92), l = dot(sT.rgb, vec3(0.3, 0.59, 0.11));
+    vec3 au = mix(vec3(0.62, 0.22, 0.04), vec3(0.85, 0.62, 0.1), vStr.w);
+    sT.rgb = mix(sT.rgb, au * l * 2.4, gr * 0.85);
+  }
+  diffuseColor *= sT;`
+      )
+      .replace('#include <normal_fragment_maps>', NFM);
+  };
+  return mat;
+}

@@ -3,7 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 const out = (process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 0) || 'SlunecniSoustava200.html',
-  MIME = { '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json' },
+  MIME = { '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png' },
   A = {};
 const uri = (f) => `data:${MIME[path.extname(f)]};base64,${fs.readFileSync('dist/' + f).toString('base64')}`;
 for (const f of fs.readdirSync('dist/maps')) if (f.endsWith('.webp')) A['maps/' + f] = uri('maps/' + f);
@@ -28,6 +28,9 @@ for (const z of used) A[`zvuky/${z}.mp3`] = uri(`zvuky/${z}.mp3`);
 if (fs.existsSync('dist/vo')) for (const f of fs.readdirSync('dist/vo')) if (/\.(mp3|json)$/.test(f)) A['vo/' + f] = uri('vo/' + f);
 if (fs.existsSync('dist/vypravy/foto'))
   for (const f of fs.readdirSync('dist/vypravy/foto')) if (f.endsWith('.webp')) A['vypravy/foto/' + f] = uri('vypravy/foto/' + f);
+/* 3.0b: atlas stromů krajiny Země (1,8 MB) */
+if (fs.existsSync('dist/krajina'))
+  for (const f of fs.readdirSync('dist/krajina')) if (/\.(webp|png)$/.test(f)) A['krajina/' + f] = uri('krajina/' + f);
 /* 1.8m: data se neukládají do jednoho velkého objektu v JavaScriptu (prohlížeč pak drží text skriptu i všechny řetězce zvlášť –
    u 180 MB dvojnásobek paměti), ale do neaktivních prvků <script type="text/x-s200">, každý soubor zvlášť. window.S200_ASSETS je Proxy:
    při čtení cesty vrátí data URI složené z textu prvku (dočasný řetězec), jinak undefined – src/core/asset.js se nemění.

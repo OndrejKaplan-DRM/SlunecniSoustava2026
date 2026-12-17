@@ -29,7 +29,7 @@ const jmeno = 'SlunecniSoustava200_v' + ver.replace(/\./g, '_'),
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
-const MIME = { '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json' };
+const MIME = { '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png' };
 /* tatáž data jako build_offline.mjs --hi (bez fotografií objektů – ty jsou soubory) */
 const obal = [];
 const ls = (d) => (fs.existsSync('dist/' + d) ? fs.readdirSync('dist/' + d) : []);
@@ -44,6 +44,8 @@ for (const f of ls('sky')) if (f.endsWith('.webp')) obal.push('sky/' + f);
 /* 3.0: výpravy – nahrávky průvodkyně (vo/) a fotky (vypravy/foto/) */
 for (const f of ls('vo')) if (/\.(mp3|json)$/.test(f)) obal.push('vo/' + f);
 for (const f of ls('vypravy/foto')) if (f.endsWith('.webp')) obal.push('vypravy/foto/' + f);
+/* 3.0b: atlas stromů krajiny Země */
+for (const f of ls('krajina')) if (/\.(webp|png)$/.test(f)) obal.push('krajina/' + f);
 const used = new Set(
   (fs.readFileSync('src/audio/audio.js', 'utf8').match(/'z\d{3}'/g) || []).map((s) => s.slice(1, -1))
 );

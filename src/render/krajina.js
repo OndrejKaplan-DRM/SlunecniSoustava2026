@@ -10,7 +10,8 @@ import { B, P, SUN, par, kids, AU, MOON, EARTH } from '../core/sim.js';
 import { AS } from '../core/asset.js';
 import { ATM, ATM_NAD, OVERCAST, OBRI, krajinaMista, KR } from '../data/krajiny.js';
 import { skyDir, sunAt, hemi, groundExt, ssa } from './atmo.js';
-import { buildTeren, buildTerenGen, buildRocks, buildTrees, seedOf, biome, nearRocks, rockGeo } from './teren.js';
+import { buildTeren, buildTerenGen, buildRocks, buildTrees, seedOf, biome, nearRocks, rockGeo, fbm } from './teren.js';
+import { buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi } from './stromy.js';
 import HI_IDS from '../data/hi.json';
 import DEM from '../data/dem.json';
 const DEG = Math.PI / 180,
@@ -271,6 +272,7 @@ if (vWat > 0.5) {
   reflectedLight.indirectDiffuse = vec3(0.0);
 }`;
 export function createKrajina(S, renderer) {
+  nactiKoppen(); /* 3.0b: podnebí pro skladbu lesa (86 kB), dřív než se poprvé přistane */
   let terScene = null,
     ter = null,
     key = '',
@@ -283,7 +285,8 @@ export function createKrajina(S, renderer) {
     lastHemiKey = '',
     hm = null,
     mapCache = new Map(),
-    stat = {};
+    stat = {},
+    stromStat = null;
   const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
   black.needsUpdate = true;
   /* společné uniformy materiálů krajiny: mlha (vzdušná perspektiva) z obrazu oblohy, expozice, detail u nohou */
@@ -806,7 +809,7 @@ export function createKrajina(S, renderer) {
   function build(q) {
     const b = B[q.i],
       md = modeOf(b, q),
-      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}`;
+      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}${b.id === 'earth' ? '|' + obdobi(q.lat, S.jd) + (kgAt(0, 0) >= 0 ? 'k' : '') : ''}`;
     if (k === key && terScene) return;
     key = k;
     dispose();
@@ -913,11 +916,18 @@ export function createKrajina(S, renderer) {
           : T.typ === 'titan'
             ? [0.5, 0.45, 0.4] /* ledové oblázky jsou světlejší než půda */
             : c0.map((v) => v * 0.8);
-    const rocks = buildRocks(o, ter),
-      trees = buildTrees(o, ter);
+    const rocks = buildRocks(o, ter);
+    /* 3.0b: stromy z atlasu (EZ-Tree) podle šířky, krajiny a ročního období; bez atlasu (chyba načtení) staré kužely */
+    o.jd = S.jd;
+    o.pust = ter.kindAt(0, 0) === 3;
+    o.kg = b.id === 'earth' ? kgAt(q.lat, q.lon) : -1;
+    let trees = b.id === 'earth' ? buildStromy(o, ter, fbm, () => S.wake && S.wake()) : [];
+    if (b.id === 'earth' && !trees.length && stromyTex().chyba) trees = buildTrees(o, ter);
+    stromStat = trees[0] && trees[0].userData.stat;
     rockMeshes = rocks;
     for (const m of [...rocks, ...trees]) {
       patch(m.material, false);
+      if (m.material.userData.strom) stromyPatch(m.material);
       m.frustumCulled = false;
       terScene.add(m);
     }
@@ -936,6 +946,7 @@ export function createKrajina(S, renderer) {
       ms: Math.round(performance.now() - t0),
       rocks: rocks.reduce((s, m) => s + m.count, 0),
       trees: trees.reduce((s, m) => s + m.count, 0),
+      stromy: stromStat || null,
       map: !!map,
       rMax: ter.rMax,
     };

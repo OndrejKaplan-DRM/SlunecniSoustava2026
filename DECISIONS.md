@@ -253,4 +253,21 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem ne
   Konec výpravy vrátí gamma, reálný jas, mřížku, okno porovnání a bílé Slunce; při návratu do výpravy se provede i úklid `po`.
   „Postupná prohlídka osmi koulí“ chápu jako popis dnešního stavu (proto nuda), ne jako novou funkci – vlastní výklad.
 - **Oprava:** přistání „chvíli před západem“ (`pristat:…,zapad`) hledalo východ – příznak bez rovnítka je v rozboru poziční argument.
+- **Stromy v krajině Země místo kuželů** (Ondřej 17. 12. 02:17: „stromy jako z doby 486“): obrázky stromů z 8 stran na
+  obdélnících natočených ke kameře (impostory). Zdroj EZ-Tree (MIT) vypečený do atlasu, ne skutečné 3D modely: Poly Haven má
+  skenované stromy po 50–960 MB a 0,5–8 milionech trojúhelníků – na T460 i telefonu nepoužitelné; 7 000 stromů jako obdélníky
+  stojí stejně jako dřív kužely. 30 variant (smrk, borovice, dub, jasan, bříza, keř, tropický listnáč, akácie, palma; zima:
+  dub, jasan, bříza bez listí; podzim: žlutá bříza), pohled 192 px (pečený 4× větší a zmenšený s alfou jako vahou, barva
+  rozlitá do průhledných míst kvůli mipmapám). Normála listí „zakulacená“ do koule koruny (72 %) – koruna se na slunci stíní
+  jako celek. Sousední pohledy se prolínají (při chůzi kolem stromu žádné cuknutí). Listí lesa je tmavší než louka (koruny se
+  stíní), jehličnany nejtmavší (instance × 0,30–0,42).
+- **Skladba lesa podle Köppena** (Beck 2018) místo jen zeměpisné šířky: Praha Dfb (smrk, borovice, dub, bříza, jasan), Řím Csa
+  (borovice, dub, palmy), Serengeti Aw (akácie, keře, řídce), Amazonie Af (tropický les), Sahara BWh (nic). Bez mapy (chyba
+  načtení) zůstává pravidlo podle šířky. Listnáče shazují listí jen v podnebí se zimou (Cf, D, BSk; ne Středomoří a tropy);
+  zima a podzim podle dne v roce a šířky (jižní polokoule o půl roku posunutá; vlastní hrubé meze, neověřeno proti fenologii).
+- **Past:** číslo buňky atlasu z interpolované proměnné (54,99999) dávalo v obdélníku stromu proužky cizího stromu → `flat`
+  proměnné a zaokrouhlení; ztrátová alfa WebP dávala ve zmenšeninách tečky → alfa bez ztrát.
+- **Výpravy namluvené všechny:** 36 hratelných dílů, 487 replik (372 nových za 17 425 kreditů, celkem asi 27,8 tisíce).
+  Výslovnost cizích jmen a zkratek (Deep Space Network, Event Horizon Telescope, COBE, WMAP, MAVEN, SMACS, Huygens, Le Verrier…)
+  přes `mluvene()` (src/core/rec.js) – jen u slov, která v hotových nahrávkách nebyla (jinak by se změnil klíč).
 
