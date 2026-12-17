@@ -318,6 +318,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
         continue;
       }
       const r = b.r[ri];
+      if (!ri) kreslPill(); /* název kapitoly hned na jejím začátku, ne až po první větě */
       /* 3.0b: když věta míří kamerou na konkrétní místo, kamera se během ní neunáší */
       if (/(^|\|)(nad|strana|skvrna|velikost|pristat|pohled|obloha):/.test(r.a || ''))
         drzet = performance.now() + H.info(r.t, r.s).ms + 600;

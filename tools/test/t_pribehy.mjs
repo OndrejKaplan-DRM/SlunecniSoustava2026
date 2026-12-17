@@ -140,7 +140,7 @@ for (const f of [
 const c0 = vzorek(0),
   c = 299792.458,
   AU = 149597870.7,
-  d = AU * 1.0098 /* 12. 5. 2027 */,
+  d = AU * 1.0126 /* 24. 5. 2027 */,
   txt = PRIBEHY[0].bloky.flatMap((b) => b.r.map((r) => r.t)).join(' ');
 const CISLA = [
   ['Za vteřinu a půl je dál než Měsíc', 1.5 * c, 406700, 1e9, 'km, odzemí Měsíce 406 700 km'],

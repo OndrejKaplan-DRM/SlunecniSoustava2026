@@ -1,6 +1,8 @@
 // Zkouška příběhu v prohlížeči (3.1): pustí příběh, u každé repliky udělá snímek a na kontrolních bodech ověří, že je vidět
 // jen to, co příběh povoluje; na konci musí být aplikace ve stejném stavu jako před ním.
+// Na každé replice také: název kapitoly v ovládání sedí, texty a přístroje se nepřekrývají; u „rozhrani:1“ je rozhraní opravdu vidět.
 // node tools/test/t_pribeh.mjs <složka> [p01] · KAP=0,3 jen vybrané kapitoly · RYCHLE=1 věty zkrátit na 0,9 s · BEZ=1 bez snímků
+// · OKNO=390x844 velikost · MOB=1 dotykový telefon
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import http from 'http';
 import fs from 'fs';
@@ -46,7 +48,12 @@ const b = await chromium.launch({
   ],
 });
 const [W, H] = (process.env.OKNO || '1280x720').split('x').map(Number);
-const p = await b.newPage({ viewport: { width: W, height: H } });
+const p = await b.newPage(
+  Object.assign(
+    { viewport: { width: W, height: H } },
+    process.env.MOB ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}
+  )
+);
 const er = [];
 p.on('pageerror', (e) => er.push('PAGEERROR ' + e.message + (e.stack || '').split('\n').slice(1, 3).join(' ')));
 p.on(
@@ -121,9 +128,81 @@ const navic = () =>
       })
       .map((e) => '#' + e.id + '.' + e.className)
   );
+/* texty a přístroje příběhu se nesmí navzájem překrývat a popisek nad víčkem nesmí ležet na sklenici */
+const prekryvy = () =>
+  p.evaluate(() => {
+    const N = window.S200.S.nitro,
+      V = [
+        '#vy-tit',
+        '#pb-hod',
+        '#pb-skl',
+        '#pb-hl .uk .b',
+        '#pb-tep',
+        '#pb-vah',
+        '#pb-wat1',
+        '#pb-wat2',
+        '#pb-poc',
+        '#pb-stari',
+        '#pb-watt .v svg',
+        '#pb-watt .v span',
+        '#pb-watt .uk',
+        '#pb-watt .tl button',
+        '#pb-vys',
+      ]
+        .flatMap((q) => [...document.querySelectorAll(q)].map((e) => [q, e]))
+        .filter(([, e]) => {
+          for (let x = e; x && x !== document.body; x = x.parentElement) {
+            const c = getComputedStyle(x);
+            if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity < 0.15) return false;
+          }
+          return (
+            e.getBoundingClientRect().width > 2 &&
+            (e.tagName === 'svg' || e.className === 'uk' || e.textContent.trim() !== '')
+          );
+        })
+        .map(([q, e]) => [q, e.getBoundingClientRect()]),
+      o = [];
+    for (let a = 0; a < V.length; a++)
+      for (let b = a + 1; b < V.length; b++) {
+        if (/watt/.test(V[a][0]) && /watt/.test(V[b][0])) continue; /* posuvník smí jet přes obrázky na ose */
+        const [r, s] = [V[a][1], V[b][1]],
+          x = Math.min(r.right, s.right) - Math.max(r.left, s.left),
+          y = Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top);
+        if (x > 3 && y > 3) o.push(`${V[a][0]} × ${V[b][0]} (${Math.round(x)} × ${Math.round(y)} px)`);
+      }
+    /* nic z přístrojů nesmí zmizet pod černým pruhem kina */
+    const ph = parseFloat(getComputedStyle(document.body, '::before').height) || 0;
+    for (const [q, r] of V)
+      if (r.top < ph - 2 || r.bottom > innerHeight - ph + 2 || r.left < -2 || r.right > innerWidth + 2)
+        o.push(`${q} je pod černým pruhem nebo mimo obraz`);
+    if (N.ma().sklenice && N.sklenice().viditelna()) {
+      const q = N.sklenice(),
+        y = q.kotva('vicko')[1] - q.bodu() * 0.12;
+      for (const [s, r] of V)
+        if (/wat[12]/.test(s) && r.bottom > y - 2) o.push(`${s} leží na víčku (${Math.round(r.bottom - y)} px)`);
+    }
+    return o;
+  });
+/* akce „rozhrani:1“ slibuje celé rozhraní: lišty, karta Slunce, dolní řada, mapka a žádné černé pruhy přes ně */
+const rozhrani = () =>
+  p.evaluate(() => {
+    const mob = document.body.classList.contains('mob'),
+      chybi = ['#top', '#tools', '#dock', '#mini', '#card'].filter((q) => {
+        const e = document.querySelector(q);
+        if (mob && /card|mini|tools/.test(q)) return false;
+        for (let x = e; x && x !== document.body; x = x.parentElement) {
+          const c = getComputedStyle(x);
+          if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity < 0.9) return true;
+        }
+        return !e || e.getBoundingClientRect().width < 10;
+      });
+    if (parseFloat(getComputedStyle(document.body, '::before').height) > 2) chybi.push('pruhy kina');
+    return chybi;
+  });
 const st = () => p.evaluate(() => window.S200.vyprava.stav());
 const pocet = await p.evaluate((id) => window.S200.vyprava.delky(id), id);
-let snimky = [];
+let snimky = [],
+  videl = false;
 for (const k of KAP || [0]) {
   await p.evaluate(([id, k]) => window.S200.vyprava.spust(id, k, 0), [id, k]);
   await p.waitForFunction(() => document.querySelector('#vy-titul.on'), null, { timeout: 20000 });
@@ -147,6 +226,18 @@ for (const k of KAP || [0]) {
       const x = await navic();
       /* příběh mohl mezitím skončit (pomalý snímek poslední věty) – pak je rozhraní aplikace zase vidět správně */
       if (x.length && (await st()).stav !== 'nic') ok(false, `replika ${kl}: navíc je vidět ${x.join(', ')}`);
+      const pr = await prekryvy();
+      if (pr.length && (await st()).stav !== 'nic') ok(false, `replika ${kl}: překryv ${pr.join(', ')}`);
+      const kp = await p.evaluate(() =>
+        [...document.querySelectorAll('#vy-pill .kap button')].findIndex((e) => e.classList.contains('ted'))
+      );
+      const tedka = await st();
+      if (tedka.stav !== 'nic' && kp !== tedka.bi) ok(false, `replika ${kl}: ovládání ukazuje kapitolu ${kp + 1}`);
+      if (await p.evaluate(() => document.body.classList.contains('pb-ui') && !document.querySelector('.pb-hori'))) {
+        const ch = await rozhrani();
+        ok(!ch.length, `replika ${kl}: rozhraní před odpařením ${ch.length ? 'chybí ' + ch.join(', ') : 'celé vidět'}`);
+        videl = true;
+      }
       const c = await p.evaluate(() => window.S200.vyprava.pribeh.ceka());
       if (c) {
         /* tip nebo hra: odpovědět jako člověk */
@@ -178,6 +269,7 @@ for (const k of KAP || [0]) {
   if (KAP) await p.evaluate(() => window.S200.vyprava.konec());
   await p.waitForTimeout(400);
 }
+if (!KAP || KAP.includes(3)) ok(videl || id !== 'p01', 'scéna s rozhraním na povrchu Slunce proběhla');
 if (!KAP) {
   ok(await p.evaluate(() => !!document.querySelector('#vy-konec.on')), 'závěrečné okno s nástroji');
   await p.evaluate(() => document.querySelector('#vy-konec button[data-v="x"]').click());

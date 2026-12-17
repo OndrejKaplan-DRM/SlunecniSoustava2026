@@ -148,7 +148,14 @@ void main(){
   vec3 hue = Tt / max(max(Tt.r, Tt.g), max(Tt.b, 1e-4));
   vec3 warm = mix(vec3(1.0, 0.62, 0.30), vec3(1.0, 0.92, 0.76), smoothstep(0.02, 0.45, uS.z)) * pow(hue, vec3(0.65));
   float ls = dot(s, vec3(0.2126, 0.7152, 0.0722));
-  vec3 disc = warm * mix(0.3, 1.0, smoothstep(0.04, 0.45, ls)) * sunUp * (1.0 - uOpq);
+  float br = smoothstep(0.04, 0.45, ls);
+  /* 3.1: nízké Slunce musí být nejjasnější místo obrazu. Kotouč přičtený k zlaté obloze s ní splynul (zbyl jen tmavší
+     kroužek), proto u nízkého Slunce oblohu nahradí: u obzoru oranžový, výš zlatý; bez zčervenání vzduchem skoro bílý */
+  float low = 1.0 - smoothstep(0.10, 0.35, uS.z);
+  vec3 zlate = mix(vec3(1.0, 0.93, 0.82), mix(vec3(1.0, 0.44, 0.10), vec3(1.0, 0.80, 0.36), smoothstep(-0.005, 0.055, uS.z)),
+    smoothstep(0.75, 0.25, hue.b));
+  vec3 disc = mix(warm * mix(0.3, 1.0, br), zlate * br, low) * sunUp * (1.0 - uOpq);
+  float kryt = low * sm * br * sunUp * (1.0 - uOpq);
   st = mix(st, disc, sm);
   float c = dot(st, vec3(0.2126, 0.7152, 0.0722));
   /* hvězda zmizí, když je slabší než jas oblohy kolem (práh kontrastu oka); Slunce ne */
@@ -161,7 +168,7 @@ void main(){
   float wa = 0.6 * pow(mu, 80.0) * sunUp * (1.0 - uOpq);
   L = mix(L, vec3(dot(L, vec3(0.2126, 0.7152, 0.0722))) * warm * 1.08, wa);
   vec3 halo = warm * (0.16 * pow(mu, 30.0) + 0.55 * pow(mu, 1400.0)) * sunUp * (1.0 - uOpq) * (1.0 - sm) * smoothstep(6.0, 30.0, uFov);
-  oC = vec4(pow(st * m + L + halo + ngl, vec3(1.0 / 2.2)), 1.0);
+  oC = vec4(pow(st * m + (L + halo) * (1.0 - kryt) + ngl, vec3(1.0 / 2.2)), 1.0);
 }`;
 const lin = (v) => Math.pow(v, 2.2);
 const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];

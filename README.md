@@ -8,7 +8,7 @@ dospělé a dětské rozhraní, minutová ukázka ovládání, čtyři pohledy n
 - **Spustit:** https://ondrejkaplan-drm.github.io/SlunecniSoustava2026/
 - **Verze:** 3.1 – zkušební (17. 12. 2026, větev `iterace-33`): první vyprávěný příběh Slunce nespěchá (Slunce zevnitř), panel Nitro Slunce, Průvodce místo stěny dlaždic, nabídka ☰ po oddílech. Dřívější verze: `docs/ZMENY.md`.
 - **Bez internetu:** `npm run offline:hi` vyrobí jeden soubor HTML, který se otevře dvojklikem (na flashku, do školy)
-- **Autor:** Ing. Ondřej Kaplan, Ph.D. (ondrej.kaplan@gmail.com) – námět, zadání, odborná kontrola a testování. Kód napsaly podle jeho zadání modely Claude Fable 5.2 a Claude Opus 5.5 (Anthropic).
+- **Autor:** Ing. Ondřej Kaplan, Ph.D. (kontakt je v nápovědě aplikace) – námět, zadání, odborná kontrola a testování. Kód napsaly podle jeho zadání modely Claude Fable 5.2 a Claude Opus 5.5 (Anthropic).
 - **Licence:** kód MIT (`LICENSE`); mapy, písmo, zvuky a hudba mají vlastní licence – přehled v `CREDITS.md`
 
 ## Co aplikace umí
@@ -24,6 +24,7 @@ dospělé a dětské rozhraní, minutová ukázka ovládání, čtyři pohledy n
 - `npm run test:fakta` – shoda dat, textů a výpočtů (hustoty, rozměry, výstřednosti, průlet Apophisu 2029).
 - `npm run test:pribehy` – každé číslo vyprávění se přepočítává z modelu, každá akce příběhu musí existovat.
 - `node tools/test/t_dosah.mjs` – žádná základní funkce se nesmí ztratit (počítač, telefon, tablet, dospělí i děti).
+- `node tools/test/t_nitro.mjs` – panel Nitro Slunce: klávesy, údaje proti modelu, opakované otevření bez úniku paměti.
 - `docs/VYDANI.md` – kontrolní seznam před každým zveřejněním.
 - Co je skutečné a co ilustrace, říká aplikace na kartě každého tělesa; přesnost a meze výpočtů jsou v `CREDITS.md`.
 

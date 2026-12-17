@@ -16,7 +16,7 @@ body.pb-stin #vy-tit { color: #fff6e0 !important; text-shadow: 0 1px 2px rgba(0,
 #pb-hod .t.on { opacity: 0.9; }
 #pb-hl { left: max(30px, 2.6vw); top: 50%; height: min(44vh, 400px); transform: translateY(-46%); width: 250px; }
 #pb-hl .osa { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; border-radius: 3px; overflow: hidden; background: linear-gradient(#8a2f08 0 28.7%, #d9791a 28.7% 75%, #ffe9b0 75% 100%); box-shadow: 0 0 0 1px rgba(0,0,0,0.25); }
-#pb-hl .z { position: absolute; left: 16px; font-size: 12px; opacity: 0.62; white-space: nowrap; }
+#pb-hl .z { position: absolute; left: 16px; font-size: 12px; opacity: 0.62; white-space: nowrap; transition: opacity 0.35s; }
 #pb-hl .z i { font-style: normal; } .pb .dt, #nb .dt { display: none; } body.kid .pb .dt, body.kid #nb .dt { display: inline; } body.kid .pb .do, body.kid #nb .do { display: none; }
 #pb-hl .uk { position: absolute; left: -5px; top: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 9px; white-space: nowrap; }
 #pb-hl .uk i { width: 15px; height: 15px; border-radius: 50%; background: #fff7e0; box-shadow: 0 0 0 3px rgba(60,20,0,0.6), 0 0 16px 5px rgba(255,210,110,0.75); flex: none; }
@@ -38,7 +38,7 @@ body.pb-svetlo #pb-hl .uk .b { background: rgba(255, 255, 255, 0.72); }
 #pb-stari.vybrano button.ja { opacity: 1; background: rgba(226, 142, 30, 0.95); }
 #pb-vys { left: max(26px, 2.4vw); top: calc(9vh + 96px); width: min(420px, 80vw); }
 #pb-vys .r { display: flex; justify-content: space-between; gap: 14px; font-size: 16px; padding: 7px 13px; border-radius: 11px; background: rgba(16, 10, 4, 0.5); margin-bottom: 6px; text-shadow: none; }
-#pb-vys .r b { font-weight: 600; }
+#pb-vys .r b { font-weight: 600; white-space: nowrap; }
 #pb-vys .r.sk { background: rgba(204, 120, 20, 0.82); }
 #pb-watt { width: min(860px, 90vw); bottom: calc(9vh + 84px); }
 #pb-watt .os { position: relative; height: 112px; margin: 0 10px; }
@@ -71,10 +71,12 @@ body.pb-svetlo #pb-hl .uk .b { background: rgba(255, 255, 255, 0.72); }
 #pb-jis { inset: 0; width: 100%; height: 100%; opacity: 1; transition: none; z-index: 59; }
 /* odpaření rozhraní: na chvíli se ukáže celé rozhraní (bez vstupu), rozžhaví se a zmizí */
 body.pb-ui > *:not(.vy-ui):not(.pb) { pointer-events: none !important; }
-body.cine.pb-ui #dockwrap, body.cine.pb-ui #top, body.cine.pb-ui #tools, body.cine.pb-ui #time, body.cine.pb-ui #card.on, body.cine.pb-ui #list, body.cine.pb-ui #mini, body.cine.pb-ui #mission.on { opacity: 1; visibility: visible !important; pointer-events: none !important; }
+body.cine.pb-ui::before, body.cine.pb-ui::after { height: 0; }
+body.cine.pb-ui #dockwrap, body.cine.pb-ui #dock, body.cine.pb-ui #top, body.cine.pb-ui #tools, body.cine.pb-ui #time, body.cine.pb-ui:not(.mob) #card, body.cine.pb-ui #mini { opacity: 1; visibility: visible !important; pointer-events: none !important; translate: none; }
+body.pb-ui #vy-tit, body.mob.pb-ui #vy-tit { bottom: calc(var(--dk, 120px) + 22px); } body.pb-ui #vy-pill { opacity: 0; pointer-events: none; }
 @keyframes pbVypar { 0% { filter: none; opacity: 1; transform: none; } 22% { filter: sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.5); opacity: 1; transform: translateY(1px) scaleY(1.015); } 55% { filter: sepia(1) saturate(7) hue-rotate(-18deg) brightness(2.6) blur(1.5px); opacity: 0.95; transform: translateY(-5px) scaleY(1.05) skewX(-2deg); } 100% { filter: sepia(1) saturate(4) brightness(4) blur(13px); opacity: 0; transform: translateY(-46px) scaleY(1.35) skewX(4deg); } }
 body.pb-ui .pb-hori { animation: pbVypar 1.5s cubic-bezier(.5,0,.8,.6) both; transform-origin: 50% 100%; }
-body.mob #pb-hl { width: 190px; } body.mob #pb-hod .h { font-size: 21px; } body.mob #pb-stari button { min-width: 128px; padding: 10px 12px; font-size: 15.5px; } body.mob #pb-watt .v span { display: none; } body.mob .pb-pr { font-size: 18px; }
+body.mob #pb-hl { width: 190px; } body.mob.land #pb-hl { top: 54%; height: 41vh; } body.mob.land:has(#pb-hl.on) #pb-hod .t { display: none; } body.mob #pb-hod .h { font-size: 21px; } body.mob #pb-stari button { min-width: 128px; padding: 10px 12px; font-size: 15.5px; } body.mob #pb-watt .v span { display: none; } body.mob .pb-pr { font-size: 18px; }
 body.pb-hra, body.pb-hra canvas { cursor: crosshair !important; }
 .pb-ruk { position: fixed; z-index: 57; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 2px solid #ffe3a6; pointer-events: none; animation: pbRuk 0.6s ease-out both; }
 @keyframes pbRuk { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1); opacity: 0; } }
@@ -230,6 +232,7 @@ export function createHud(S) {
   H.hloubka = (on) => {
     D.on = on;
   };
+  const zonyH = [...hl.querySelectorAll('.z')];
   const ukH = hl.querySelector('.uk'),
     hA = hl.querySelector('b'),
     hB = hl.querySelector('small');
@@ -465,7 +468,7 @@ export function createHud(S) {
     zrn.classList.add('on');
   };
   /* ---- odpaření rozhraní ---- */
-  const UI = ['#top', '#time', '#tools', '#card', '#list', '#mini', '#mission', '#dockwrap'];
+  const UI = ['#tools', '#top', '#card', '#dockwrap', '#mini'];
   let jis = null;
   H.rozhrani = (on) => {
     document
@@ -592,6 +595,8 @@ export function createHud(S) {
     if (uv) {
       const n = nitro(Math.min(1, s.r));
       ukH.style.top = (1 - s.r) * 100 + '%';
+      /* jméno zóny, přes které právě jede údaj o teplotě, ustoupí */
+      for (const z of zonyH) z.style.opacity = Math.abs((1 - s.r) * 100 - parseFloat(z.style.top)) < 10.5 ? 0 : '';
       const a = s.r >= 0.9995 ? `5${MEZ}500${MEZ}°C` : stupne(n.T),
         b = s.r < 0.004 ? 'střed Slunce' : `hloubka ${tis(trida(Math.max(1, (1 - s.r) * 695700), 3))}${MEZ}km`;
       if (hA.textContent !== a) hA.textContent = a;
@@ -617,8 +622,10 @@ export function createHud(S) {
         m = q.bodu();
       pT.style.cssText = `right:${innerWidth - s1[0] + m * 0.56 + 8}px;top:${s1[1] - 24}px`;
       pV.style.cssText = `right:${innerWidth - s2[0] + m * 0.74 + 8}px;top:${s2[1] - 20}px;text-align:right`;
-      pW.style.cssText = `left:${s3[0]}px;top:${s3[1] - m * 0.12 - 46}px;transform:translateX(-50%);text-align:center`;
-      pC.style.cssText = `left:${s4[0]}px;top:${s3[1] - m * 0.12 - 46}px;transform:translateX(-50%);text-align:center`;
+      /* oba popisky ve stejné výšce nad víčky; druhá sklenice stojí o kousek výš (prázdná váha se neprohne) */
+      const yv = s3[1] - m * (PR.dr ? 0.17 : 0.12) - 14 - (pW.offsetHeight || 46);
+      pW.style.cssText = `left:${s3[0]}px;top:${yv}px;transform:translateX(-50%);text-align:center`;
+      pC.style.cssText = `left:${s4[0]}px;top:${yv}px;transform:translateX(-50%);text-align:center`;
     }
     if (VR.on) kresliVrs();
     if (B.v > 0) {

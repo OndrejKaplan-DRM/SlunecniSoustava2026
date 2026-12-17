@@ -31,3 +31,6 @@ Formát: `- [rozsah] pravidlo. (důkaz, datum)`. Nejvýš 40 řádků.
   držet ve zkoušce textu. (Ondřej 17. 12. 19:39, `t_pribehy` seznam `NEPSAT`)
 - [regrese] Celou sadu pustit před každým číslem verze: dvě zkoušky padaly už o verzi dřív, protože hlídaly starý stav.
   (`t_scena`, `t_nahravani`, 3.0b → 3.1, 17. 12.)
+- [zkoušky scén a dílů] Hlídat i to, co má být vidět, ne jen co je navíc: 14 kontrol ze 14 prošlo a nejsilnější efekt dílu
+  (odpaření celého rozhraní) přitom chyběl. Po zeleném testu vždy prohlédnout mřížku všech snímků. (`t_pribeh`, 17. 12.)
+- [kresba skutečného předmětu] Nejdřív fotografie originálu a skutečný rozměr, potom kreslit; popis nestačí. (Věstonická venuše, 17. 12.)

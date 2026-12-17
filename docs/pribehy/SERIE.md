@@ -21,7 +21,7 @@ Stav: ✍ scénář hotový · 🦴 kostra · 💡 námět. Pořadí není záva
 | Č. | Název | Pro koho | Otázka | Zvrat | Co aplikace ukáže poprvé | Stav |
 |---|---|---|---|---|---|---|
 | P01 | **Slunce nespěchá** | zvídaví | Jak dlouho k tobě putovalo světlo, které ti právě dopadlo na tvář? | Litr tvého těla vyrábí pětkrát víc tepla než litr středu Slunce | řez Sluncem, ponor do jádra, litr Slunce na kuchyňské váze, mikroskop, tip | ✍ |
-| P02 | **Slunce o půlnoci** | znalci | Dá se vyfotit Slunce o půlnoci? | Dá. Dolů, skrz celou Zemi | neutrinový zrak: planety zprůhlední a svítí jen jádro Slunce | 🦴 |
+| P02 | **Slunce o půlnoci** | zvídaví | Dá se vyfotit Slunce o půlnoci? | Snímek vyjde, ale Slunce na něm svítí jen na necelou polovinu: něco se děje s neutriny, nebo zhasíná? | focení skrz podlahu, průhledná Země, snímek skládaný z jednotlivých neutrin | 🦴 |
 | P03 | **Noc, kdy přibyl Měsíc** | zvídaví | Z čeho je Měsíc? | Z nás. Apollo přivezlo kameny, které jsou skoro k nerozeznání od pozemských | hluboký čas, srážka s Theiou, Měsíc na dosah a jeho vzdalování | 🦴 |
 | P04 | **Jiskřička** | děti 5–9 | Kudy ven ze Slunce? | Ven se dostane ten, kdo se nevzteká | totéž co P01, menší a hravější; Jiskřička mluví a zlobí | 🦴 |
 | P05 | **Sto dvacet sedm minut** | zvídaví | Jak dlouho vydržíš na Venuši? | Sonda měla vydržet půl hodiny, vysílala přes dvě | přistání s odpočtem, tlak a teplota na přístrojích, barvy povrchu | 💡 |
@@ -36,21 +36,18 @@ Stav: ✍ scénář hotový · 🦴 kostra · 💡 námět. Pořadí není záva
 Námět s nejistým faktem se před psaním kostry ověří v pramenech (P05 délka provozu Veněry 13, P06 dráha Apophisu podle
 JPL Horizons, P03 izotopová podobnost měsíčních hornin).
 
-## P02 – Slunce o půlnoci (kostra)
-- **Otázka:** Dá se vyfotit Slunce o půlnoci?
-- **Hrdina:** neutrino, které vzniklo při téže srážce protonů jako první foton v P01. **Cíl:** někdo ho má konečně zahlédnout.
-- **Scény:** půlnoc v Praze, Slunce je pod nohama → Země zprůhlední a pod podlahou svítí jádro Slunce → neutrino letí Sluncem dvě
-  vteřiny, Zemí čtyřicet tisícin vteřiny a nevšimne si toho → padesát tisíc tun vody pod horou v Japonsku čeká na záblesk
-  → snímek Slunce pořízený skrz celou planetu.
-- **Zvrat:** neutrin chyběly dvě třetiny. Nechybělo Slunce, ale naše představa: cestou se převlékají.
-- **Pointa:** nejlepší výhled do nitra hvězdy je z dolu. **Háček:** co ještě letí skrz nás, aniž to víme?
+## P02 – Slunce o půlnoci (kostra ke schválení)
+Celá kostra s prameny a seznamem funkcí: `docs/pribehy/P02_kostra.md` (přepracovaná 17. 12. večer). Posluchač chce vyfotit Slunce
+o půlnoci, míří dolů skrz Zemi a snímek skládá z jednotlivých neutrin zachycených v detektoru pod horou. Zvrat je skutečná
+událost ze 70. let: neutrin chybělo tolik, že fyzici vážně zvažovali, jestli Slunce nezhasíná.
 
 ## P03 – Noc, kdy přibyl Měsíc (kostra)
 - **Otázka:** Z čeho je Měsíc? **Hrdina:** kámen z Apolla v ruce posluchače (zvážíme ho i zde, stejnou vahou jako v P01).
 - **Scény:** kámen na váze a jeho podezřelá příbuznost se Zemí → hodiny zpátky o čtyři a půl miliardy let, souhvězdí zmizí
   → mladá Země bez Měsíce a cizí planeta na obloze každou noc větší → srážka (ilustrace, vlastní výpočet pohybu částic)
   → Měsíc patnáctkrát blíž, obří příliv, den trvá pár hodin → Měsíc se vzdaluje o necelé čtyři centimetry za rok.
-- **Zvrat:** cizí planeta nezmizela, stojíme na ní. **Pointa:** kámen se vrátil domů.
+- **Zvrat:** cizí planeta nezmizela, stojíme na ní (Yuan a kol. 2023, Nature 623, 95: dvě oblasti hluboko v plášti mohou být její
+  zbytky – hypotéza; posluchač je poprvé uvidí v P02 v průhledné Zemi). **Pointa:** kámen se vrátil domů.
 - **Profil:** hluboký čas je scéna s nápisem „ilustrace“; žádná zatmění, souhvězdí ani rotace Pluta.
 
 ## P04 – Jiskřička (kostra, dětská podoba P01)

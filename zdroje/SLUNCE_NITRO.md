@@ -23,7 +23,8 @@ Všechna čísla, která průvodkyně v P01 říká, přepočítává z modelu z
 - **Mikroskop:** velikosti a vzdálenosti protonů nejsou v měřítku, čekání je zrychlené.
 - **Zlatá nit** je opravdová náhodná procházka s exponenciálním rozdělením kroků, jen kroky jsou zvětšené a klubko se
   drží v záběru.
-- **Stínohra** jsou vlastní kresby. Galileo promítá Slunce na papír: tak skvrny v roce 1612 skutečně kreslil.
+- **Stínohra** jsou vlastní kresby. Věstonická venuše podle fotografie originálu (šikmé štěrbiny očí, rýha na bocích), soška a ruce
+  ve stejném měřítku (soška 11 cm). Galileo promítá Slunce na papír: tak skvrny v roce 1612 skutečně kreslil.
 
 ## Přehrát výpočet proudění
 ```sh

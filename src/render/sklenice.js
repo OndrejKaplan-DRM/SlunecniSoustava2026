@@ -421,9 +421,11 @@ export function createSklenice() {
       kam.fov = 30 * uz;
       /* sklenice s váhou (výška 2,26) a popisek nad víčkem se vejdou do volného pásma obrazu */
       const tg = Math.tan((kam.fov * Math.PI) / 360),
-        hv = 2.72 / Math.max(0.2, 1 - D.r[0] - D.r[1]),
+        hv = 2.8 / Math.max(0.2, 1 - D.r[0] - D.r[1]),
         vz = Math.max(hv / (2 * tg), asp < 1 ? 3.9 / (2 * tg * asp) : 0),
-        str = 1.72 - (0.5 - D.r[0]) * 2 * tg * vz;
+        /* na výšku zbývá místo: sklenice jde níž, ať popisek nad víčkem nespadne pod horní černý pruh */
+        zb = Math.max(0, (1 - D.r[0] - D.r[1]) * 2 * tg * vz - 2.8),
+        str = 1.72 - (0.5 - D.r[0]) * 2 * tg * vz + zb * 0.42;
       kam.position.set(0, str + 0.15, vz);
       kam.lookAt(0, str, 0);
       kam.updateMatrixWorld();

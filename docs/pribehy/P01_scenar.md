@@ -12,7 +12,7 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 0:00 | Dobré ráno. Slunce se právě vyhouplo nad obzor a svítí ti do okna. | Jarní ráno v Českém ráji, Slunce tři stupně nad obzorem, louka a stromy v protisvětle. | `pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-12,az=68,el=4,fov=62` `hodiny:0,skryt` |
+| 0:00 | Dobré ráno. Slunce se právě vyhouplo nad obzor a svítí ti do okna. | Jarní ráno v Českém ráji, Slunce tři stupně nad obzorem, louka a stromy v protisvětle. | `pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-24,az=68,el=4,fov=62` `hodiny:0,skryt` |
 | 0:06 | Teď. Na tvář ti dopadl foton. Jedna jediná částice světla. | Od Slunce přiletí zlatá jiskra a rozplyne se. Vlevo nahoře se rozsvítí hodiny: právě teď. | `hodiny:0` `foton:dopad` |
 | 0:12 | Není ničím výjimečný. Za jednu vteřinu jich na tebe dopadnou miliardy miliard. |  |  |
 | 0:19 | Má ale za sebou cestu, která stojí za vyprávění. Jak dlouho k tobě to světlo putovalo? |  |  |
@@ -135,7 +135,7 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 7:13 | A jsme zpátky u tvého okna. | Přesně stejný obraz jako na začátku. Dopadne foton. | `pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-12,az=68,el=4,fov=62` `hodiny:0` |
+| 7:13 | A jsme zpátky u tvého okna. | Přesně stejný obraz jako na začátku. Dopadne foton. | `pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-24,az=68,el=4,fov=62` `hodiny:0` |
 | 7:17 | Foton, který ti dopadl na tvář, letěl osm minut. Ale štafeta, ve které běžel poslední, vyrazila ze středu Slunce před sto sedmdesáti tisíci lety. | Pod hodinami tvůj tip ze začátku a obě odpovědi: foton osm minut, štafeta 170 000 let. | `foton:dopad` `tip:vysledek` |
 | 7:29 | Kdyby Slunce spěchalo, vyhořelo by dřív, než by se na Zemi stačil někdo narodit. |  | `tip:0` |
 | 7:35 | Nespěchalo. A tak jsi tady. *(ticho)* |  |  |

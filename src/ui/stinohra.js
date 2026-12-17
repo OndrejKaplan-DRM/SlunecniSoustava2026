@@ -1,13 +1,13 @@
 // Soustava 200 – stínohra (3.1, F-SLU-10): dějiny lidí jako stíny na stěně z ohně, zatímco světlo bloudí Sluncem.
 // Všechny postavy jsou vlastní kresba z kódu (papírové loutky na tyčkách), žádný cizí obrázek. Věstonická venuše je volná
-// silueta podle popisu nálezu (Moravské zemské muzeum), Galileo promítá obraz Slunce na papír (tak kreslil skvrny roku 1612;
+// silueta podle fotografie originálu (Moravské zemské muzeum), Galileo promítá obraz Slunce na papír (tak kreslil skvrny roku 1612;
 // do Slunce se dalekohledem nikdy nedívá přímo).
 const CSS = `
 #pb-stin { inset: 0; width: 100%; height: 100%; z-index: 55; mix-blend-mode: multiply; opacity: 0; transition: opacity 1.1s; }
 #pb-stin.on { opacity: 0.93; }
 #pb-stin .s { fill: #2b0c02; stroke: #2b0c02; stroke-width: 0; }
 #pb-stin .c { fill: none; stroke: #2b0c02; stroke-linecap: round; stroke-linejoin: round; }
-#pb-stin .o { fill: none; stroke: #ffc873; stroke-linecap: round; } #pb-stin .p { fill: #ffc873; stroke: none; }
+#pb-stin .svet .s { fill: #ffc873; } #pb-stin .svet .c { stroke: #ffc873; } #pb-stin .svet .tyc { display: none; } #pb-stin .o { fill: none; stroke: #ffc873; stroke-linecap: round; } #pb-stin .p { fill: #ffc873; stroke: none; }
 #pb-stin .scena { animation: pbPrijd 1.5s cubic-bezier(.2,.8,.3,1) both; transform-origin: 800px 900px; }
 @keyframes pbPrijd { from { transform: translateY(150px) rotate(-1.6deg); } }
 @keyframes pbNoha { from { transform: rotate(13deg); } to { transform: rotate(-13deg); } }
@@ -16,6 +16,7 @@ const CSS = `
 @keyframes pbJde { from { transform: translateX(0); } to { transform: translateX(var(--jde, 60px)); } }
 #pb-stin .na { animation: pbNoha 0.95s ease-in-out infinite alternate; } #pb-stin .nb { animation: pbNoha 0.95s ease-in-out infinite alternate-reverse; }
 #pb-stin .houp { animation: pbHoup 0.95s ease-in-out infinite alternate; } #pb-stin .ruka { animation: pbRuka 1.7s ease-in-out infinite alternate; }
+@keyframes pbPrsty { from { transform: rotate(1.4deg) translate(5px, 2px); } to { transform: rotate(-1.2deg) translate(-3px, -2px); } } #pb-stin .prsty { animation: pbPrsty 1.9s ease-in-out infinite alternate; }
 #pb-stin .jde { animation: pbJde 9s linear both; }
 @media (prefers-reduced-motion: reduce) { #pb-stin * { animation: none !important; } }
 `;
@@ -40,7 +41,7 @@ function postava(x, y, h, smer, o = {}) {
     k = o.naklon || 0;
   const sh = [Math.sin((k * Math.PI) / 180) * 32, -48 - Math.cos((k * Math.PI) / 180) * 32],
     hl = [sh[0] + Math.sin((k * Math.PI) / 180) * 13, sh[1] - 13];
-  return `<g transform="translate(${x} ${y}) scale(${(h / 100) * smer} ${h / 100})"><path class="c" stroke-width="1.6" opacity=".55" d="M0 -40V70"/><g class="${o.chuze ? 'houp' : ''}">
+  return `<g transform="translate(${x} ${y}) scale(${(h / 100) * smer} ${h / 100})"><path class="c tyc" stroke-width="1.6" opacity=".55" d="M0 -40V70"/><g class="${o.chuze ? 'houp' : ''}">
 ${kon(0, -48, n[1][0], n[1][1], 25, 23, 9.5 * w, o.chuze ? 'nb' : '')}${kon(0, -48, n[0][0], n[0][1], 25, 23, 10 * w, o.chuze ? 'na' : '')}
 ${kon(sh[0], sh[1] + 4, r[1][0], r[1][1], 17, 17, 7 * w, o.ruka ? 'ruka' : '')}
 <path class="c" stroke-width="${19 * w}" d="M0 ${-50}L${(sh[0] * 0.86).toFixed(1)} ${(sh[1] + 7).toFixed(1)}"/>${o.telo || ''}
@@ -56,10 +57,11 @@ const ostep = (x, y, uh, l) => {
 const zem = (d) => `<path class="s" d="${d}"/>`;
 const MAMUT = `<path class="s" d="M470 380H428L426 306C398 320 350 324 302 312L298 380H252L246 306C230 302 214 292 205 280L204 380H160L156 266C140 252 128 234 122 214C112 238 104 264 100 292C97 322 92 345 78 360C66 372 46 366 52 352C64 344 70 320 72 290C74 250 78 214 84 186C80 148 96 104 132 90C152 82 176 86 190 102C206 78 236 68 266 80C322 100 402 122 452 170C486 202 492 252 490 300L488 380Z"/>
 <path class="c" stroke-width="12" d="M108 206C74 262 28 274 10 226"/><path class="c" stroke-width="9" d="M486 212C506 240 506 262 498 290"/><path class="c" stroke-width="7" d="M206 290l6 30l10 -24l8 32l12 -26l10 34l14 -30l12 30l12 -30l14 32l12 -32l12 30l14 -32l12 26l14 -30l10 24l12 -34"/><circle class="p" cx="116" cy="158" r="4.5"/><path class="o" stroke-width="3" d="M160 128c24 4 34 26 26 52"/>`;
-const VENUSE = `<path class="s" d="M0 -165C22 -165 34 -148 34 -126C34 -108 28 -96 20 -90C40 -84 60 -74 64 -52C68 -28 52 -8 40 2C66 14 86 40 84 72C82 100 60 116 44 122C40 140 34 160 22 168C12 172 4 166 2 150L0 130L-2 150C-4 166 -12 172 -22 168C-34 160 -40 140 -44 122C-60 116 -82 100 -84 72C-86 40 -66 14 -40 2C-52 -8 -68 -28 -64 -52C-60 -74 -40 -84 -20 -90C-28 -96 -34 -108 -34 -126C-34 -148 -22 -165 0 -165Z"/>
-<path class="o" stroke-width="4" d="M-22 -128L-5 -120M22 -128L5 -120M-40 -34C-36 -14 -10 -12 -4 -34M40 -34C36 -14 10 -12 4 -34M-72 52C-30 66 30 66 72 52M0 84V118"/><circle class="p" cx="0" cy="26" r="4"/>`;
-/* ruka s předloktím (zprava), prsty obejmou sošku */
-const DLAN = `<path class="c" stroke-width="64" d="M560 330L270 196"/><path class="c" stroke-width="72" d="M262 190L206 150"/><path class="c" stroke-width="21" d="M214 116C176 88 138 84 104 96M206 138C168 118 134 116 96 128M200 160C164 148 130 150 98 160M196 182C168 178 138 180 112 190M236 196C214 226 180 238 148 232"/>`;
+/* Věstonická venuše: vlastní kresba podle fotografie originálu (hlava přechází v krk, šikmé štěrbiny očí, rýha na bocích);
+   výška 334 jednotek = 11 cm, ruce jsou ve stejném měřítku (dlaň se zápěstím asi 18 cm) */
+const VENUSE = `<path class="s" d="M0 -165C14 -165 22 -157 23 -143C23.500 -130 21 -118 20.500 -107C21 -102 30 -101.500 38 -101C45 -100.500 49.500 -97 50.500 -88C53.500 -70 53.500 -50 51.500 -34C50.500 -26 49.500 -21 51 -15C60 -7 65.500 8 65.500 24C65.500 36 62.500 43 58 48C55 57 48 77 42 97C36 117 31 139 27 157C24 165 13 169 6.500 165C3.500 162 2.600 156 2.600 146L1.600 78H-1.600L-2.600 146C-2.600 156 -3.500 162 -6.500 165C-13 169 -24 165 -27 157C-31 139 -36 117 -42 97C-48 77 -55 57 -58 48C-62.500 43 -65.500 36 -65.500 24C-65.500 8 -60 -7 -51 -15C-49.500 -21 -50.500 -26 -51.500 -34C-53.500 -50 -53.500 -70 -50.500 -88C-49.500 -97 -45 -100.500 -38 -101C-30 -101.500 -21 -102 -20.500 -107C-21 -118 -23.500 -130 -23 -143C-22 -157 -14 -165 0 -165Z"/><path class="o" stroke-width="3" d="M-16.500 -133L-4 -141.500M16.500 -133L4 -141.500M-35 -46C-41 -14 -35 6 -21.500 6.500C-9 7 -3.500 -8 -2.500 -36M35 -46C41 -14 35 6 21.500 6.500C9 7 3.500 -8 2.500 -36M-56 49C-30 56 30 56 56 49"/><ellipse class="p" cx="0" cy="35" rx="5" ry="2.300"/>`;
+/* ruka s předloktím zprava: palec nahoře, čtyři prsty drží sošku */
+const DLAN = `<path class="s" d="M262 118C300 96 350 120 396 176C430 218 452 262 486 300L800 520V760L600 620C540 560 470 470 420 424C372 396 320 372 288 330C262 290 246 150 262 118Z"/><path class="c" stroke-width="47" d="M318 168C276 96 208 8 150 -40C128 -58 104 -70 79 -70"/><path class="c" stroke-width="58" d="M322 176C296 130 266 88 236 50"/><path class="c" stroke-width="42" d="M300 190C240 132 178 78 124 46C112 39 99 35 88 35"/><path class="c" stroke-width="50" d="M306 196C270 160 232 124 196 96"/><path class="c" stroke-width="42" d="M300 246C236 200 168 146 112 117C100 110 88 105 76 105"/><path class="c" stroke-width="50" d="M306 250C266 222 226 190 188 162"/><path class="c" stroke-width="40" d="M306 300C246 268 176 218 118 189C104 182 88 177 72 177"/><path class="c" stroke-width="48" d="M312 304C272 282 230 254 190 228"/><path class="c" stroke-width="34" d="M322 350C268 334 208 300 160 268C146 259 128 250 110 248"/><path class="c" stroke-width="42" d="M326 352C290 342 252 324 216 302"/>`;
 const palma = (x, y, s) =>
   `<g transform="translate(${x} ${y}) scale(${s})"><path class="c" stroke-width="11" d="M0 0C10 -70 4 -120 22 -190"/><path class="c" stroke-width="12" d="M22 -190C-10 -224 -54 -218 -78 -184M22 -190C4 -240 -34 -256 -62 -246M22 -190C30 -244 66 -262 96 -248M22 -190C56 -224 104 -214 122 -178M22 -190C50 -196 84 -176 92 -144M22 -190C-4 -190 -32 -170 -38 -138"/></g>`;
 const TELES = `<g transform="translate(905 430) rotate(-27)"><rect class="s" x="-190" y="-13" width="250" height="26" rx="5"/><rect class="s" x="56" y="-19" width="150" height="38" rx="6"/><rect class="s" x="-214" y="-8" width="28" height="16" rx="3"/></g><path class="c" stroke-width="11" d="M890 440L836 742M890 440L952 742M890 440L894 742"/>`;
@@ -127,14 +129,15 @@ export const SCENY = {
     })}</g>`,
   /* před 29 000 lety: Věstonická venuše */
   venuse: () =>
-    `<g transform="translate(800 470) scale(1.34)"><g>${VENUSE}</g><g class="ruka" style="transform-origin:560px 330px">${DLAN}</g><g transform="scale(-1 1)"><g class="ruka" style="transform-origin:560px 330px;animation-delay:-.8s">${DLAN}</g></g></g>`,
+    `<g transform="translate(800 440) scale(1.2)"><g>${VENUSE}</g><g class="prsty" style="transform-origin:560px 330px">${DLAN}</g><g transform="scale(-1 1)"><g class="prsty" style="transform-origin:560px 330px;animation-delay:-.9s">${DLAN}</g></g></g>`,
   /* před 4 500 lety: Gíza */
   pyramidy: () =>
     `<path class="s" opacity=".72" d="M980 780L1230 452L1480 780Z"/><path class="s" opacity=".86" d="M430 790L800 300L1170 790Z"/><path class="s" opacity=".6" d="M250 786L440 536L630 786Z"/><path class="o" stroke-width="3" opacity=".7" d="M800 300L868 790"/>` +
     zem('M0 900V800C300 776 620 806 900 790S1400 800 1600 778V900Z') +
     palma(190, 812, 1.28) +
     palma(1440, 806, 1.02) +
-    `<g class="jde" style="--jde:80px"><rect class="s" x="430" y="724" width="116" height="66" rx="4"/><path class="c" stroke-width="9" d="M412 800H566"/><path class="c" stroke-width="4" d="M560 776L900 742"/>${postava(
+    /* stavitelé s kvádrem: prořezaní světle do tmavé pyramidy, nad řádkem titulku */
+    `<g class="jde svet" style="--jde:80px"><g transform="translate(96 -66)"><rect class="s" x="430" y="724" width="116" height="66" rx="4"/><path class="c" stroke-width="9" d="M412 800H566"/><path class="c" stroke-width="4" d="M560 776L900 742"/>${postava(
       690,
       806,
       132,
@@ -170,7 +173,7 @@ export const SCENY = {
         [34, 60],
         [20, 50],
       ],
-    })}</g>`,
+    })}</g></g>`,
   /* před 400 lety: Galileo promítá Slunce na papír */
   galileo: () =>
     zem('M0 900V748H1600V900Z') +
@@ -199,13 +202,13 @@ export const SCENY = {
         [-9, -12],
       ],
       r: [
-        [146, 158],
-        [140, 162],
+        [128, 168],
+        [150, 176],
       ],
       telo: '<path class="s" d="M-10 -84C-14 -62 -14 -44 -12 -34H12C13 -48 14 -66 10 -84Z"/>',
       hlava: '<path class="s" d="M2 -9C-11 -10 -10 6 -13 22L-3 25L4 8Z"/>',
     }) +
-    `<g class="ruka" style="transform-origin:800px 330px"><g transform="translate(806 262) rotate(8) scale(1.12)"><ellipse class="s" cx="0" cy="0" rx="33" ry="46"/><circle class="s" cx="6" cy="-66" r="31"/><path class="c" stroke-width="18" d="M-22 -20L-50 -34M24 -22L54 -40M-14 36L-30 58M16 36L32 60"/></g></g>`,
+    `<g class="prsty" style="transform-origin:800px 330px"><g transform="translate(808 250) rotate(6) scale(1.12)"><ellipse class="s" cx="0" cy="0" rx="33" ry="46"/><circle class="s" cx="6" cy="-66" r="31"/><path class="c" stroke-width="18" d="M-22 -20L-50 -34M24 -22L54 -40M-14 36L-30 58M16 36L32 60"/></g></g>`,
 };
 
 export function createStinohra() {

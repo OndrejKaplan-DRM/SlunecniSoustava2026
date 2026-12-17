@@ -13,6 +13,7 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 ## Iterace 33 → verze 3.1 (větev `iterace-33` z `iterace-32`, 17. 12. 2026)
 ### Čeká na Ondřeje
 - [ ] **Text P01** (`docs/pribehy/P01_scenar.md`): přečíst a říct ano, nebo co změnit. Bez toho se nenamlouvá.
+- [ ] **Kostra P02** (`docs/pribehy/P02_kostra.md`, jedna strana): ano, nebo co změnit. Scénář píšu až potom.
 - [ ] **Tajemství `ELEVEN_API_KEY`** v nastavení repozitáře (Settings → Secrets and variables → Actions). Potom stačí zapsat
       `tools/vo/davka.json` a GitHub Actions příběh namluví (asi 2 400 kreditů).
 - [ ] Zkouška 3.1 na T460: plynulost řezu, ponoru a louky s trávou na začátku (asi 350 tisíc vrcholů v záběru); zvuk zvonu a hukotu (v sandboxu ho neslyším).
@@ -24,12 +25,15 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
       proud neutrin a půlnoc nad loukou).
 - [x] Přehrávač: titulní karta, kapitoly, klidový režim ovládání, pauza beze změny obrazu, úplný návrat stavu.
 - [x] Průvodce (příběhy + výpravy), ☰ po oddílech, telefony na výšku i na šířku.
-- [x] Zkoušky `test:pribehy` (1 250 kontrol), `t_pribeh.mjs`, `t_dosah.mjs`; sonda `sonda_nitro.mjs`.
+- [x] Zkoušky `test:pribehy` (1 320 kontrol, hlídá i texty rozhraní), `t_pribeh.mjs`, `t_nitro.mjs`, `t_trava.mjs`, `t_dosah.mjs`; sonda `sonda_nitro.mjs`.
+- [x] Celá regrese 17. 12. 20:35–21:27 na 3.1: 17 zkoušek bez chyb, `t_okna` 1 nález (řádek verze na úvodu iPhonu SE, opraveno). Neběželo: `t_displej`
+      (známý `tv_400` z `main`), `t_preload`, `t_karty`, `t_pasy` (naposledy zelené odpoledne před trávou).
 - [x] Zlatá hodina proti Slunci, zlatá cesta na moři, zrna Slunce zblízka i v nejnižší kvalitě, tráva kolem chodce.
 
 ### Zbývá
 - [ ] Namluvení P01 po schválení, pak poslech časování (pauzy u zvonu, mikroskopu a „Čtvrt wattu“).
-- [ ] P02: kostra → scénář → funkce (obraz Slunce z neutrin skrz Zemi, detektor, den a noc).
+- [ ] P02: po schválení kostry scénář, pak funkce F-NEU-01 až 06 (hledáček, průhledná Země, neutrinový pohled, detektor, snímek z teček,
+      přepínač druhů).
 - [ ] Dětská verze textu P01, nebo rovnou P04 Jiskřička?
 
 ## Chyby a připomínky (nezapomenout; nejvýš 20–30 % sešny, každá se zkouškou)

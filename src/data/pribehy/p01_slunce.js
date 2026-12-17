@@ -6,9 +6,10 @@
 // to číslo se slovem energie.
 const R = (t, a, x) => Object.assign({ t }, a ? { a } : {}, x || {});
 
-/* místo a čas prvního i posledního obrazu: jarní ráno, Slunce krátce po východu (pohled musí být oba dny stejný) */
-const OKNO = 'pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-12,az=68,el=4,fov=62',
-  RANO = 'chvile:50.52,15.22,slunce=3.2,od=2027-05-12'; /* jen čas toho rána (kapitoly bez pohledu z okna) */
+/* místo a čas prvního i posledního obrazu: jarní ráno, Slunce krátce po východu (pohled musí být oba dny stejný).
+   24. 5. vychází Slunce přesně do mezery mezi stromy; o dva týdny dřív bylo schované za korunou. */
+const OKNO = 'pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-24,az=68,el=4,fov=62',
+  RANO = 'chvile:50.52,15.22,slunce=3.2,od=2027-05-24'; /* jen čas toho rána (kapitoly bez pohledu z okna) */
 
 export default {
   id: 'p01',

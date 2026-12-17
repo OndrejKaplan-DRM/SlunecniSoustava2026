@@ -131,7 +131,7 @@ for (const q of [2, 0]) {
     await page.evaluate(async (q) => {
       const { S, vyprava } = window.S200;
       S.quality = q;
-      vyprava.akce.proved('pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-12,az=68,el=4,fov=62');
+      vyprava.akce.proved('pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-24,az=68,el=4,fov=62');
       for (let k = 0; k < 40; k++) {
         S.quality = q;
         await new Promise((r) => setTimeout(r, 60));
