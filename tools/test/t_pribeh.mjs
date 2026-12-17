@@ -9,11 +9,24 @@ const out = process.argv[2] || '/tmp/pb',
   id = process.argv[3] || 'p01',
   KAP = process.env.KAP ? process.env.KAP.split(',').map(Number) : null;
 fs.mkdirSync(out, { recursive: true });
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const MIME = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.webp': 'image/webp',
+  '.json': 'application/json',
+  '.mp3': 'audio/mpeg',
+  '.woff2': 'font/woff2',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+};
 const srv = http
   .createServer((q, r) => {
     const f = path.join('dist', decodeURIComponent(q.url.split('?')[0] === '/' ? '/index.html' : q.url.split('?')[0]));
-    fs.readFile(f, (e, d) => (e ? (r.writeHead(404), r.end()) : (r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }), r.end(d))));
+    fs.readFile(f, (e, d) =>
+      e
+        ? (r.writeHead(404), r.end())
+        : (r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }), r.end(d))
+    );
   })
   .listen(0);
 let n = 0,
@@ -23,12 +36,26 @@ const ok = (c, m) => {
   if (!c) bad++;
   console.log((c ? '  ok    ' : '  CHYBA ') + m);
 };
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const b = await chromium.launch({
+  args: [
+    '--use-gl=angle',
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+    '--ignore-gpu-blocklist',
+    '--autoplay-policy=no-user-gesture-required',
+  ],
+});
 const [W, H] = (process.env.OKNO || '1280x720').split('x').map(Number);
 const p = await b.newPage({ viewport: { width: W, height: H } });
 const er = [];
 p.on('pageerror', (e) => er.push('PAGEERROR ' + e.message + (e.stack || '').split('\n').slice(1, 3).join(' ')));
-p.on('console', (m) => (m.type() === 'error' || (m.type() === 'warning' && /výprava|THREE/.test(m.text()) && !/parallel_shader|PCFSoft/.test(m.text()))) && er.push(m.text().slice(0, 900)));
+p.on(
+  'console',
+  (m) =>
+    (m.type() === 'error' ||
+      (m.type() === 'warning' && /výprava|THREE/.test(m.text()) && !/parallel_shader|PCFSoft/.test(m.text()))) &&
+    er.push(m.text().slice(0, 900))
+);
 await p.goto(`http://localhost:${srv.address().port}/${process.env.Q || ''}`);
 await p.waitForFunction(() => window.S200, null, { timeout: 90000 });
 await p.evaluate(() => document.querySelector('#sp-go').click());
@@ -37,7 +64,23 @@ await p.waitForTimeout(800);
 const stavPred = () =>
   p.evaluate(() => {
     const S = window.S200.S;
-    return { jd: S.jd, focus: S.focus, alt: Math.round(S.cam.alt), surf: !!S.surf, orb: S.orbMode, lab: S.labMode, con: S.conMode, gam: S.gamma, paused: S.paused, rate: S.rateIdx, tr: document.body.className.split(/\s+/).filter((x) => !/^(odkl|tl)/.test(x)).sort().join(' ') };
+    return {
+      jd: S.jd,
+      focus: S.focus,
+      alt: Math.round(S.cam.alt),
+      surf: !!S.surf,
+      orb: S.orbMode,
+      lab: S.labMode,
+      con: S.conMode,
+      gam: S.gamma,
+      paused: S.paused,
+      rate: S.rateIdx,
+      tr: document.body.className
+        .split(/\s+/)
+        .filter((x) => !/^(odkl|tl)/.test(x))
+        .sort()
+        .join(' '),
+    };
   });
 await p.evaluate(() => {
   const S = window.S200.S;
@@ -57,11 +100,24 @@ if (process.env.RYCHLE)
 const navic = () =>
   p.evaluate(() =>
     [...document.body.children]
-      .filter((e) => !/^(SCRIPT|STYLE)$/.test(e.tagName) && !['gl', 'ov', 'skyair', 'toast'].includes(e.id) && !e.classList.contains('vy-ui') && !e.classList.contains('pb'))
+      .filter(
+        (e) =>
+          !/^(SCRIPT|STYLE)$/.test(e.tagName) &&
+          !['gl', 'ov', 'skyair', 'toast'].includes(e.id) &&
+          !e.classList.contains('vy-ui') &&
+          !e.classList.contains('pb')
+      )
       .filter((e) => {
         const c = getComputedStyle(e),
           r = e.getBoundingClientRect();
-        return c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0.02 && r.width > 2 && r.height > 2 && !document.body.classList.contains('pb-ui');
+        return (
+          c.visibility !== 'hidden' &&
+          c.display !== 'none' &&
+          +c.opacity > 0.02 &&
+          r.width > 2 &&
+          r.height > 2 &&
+          !document.body.classList.contains('pb-ui')
+        );
       })
       .map((e) => '#' + e.id + '.' + e.className)
   );
@@ -71,7 +127,8 @@ let snimky = [];
 for (const k of KAP || [0]) {
   await p.evaluate(([id, k]) => window.S200.vyprava.spust(id, k, 0), [id, k]);
   await p.waitForFunction(() => document.querySelector('#vy-titul.on'), null, { timeout: 20000 });
-  if (!process.env.BEZ && k === (KAP || [0])[0]) await p.screenshot({ path: `${out}/titul.jpg`, type: 'jpeg', quality: 84 });
+  if (!process.env.BEZ && k === (KAP || [0])[0])
+    await p.screenshot({ path: `${out}/titul.jpg`, type: 'jpeg', quality: 84 });
   await p.waitForFunction(() => !document.querySelector('#vy-titul.on'), null, { timeout: 60000 });
   let min = '';
   for (;;) {
@@ -97,15 +154,20 @@ for (const k of KAP || [0]) {
         const co = await p.evaluate(() => {
           const s = document.querySelector('#pb-stari.on button[data-k="2"]'),
             w = document.querySelector('#pb-watt.on.hra button');
-          if (s) return s.click(), 'stáří';
-          if (w) return w.click(), 'watty';
+          if (s) return (s.click(), 'stáří');
+          if (w) return (w.click(), 'watty');
           return 'hra';
         });
         if (co === 'hra') {
           for (let i = 0; i < 9; i++) {
             await p.mouse.click(W * (0.3 + 0.05 * i), H * 0.3);
             await p.waitForTimeout(500);
-            if (i === 5 && !process.env.BEZ) await p.screenshot({ path: `${out}/${String(s.bi).padStart(2, '0')}_${String(s.ri).padStart(2, '0')}b.jpg`, type: 'jpeg', quality: 84 });
+            if (i === 5 && !process.env.BEZ)
+              await p.screenshot({
+                path: `${out}/${String(s.bi).padStart(2, '0')}_${String(s.ri).padStart(2, '0')}b.jpg`,
+                type: 'jpeg',
+                quality: 84,
+              });
           }
         }
         console.log('  ' + kl + ' odpověď: ' + co);
@@ -122,9 +184,18 @@ if (!KAP) {
 }
 await p.waitForTimeout(900);
 const po = await stavPred();
-for (const k of Object.keys(pred)) if (k !== 'tr') ok(String(pred[k]) === String(po[k]) || (k === 'alt' && Math.abs(pred[k] - po[k]) < 2 + pred[k] * 0.02), `po konci stejné ${k}: ${pred[k]} → ${po[k]}`);
+for (const k of Object.keys(pred))
+  if (k !== 'tr')
+    ok(
+      String(pred[k]) === String(po[k]) || (k === 'alt' && Math.abs(pred[k] - po[k]) < 2 + pred[k] * 0.02),
+      `po konci stejné ${k}: ${pred[k]} → ${po[k]}`
+    );
 ok(!/pribeh|pb-|cine|vy-klid/.test(po.tr), 'po konci žádné třídy příběhu: ' + po.tr);
-const zb = await p.evaluate(() => ({ pb: [...document.querySelectorAll('.pb.on')].map((e) => e.id), uv: window.S200.S.nitro.uvnitr(), rez: window.S200.S.nitro.rezStav().o }));
+const zb = await p.evaluate(() => ({
+  pb: [...document.querySelectorAll('.pb.on')].map((e) => e.id),
+  uv: window.S200.S.nitro.uvnitr(),
+  rez: window.S200.S.nitro.rezStav().o,
+}));
 ok(!zb.pb.length && !zb.uv && !zb.rez, 'přístroje příběhu sklizené, řez zavřený ' + JSON.stringify(zb));
 console.log([...new Set(er)].slice(0, 12).join('\n') || 'konzole bez chyb');
 ok(!er.length, 'žádná chyba v konzoli');

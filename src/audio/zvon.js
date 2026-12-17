@@ -1,9 +1,18 @@
 // Soustava 200 – zvuk Slunce (3.1, F-SLU-02): vlastní kmity Slunce změřené sítí BiSON (Broomhall a kol. 2009, MNRAS 396, L100;
 // kmitočty v µHz, stupeň 0–2, řád 14–27) zrychlené 100 000×, takže 3 mHz zní jako 300 Hz. Skládá se ze sinusů přímo
 // v prohlížeči, žádná nahrávka. K tomu tichý hukot vařící vrstvy, který pod ní zmizí.
-const F0 = [2093.535, 2228.774, 2362.823, 2496.226, 2629.724, 2764.211, 2899.101, 3033.845, 3168.726, 3303.652, 3439.152, 3575.083, 3710.938, 3847.25],
-  F1 = [2156.812, 2292.032, 2425.65, 2559.235, 2693.437, 2828.258, 2963.447, 3098.287, 3233.321, 3368.689, 3504.397, 3640.791, 3777.436, 3913.995],
-  F2 = [2217.698, 2352.28, 2485.948, 2619.761, 2754.551, 2889.708, 3024.839, 3159.997, 3295.275, 3431.006, 3567.248, 3703.388, 3840.118, 3977.388];
+const F0 = [
+    2093.535, 2228.774, 2362.823, 2496.226, 2629.724, 2764.211, 2899.101, 3033.845, 3168.726, 3303.652, 3439.152,
+    3575.083, 3710.938, 3847.25,
+  ],
+  F1 = [
+    2156.812, 2292.032, 2425.65, 2559.235, 2693.437, 2828.258, 2963.447, 3098.287, 3233.321, 3368.689, 3504.397,
+    3640.791, 3777.436, 3913.995,
+  ],
+  F2 = [
+    2217.698, 2352.28, 2485.948, 2619.761, 2754.551, 2889.708, 3024.839, 3159.997, 3295.275, 3431.006, 3567.248,
+    3703.388, 3840.118, 3977.388,
+  ];
 export const KMITY = [F0, F1, F2];
 /* síla kmitu: zvonovitá obálka kolem 3,1 mHz, dipólové kmity nejsilnější */
 export const sila = (f, l) => Math.exp(-0.5 * ((f - 3100) / 330) ** 2) * [1, 1.35, 0.8][l];
@@ -40,7 +49,8 @@ export function createZvon(A) {
             lg = x.createGain();
           o.frequency.value = f * 0.1; /* µHz × 1e-6 × 1e5 */
           k.gain.value = a;
-          lfo.frequency.value = 0.11 + 0.23 * ((n * 7 + l * 3) % 11) / 11; /* kmity vznikají a tlumí se (skutečně během dnů) */
+          lfo.frequency.value =
+            0.11 + (0.23 * ((n * 7 + l * 3) % 11)) / 11; /* kmity vznikají a tlumí se (skutečně během dnů) */
           lg.gain.value = a * 0.7;
           lfo.connect(lg).connect(k.gain);
           o.connect(k).connect(g);

@@ -1947,7 +1947,15 @@ export function createKrajina(S, renderer) {
     build(q);
     setCam(q, v);
     const w = q.walk;
-    trava.kolem(lastO, ter, w ? w.x : 0, w ? w.z : 0, q.hOff || 0, S.quality < 1 || (lastO && lastO.lite), performance.now() / 1000);
+    trava.kolem(
+      lastO,
+      ter,
+      w ? w.x : 0,
+      w ? w.z : 0,
+      q.hOff || 0,
+      S.quality < 1 || (lastO && lastO.lite),
+      performance.now() / 1000
+    );
     update(q, v);
   }
   function render(scene, camera) {
@@ -2037,7 +2045,9 @@ export function createKrajina(S, renderer) {
         terScene.traverse((m) => {
           if (!m.isInstancedMesh || !m.userData.stat) return;
           const a = m.instanceMatrix.array;
-          for (let k = 0; k < m.count; k++) if (Math.hypot(a[k * 16 + 12], a[k * 16 + 14]) < r) out.push(`${a[k * 16 + 12].toFixed(1)},${a[k * 16 + 14].toFixed(1)}`);
+          for (let k = 0; k < m.count; k++)
+            if (Math.hypot(a[k * 16 + 12], a[k * 16 + 14]) < r)
+              out.push(`${a[k * 16 + 12].toFixed(1)},${a[k * 16 + 14].toFixed(1)}`);
         });
       return out.sort();
     },

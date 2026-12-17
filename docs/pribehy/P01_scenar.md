@@ -3,8 +3,8 @@
 *Cesta do středu Slunce a zpátky*
 
 **Otázka dílu:** Jak dlouho k tobě putovalo světlo, které ti právě dopadlo na tvář?  
-**Délka:** 8:18 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 69 · **znaků k namluvení:** 4748
-(asi 2611 kreditů)
+**Délka:** 8:19 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 69 · **znaků k namluvení:** 4755
+(asi 2615 kreditů)
 
 ## Ráno u okna (0:00–0:48)
 **K čemu scéna je:** Otevřít otázku a dát posluchači do ruky tip a sklenici.  
@@ -125,33 +125,33 @@
 | 6:52 | Narodíš se ty. |  | `stin:dite` `hodiny:-20r,za=1500` |
 | 6:55 | A pak štafetu převezme vroucí plyn a asi za měsíc ji donese nahoru. | Zase proudy vroucí vrstvy, tentokrát vzhůru. | `stin:0` `cesta:0.99,za=6000` `hodiny:-20d,za=4000` |
 | 7:01 | Povrch. | Průlet povrchem, bílý záblesk a najednou černé nebe s hvězdami. | `cesta:ven` |
-| 7:03 | Zbývá osm minut volným prostorem. Poslední úsek běží foton, který ti dopadne na tvář. *(ticho)* | Let k Zemi, hodiny odpočítávají minuty a vteřiny. | `zpet:domu` |
+| 7:03 | Zbývá osm minut letu prázdným prostorem. Poslední úsek běží foton, který ti dopadne na tvář. *(ticho)* | Let k Zemi, hodiny odpočítávají minuty a vteřiny. | `zpet:domu` |
 
 **Zdroje:** [Mitalas a Sills (1992), Astrophysical Journal 401, 759: světlo se ze středu Slunce prodírá asi 170 000 let, průměrný skok 0,9 mm](https://ui.adsabs.harvard.edu/abs/1992ApJ...401..759M/abstract) · [Stix (2003), Solar Physics 212, 3 – pro znalce: počítá-li se místo světla teplo celého Slunce, vymění se až za asi 30 milionů let](https://doi.org/10.1023/A:1022952621810) · [Smithsonian Human Origins: Homo neanderthalensis (Evropa, před 400 000 až 40 000 lety)](https://humanorigins.si.edu/evidence/human-fossils/species/homo-neanderthalensis) · [Lisiecki a Raymo (2005), Paleoceanography 20, PA1003: střídání dob ledových z usazenin na dně oceánů](https://doi.org/10.1029/2004PA001071) · [Hublin a kol. (2020), Nature 581, 299: lidé našeho druhu v jeskyni Bačo Kiro před asi 45 000 lety](https://www.mpg.de/14778668/the-oldest-upper-paleolithic-homo-sapiens-in-europe) · [Moravské zemské muzeum: Věstonická venuše (pálená hlína, stáří necelých 30 000 let)](https://www.mzm.cz/fileadmin/user_upload/tiskova-zprava/2018/TZ_-_vysledky_zkoumani_VV.pdf) · [Rice University, The Galileo Project: Sunspots (první pozorování dalekohledem koncem roku 1610)](http://galileo.rice.edu/sci/observations/sunspots.html)
 
-## Odpověď (7:13–7:40)
+## Odpověď (7:13–7:41)
 **K čemu scéna je:** Vrátit se k prvnímu obrazu, porovnat tip a dát celku smysl.  
 **Funkce:** F-SLU-01, F-SLU-06
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
 | 7:13 | A jsme zpátky u tvého okna. | Přesně stejný obraz jako na začátku. Dopadne foton. | `pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-12,az=68,el=4,fov=62` `hodiny:0` |
-| 7:16 | Foton, který ti dopadl na tvář, letěl osm minut. Ale štafeta, ve které běžel poslední, vyrazila ze středu Slunce před sto sedmdesáti tisíci lety. | Pod hodinami tvůj tip ze začátku a obě odpovědi: foton osm minut, štafeta 170 000 let. | `foton:dopad` `tip:vysledek` |
-| 7:28 | Kdyby Slunce spěchalo, vyhořelo by dřív, než by se na Zemi stačil někdo narodit. |  | `tip:0` |
+| 7:17 | Foton, který ti dopadl na tvář, letěl osm minut. Ale štafeta, ve které běžel poslední, vyrazila ze středu Slunce před sto sedmdesáti tisíci lety. | Pod hodinami tvůj tip ze začátku a obě odpovědi: foton osm minut, štafeta 170 000 let. | `foton:dopad` `tip:vysledek` |
+| 7:29 | Kdyby Slunce spěchalo, vyhořelo by dřív, než by se na Zemi stačil někdo narodit. |  | `tip:0` |
 | 7:35 | Nespěchalo. A tak jsi tady. *(ticho)* |  |  |
 
 **Zdroje:** [Mitalas a Sills (1992), Astrophysical Journal 401, 759: světlo se ze středu Slunce prodírá asi 170 000 let, průměrný skok 0,9 mm](https://ui.adsabs.harvard.edu/abs/1992ApJ...401..759M/abstract) · [Stix (2003), Solar Physics 212, 3 – pro znalce: počítá-li se místo světla teplo celého Slunce, vymění se až za asi 30 milionů let](https://doi.org/10.1023/A:1022952621810) · [NASA NSSDC: Sun Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html)
 
-## Neutrino (7:40–8:18)
+## Neutrino (7:41–8:19)
 **K čemu scéna je:** Háček na další díl a předání nástrojů.  
 **Funkce:** F-SLU-11, F-SLU-12
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 7:40 | A ještě něco. Když se ty dva protony spojily, odletěla od nich i jiná částice. Neutrino. | Od Slunce letí přes louku tenké bleděmodré čáry a nic je nezastaví. | `hodiny:0,skryt` `neutrina:1` |
-| 7:48 | To na nic nečekalo. Za dvě vteřiny bylo ze Slunce venku, jako by mu nic nestálo v cestě. |  |  |
+| 7:41 | A ještě něco. Když se ty dva protony spojily, odletěla od nich i jiná částice. Neutrino. | Od Slunce letí přes louku tenké bleděmodré čáry a nic je nezastaví. | `hodiny:0,skryt` `neutrina:1` |
+| 7:49 | To na nic nečekalo. Za dvě vteřiny bylo ze Slunce venku, jako by mu nic nestálo v cestě. |  |  |
 | 7:56 | Takových neutrin ti každou vteřinu proletí nehtem na palci asi šedesát pět miliard. |  | `neutrina:1,pocet` |
 | 8:03 | I o půlnoci. To k tobě letí zespodu, skrz celou Zemi. *(ticho)* | Nad loukou se setmí a vyjdou hvězdy. Čáry teď stoupají ze země pod nohama. | `pulnoc:za=2800` `neutrina:zespodu` |
-| 8:09 | Ale to je jiný příběh. Řez, sklenici i mikroskop ti tu nechám. Najdeš je na kartě Slunce. |  | `neutrina:0` |
+| 8:10 | Ale to je jiný příběh. Řez, sklenici i mikroskop ti tu nechám. Najdeš je na kartě Slunce. |  | `neutrina:0` |
 
 **Zdroje:** [Adelberger a kol. (2011), Reviews of Modern Physics 83, 195: Solar fusion cross sections II (deuteron v jádru Slunce vydrží asi vteřinu)](https://arxiv.org/abs/1004.2318) · [Tok neutrin u Země spočtený z výkonu Slunce: dvě neutrina na každých 26,2 MeV, tedy asi 65 miliard na centimetr čtvereční za sekundu (shoda s měřením: Borexino 2018)](https://www.nature.com/articles/s41586-018-0624-y)

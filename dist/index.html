@@ -373,7 +373,7 @@ body.mob:not(.land) #toast { top: calc(178px + env(safe-area-inset-top)); } body
 /* telefon na šířku: měsíce a tělesa v jedné řadě (víc místa pro vesmír), karta úkazu vlevo na celou výšku */
 body.mob.land #dockwrap { flex-direction: row; justify-content: center; align-items: flex-end; } body.mob.land #sub { flex: 0 1 auto; min-width: 0; max-width: 44%; } body.mob.land #dock { flex: 0 1 auto; min-width: 0; }
 body.mob.land #ukc:not(.min) { left: calc(6px + env(safe-area-inset-left)); right: auto; width: min(330px, 46vw); top: 46px; bottom: calc(var(--dk, 84px) + 6px); max-height: none; }
-#splash { overflow-y: auto; } body.mob.land #sp-con, body.mob.land #splash .ver { display: none; } body.mob.land #splash .in { padding: 8px 14px; }
+#splash { overflow-y: auto; } body.mob.land #sp-con, body.mob.land #splash .ver { display: none; } @media (max-height: 700px) { body.mob:not(.land) #splash .ver { display: none; } } /* 3.1: na iPhonu SE přesahoval řádek s verzí okno; verze je i v nápovědě */ body.mob.land #splash .in { padding: 8px 14px; }
 /* ukázka v režimu kina: konzole s textem zůstává vidět */
 body.cine.tutoring #tut { opacity: 1; }
 

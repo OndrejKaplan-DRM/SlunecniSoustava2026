@@ -151,7 +151,12 @@ export function createRez(tKo) {
     uZv3 = { value: new THREE.Vector3() },
     uV = { value: new THREE.Vector2(0, 0) };
   const mat = (vs, fs, u, x) =>
-    new THREE.ShaderMaterial(Object.assign({ uniforms: Object.assign({ uT, uOp, uZv3 }, u), vertexShader: vs, fragmentShader: fs, side: THREE.DoubleSide }, x || {}));
+    new THREE.ShaderMaterial(
+      Object.assign(
+        { uniforms: Object.assign({ uT, uOp, uZv3 }, u), vertexShader: vs, fragmentShader: fs, side: THREE.DoubleSide },
+        x || {}
+      )
+    );
   const gK = stena(R_KONV, 0.9995),
     gZ = stena(R_JADRO * 0.96, R_KONV, 96, 8);
   const uh = [0, 1].map(() => ({ value: 0 })),
@@ -168,7 +173,10 @@ export function createRez(tKo) {
     pridej(gK, mat(VS, FS_KONV, { uUhel: uh[s], uStr: { value: s }, tKo: { value: tKo }, uCas }));
     pridej(gZ, mat(VS, FS_ZAR, { uUhel: uh2[s] }));
   }
-  const koule = pridej(new THREE.SphereGeometry(R_KONV, 96, 64), mat(VS_K, FS_KOULE, { uV }, { side: THREE.FrontSide }));
+  const koule = pridej(
+    new THREE.SphereGeometry(R_KONV, 96, 64),
+    mat(VS_K, FS_KOULE, { uV }, { side: THREE.FrontSide })
+  );
   koule.rotation.x = 0;
   pridej(new THREE.SphereGeometry(R_JADRO, 64, 40), mat(VS_K, FS_JADRO, {}, { side: THREE.FrontSide }));
   const uI = { value: 0 },

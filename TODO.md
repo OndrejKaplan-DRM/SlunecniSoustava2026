@@ -20,10 +20,11 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 
 ### Hotovo
 - [x] Příběh P01 Slunce nespěchá (text přepsaný po Ondřejově připomínce 17. 12. 19:39: foton a štafeta místo zrnka): 9 kapitol; běží s titulky (a s hlasem prohlížeče, když nějaký je).
-- [x] F-SLU-01 až 11 (hodiny, zvon, řez, ponor, zlatá nit s hrou, tip, sklenice, odpaření rozhraní, mikroskop, stínohra, panel).
+- [x] F-SLU-01 až 12 (hodiny, zvon, řez, ponor, bludná cesta s hrou, tip, sklenice, odpaření rozhraní, mikroskop, stínohra, panel,
+      proud neutrin a půlnoc nad loukou).
 - [x] Přehrávač: titulní karta, kapitoly, klidový režim ovládání, pauza beze změny obrazu, úplný návrat stavu.
 - [x] Průvodce (příběhy + výpravy), ☰ po oddílech, telefony na výšku i na šířku.
-- [x] Zkoušky `test:pribehy` (605 kontrol), `t_pribeh.mjs`, `t_dosah.mjs`; sonda `sonda_nitro.mjs`.
+- [x] Zkoušky `test:pribehy` (1 250 kontrol), `t_pribeh.mjs`, `t_dosah.mjs`; sonda `sonda_nitro.mjs`.
 - [x] Zlatá hodina proti Slunci, zlatá cesta na moři, zrna Slunce zblízka i v nejnižší kvalitě, tráva kolem chodce.
 
 ### Zbývá
@@ -35,6 +36,7 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [x] Cesta po hladině u nízkého Slunce bělavá, ne zlatá – opraveno 17. 12. (3.1), sonda `sonda_povrch.mjs`.
 - [x] Zlatá hodina proti Slunci: krajina skoro černá silueta – opraveno 17. 12. (3.1).
 - [ ] Duny ve stínu šedohnědé, poušť z dálky stále jednotvárná; města hrubá (bloky, dlažba) – 17. 12.
+- [x] Po snížení kvality stály na povrchu jiné stromy – úsporná krajina teď bere všechny do 260 m a ubírá jen v dálce (`t_trava`).
 - [x] Tečky na Zemi a v Mléčné dráze, noční obloha z povrchu bez hvězd – opraveno 17. 12. večer (3.1), `t_30b`.
 - [x] Louka zblízka hladká bez stébel (vidět v prvním obraze P01) – 17. 12. večer tráva kolem chodce (`src/render/trava.js`), zkouška `t_trava.mjs`.
 - [ ] Hloubka ostrosti: síla a výkon na T460 neověřeny (Ondřej) – 17. 12.

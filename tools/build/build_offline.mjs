@@ -25,13 +25,16 @@ const used = new Set(
 );
 for (const z of used) A[`zvuky/${z}.mp3`] = uri(`zvuky/${z}.mp3`);
 /* 3.0: výpravy – nahrávky průvodkyně a fotky */
-if (fs.existsSync('dist/vo')) for (const f of fs.readdirSync('dist/vo')) if (/\.(mp3|json)$/.test(f)) A['vo/' + f] = uri('vo/' + f);
+if (fs.existsSync('dist/vo'))
+  for (const f of fs.readdirSync('dist/vo')) if (/\.(mp3|json)$/.test(f)) A['vo/' + f] = uri('vo/' + f);
 if (fs.existsSync('dist/vypravy/foto'))
-  for (const f of fs.readdirSync('dist/vypravy/foto')) if (f.endsWith('.webp')) A['vypravy/foto/' + f] = uri('vypravy/foto/' + f);
+  for (const f of fs.readdirSync('dist/vypravy/foto'))
+    if (f.endsWith('.webp')) A['vypravy/foto/' + f] = uri('vypravy/foto/' + f);
 /* 3.0b: atlas stromů krajiny Země (1,8 MB) */
 /* 3.1: proudění ve vařící vrstvě Slunce a obrázky příběhů */
 for (const d of ['nitro', 'pribehy'])
-  if (fs.existsSync('dist/' + d)) for (const f of fs.readdirSync('dist/' + d)) if (f.endsWith('.webp')) A[d + '/' + f] = uri(d + '/' + f);
+  if (fs.existsSync('dist/' + d))
+    for (const f of fs.readdirSync('dist/' + d)) if (f.endsWith('.webp')) A[d + '/' + f] = uri(d + '/' + f);
 if (fs.existsSync('dist/krajina'))
   for (const f of fs.readdirSync('dist/krajina')) if (/\.(webp|png)$/.test(f)) A['krajina/' + f] = uri('krajina/' + f);
 /* 1.8m: data se neukládají do jednoho velkého objektu v JavaScriptu (prohlížeč pak drží text skriptu i všechny řetězce zvlášť –

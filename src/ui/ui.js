@@ -1155,7 +1155,14 @@ export function createUI(S, A) {
     more() {
       toggle('#more');
       /* 3.1: oddíl bez viditelné položky (dětské rozhraní) neukazovat ani nadpisem */
-      document.querySelectorAll('#more .sek').forEach((x) => x.classList.toggle('prazdna', ![...x.querySelectorAll('button')].some((b) => getComputedStyle(b).display !== 'none')));
+      document
+        .querySelectorAll('#more .sek')
+        .forEach((x) =>
+          x.classList.toggle(
+            'prazdna',
+            ![...x.querySelectorAll('button')].some((b) => getComputedStyle(b).display !== 'none')
+          )
+        );
     },
     /* 2.5: poslední položka ☰ – zapnout / vypnout Screenshoter (src/ui/nahravani.js) */
     scrsh() {
@@ -1519,6 +1526,7 @@ export function createUI(S, A) {
   // ---------- klávesnice ----------
   const keys = new Set();
   window.addEventListener('keydown', (e) => {
+    if (api.nitro && api.nitro.klavesa(e)) return; /* 3.1: panel Nitro Slunce */
     if (e.target.tagName === 'INPUT' && e.target.type !== 'range') {
       if (e.key === 'Escape') {
         e.target.blur();

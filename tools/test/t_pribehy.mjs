@@ -6,7 +6,15 @@ import { pathToFileURL } from 'url';
 const esbuild = createRequire(process.cwd() + '/package.json')('esbuild');
 const nacti = async (f) => {
   const o = `/tmp/_pb_${f.replace(/\W/g, '_')}.mjs`;
-  await esbuild.build({ entryPoints: [f], bundle: true, format: 'esm', platform: 'node', outfile: o, logLevel: 'error', loader: { '.json': 'json' } });
+  await esbuild.build({
+    entryPoints: [f],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    outfile: o,
+    logLevel: 'error',
+    loader: { '.json': 'json' },
+  });
   return import(pathToFileURL(o).href + '?' + Date.now());
 };
 let n = 0,
@@ -24,14 +32,27 @@ const { PRIBEHY } = await nacti('src/data/pribehy/index.js'),
   { SCENY } = await nacti('src/ui/stinohra.js'),
   FN = JSON.parse(fs.readFileSync('tools/pribehy/funkce.json', 'utf8'));
 const akce = new Set();
-for (const f of ['src/ui/vyprava_akce.js', 'src/ui/pribeh_akce.js']) for (const m of fs.readFileSync(f, 'utf8').matchAll(/^    ([a-z]+)\((?:x[^)]*)?\) \{/gm)) akce.add(m[1]);
+for (const f of ['src/ui/vyprava_akce.js', 'src/ui/pribeh_akce.js'])
+  for (const m of fs.readFileSync(f, 'utf8').matchAll(/^    ([a-z]+)\((?:x[^)]*)?\) \{/gm)) akce.add(m[1]);
 const rozeber = (s) =>
   String(s || '')
     .split('|')
     .filter(Boolean)
     .map((x) => {
       const k = x.indexOf(':');
-      return { n: k < 0 ? x : x.slice(0, k), a: k < 0 ? [] : x.slice(k + 1).split(',').filter((y) => !y.includes('=')), o: Object.fromEntries((k < 0 ? [] : x.slice(k + 1).split(',')).filter((y) => y.includes('=')).map((y) => y.split('='))) };
+      return {
+        n: k < 0 ? x : x.slice(0, k),
+        a:
+          k < 0
+            ? []
+            : x
+                .slice(k + 1)
+                .split(',')
+                .filter((y) => !y.includes('=')),
+        o: Object.fromEntries(
+          (k < 0 ? [] : x.slice(k + 1).split(',')).filter((y) => y.includes('=')).map((y) => y.split('='))
+        ),
+      };
     });
 const V = {
   ponor: (x) => +x.a[0] >= 0 && +x.a[0] <= 1,
@@ -51,7 +72,16 @@ const V = {
   chvile: (x) => Math.abs(+x.a[0]) <= 90 && !!x.o.slunce && !!x.o.od,
 };
 /* obraty, které Ondřej odmítl (17. 12. 2026): novotvary, nepřesná nebo neobvyklá spojení – docs/NARATIVNI_DILY.md §2 */
-const NEPSAT = [/zrnk\w* světla/i, /světeln\w+ balíč/i, /litr tebe/i, /ze dveří|^Dveře/i, /\bbratr/i, /plyn stojí/i, /rozdrobí/i, /přehoupl/i];
+const NEPSAT = [
+  /zrnk\w* světla/i,
+  /světeln\w+ balíč/i,
+  /litr tebe/i,
+  /ze dveří|^Dveře/i,
+  /\bbratr/i,
+  /plyn stojí/i,
+  /rozdrobí/i,
+  /přehoupl/i,
+];
 for (const p of PRIBEHY.filter((x) => x.bloky)) {
   console.log(`== ${p.id} ${p.nazev}`);
   ok(p.nazev && p.otazka && p.zaver && p.pro, p.id + ': chybí název, otázka, závěr nebo pro koho je');
@@ -59,7 +89,13 @@ for (const p of PRIBEHY.filter((x) => x.bloky)) {
     ok(typeof b.od === 'string', `${b.id}: chybí výchozí stav kapitoly (od)`);
     ok((b.z || []).length > 0, `${b.id}: bez zdroje`);
     for (const z of b.z || []) ok(ZDROJE[z] && ZDROJE[z].n, `${b.id}: zdroj ${z} není v zdroje.js`);
-    for (const f of b.fn || []) ok(FN[f] || (Array.isArray(FN.funkce) && FN.funkce.some((x) => x.id === f)) || JSON.stringify(FN).includes(`"${f}"`), `${b.id}: funkce ${f} není ve funkce.json`);
+    for (const f of b.fn || [])
+      ok(
+        FN[f] ||
+          (Array.isArray(FN.funkce) && FN.funkce.some((x) => x.id === f)) ||
+          JSON.stringify(FN).includes(`"${f}"`),
+        `${b.id}: funkce ${f} není ve funkce.json`
+      );
     for (const r of b.r) {
       for (const x of [...rozeber(r.a), ...rozeber(r.po)]) {
         ok(akce.has(x.n), `${b.id}: neznámá akce ${x.n}`);
@@ -68,12 +104,37 @@ for (const p of PRIBEHY.filter((x) => x.bloky)) {
       ok(r.t.length <= 260, `${b.id}: replika má ${r.t.length} znaků (nejvýš 260)`);
       ok(!/!/.test(r.t), `${b.id}: vykřičník v „${r.t.slice(0, 40)}“`);
       for (const z of NEPSAT) ok(!z.test(r.t), `${b.id}: odmítnutý obrat ${z} v „${r.t.slice(0, 50)}“`);
-      ok(!/sedmdesát/.test(r.t) || !/energi/i.test(r.t), `${b.id}: 170 000 let platí pro fotony, ne pro energii (Stix 2003)`);
-      for (const v of r.t.split(/(?<=[.?])\s/)) ok(v.split(' ').length <= 30, `${b.id}: věta má ${v.split(' ').length} slov: „${v.slice(0, 50)}…“`);
-      ok(!!r.ceka === /(^|\|)(tip:(stari|watt)|nit:hra)/.test(r.a || ''), `${b.id}: čekání na posluchače nesedí s akcí „${r.a}“`);
+      ok(
+        !/sedmdesát/.test(r.t) || !/energi/i.test(r.t),
+        `${b.id}: 170 000 let platí pro fotony, ne pro energii (Stix 2003)`
+      );
+      for (const v of r.t.split(/(?<=[.?])\s/))
+        ok(v.split(' ').length <= 30, `${b.id}: věta má ${v.split(' ').length} slov: „${v.slice(0, 50)}…“`);
+      ok(
+        !!r.ceka === /(^|\|)(tip:(stari|watt)|nit:hra)/.test(r.a || ''),
+        `${b.id}: čekání na posluchače nesedí s akcí „${r.a}“`
+      );
     }
-    for (const x of rozeber(b.od)) ok(akce.has(x.n) && (!V[x.n] || V[x.n](x)), `${b.id}: výchozí stav – akce ${x.n}:${x.a.join(',')}`);
+    for (const x of rozeber(b.od))
+      ok(akce.has(x.n) && (!V[x.n] || V[x.n](x)), `${b.id}: výchozí stav – akce ${x.n}:${x.a.join(',')}`);
   }
+}
+/* totéž v textech rozhraní kolem příběhu (panel Nitro, přístroje, superkarta, Průvodce); název dílu jen z dat příběhu */
+for (const f of [
+  'src/ui/nitro.js',
+  'src/ui/pribeh_hud.js',
+  'src/ui/pribeh_akce.js',
+  'src/ui/superkarta.js',
+  'src/ui/vyprava.js',
+  'src/core/slunce_nitro.js',
+  'dist/index.html',
+]) {
+  const t = fs
+    .readFileSync(f, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '');
+  for (const z of [...NEPSAT, /Oheň, který nespěchá/i, /litr\w* člověka/i])
+    ok(!z.test(t), `${f}: odmítnutý obrat ${z}`);
 }
 /* čísla vyprávění P01: [úsek textu, spočítaná hodnota, od, do] – každé musí ve scénáři opravdu být */
 const c0 = vzorek(0),
@@ -96,9 +157,21 @@ const CISLA = [
   ['Čtvrt wattu', c0.W, 0.22, 0.29, 'W'],
   ['asi pětkrát víc tepla než litr středu', CLOVEK.W / CLOVEK.l / c0.W, 4.4, 5.6, '×'],
   ['stovky kilometrů za vteřinu', Math.sqrt((3 * 1.380649e-23 * c0.T) / 1.67262e-27) / 1000, 300, 900, 'km/s'],
-  ['čeká miliardy let', (c0.X / 1.6726e-24 / c0.eps) * ((26.73e6 / 4) * 1.602e-12) / 3.156e7 / 1e9, 2, 12, 'mld. let'],
+  [
+    'čeká miliardy let',
+    ((c0.X / 1.6726e-24 / c0.eps) * ((26.73e6 / 4) * 1.602e-12)) / 3.156e7 / 1e9,
+    2,
+    12,
+    'mld. let',
+  ],
   ['Za dvě vteřiny bylo ze Slunce venku', R_KM / c, 2, 2.6, 's (ze středu na povrch)'],
-  ['šedesát pět miliard', (3.828e33 / (26.2e6 * 1.602e-12)) * 2 / (4 * Math.PI * (AU * 1e5) ** 2) / 1e9, 60, 70, 'mld./cm²/s'],
+  [
+    'šedesát pět miliard',
+    ((3.828e33 / (26.2e6 * 1.602e-12)) * 2) / (4 * Math.PI * (AU * 1e5) ** 2) / 1e9,
+    60,
+    70,
+    'mld./cm²/s',
+  ],
 ];
 for (const [t, v, a, b, j] of CISLA) {
   ok(txt.includes(t), `číslo „${t}“ už v textu není – oprav zkoušku`);

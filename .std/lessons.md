@@ -22,3 +22,12 @@ Formát: `- [rozsah] pravidlo. (důkaz, datum)`. Nejvýš 40 řádků.
   víc vad než jednotlivé zkoušky (evropská vesnice v Sahaře, neviditelné duny, jehlanové kameny) a stojí ~5 min. (17. 12.)
 - [hlas pro vyprávění v češtině] Lokální modely (Pocket TTS, XTTS-v2) neobstály v intonaci; ElevenLabs v4 s hlasem z knihovny
   ano. Hlasitost knihovních hlasů se liší až o 26 dB – vždy normalizovat (−18 LUFS). (Ondřej 17. 12. 00:39–02:11)
+- [shadery map na kouli, všechny projekty] Výběr délky u švu musí mít převahu jedné větve (`fwidth(ua) < fwidth(ub) + 0.001`),
+  jinak mimo šev rozhoduje zaokrouhlení a vznikají bílé tečky. „Vadu swiftshaderu“ neuzavírat bez přečtení shaderu: tahle byla
+  měsíc naše. (Země, Mars i Mléčná dráha, `t_30b`, 17. 12.)
+- [zeštíhlení menu, všechny aplikace] Po každém přesunu nabídky pustit zkoušku dosažitelnosti: seznam základních funkcí × stavy ×
+  velikosti okna přes `elementFromPoint`. Napoprvé našla 4 ztracené ovladače. (`t_dosah`, 17. 12.)
+- [vyprávěné texty] Novotvar ani přezdívka pro hlavní věc dílu neprojde; posluchač chce přesné a běžné slovo. Zakázané obraty
+  držet ve zkoušce textu. (Ondřej 17. 12. 19:39, `t_pribehy` seznam `NEPSAT`)
+- [regrese] Celou sadu pustit před každým číslem verze: dvě zkoušky padaly už o verzi dřív, protože hlídaly starý stav.
+  (`t_scena`, `t_nahravani`, 3.0b → 3.1, 17. 12.)

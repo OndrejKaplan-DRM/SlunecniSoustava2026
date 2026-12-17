@@ -55,13 +55,48 @@ export function createNit(N = 5200) {
       uBarva: { value: new THREE.Vector3(1.0, 0.72, 0.26) },
       uInk: { value: 0 },
     },
-    UH = { uP: { value: new THREE.Vector3() }, uRes: U.uRes, uV: { value: 46 }, uSila: U.uSila, uInk: U.uInk, uT: { value: 0 } };
-  const spol = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial(Object.assign({ uniforms: U, vertexShader: VS, fragmentShader: FS }, spol))),
-    h = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial(Object.assign({ uniforms: UH, vertexShader: VS_H, fragmentShader: FS_H }, spol)));
+    UH = {
+      uP: { value: new THREE.Vector3() },
+      uRes: U.uRes,
+      uV: { value: 46 },
+      uSila: U.uSila,
+      uInk: U.uInk,
+      uT: { value: 0 },
+    };
+  const spol = {
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+  };
+  const m = new THREE.Mesh(
+      g,
+      new THREE.ShaderMaterial(Object.assign({ uniforms: U, vertexShader: VS, fragmentShader: FS }, spol))
+    ),
+    h = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial(Object.assign({ uniforms: UH, vertexShader: VS_H, fragmentShader: FS_H }, spol))
+    );
   m.frustumCulled = h.frustumCulled = false;
   scena.add(m, h);
-  const T = { on: false, n: 0, pos: new THREE.Vector3(), rych: 0, cil: 0, sila: 0, krok: 0.5, dos: 0, tah: 0.02, stred: new THREE.Vector3(0, 0, 0), skoku: 0, mer: 1, merCil: 1, prac: 0 };
+  const T = {
+    on: false,
+    n: 0,
+    pos: new THREE.Vector3(),
+    rych: 0,
+    cil: 0,
+    sila: 0,
+    krok: 0.5,
+    dos: 0,
+    tah: 0.02,
+    stred: new THREE.Vector3(0, 0, 0),
+    skoku: 0,
+    mer: 1,
+    merCil: 1,
+    prac: 0,
+  };
   let sd = 20261217;
   const rnd = () => ((sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0), sd / 4294967296);
   function krok(smer, delka) {

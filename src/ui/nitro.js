@@ -30,12 +30,15 @@ body.mob:not(.land) #nb .ud { grid-template-columns: repeat(2, 1fr); } body.mob.
 body.cine:not(.nb-uvnitr) #nb { display: none; }
 body.nb-uvnitr #pb-poc { bottom: auto; top: 14vh; }
 `;
-const sv = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const sv = (d) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 export const IKONY = {
   rez: sv('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 2.6A9 9 0 0 1 21.4 9H15z"/>'),
   zvuk: sv('<path d="M4 14v-4M8 17V7M12 20V4M16 17V7M20 14v-4"/>'),
   ponor: sv('<path d="M12 3v15M6 12.5l6 6 6-6M4 21.5h16"/>'),
-  sklenice: sv('<path d="M8 6h8v2c0 1.5 2 2 2 4v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7c0-2 2-2.500 2-4zM7.500 3h9v3h-9zM6.500 14h11"/>'),
+  sklenice: sv(
+    '<path d="M8 6h8v2c0 1.5 2 2 2 4v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7c0-2 2-2.500 2-4zM7.500 3h9v3h-9zM6.500 14h11"/>'
+  ),
   mikro: sv('<path d="M6 21h12M9 17h7M12.500 14a6 6 0 0 0 3-10.200M8.500 3.500l4 1.500-3.200 8.200-4-1.500z"/>'),
   ven: sv('<path d="M12 21V6M6 11.500l6-6 6 6M4 2.500h16"/>'),
 };
@@ -47,9 +50,25 @@ const M = '\u00a0',
     return Math.round(x / k) * k;
   };
 /* kolik váží litr a k čemu to přirovnat */
-const kg = (x) => (x < 0.01 ? `${cs(x * 1000, x < 0.001 ? 2 : 1)}${M}g` : x < 1 ? `${tis(x * 1000)}${M}g` : `${x < 10 ? cs(x, 1) : tis(x)}${M}kg`);
-const tlak = (bar) => (bar < 1e6 ? `${tis(p3(bar))}${M}bar` : bar < 1e9 ? `${cs(bar / 1e6, bar < 1e7 ? 1 : 0)}${M}mil.${M}bar` : `${cs(bar / 1e9, bar < 1e10 ? 1 : 0)}${M}mld.${M}bar`);
+const kg = (x) =>
+  x < 0.01
+    ? `${cs(x * 1000, x < 0.001 ? 2 : 1)}${M}g`
+    : x < 1
+      ? `${tis(x * 1000)}${M}g`
+      : `${x < 10 ? cs(x, 1) : tis(x)}${M}kg`;
+const tlak = (bar) =>
+  bar < 1e6
+    ? `${tis(p3(bar))}${M}bar`
+    : bar < 1e9
+      ? `${cs(bar / 1e6, bar < 1e7 ? 1 : 0)}${M}mil.${M}bar`
+      : `${cs(bar / 1e9, bar < 1e10 ? 1 : 0)}${M}mld.${M}bar`;
 const vykon = (w) => (w >= 0.005 ? `${cs(w, 2)}${M}W` : w > 1e-7 ? 'skoro nic' : 'nic');
+const teplo = (w) =>
+  w >= 0.005
+    ? `Nové teplo v něm vzniká s výkonem ${vykon(w)}.`
+    : w > 1e-7
+      ? 'Nové teplo v něm skoro nevzniká, spojování jader se tu zastavuje.'
+      : 'Nové teplo v něm nevzniká, jen jím prochází.';
 /* jak dlouho tu proton v průměru čeká na spojení: energie 26,73 MeV na čtyři protony, z výkonu fúze Modelu S */
 export const cekani = (r) => {
   const n = nitro(r);
@@ -60,7 +79,11 @@ const let_ = (a) => {
     const k = Math.round(x);
     return `asi ${tis(k)}${M}${k === 1 ? j[0] : k < 5 ? j[1] : j[2]} let`;
   };
-  return a < 9.5e8 ? t(a / 1e6, ['milion', 'miliony', 'milionů']) : a < 9.5e11 ? t(a / 1e9, ['miliardu', 'miliardy', 'miliard']) : 'mnohem déle, než je stáří vesmíru';
+  return a < 9.5e8
+    ? t(a / 1e6, ['milion', 'miliony', 'milionů'])
+    : a < 9.5e11
+      ? t(a / 1e9, ['miliardu', 'miliardy', 'miliard'])
+      : 'mnohem déle, než je stáří vesmíru';
 };
 
 export function createNitroPanel(S, A, ui, pb) {
@@ -81,7 +104,8 @@ export function createNitroPanel(S, A, ui, pb) {
     sl = q('input'),
     U = { on: false, skl: false, mik: false, t: 0 };
   const zn = (t) => (q('.po-zn').textContent = t);
-  const POZN = 'Čísla jsou z Modelu S (výpočet stavby Slunce ověřený jeho chvěním). Barvy a tvary plynu jsou ilustrace.';
+  const POZN =
+    'Čísla jsou z Modelu S (výpočet stavby Slunce ověřený jeho chvěním). Barvy a tvary plynu jsou ilustrace.';
 
   function kresli() {
     const R = N.rezStav();
@@ -105,7 +129,14 @@ export function createNitroPanel(S, A, ui, pb) {
         ['.t', stupne(n.T)],
         ['.h', `${tis(p3(n.hloubka))}${M}km`],
         ['.p', tlak(n.p)],
-        ['.s', n.draha < 1 ? `${cs(n.draha, 2)}${M}mm` : n.draha < 100 ? `${cs(n.draha, 1)}${M}mm` : `${tis(p3(n.draha / 10))}${M}cm`],
+        [
+          '.s',
+          n.draha < 1
+            ? `${cs(n.draha, 2)}${M}mm`
+            : n.draha < 100
+              ? `${cs(n.draha, 1)}${M}mm`
+              : `${tis(p3(n.draha / 10))}${M}cm`,
+        ],
       ];
       for (const [k, v] of T) {
         const x = q(k);
@@ -136,7 +167,7 @@ export function createNitroPanel(S, A, ui, pb) {
       g.vaha(v.kg);
       H.pristrojR(r, { teplota: stupne(v.T), vaha: kg(v.kg), watt: vykon(v.W) });
     }, 1300);
-    zn(`Litr odsud váží ${kg(v.kg)} a každou vteřinu v něm vznikne ${vykon(v.W) === 'nic' ? 'nula' : vykon(v.W)} nového tepla. Litr člověka hřeje asi 1,3${M}W.`);
+    zn(`Jeden litr plynu odsud váží ${kg(v.kg)}. ${teplo(v.W)} Litr lidského těla má výkon asi 1,3${M}W.`);
     kresli();
   }
   function mikroskop(on) {
@@ -150,7 +181,9 @@ export function createNitroPanel(S, A, ui, pb) {
       N.mikro().nastav('volne');
       const r = N.stav().cil,
         a = cekani(r);
-      zn(`Jádra vodíku se odpuzují. Proton tady na spojení čeká v průměru ${Number.isFinite(a) ? let_(a) : 'navždy – je tu na to příliš chladno'}.`);
+      zn(
+        `Jádra vodíku se odpuzují. Proton tady na spojení čeká v průměru ${Number.isFinite(a) ? let_(a) : 'navždy – je tu na to příliš chladno'}.`
+      );
       q('[data-n="cek"]').disabled = !(a < 5e11);
     } else zn(POZN);
     kresli();
@@ -172,7 +205,9 @@ export function createNitroPanel(S, A, ui, pb) {
       U.tc = setTimeout(() => {
         if (!U.mik) return;
         N.mikro().nastav('foton');
-        zn('Dva protony se spojily a za vteřinu se přidal třetí. Nové jádro váží o trochu méně než jeho části, rozdíl odletěl jako světlo.');
+        zn(
+          'Dva protony se spojily a za vteřinu se přidal třetí. Nové jádro váží o trochu méně než jeho části, rozdíl odletěl jako světlo.'
+        );
         U.ceka = false;
         kresli();
       }, 3000);
@@ -271,30 +306,30 @@ export function createNitroPanel(S, A, ui, pb) {
     N.mir(null, r > 0.7 ? -0.24 : r > 0.66 ? 0.32 : 0.02);
   });
   sl.addEventListener('change', () => (U.tah = false));
-  window.addEventListener(
-    'keydown',
-    (k) => {
-      if (!U.on || /INPUT|TEXTAREA/.test((k.target && k.target.tagName) || '') === true && k.code !== 'Escape') return;
-      if (k.code === 'Escape') {
-        k.preventDefault();
-        k.stopImmediatePropagation();
-        if (U.mik) mikroskop(false);
-        else if (U.skl) sklenice(false);
-        else if (N.uvnitr()) ven();
-        else P.zavri();
-        return kresli();
-      }
-      if (!N.uvnitr() || k.ctrlKey || k.altKey || k.metaKey || /^(F\d+|Tab|Enter|Space|Control|Alt|Shift|Meta)/.test(k.code)) return;
-      k.stopImmediatePropagation();
-      const d = { ArrowDown: -0.03, ArrowUp: 0.03, PageDown: -0.1, PageUp: 0.1 }[k.code];
-      if (d && !U.mik) {
-        k.preventDefault();
-        if (U.skl) sklenice(false);
-        N.ponor(Math.max(0, Math.min(0.995, N.stav().cil + d)), 600);
-      }
-    },
-    { capture: true }
-  );
+  /* klávesy: volá je společná obsluha v ui.js (jeden posluchač pro celou aplikaci); true = klávesa patří panelu.
+     Esc jde po vrstvách ven (mikroskop → sklenice → Slunce → panel), šipky a PgUp/PgDn mění hloubku. */
+  P.klavesa = (k) => {
+    if (!U.on) return false;
+    if (k.code === 'Escape') {
+      k.preventDefault();
+      if (U.mik) mikroskop(false);
+      else if (U.skl) sklenice(false);
+      else if (N.uvnitr()) ven();
+      else P.zavri();
+      kresli();
+      return true;
+    }
+    if (!N.uvnitr() || k.target === sl) return k.target === sl;
+    if (k.ctrlKey || k.altKey || k.metaKey || /^(F\d+|Tab|Enter|Space|Control|Alt|Shift|Meta)/.test(k.code))
+      return false;
+    const d = { ArrowDown: -0.03, ArrowUp: 0.03, PageDown: -0.1, PageUp: 0.1 }[k.code];
+    if (d && !U.mik) {
+      k.preventDefault();
+      if (U.skl) sklenice(false);
+      N.ponor(Math.max(0, Math.min(0.995, N.stav().cil + d)), 600);
+    }
+    return true; /* uvnitř Slunce nedávají zkratky aplikace (dráhy, seznam…) smysl */
+  };
   /* odlet jinam nebo přistání panel zavře – nástroje patří ke Slunci */
   S.bus.on('fly', (j) => U.on && j !== SUN && P.zavri());
   S.bus.on('surf', (s) => s && U.on && P.zavri());

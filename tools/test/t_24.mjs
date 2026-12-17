@@ -114,7 +114,8 @@ ok(st1.c, 'jedno Esc: zůstáváš na povrchu (hláška „Esc ještě jednou = 
 const st2 = await page.evaluate(async () => {
   const { S } = window.S200,
     wait = (ms) => new Promise((r) => setTimeout(r, ms)),
-    esc = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+    esc = () =>
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
   /* panely (zajímavosti) zavře Esc nejdřív; pak dvě Esc rychle po sobě */
   document.querySelectorAll('#landfacts.on, #ringinfo.on').forEach((p) => p.classList.remove('on'));
   esc();

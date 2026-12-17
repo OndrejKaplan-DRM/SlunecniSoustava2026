@@ -39,7 +39,7 @@
     ],
     "build": "esbuild"
   },
-  "version": "3.0.0-b",
+  "version": "3.1.0",
   "license": "MIT",
   "url": "https://ondrejkaplan-drm.github.io/SlunecniSoustava2026/"
 }

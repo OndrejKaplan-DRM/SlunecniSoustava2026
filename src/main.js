@@ -76,4 +76,23 @@ const vyprava = (ui.vyprava = createVyprava(S, A, ui, povrch, obloha));
 const nitroPanel = (ui.nitro = createNitroPanel(S, A, ui, vyprava.pribeh));
 S.start();
 const odklad = createOdklad(S); /* 3.0: okna se po chvíli sama zasunou do boku (záložka je vrátí) */
-window.S200 = { S, ui, sim, A, mob, zv, orient, uk, sk, F, obloha, povrch, misto, chuze, nahravani, vyprava, odklad, nitro: nitroPanel };
+window.S200 = {
+  S,
+  ui,
+  sim,
+  A,
+  mob,
+  zv,
+  orient,
+  uk,
+  sk,
+  F,
+  obloha,
+  povrch,
+  misto,
+  chuze,
+  nahravani,
+  vyprava,
+  odklad,
+  nitro: nitroPanel,
+};

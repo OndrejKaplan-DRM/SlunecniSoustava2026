@@ -190,7 +190,16 @@ export function createObjem(renderer, tKo) {
     };
   const scena = (fs, u) => {
     const s = new THREE.Scene(),
-      m = new THREE.Mesh(tri, new THREE.ShaderMaterial({ uniforms: u, vertexShader: QVS, fragmentShader: fs, depthTest: false, depthWrite: false }));
+      m = new THREE.Mesh(
+        tri,
+        new THREE.ShaderMaterial({
+          uniforms: u,
+          vertexShader: QVS,
+          fragmentShader: fs,
+          depthTest: false,
+          depthWrite: false,
+        })
+      );
     m.frustumCulled = false;
     s.add(m);
     return s;
@@ -234,7 +243,12 @@ export function createObjem(renderer, tKo) {
       h = Math.max(48, Math.round(H * k));
     if (!rt || rt.width !== w || rt.height !== h) {
       if (rt) rt.dispose();
-      rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+      rt = new THREE.WebGLRenderTarget(w, h, {
+        type: THREE.HalfFloatType,
+        depthBuffer: false,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+      });
       V.tA.value = rt.texture;
       V.uPx.value.set(1 / w, 1 / h);
     }
@@ -258,7 +272,19 @@ export function createObjem(renderer, tKo) {
       g.setIndex([0, 1, 2, 0, 2, 3]);
       g.setAttribute('aP', new THREE.InstancedBufferAttribute(a, 4));
       g.instanceCount = n;
-      const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: JU, vertexShader: JIS_VS, fragmentShader: JIS_FS, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      const m = new THREE.Mesh(
+        g,
+        new THREE.ShaderMaterial({
+          uniforms: JU,
+          vertexShader: JIS_VS,
+          fragmentShader: JIS_FS,
+          transparent: true,
+          depthTest: false,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+        })
+      );
       m.frustumCulled = false;
       js = new THREE.Scene();
       js.add(m);

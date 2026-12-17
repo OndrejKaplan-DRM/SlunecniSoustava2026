@@ -27,7 +27,10 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     hladce = (u) => u * u * u * (u * (6 * u - 15) + 10);
 
   /* ---- let po paprsku mezi Zemí a Sluncem: t = světelné vteřiny od Země; kamera je na spojnici, hodiny = t ---- */
-  const AU_T = () => (Math.hypot(P[EARTH * 3] - P[SUN * 3], P[EARTH * 3 + 1] - P[SUN * 3 + 1], P[EARTH * 3 + 2] - P[SUN * 3 + 2]) - shape[SUN].rmax) / C_KM;
+  const AU_T = () =>
+    (Math.hypot(P[EARTH * 3] - P[SUN * 3], P[EARTH * 3 + 1] - P[SUN * 3 + 1], P[EARTH * 3 + 2] - P[SUN * 3 + 2]) -
+      shape[SUN].rmax) /
+    C_KM;
   function naPaprsku(t, kSlunci) {
     /* kSlunci: 0 = dívá se zpátky na Zemi, 1 = dopředu na Slunce */
     const c = S.cam,
@@ -117,7 +120,14 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     /* jen čas: okamžik, kdy je na místě Slunce v dané výšce (bez přistání) */
     chvile(x) {
       S.paused = true;
-      S.jd = ak.najdiSlunce(EARTH, +x.a[0], +x.a[1], +x.o.slunce, false, Date.parse(x.o.od + 'T12:00:00Z') / 86400000 + 2440587.5);
+      S.jd = ak.najdiSlunce(
+        EARTH,
+        +x.a[0],
+        +x.a[1],
+        +x.o.slunce,
+        false,
+        Date.parse(x.o.od + 'T12:00:00Z') / 86400000 + 2440587.5
+      );
     },
     foton(x, rychle) {
       if (rychle) return;
@@ -325,7 +335,10 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     /* proud neutrin jako čáry: 1 = od Slunce, zespodu = skrz Zemi pod nohama, 0 = konec */
     neutrina(x, rychle) {
       const k = x.a[0];
-      H.pocitadlo(x.a.includes('pocet') ? 'asi 65 miliard za vteřinu' : null, 'na každý čtvereční centimetr · čáry jsou jen ilustrace');
+      H.pocitadlo(
+        x.a.includes('pocet') ? 'asi 65 miliard za vteřinu' : null,
+        'na každý čtvereční centimetr · čáry jsou jen ilustrace'
+      );
       if (k === '0') return H.neutrina(null, rychle);
       const d = poloha() || [innerWidth / 2, innerHeight * 0.5];
       H.neutrina(k === 'zespodu' ? [innerWidth / 2, innerHeight * 2.3] : d, rychle);
@@ -387,13 +400,21 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     [2500, 1e9, 'miliarda předávek'],
   ];
   const predavek = (n) => `${H.tis(n)}\u00a0${n === 1 ? 'předávka' : n > 1 && n < 5 ? 'předávky' : 'předávek'}`;
-  const posun = (n) => 0.9 * Math.sqrt(n), /* mm; střední volná dráha 0,9 mm (Mitalas a Sills 1992) */
-    delka = (mm) => (mm < 10 ? `${H.des(mm, 1)}\u00a0mm` : mm < 1000 ? `${H.des(mm / 10, mm < 100 ? 1 : 0)}\u00a0cm` : `${H.tis(mm / 1000)}\u00a0m`);
+  const posun = (n) => 0.9 * Math.sqrt(n) /* mm; střední volná dráha 0,9 mm (Mitalas a Sills 1992) */,
+    delka = (mm) =>
+      mm < 10
+        ? `${H.des(mm, 1)}\u00a0mm`
+        : mm < 1000
+          ? `${H.des(mm / 10, mm < 100 ? 1 : 0)}\u00a0cm`
+          : `${H.tis(mm / 1000)}\u00a0m`;
   function krokPocitadla(now) {
     const p = V.poc;
     if (p.druh === 'skutecne') {
       const s = N.nit().stav();
-      H.pocitadlo(predavek(s.skoku - p.od), `od startu jen ${delka(Math.max(0.1, s.posun * 0.9))}, ven zbývá 350\u00a0000 km`);
+      H.pocitadlo(
+        predavek(s.skoku - p.od),
+        `od startu jen ${delka(Math.max(0.1, s.posun * 0.9))}, ven zbývá 350\u00a0000 km`
+      );
     } else if (p.druh === 'rady') {
       const t = now - p.t0;
       if (t < 0) return H.pocitadlo(predavek(N.nit().stav().skoku), '');
@@ -427,7 +448,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       }
       if (V.sway && S.focus === SUN && !S.flying()) {
         const t = (now - V.sway.t0) / 1000;
-        S.cam.yaw = V.sway.y + 0.10 * Math.sin(t * 0.21);
+        S.cam.yaw = V.sway.y + 0.1 * Math.sin(t * 0.21);
         S.cam.pitch = V.sway.p + 0.035 * Math.sin(t * 0.33);
       }
       if (V.vrs) {

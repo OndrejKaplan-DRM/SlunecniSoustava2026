@@ -75,7 +75,9 @@ for (const [id, r] of [
     [id, r]
   );
   await cekej(3500);
-  const b64 = (await page.screenshot({ type: 'png', clip: { x: 500, y: 240, width: 280, height: 280 } })).toString('base64');
+  const b64 = (await page.screenshot({ type: 'png', clip: { x: 500, y: 240, width: 280, height: 280 } })).toString(
+    'base64'
+  );
   const podil = await page.evaluate(async (b64) => {
     const im = new Image();
     im.src = 'data:image/png;base64,' + b64;

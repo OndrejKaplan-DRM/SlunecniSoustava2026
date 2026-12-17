@@ -11,7 +11,11 @@ const koren = process.cwd();
 const FUN = JSON.parse(fs.readFileSync(path.join(koren, 'tools/pribehy/funkce.json'), 'utf8'));
 export const delka = (t) => Math.max(900, -287 + 77.5 * mluvene(t).length + 351 * vety(mluvene(t)).length);
 const mmss = (ms) => `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}`;
-const CEKA = { 'tip:stari': 9000, 'tip:watt': 12000, 'nit:hra': 14000 }; /* odhad, jak dlouho posluchač tipuje nebo hraje */
+const CEKA = {
+  'tip:stari': 9000,
+  'tip:watt': 12000,
+  'nit:hra': 14000,
+}; /* odhad, jak dlouho posluchač tipuje nebo hraje */
 
 let znaky = 0;
 for (const p of PRIBEHY.filter((x) => x && x.bloky)) {

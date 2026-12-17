@@ -2361,7 +2361,8 @@ export function createEngine(canvas, overlay) {
       (1 + S.gamma * 1.2) * (S.disco ? 1.3 + 0.5 * Math.sin(now * 0.008) : 1) * (1 - 0.97 * S.skyDim);
     starMat.uniforms.uNoc.value = noc;
     /* fotka Mléčné dráhy má 0,18° na bod: v dalekohledu (úzké zorné pole) by byla jen rozmazaná skvrna, proto slábne */
-    skyMat.uniforms.uGain.value = (0.5 + S.gamma * 1.2) * (1 - S.skyDim) * (S.surf ? sstep(2.5, 14, fovNow) : 1) * (1 + 0.4 * noc);
+    skyMat.uniforms.uGain.value =
+      (0.5 + S.gamma * 1.2) * (1 - S.skyDim) * (S.surf ? sstep(2.5, 14, fovNow) : 1) * (1 + 0.4 * noc);
     if (nitro.uvnitr()) nitro.render(W, H, dt, now);
     else if (kraj) krajina.render(scene, camera);
     else renderer.render(scene, camera);

@@ -120,7 +120,9 @@ export const watty = (w) => {
     [1e3, 'kW'],
     [1, 'W'],
   ];
-  for (const [k, j] of J) if (w >= k * 0.9995) return `${w / k < 10 ? des(w / k, w / k < 9.95 && (w / k) % 1 > 0.04 ? 1 : 0) : tis(trida(w / k, 2))}${MEZ}${j}`;
+  for (const [k, j] of J)
+    if (w >= k * 0.9995)
+      return `${w / k < 10 ? des(w / k, w / k < 9.95 && (w / k) % 1 > 0.04 ? 1 : 0) : tis(trida(w / k, 2))}${MEZ}${j}`;
   return `${des(w, 2)}${MEZ}W`;
 };
 
@@ -128,11 +130,16 @@ const IKO = {
   sklenice: `<svg viewBox="0 0 190 250"><defs><linearGradient id="pbg" x1="0" x2="1"><stop offset="0" stop-color="#cfe6e8" stop-opacity=".55"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".8" stop-color="#dff0f1" stop-opacity=".2"/><stop offset="1" stop-color="#a9c9cc" stop-opacity=".6"/></linearGradient></defs>
 <path d="M44 52h102v14c0 10 22 14 22 36v118c0 14-9 22-22 22H44c-13 0-22-8-22-22V102c0-22 22-26 22-36z" fill="url(#pbg)" stroke="#e9f6f6" stroke-width="4"/><rect x="38" y="20" width="114" height="34" rx="7" fill="#c9a24a" stroke="#7c5f20" stroke-width="3"/><path d="M50 22v30M66 22v30M82 22v30M98 22v30M114 22v30M130 22v30" stroke="#8f7029" stroke-width="3"/>
 <rect x="38" y="122" width="114" height="72" rx="4" fill="#f7f1de" stroke="#3d6b4a" stroke-width="4"/><text x="95" y="158" text-anchor="middle" font-size="27" font-weight="700" fill="#2f6b3f">OKURKY</text><text x="95" y="182" text-anchor="middle" font-size="18" fill="#3a3a3a">1 litr</text><path d="M36 96v112" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/></svg>`,
-  dioda: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 22v-7a7 7 0 0 1 14 0v7zM11 22h18M17 22v13M23 22v9M31 9l4-3M33 15h4M9 9 5 6"/></svg>',
-  zarovka: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 27c0-4-5-6-5-13a10 10 0 0 1 20 0c0 7-5 9-5 13zM16 32h8M18 36h4M17 18l3 3 3-3v9"/></svg>',
-  konvice: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12h14l3 20H9zM12 17 5 13l3 9 3 2M28 15c7 0 7 12 2 12M16 12V8h6v4M14 4c0 1-1 1-1 2M22 3c0 1-1 1-1 2"/></svg>',
-  lokomotiva: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 28V14l5-5h24l3 5v14zM9 14h7v7H9zM22 14h9M22 20h9M4 25h32"/><circle cx="11" cy="32" r="3"/><circle cx="20" cy="32" r="3"/><circle cx="29" cy="32" r="3"/></svg>',
-  elektrarna: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 35c4-8 4-13 2-20h12c-2 7-2 12 2 20zM24 35V23h11v12M28 23v-8h4v8M8 10c2-4 6-2 7-5M3 35h34"/></svg>',
+  dioda:
+    '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 22v-7a7 7 0 0 1 14 0v7zM11 22h18M17 22v13M23 22v9M31 9l4-3M33 15h4M9 9 5 6"/></svg>',
+  zarovka:
+    '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 27c0-4-5-6-5-13a10 10 0 0 1 20 0c0 7-5 9-5 13zM16 32h8M18 36h4M17 18l3 3 3-3v9"/></svg>',
+  konvice:
+    '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12h14l3 20H9zM12 17 5 13l3 9 3 2M28 15c7 0 7 12 2 12M16 12V8h6v4M14 4c0 1-1 1-1 2M22 3c0 1-1 1-1 2"/></svg>',
+  lokomotiva:
+    '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 28V14l5-5h24l3 5v14zM9 14h7v7H9zM22 14h9M22 20h9M4 25h32"/><circle cx="11" cy="32" r="3"/><circle cx="20" cy="32" r="3"/><circle cx="29" cy="32" r="3"/></svg>',
+  elektrarna:
+    '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 35c4-8 4-13 2-20h12c-2 7-2 12 2 20zM24 35V23h11v12M28 23v-8h4v8M8 10c2-4 6-2 7-5M3 35h34"/></svg>',
 };
 /* stupnice tipu ve wattech: 0,01 W až 1 TW (14 řádů) */
 const W0 = -2,
@@ -160,11 +167,22 @@ export function createHud(S) {
     return e;
   };
   const hod = el('pb-hod', '<span class="l">foton dopadl</span><span class="h n"></span><span class="t"></span>'),
-    hl = el('pb-hl', '<div class="osa"></div><span class="z" style="top:14.3%;transform:translateY(-50%)"><i class="do">konvektivní zóna</i><i class="dt">tady to vře</i></span><span class="z" style="top:52%;transform:translateY(-50%)"><i class="do">zářivá zóna</i><i class="dt">tady to jen září</i></span><span class="z" style="top:87.5%;transform:translateY(-50%)">jádro</span><div class="uk"><i></i><span class="b"><b class="n"></b><small class="n"></small></span></div>'),
+    hl = el(
+      'pb-hl',
+      '<div class="osa"></div><span class="z" style="top:14.3%;transform:translateY(-50%)"><i class="do">konvektivní zóna</i><i class="dt">tady to vře</i></span><span class="z" style="top:52%;transform:translateY(-50%)"><i class="do">zářivá zóna</i><i class="dt">tady to jen září</i></span><span class="z" style="top:87.5%;transform:translateY(-50%)">jádro</span><div class="uk"><i></i><span class="b"><b class="n"></b><small class="n"></small></span></div>'
+    ),
     skl = el('pb-skl', IKO.sklenice),
-    sta = el('pb-stari', `<div class="od">${TIPY.map((t, k) => `<button data-k="${k}">${t}</button>`).join('')}</div>`, 'pb pb-tip'),
+    sta = el(
+      'pb-stari',
+      `<div class="od">${TIPY.map((t, k) => `<button data-k="${k}">${t}</button>`).join('')}</div>`,
+      'pb pb-tip'
+    ),
     vys = el('pb-vys'),
-    wat = el('pb-watt', `<div class="os"><div class="li"></div>${VECI.map(([w, i, t]) => `<div class="v" style="left:${polW(w)}%">${IKO[i]}<span>${t}</span></div>`).join('')}<div class="uk" tabindex="0" role="slider" aria-label="Tvůj tip ve wattech na litr"></div></div><div class="tl"><button>To je můj tip</button></div>`, 'pb pb-tip'),
+    wat = el(
+      'pb-watt',
+      `<div class="os"><div class="li"></div>${VECI.map(([w, i, t]) => `<div class="v" style="left:${polW(w)}%">${IKO[i]}<span>${t}</span></div>`).join('')}<div class="uk" tabindex="0" role="slider" aria-label="Tvůj tip ve wattech na litr"></div></div><div class="tl"><button>To je můj tip</button></div>`,
+      'pb pb-tip'
+    ),
     pT = el('pb-tep', '', 'pb pb-pr vl'),
     pV = el('pb-vah', '', 'pb pb-pr'),
     pW = el('pb-wat1', '', 'pb pb-pr'),
@@ -340,9 +358,12 @@ export function createHud(S) {
   const PR = { tep: null, vah: null, wat: null, dr: null };
   const citac = (e, f, b, za, pod) => {
     const t0 = performance.now();
-    e.innerHTML = `<span class="n"></span><small>${pod}</small>`;
+    const s = document.createElement('span'),
+      m = document.createElement('small');
+    s.className = 'n';
+    m.textContent = pod;
+    e.replaceChildren(s, m);
     e.classList.add('on');
-    const s = e.firstChild;
     return (now) => {
       const u = za ? cl((now - t0) / za) : 1;
       const x = f(b * (1 - Math.pow(1 - u, 3)));
@@ -356,10 +377,19 @@ export function createHud(S) {
       PR.tep = PR.vah = null;
       [pT, pV].forEach((e) => e.classList.remove('on'));
     }
-    if (jm === 'teplota') PR.tep = citac(pT, (x) => (uzky ? des(x / 1e6, 1) + MEZ + 'mil.' : tis(Math.round(x / 1e5) * 1e5)) + MEZ + '°C', n.T, rychle ? 0 : 1700, 'teplota');
-    if (jm === 'vaha') PR.vah = citac(pV, (x) => Math.round(x) + MEZ + 'kg', n.rho, rychle ? 0 : 1500, 'hmotnost 1 litru');
+    if (jm === 'teplota')
+      PR.tep = citac(
+        pT,
+        (x) => (uzky ? des(x / 1e6, 1) + MEZ + 'mil.' : tis(Math.round(x / 1e5) * 1e5)) + MEZ + '°C',
+        n.T,
+        rychle ? 0 : 1700,
+        'teplota'
+      );
+    if (jm === 'vaha')
+      PR.vah = citac(pV, (x) => Math.round(x) + MEZ + 'kg', n.rho, rychle ? 0 : 1500, 'hmotnost 1 litru');
     if (jm === 'watt') PR.wat = citac(pW, (x) => des(x, 2) + MEZ + 'W', n.W, 0, 'nové teplo z 1 litru');
-    if (jm === 'druha') PR.dr = citac(pC, (x) => des(x, 1) + MEZ + 'W', 100 / 75, rychle ? 0 : 900, 'z 1 litru člověka');
+    if (jm === 'druha')
+      PR.dr = citac(pC, (x) => des(x, 1) + MEZ + 'W', 100 / 75, rychle ? 0 : 900, 'z 1 litru lidského těla');
     if (!jm) {
       PR.tep = PR.vah = PR.wat = PR.dr = null;
       [pT, pV, pW, pC].forEach((e) => e.classList.remove('on'));
@@ -438,7 +468,9 @@ export function createHud(S) {
   const UI = ['#top', '#time', '#tools', '#card', '#list', '#mini', '#mission', '#dockwrap'];
   let jis = null;
   H.rozhrani = (on) => {
-    document.querySelectorAll('.pb-hori').forEach((e) => (e.classList.remove('pb-hori'), (e.style.animationDelay = '')));
+    document
+      .querySelectorAll('.pb-hori')
+      .forEach((e) => (e.classList.remove('pb-hori'), (e.style.animationDelay = '')));
     kl.toggle('pb-ui', on);
   };
   H.vypar = (rychle) => {
@@ -452,7 +484,14 @@ export function createHud(S) {
       e.style.animationDelay = k * 0.11 + 's';
       e.classList.add('pb-hori');
       for (let i = 0; i < Math.min(70, 14 + (r.width * r.height) / 5200); i++)
-        J.push({ x: r.left + Math.random() * r.width, y: r.top + Math.random() * r.height, z: k * 0.11 + 0.45 + Math.random() * 0.7, v: 60 + 130 * Math.random(), f: Math.random() * 7, s: 0.8 + 2 * Math.random() });
+        J.push({
+          x: r.left + Math.random() * r.width,
+          y: r.top + Math.random() * r.height,
+          z: k * 0.11 + 0.45 + Math.random() * 0.7,
+          v: 60 + 130 * Math.random(),
+          f: Math.random() * 7,
+          s: 0.8 + 2 * Math.random(),
+        });
     });
     jis = jis || el('pb-jis', '', 'pb', 'canvas');
     jis.width = innerWidth;
@@ -492,7 +531,9 @@ export function createHud(S) {
     if (!NE.on || rychle) NE.c = zdroj.slice();
     NE.cil = zdroj.slice();
     NE.on = true;
-    if (!NE.p.length) for (let i = 0; i < 130; i++) NE.p.push({ s: Math.random(), v: 0.7 + 0.6 * Math.random(), x: Math.random(), y: Math.random() });
+    if (!NE.p.length)
+      for (let i = 0; i < 130; i++)
+        NE.p.push({ s: Math.random(), v: 0.7 + 0.6 * Math.random(), x: Math.random(), y: Math.random() });
     neu.classList.add('on');
   };
   function kresliNeu(now) {
@@ -535,7 +576,12 @@ export function createHud(S) {
     } else if (C.T) {
       const u = cl((now - C.t0) / C.T);
       /* dlouhé časy logaritmicky, ať je vidět, jak se řády mění */
-      C.t = u >= 1 ? C.b : C.a > 60 && C.b > 60 ? Math.exp(Math.log(C.a) + (Math.log(C.b) - Math.log(C.a)) * ease(u)) : C.a + (C.b - C.a) * ease(u);
+      C.t =
+        u >= 1
+          ? C.b
+          : C.a > 60 && C.b > 60
+            ? Math.exp(Math.log(C.a) + (Math.log(C.b) - Math.log(C.a)) * ease(u))
+            : C.a + (C.b - C.a) * ease(u);
       if (u >= 1) C.T = 0;
       kresliHod();
     }
@@ -590,7 +636,7 @@ export function createHud(S) {
           q = e * e * e,
           x = G.x + (innerWidth * 0.5 - G.x) * q,
           y = G.y + (innerHeight * 0.74 - G.y) * q,
-          k = u < 0.62 ? 0.10 + 1.9 * q : 2.0 + 5.5 * ((u - 0.62) / 0.38);
+          k = u < 0.62 ? 0.1 + 1.9 * q : 2.0 + 5.5 * ((u - 0.62) / 0.38);
         zrn.style.transform = `translate(${x}px, ${y}px) scale(${k.toFixed(3)})`;
         zrn.style.opacity = u < 0.62 ? Math.min(1, u * 9) : Math.max(0, 1 - (u - 0.62) / 0.38) ** 1.5;
       }

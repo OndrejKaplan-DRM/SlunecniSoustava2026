@@ -53,12 +53,52 @@ export function createMikroskop() {
   g.setAttribute('aQ', aQ);
   g.instanceCount = M;
   const U = { uT: { value: 0 }, uA: { value: 1 } };
-  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
+  const mesh = new THREE.Mesh(
+    g,
+    new THREE.ShaderMaterial({
+      uniforms: U,
+      vertexShader: VS,
+      fragmentShader: FS,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
+    })
+  );
   mesh.frustumCulled = false;
   scena.add(mesh);
-  const UP = { uAs: { value: new THREE.Vector2(1, 1) }, uA1: { value: new THREE.Vector2() }, uB1: { value: new THREE.Vector2() }, uPole: { value: 0 }, uT: U.uT, uBl: { value: 0 }, uZr: { value: 0 }, uS: { value: new THREE.Vector2() }, uNe: { value: 0 }, uNp: { value: new THREE.Vector2() }, uA: U.uA };
+  const UP = {
+    uAs: { value: new THREE.Vector2(1, 1) },
+    uA1: { value: new THREE.Vector2() },
+    uB1: { value: new THREE.Vector2() },
+    uPole: { value: 0 },
+    uT: U.uT,
+    uBl: { value: 0 },
+    uZr: { value: 0 },
+    uS: { value: new THREE.Vector2() },
+    uNe: { value: 0 },
+    uNp: { value: new THREE.Vector2() },
+    uA: U.uA,
+  };
   const q2 = (fs, u, x) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial(Object.assign({ uniforms: u, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: fs, transparent: true, depthTest: false, depthWrite: false }, x || {})));
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial(
+        Object.assign(
+          {
+            uniforms: u,
+            vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+            fragmentShader: fs,
+            transparent: true,
+            depthTest: false,
+            depthWrite: false,
+          },
+          x || {}
+        )
+      )
+    );
     m.frustumCulled = false;
     return m;
   };
@@ -66,7 +106,21 @@ export function createMikroskop() {
   sT.add(q2(FS_T, { uAs: UP.uAs, uA: U.uA }));
   let sd = 77;
   const rnd = () => ((sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0), sd / 4294967296);
-  const D = { rezim: 'volne', t: 0, cas: 0, kus: 0, bl: 0, zr: 0, zrC: 0, ne: 0, rych: 1, rychC: 1, pole: 0, ost: 1, ostC: 1 };
+  const D = {
+    rezim: 'volne',
+    t: 0,
+    cas: 0,
+    kus: 0,
+    bl: 0,
+    zr: 0,
+    zrC: 0,
+    ne: 0,
+    rych: 1,
+    rychC: 1,
+    pole: 0,
+    ost: 1,
+    ostC: 1,
+  };
   for (let i = 0; i < M; i++) {
     const e = i >= N;
     P[4 * i] = (rnd() * 2 - 1) * BOX * 1.5;
@@ -81,7 +135,7 @@ export function createMikroskop() {
   const DV = [
     { th: 0.25, b: 0.16, d0: 4.6, od: 0.95 },
     { th: -0.55, b: 0.05, d0: 4.6, od: -0.45 },
-    { th: 2.65, b: 0.10, d0: 4.6, od: 0.62 },
+    { th: 2.65, b: 0.1, d0: 4.6, od: 0.62 },
   ];
   const PER = 3.1;
   function dvojice(u, k, spoj) {
@@ -222,7 +276,7 @@ export function createMikroskop() {
         UP.uA1.value.set(x * f, y * f);
         UP.uB1.value.set(-x * f, -y * f);
         UP.uS.value.set(0, 0);
-        if (D.zr > 0.01 && spoj) UP.uS.value.set(0.34 * hl(clamp(D.zr * 1.2)), 0.30 * hl(clamp(D.zr * 1.2)));
+        if (D.zr > 0.01 && spoj) UP.uS.value.set(0.34 * hl(clamp(D.zr * 1.2)), 0.3 * hl(clamp(D.zr * 1.2)));
       } else {
         D.bylo = D.bylo3 = false;
         for (let i = 0; i < 3; i++) P[4 * i + 3] = 0.26;

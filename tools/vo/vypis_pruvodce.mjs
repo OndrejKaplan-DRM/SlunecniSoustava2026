@@ -19,7 +19,12 @@ while ((m = re.exec(src))) {
       const s = mluvene(v),
         h = klic(s);
       if (!out.has(h) && s.length > 1)
-        out.set(h, { h, s, p: k ? mluvene(vs[k - 1]).replace(/\$\{[^}]*\}/g, '') : '', n: k + 1 < vs.length ? mluvene(vs[k + 1]).replace(/\$\{[^}]*\}/g, '') : '' });
+        out.set(h, {
+          h,
+          s,
+          p: k ? mluvene(vs[k - 1]).replace(/\$\{[^}]*\}/g, '') : '',
+          n: k + 1 < vs.length ? mluvene(vs[k + 1]).replace(/\$\{[^}]*\}/g, '') : '',
+        });
     });
   }
 }

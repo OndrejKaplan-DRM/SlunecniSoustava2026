@@ -5,7 +5,13 @@ import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/i
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.json': 'application/json', '.png': 'image/png' };
+const MIME = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.webp': 'image/webp',
+  '.json': 'application/json',
+  '.png': 'image/png',
+};
 const srv = http
   .createServer((q, r) => {
     const f = path.join('dist', decodeURIComponent(q.url.split('?')[0] === '/' ? '/index.html' : q.url.split('?')[0]));
@@ -35,7 +41,10 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 800, height: 480 } });
 const errs = [];
 page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-page.on('console', (m) => m.type() === 'error' && /shader|program|WebGL/i.test(m.text()) && errs.push(m.text().slice(0, 300)));
+page.on(
+  'console',
+  (m) => m.type() === 'error' && /shader|program|WebGL/i.test(m.text()) && errs.push(m.text().slice(0, 300))
+);
 await page.goto(`http://localhost:${srv.address().port}/`);
 await page.waitForFunction(() => window.S200, null, { timeout: 30000 });
 await page.evaluate(() => document.querySelector('#sp-go').click());
@@ -55,7 +64,9 @@ const jdi = async (telo, lat, lon, den) => {
     },
     [telo, lat, lon, den]
   );
-  await page.waitForFunction(() => window.S200.S.surf && !window.S200.S.trans && !window.S200.S.surf.desc, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.S200.S.surf && !window.S200.S.trans && !window.S200.S.surf.desc, null, {
+    timeout: 90000,
+  });
   await page.waitForTimeout(1800);
   return page.evaluate(() => window.S200.S.krajina.state().trava);
 };
@@ -84,7 +95,10 @@ const ch = await page.evaluate(() => {
   for (const p of B) if (A.has(p.join(','))) spol++;
   return { n: B.length, spol, ms, mx: s.mx };
 });
-ok(ch.spol > 0.55 * ch.n && ch.mx < 0.03, `po 6 m chůze zůstalo na místě ${ch.spol} z ${ch.n} trsů, stavba ${ch.ms} ms`);
+ok(
+  ch.spol > 0.55 * ch.n && ch.mx < 0.03,
+  `po 6 m chůze zůstalo na místě ${ch.spol} z ${ch.n} trsů, stavba ${ch.ms} ms`
+);
 
 console.log('== kde tráva být nemá');
 for (const [telo, lat, lon, den, jm] of [
@@ -127,7 +141,10 @@ for (const q of [2, 0]) {
     }, q)
   );
 }
-ok(str[0].b.length > 100 && str[0].b.join() === str[1].b.join(), `úsporná krajina má do 260 m tytéž stromy (${str[0].b.length} a ${str[1].b.length}; celkem ${str[0].n} a ${str[1].n})`);
+ok(
+  str[0].b.length > 100 && str[0].b.join() === str[1].b.join(),
+  `úsporná krajina má do 260 m tytéž stromy (${str[0].b.length} a ${str[1].b.length}; celkem ${str[0].n} a ${str[1].n})`
+);
 console.log(errs.length ? [...new Set(errs)].join('\n') : 'bez chyb stránky');
 console.log(bad || errs.length ? `${bad} chyb z ${n}` : `vše v pořádku (${n} kontrol)`);
 await browser.close();

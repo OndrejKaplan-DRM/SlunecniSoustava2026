@@ -46,9 +46,30 @@ export function createSklenice() {
   kam.position.set(0, 0.42, 6.2);
   kam.lookAt(0, 0.2, 0);
   const mat = (fs, u, x) =>
-    new THREE.ShaderMaterial(Object.assign({ uniforms: Object.assign({ uA: { value: 1 } }, u), vertexShader: VS, fragmentShader: fs, transparent: true, side: THREE.DoubleSide }, x || {}));
-  const M = (c, kov = 0, t = null) => mat(FS_M, { uC: { value: new THREE.Color(c).convertLinearToSRGB() }, uKov: { value: kov }, tT: { value: t }, uTx: { value: t ? 1 : 0 } });
-  const lathe = (P, n = 64) => new THREE.LatheGeometry(P.map(([x, y]) => new THREE.Vector2(x, y)), n);
+    new THREE.ShaderMaterial(
+      Object.assign(
+        {
+          uniforms: Object.assign({ uA: { value: 1 } }, u),
+          vertexShader: VS,
+          fragmentShader: fs,
+          transparent: true,
+          side: THREE.DoubleSide,
+        },
+        x || {}
+      )
+    );
+  const M = (c, kov = 0, t = null) =>
+    mat(FS_M, {
+      uC: { value: new THREE.Color(c).convertLinearToSRGB() },
+      uKov: { value: kov },
+      tT: { value: t },
+      uTx: { value: t ? 1 : 0 },
+    });
+  const lathe = (P, n = 64) =>
+    new THREE.LatheGeometry(
+      P.map(([x, y]) => new THREE.Vector2(x, y)),
+      n
+    );
   const pridej = (kam2, g, m, x = 0, y = 0, z = 0, ro = 0) => {
     const o = new THREE.Mesh(g, m);
     o.position.set(x, y, z);
@@ -69,10 +90,7 @@ export function createSklenice() {
     [0.345, 1.17],
   ];
   const gSklo = lathe(PROF, 72),
-    gObsah = lathe(
-      PROF.map(([x, y]) => [Math.max(0, x - 0.03), 0.03 + y * 0.96]).concat([[0, 1.15]]),
-      56
-    ),
+    gObsah = lathe(PROF.map(([x, y]) => [Math.max(0, x - 0.03), 0.03 + y * 0.96]).concat([[0, 1.15]]), 56),
     gVicko = lathe(
       [
         [0.0, 1.245],
@@ -84,7 +102,7 @@ export function createSklenice() {
       ],
       72
     ),
-    gStitek = new THREE.CylinderGeometry(0.449, 0.449, 0.40, 40, 1, true, -0.78, 1.56);
+    gStitek = new THREE.CylinderGeometry(0.449, 0.449, 0.4, 40, 1, true, -0.78, 1.56);
   const stitek = (radky) =>
     platno(512, 270, (g, w, h) => {
       g.fillStyle = '#f7f1de';
@@ -128,7 +146,11 @@ export function createSklenice() {
       ob = mat(FS_P, { uT: { value: 0 }, uHl: { value: -1 } }, { depthWrite: false, side: THREE.FrontSide }),
       vi = M('#c9a24a', 1),
       st = M('#f7f1de', 0, tex);
-    const zar = mat(FS_Z, { uC: { value: new THREE.Vector3(1.0, 0.66, 0.16) } }, { depthWrite: false, depthTest: false });
+    const zar = mat(
+      FS_Z,
+      { uC: { value: new THREE.Vector3(1.0, 0.66, 0.16) } },
+      { depthWrite: false, depthTest: false }
+    );
     const oz = pridej(g, new THREE.PlaneGeometry(3.0, 3.0), zar, 0, 0.58, -0.2, 1);
     const mo = pridej(g, gObsah, ob, 0, 0, 0, 2);
     let pos = null;
@@ -161,7 +183,10 @@ export function createSklenice() {
         c.lineTo(w / 2 + 26, 470);
         c.stroke();
       });
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.92), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.46, 0.92),
+        new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })
+      );
       m.position.set(0, 0.56, 0);
       m.renderOrder = 2;
       g.add(m);
@@ -220,11 +245,29 @@ export function createSklenice() {
   telo.quadraticCurveTo(-0.48, -0.06, -0.5, -0.13);
   telo.lineTo(-0.69, -0.86);
   telo.quadraticCurveTo(-0.7, -0.95, -0.62, -0.95);
-  const gT = new THREE.ExtrudeGeometry(telo, { depth: 0.62, bevelEnabled: true, bevelSize: 0.035, bevelThickness: 0.035, bevelSegments: 4, curveSegments: 16 });
+  const gT = new THREE.ExtrudeGeometry(telo, {
+    depth: 0.62,
+    bevelEnabled: true,
+    bevelSize: 0.035,
+    bevelThickness: 0.035,
+    bevelSegments: 4,
+    curveSegments: 16,
+  });
   gT.translate(0, 0, -0.31);
   const gC = new THREE.CircleGeometry(0.335, 56),
     gN = new THREE.CylinderGeometry(0.1, 0.12, 0.12, 24),
-    gD = lathe([[0, 0.03], [0.5, 0.03], [0.6, 0.085], [0.615, 0.1], [0.6, 0.075], [0.5, 0.005], [0, 0.005]], 64),
+    gD = lathe(
+      [
+        [0, 0.03],
+        [0.5, 0.03],
+        [0.6, 0.085],
+        [0.615, 0.1],
+        [0.6, 0.075],
+        [0.5, 0.005],
+        [0, 0.005],
+      ],
+      64
+    ),
     rucT = new THREE.Shape();
   rucT.moveTo(-0.014, -0.07);
   rucT.lineTo(0.014, -0.07);
@@ -253,11 +296,29 @@ export function createSklenice() {
   const A = vahaZ('#c8452f');
   let B = null;
 
-  const D = { on: false, t: 0, vaha: 0 /* kg na ručičce */, vCil: 0, hl: 0, hlCil: 0, prijezd: 0, pCil: 1, srov: 0, sCil: 0, vic: 1, vicCil: 1, a: 0, aCil: 1, r: [0.11, 0.2], rC: [0.11, 0.2] };
+  const D = {
+    on: false,
+    t: 0,
+    vaha: 0 /* kg na ručičce */,
+    vCil: 0,
+    hl: 0,
+    hlCil: 0,
+    prijezd: 0,
+    pCil: 1,
+    srov: 0,
+    sCil: 0,
+    vic: 1,
+    vicCil: 1,
+    a: 0,
+    aCil: 1,
+    r: [0.11, 0.2],
+    rC: [0.11, 0.2],
+  };
   const KOTVY = { vicko: [0, 1.15], cifernik: [0, -0.52], stred: [0, 0.55], druha: [1.55, 0.55] };
   const v3 = new THREE.Vector3();
   let W0 = 1,
-    H0 = 1;
+    H0 = 1,
+    tPopis = null;
   const S = {
     vytahni(rychle) {
       D.on = true;
@@ -277,7 +338,8 @@ export function createSklenice() {
     },
     /* vlastní štítek: odkud litr je */
     popis(text) {
-      J.st.uniforms.tT.value = stitek([
+      if (tPopis) tPopis.dispose(); /* vlastní štítek je vždy jen jeden, jinak by po každém nabrání zůstala textura */
+      tPopis = J.st.uniforms.tT.value = stitek([
         ['OKURKY', 52, 84, '#2f6b3f', 1],
         [text, text.length > 16 ? 48 : 70, 160, '#8a3b00'],
         ['1 litr', 50, 224, '#3a3a3a'],
@@ -307,7 +369,21 @@ export function createSklenice() {
       if (rychle) D.r = [a, b];
     },
     vypni() {
-      Object.assign(D, { on: false, prijezd: 0, hl: 0, hlCil: 0, vaha: 0, vCil: 0, srov: 0, sCil: 0, a: 0, aCil: 1, vic: 1, r: [0.11, 0.2], rC: [0.11, 0.2] });
+      Object.assign(D, {
+        on: false,
+        prijezd: 0,
+        hl: 0,
+        hlCil: 0,
+        vaha: 0,
+        vCil: 0,
+        srov: 0,
+        sCil: 0,
+        a: 0,
+        aCil: 1,
+        vic: 1,
+        r: [0.11, 0.2],
+        rC: [0.11, 0.2],
+      });
     },
     viditelna: () => D.on,
     zahrej: (renderer) => renderer.compile(scena, kam),

@@ -8,9 +8,11 @@ import { pribeh } from '../../src/data/pribehy/index.js';
 const a = process.argv.slice(2);
 /* 3.1: vyprávěné příběhy (src/data/pribehy/) – stejné klíče nahrávek, jen jiný zdroj textu */
 const PB = a.includes('--pribeh') ? a[a.indexOf('--pribeh') + 1].split(',') : [];
-const dily = PB.length ? PB : a.includes('--vse')
-  ? Array.from({ length: 100 }, (_, i) => i + 1)
-  : (a[a.indexOf('--dily') + 1] || '1').split(',').map(Number);
+const dily = PB.length
+  ? PB
+  : a.includes('--vse')
+    ? Array.from({ length: 100 }, (_, i) => i + 1)
+    : (a[a.indexOf('--dily') + 1] || '1').split(',').map(Number);
 const out = new Map();
 const pridej = (t, p, n) => {
   const s = mluvene(t);
@@ -21,10 +23,13 @@ for (const c of dily) {
   const e = typeof c === 'string' ? pribeh(c) : epizoda(c);
   if (!e || !e.bloky) continue;
   for (const b of e.bloky) {
-    b.r.forEach((q, k) => pridej(q.s || q.t, k ? b.r[k - 1].s || b.r[k - 1].t : '', k + 1 < b.r.length ? b.r[k + 1].s || b.r[k + 1].t : ''));
+    b.r.forEach((q, k) =>
+      pridej(q.s || q.t, k ? b.r[k - 1].s || b.r[k - 1].t : '', k + 1 < b.r.length ? b.r[k + 1].s || b.r[k + 1].t : '')
+    );
     if (b.kviz) {
       pridej(b.kviz.qs || b.kviz.q);
-      for (const p of ['Správně!', 'Přesně tak!', 'Výborně!', 'Odpověď zní:', 'Tentokrát ne.']) pridej(p, '', b.kviz.vysv);
+      for (const p of ['Správně!', 'Přesně tak!', 'Výborně!', 'Odpověď zní:', 'Tentokrát ne.'])
+        pridej(p, '', b.kviz.vysv);
       pridej(b.kviz.vysv, 'Správně!');
     }
   }

@@ -91,7 +91,10 @@ function travaPatch(mat, L, uT) {
     ob(sh, r);
     sh.uniforms.uTr = uT;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aSt;\nattribute vec2 aTr;\nuniform float uTr;\nvarying float vSt;')
+      .replace(
+        '#include <common>',
+        '#include <common>\nattribute vec4 aSt;\nattribute vec2 aTr;\nuniform float uTr;\nvarying float vSt;'
+      )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
@@ -121,7 +124,10 @@ function travaPatch(mat, L, uT) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vSt;')
       /* obě strany stébla mají normálu půdy (nahoru) – bez otáčení podle strany plochy, jinak by polovina zčernala */
-      .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0;\n  vec3 normal = normalize(vNormal);\n  vec3 nonPerturbedNormal = normal;');
+      .replace(
+        '#include <normal_fragment_begin>',
+        'float faceDirection = 1.0;\n  vec3 normal = normalize(vNormal);\n  vec3 nonPerturbedNormal = normal;'
+      );
   };
   return mat;
 }
@@ -135,7 +141,7 @@ export function createTrava(patch) {
     cz = 1e9,
     lt = -1,
     sc = null,
-    job = null /* rozpracovaná stavba: po kouscích mezi snímky, stará tráva zatím zůstává */;
+    job = null; /* rozpracovaná stavba: po kouscích mezi snímky, stará tráva zatím zůstává */
   const m4 = new THREE.Matrix4(),
     qt = new THREE.Quaternion(),
     ps = new THREE.Vector3(),
@@ -276,7 +282,9 @@ export function createTrava(patch) {
     stat: () => ({
       ...stat,
       vid: sady ? sady.flat().filter((m) => m.visible).length : 0,
-      vrch: sady ? sady.flat().reduce((s, m) => s + (m.visible ? m.count * m.geometry.attributes.position.count : 0), 0) : 0,
+      vrch: sady
+        ? sady.flat().reduce((s, m) => s + (m.visible ? m.count * m.geometry.attributes.position.count : 0), 0)
+        : 0,
     }),
     /* zkoušky: posazení trsů na viditelné mřížce, nebo seznam jejich míst */
     kontrola(ter, mista) {
@@ -308,7 +316,8 @@ export function createTrava(patch) {
       for (const im of sady ? sady.flat() : []) {
         const a = im.instanceMatrix.array,
           xz = im.userData.xz;
-        for (let k = 0; k < im.count; k++) a[k * 16 + 13] = ter.gridY(xz[k * 2] - ter.cx, xz[k * 2 + 1] + ter.cy) - 0.01;
+        for (let k = 0; k < im.count; k++)
+          a[k * 16 + 13] = ter.gridY(xz[k * 2] - ter.cx, xz[k * 2 + 1] + ter.cy) - 0.01;
         im.instanceMatrix.needsUpdate = true;
       }
     },

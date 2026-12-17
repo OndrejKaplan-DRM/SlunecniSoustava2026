@@ -8,9 +8,9 @@ export { MODEL_R };
 
 /* vrstvy: hranice v poloměrech Slunce. Dno konvektivní zóny 0,713 R a „99 % výkonu do 0,25 R“ vycházejí z Modelu S. */
 export const VRSTVY = [
-  { id: 'jadro', od: 0, do: 0.25, n: 'jádro', co: 'tady se rodí všechno teplo a světlo' },
-  { id: 'zareni', od: 0.25, do: 0.713, n: 'zářivá zóna', co: 'plyn stojí, teplo nese světlo' },
-  { id: 'konvekce', od: 0.713, do: 1, n: 'konvektivní zóna', co: 'plyn se vaří' },
+  { id: 'jadro', od: 0, do: 0.25, n: 'jádro' },
+  { id: 'zareni', od: 0.25, do: 0.713, n: 'zářivá zóna' },
+  { id: 'konvekce', od: 0.713, do: 1, n: 'konvektivní zóna' },
 ];
 export const vrstvaV = (r) => VRSTVY.find((v) => r <= v.do) || VRSTVY[2];
 
@@ -47,5 +47,8 @@ export function vzorek(r) {
 }
 
 /* srovnání použitá ve vyprávění (každé hlídá zkouška) */
-export const CLOVEK = { W: 100, l: 75 }; /* dospělý v klidu: 83 W ve spánku, 120 W vsedě (OpenStax, tab. 7.5); 75 kg ≈ 75 l */
+export const CLOVEK = {
+  W: 100,
+  l: 75,
+}; /* dospělý v klidu: 83 W ve spánku, 120 W vsedě (OpenStax, tab. 7.5); 75 kg ≈ 75 l */
 export const BAZEN_J = 2500 * 1000 * 4186 * 80; /* olympijský bazén 50 × 25 × 2 m, voda z 20 na 100 °C */

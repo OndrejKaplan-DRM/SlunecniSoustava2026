@@ -195,8 +195,13 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     if (ep.pribeh) {
       const st = stav === 'pauza';
       pill.innerHTML = `<button class="${st ? 'hl' : ''}" data-v="${st ? 'dal' : 'pauza'}" title="${st ? 'Pokračovat' : 'Pozastavit'} (mezerník)">${st ? '▶ Pokračovat' : '⏸'}</button><span class="kap">${ep.bloky
-        .map((x, k) => `<button data-kap="${k}" class="${k === bi ? 'ted' : k < bi ? 'byl' : ''}" title="${x.nazev}" aria-label="Kapitola ${k + 1}: ${x.nazev}"></button>`)
-        .join('')}</span><span class="jmk">${b ? b.nazev : ''}</span><button data-v="dalsi" title="Další věta (→)">⏭</button><button data-v="zdroje" title="Zdroje této kapitoly">📚</button><button data-v="konec" title="Ukončit příběh">✕</button>`;
+        .map(
+          (x, k) =>
+            `<button data-kap="${k}" class="${k === bi ? 'ted' : k < bi ? 'byl' : ''}" title="${x.nazev}" aria-label="Kapitola ${k + 1}: ${x.nazev}"></button>`
+        )
+        .join(
+          ''
+        )}</span><span class="jmk">${b ? b.nazev : ''}</span><button data-v="dalsi" title="Další věta (→)">⏭</button><button data-v="zdroje" title="Zdroje této kapitoly">📚</button><button data-v="konec" title="Ukončit příběh">✕</button>`;
       return;
     }
     if (stav === 'pauza') {
@@ -244,8 +249,18 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       real: S.realBright,
       grid: !!(ui.X && ui.X.grid),
     };
-    if (ep && ep.pribeh) /* 3.1: příběh po sobě vrátí i čas a místo, kde uživatel byl */
-      ulozeno.misto = { jd: S.jd, focus: S.focus, alt: S.cam.alt, yaw: S.cam.yaw, pitch: S.cam.pitch, surf: S.surf ? { i: S.surf.i, lat: S.surf.lat, lon: S.surf.lon, az: S.surf.az, el: S.surf.el, fov: S.surf.fov } : null };
+    if (ep && ep.pribeh)
+      /* 3.1: příběh po sobě vrátí i čas a místo, kde uživatel byl */
+      ulozeno.misto = {
+        jd: S.jd,
+        focus: S.focus,
+        alt: S.cam.alt,
+        yaw: S.cam.yaw,
+        pitch: S.cam.pitch,
+        surf: S.surf
+          ? { i: S.surf.i, lat: S.surf.lat, lon: S.surf.lon, az: S.surf.az, el: S.surf.el, fov: S.surf.fov }
+          : null,
+      };
   }
   function obnovUI() {
     if (!ulozeno) return;
@@ -268,7 +283,12 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       S.jd = m.jd;
       S.jump(m.focus);
       Object.assign(S.cam, { alt: m.alt, altT: m.alt, yaw: m.yaw, pitch: m.pitch });
-      if (m.surf) povrch.enter(m.surf.i, m.surf.lat, m.surf.lon, { az: (m.surf.az * 180) / Math.PI, el: (m.surf.el * 180) / Math.PI, fov: m.surf.fov });
+      if (m.surf)
+        povrch.enter(m.surf.i, m.surf.lat, m.surf.lon, {
+          az: (m.surf.az * 180) / Math.PI,
+          el: (m.surf.el * 180) / Math.PI,
+          fov: m.surf.fov,
+        });
     }
     ulozeno = null;
     if (ui.refresh) ui.refresh();
@@ -299,7 +319,8 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       }
       const r = b.r[ri];
       /* 3.0b: když věta míří kamerou na konkrétní místo, kamera se během ní neunáší */
-      if (/(^|\|)(nad|strana|skvrna|velikost|pristat|pohled|obloha):/.test(r.a || '')) drzet = performance.now() + H.info(r.t, r.s).ms + 600;
+      if (/(^|\|)(nad|strana|skvrna|velikost|pristat|pohled|obloha):/.test(r.a || ''))
+        drzet = performance.now() + H.info(r.t, r.s).ms + 600;
       pb.info = H.info(r.t, r.s);
       pb.veta = pb.info.ms;
       /* první scénu příběhu připravila titulní karta, letadlo z oběžné dráhy by sem nepatřilo */
@@ -467,7 +488,15 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   function ukazOvladani(ms = 3200) {
     document.body.classList.remove('vy-klid');
     clearTimeout(klidT);
-    if (ep && ep.pribeh && stav === 'hraje') klidT = setTimeout(() => stav === 'hraje' && !pill.matches(':hover, :focus-within') && !pb.ceka() && document.body.classList.add('vy-klid'), ms);
+    if (ep && ep.pribeh && stav === 'hraje')
+      klidT = setTimeout(
+        () =>
+          stav === 'hraje' &&
+          !pill.matches(':hover, :focus-within') &&
+          !pb.ceka() &&
+          document.body.classList.add('vy-klid'),
+        ms
+      );
   }
   window.addEventListener('pointermove', () => ep && ep.pribeh && ukazOvladani(), { passive: true });
   function naKapitolu(k) {
@@ -536,7 +565,8 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   }
   function dalsi() {
     if (stav !== 'hraje' || !ovl) return;
-    if (ep.pribeh && ep.bloky[bi] && ep.bloky[bi].r[ri] && ep.bloky[bi].r[ri].po) ak.proved(ep.bloky[bi].r[ri].po, true);
+    if (ep.pribeh && ep.bloky[bi] && ep.bloky[bi].r[ri] && ep.bloky[bi].r[ri].po)
+      ak.proved(ep.bloky[bi].r[ri].po, true);
     pb.preskoc();
     ovl.stop();
     beh++;
@@ -567,7 +597,21 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       pamet.rozehrano = null;
       uloz();
       if (pribehu) {
-        kon.innerHTML = `<h4>Konec příběhu</h4><p>${zaver}</p><button data-v="nitro">Otevřít nitro Slunce</button> <button data-v="vyber">🎧 Průvodce</button> <button data-v="x">Zavřít</button>`;
+        const prv = (t, text, v) => {
+          const x = document.createElement(t);
+          x.textContent = text;
+          if (v) x.dataset.v = v;
+          return x;
+        };
+        kon.replaceChildren(
+          prv('h4', 'Konec příběhu'),
+          prv('p', zaver),
+          prv('button', 'Otevřít nitro Slunce', 'nitro'),
+          ' ',
+          prv('button', '🎧 Průvodce', 'vyber'),
+          ' ',
+          prv('button', 'Zavřít', 'x')
+        );
         kon.classList.add('on');
         kon.onclick = (e) => {
           const v = e.target.closest('button') && e.target.closest('button').dataset.v;
@@ -647,7 +691,8 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       e.preventDefault();
       e.stopImmediatePropagation();
       ukazOvladani();
-      if (e.code === 'Space' || e.code === 'Escape') return stav === 'hraje' ? pauza('tlacitko') : stav === 'pauza' && e.code === 'Space' ? pokracuj() : null;
+      if (e.code === 'Space' || e.code === 'Escape')
+        return stav === 'hraje' ? pauza('tlacitko') : stav === 'pauza' && e.code === 'Space' ? pokracuj() : null;
       if (stav === 'hraje' && e.code === 'ArrowRight') return dalsi();
       if (e.code === 'ArrowLeft') return naKapitolu(ri > 0 ? bi : Math.max(0, bi - 1));
       return;
@@ -666,13 +711,21 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     tah = [e.clientX, e.clientY];
   });
   window.addEventListener('pointerup', () => (tah = null));
-  document.addEventListener('visibilitychange', () => document.hidden && ep && ep.pribeh && stav === 'hraje' && pauza('tlacitko'));
+  document.addEventListener(
+    'visibilitychange',
+    () => document.hidden && ep && ep.pribeh && stav === 'hraje' && pauza('tlacitko')
+  );
   for (const t of ['pointerdown', 'wheel', 'keydown', 'touchstart'])
     window.addEventListener(t, zasah, { capture: true, passive: false });
   window.addEventListener(
     'keydown',
     (e) => {
-      if (stav === 'pauza' && !(ep && ep.pribeh) && e.code === 'Space' && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) {
+      if (
+        stav === 'pauza' &&
+        !(ep && ep.pribeh) &&
+        e.code === 'Space' &&
+        !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))
+      ) {
         e.preventDefault();
         e.stopImmediatePropagation();
         pokracuj();
@@ -694,15 +747,20 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       <p class="sub">Kdykoli jde zastavit mezerníkem a pak pokračovat.${roz ? ` <button data-v="roz">⏯ Pokračovat: ${roz.nazev}</button>` : ''}</p>
       <h4>Příběhy</h4>
       ${P.map(
-        (p) => `<button class="pbh" data-p="${p.id}"><span class="ob" style="background-image:url('${AS('pribehy/' + p.id + '.webp')}')"></span><span class="tx"><b>${p.nazev}</b><em>${p.otazka}</em><span class="sp">${pamet.hotove.includes(p.id) ? '▶ Pustit znovu' : '▶ Pustit'}</span> &nbsp;asi ${Math.round(p.bloky.reduce((x, b) => x + b.r.reduce((y, r) => y + H.info(r.t, r.s).ms + (r.pauza || 420), 0), 0) / 60000)} minut</span></button>`
+        (p) =>
+          `<button class="pbh" data-p="${p.id}"><span class="ob" style="background-image:url('${AS('pribehy/' + p.id + '.webp')}')"></span><span class="tx"><b>${p.nazev}</b><em>${p.otazka}</em><span class="sp">${pamet.hotove.includes(p.id) ? '▶ Pustit znovu' : '▶ Pustit'}</span> &nbsp;asi ${Math.round(p.bloky.reduce((x, b) => x + b.r.reduce((y, r) => y + H.info(r.t, r.s).ms + (r.pauza || 420), 0), 0) / 60000)} minut</span></button>`
       ).join('')}
       ${ch.length ? `<p class="chys">Další příběhy se píšou: ${ch.map((p) => p.nazev).join(', ')}.</p>` : ''}
       <h4>Výpravy po planetách</h4><p class="sub">${hot.length} okružních letů Sluneční soustavou, každý asi 10–15 minut na jiné téma. Kdykoli můžeš převzít řízení.</p>
       <div class="fil">${['vse', 'deti', 'vsichni', 'znalci']
-        .map((f) => `<button data-f="${f}" class="${filtr === f ? 'on' : ''}">${f === 'vse' ? 'Všechny' : PRO[f]}</button>`)
+        .map(
+          (f) => `<button data-f="${f}" class="${filtr === f ? 'on' : ''}">${f === 'vse' ? 'Všechny' : PRO[f]}</button>`
+        )
         .join('')}<button data-v="nahoda">🎲 Náhodná výprava</button></div>
       <div class="g">${hot
-        .filter((x) => filtr === 'vse' || x.pro === filtr || (filtr === 'vsichni' && x.pro !== 'znalci' && x.pro !== 'deti'))
+        .filter(
+          (x) => filtr === 'vse' || x.pro === filtr || (filtr === 'vsichni' && x.pro !== 'znalci' && x.pro !== 'deti')
+        )
         .map(
           (x) =>
             `<button class="e${pamet.hotove.includes(x.c) ? ' hot' : ''}" data-c="${x.c}"><i>${x.c}${pamet.hotove.includes(x.c) ? ' · ✓' : ''} · ${Math.round(x.min)} min</i><b>${x.nazev}</b><i>${x.podtitul || ''}</i></button>`
@@ -752,7 +810,16 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   const unaseni = (t) => {
     const dt = tD ? Math.min(0.1, (t - tD) / 1000) : 0;
     tD = t;
-    if (stav === 'hraje' && !(ep && ep.pribeh) && !S.surf && !S.trans && !S.flying() && !S.autoRot && t > drzet && S.cam) {
+    if (
+      stav === 'hraje' &&
+      !(ep && ep.pribeh) &&
+      !S.surf &&
+      !S.trans &&
+      !S.flying() &&
+      !S.autoRot &&
+      t > drzet &&
+      S.cam
+    ) {
       S.cam.yaw += dt * 0.035;
       S.cam.pitch = Math.max(-1.2, Math.min(1.2, S.cam.pitch + Math.sin(t / 7000) * dt * 0.006));
       S.wake();

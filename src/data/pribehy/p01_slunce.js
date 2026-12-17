@@ -147,7 +147,7 @@ export default {
         R('Narodíš se ty.', 'stin:dite|hodiny:-20r,za=1500', { pauza: 1500 }),
         R('A pak štafetu převezme vroucí plyn a asi za měsíc ji donese nahoru.', 'stin:0|cesta:0.99,za=6000|hodiny:-20d,za=4000', { o: 'Zase proudy vroucí vrstvy, tentokrát vzhůru.' }),
         R('Povrch.', 'cesta:ven', { pauza: 1400, o: 'Průlet povrchem, bílý záblesk a najednou černé nebe s hvězdami.' }),
-        R('Zbývá osm minut volným prostorem. Poslední úsek běží foton, který ti dopadne na tvář.', 'zpet:domu', { pauza: 2800, o: 'Let k Zemi, hodiny odpočítávají minuty a vteřiny.' }),
+        R('Zbývá osm minut letu prázdným prostorem. Poslední úsek běží foton, který ti dopadne na tvář.', 'zpet:domu', { pauza: 2800, o: 'Let k Zemi, hodiny odpočítávají minuty a vteřiny.' }),
       ],
     },
     {

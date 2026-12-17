@@ -285,7 +285,13 @@ export function createNitro(S, renderer) {
     const ac = renderer.autoClear;
     renderer.autoClear = false;
     renderer.clearDepth();
-    if (I.rezim === 'plyn') o.jiskry(kamera, I.z, dr * K / Math.max(dt, 0.008), (0.25 + 0.75 * clamp((0.74 - r) / 0.04)) * clamp((r - 0.14) / 0.25) * (1 - I.tma));
+    if (I.rezim === 'plyn')
+      o.jiskry(
+        kamera,
+        I.z,
+        (dr * K) / Math.max(dt, 0.008),
+        (0.25 + 0.75 * clamp((0.74 - r) / 0.04)) * clamp((r - 0.14) / 0.25) * (1 - I.tma)
+      );
     if (nit) nit.ink(clamp((0.36 - r) / 0.14));
     if (nit && nit.viditelna()) nit.kresli(renderer, kamera, W, H, dt, now);
     if (mik && I.rezim === 'mikro') mik.kresli(renderer, W, H, dt, now, I.tma);
