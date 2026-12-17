@@ -1,11 +1,14 @@
-// Výpis replik výprav k namluvení (3.0): node tools/vo/vypis.mjs [--dily 1,2] [--vse] > radky.json
+// Výpis replik výprav k namluvení (3.0): node tools/vo/vypis.mjs [--dily 1,2] [--vse] [--pribeh p01] > radky.json
 // Každá položka: h = klíč nahrávky (jako v aplikaci: klic(mluvene(text))), s = mluvený text, p/n = text předchozí a další
 // repliky v témže bloku (ElevenLabs je dostane jako souvislost pro intonaci, neplatí se za ně).
 import { epizoda } from '../../src/ui/vyprava_sklad.js';
 import { klic, mluvene } from '../../src/core/rec.js';
+import { pribeh } from '../../src/data/pribehy/index.js';
 
 const a = process.argv.slice(2);
-const dily = a.includes('--vse')
+/* 3.1: vyprávěné příběhy (src/data/pribehy/) – stejné klíče nahrávek, jen jiný zdroj textu */
+const PB = a.includes('--pribeh') ? a[a.indexOf('--pribeh') + 1].split(',') : [];
+const dily = PB.length ? PB : a.includes('--vse')
   ? Array.from({ length: 100 }, (_, i) => i + 1)
   : (a[a.indexOf('--dily') + 1] || '1').split(',').map(Number);
 const out = new Map();
@@ -15,7 +18,7 @@ const pridej = (t, p, n) => {
   if (!out.has(h)) out.set(h, { h, s, p: p ? mluvene(p) : '', n: n ? mluvene(n) : '' });
 };
 for (const c of dily) {
-  const e = epizoda(c);
+  const e = typeof c === 'string' ? pribeh(c) : epizoda(c);
   if (!e || !e.bloky) continue;
   for (const b of e.bloky) {
     b.r.forEach((q, k) => pridej(q.s || q.t, k ? b.r[k - 1].s || b.r[k - 1].t : '', k + 1 < b.r.length ? b.r[k + 1].s || b.r[k + 1].t : ''));

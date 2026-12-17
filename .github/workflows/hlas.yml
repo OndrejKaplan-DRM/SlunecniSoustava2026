@@ -1,0 +1,53 @@
+# Namluvení schváleného příběhu hlasem ElevenLabs (3.1). Klíč API žije jen jako tajemství repozitáře ELEVEN_API_KEY
+# (Settings → Secrets and variables → Actions), nikdy v souborech, ve výpisu ani v chatu.
+# Spustí se jen tehdy, když na pracovní větev přijde změna tools/vo/davka.json – a ta se zapisuje až po Ondřejově „ano“
+# k textu: { "pribeh": "p01", "schvaleno": "kdo, kdy a čím to schválil", "limitKreditu": 3000 }.
+# Nahrávky (dist/vo/*.mp3 a index.json) se vrátí commitem na tutéž větev; hotové repliky se přeskočí a neplatí znovu.
+name: Namluvit příběh
+on:
+  push:
+    branches: ['iterace-*']
+    paths: ['tools/vo/davka.json']
+permissions:
+  contents: write
+concurrency:
+  group: hlas
+  cancel-in-progress: false
+jobs:
+  namluvit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Zkontrolovat dávku a schválení
+        id: d
+        run: |
+          node -e '
+            const d = JSON.parse(require("fs").readFileSync("tools/vo/davka.json", "utf8")), o = [];
+            if (!/^p\d\d$/.test(d.pribeh || "")) throw new Error("davka.json: pribeh má být p01, p02 …");
+            if (!d.schvaleno || d.schvaleno.length < 8) throw new Error("text není schválený (pole schvaleno) – nic se nenamlouvá");
+            const l = Math.min(6000, Math.max(100, +d.limitKreditu || 3000));
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `pribeh=${d.pribeh}\nlimit=${l}\n`);'
+      - name: Vypsat repliky
+        env:
+          PRIBEH: ${{ steps.d.outputs.pribeh }}
+        run: node tools/vo/vypis.mjs --pribeh "$PRIBEH" > /tmp/radky.json
+      - name: Namluvit
+        env:
+          ELEVEN_API_KEY: ${{ secrets.ELEVEN_API_KEY }}
+          LIMIT: ${{ steps.d.outputs.limit }}
+        run: |
+          if [ -z "$ELEVEN_API_KEY" ]; then echo "::error::Chybí tajemství ELEVEN_API_KEY v nastavení repozitáře"; exit 1; fi
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python3 -I tools/vo/namluv_el.py --vstup /tmp/radky.json --ven dist/vo --limit-kreditu "$LIMIT"
+      - name: Vrátit nahrávky na větev
+        run: |
+          git config user.name "Kristína (Claude)"
+          git config user.email "noreply@anthropic.com"
+          git add dist/vo
+          git diff --cached --quiet && { echo "žádná nová nahrávka"; exit 0; }
+          git commit -q -m "Hlas: nahrávky příběhu ${{ steps.d.outputs.pribeh }} (ElevenLabs, Katy)"
+          git pull --rebase -q && git push -q

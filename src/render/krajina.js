@@ -282,6 +282,8 @@ void main() {
    zlatá a stříbrná cesta: mikroploškový odraz Cook–Torrance (GGX + Smith) s rozptylem sklonů podle Coxe a Munka (1954:
    σ² ≈ 0,003 + 0,00512·vítr v m/s) a úhlovým poloměrem kotouče; barva světla podle průchodu vzduchem (u obzoru zlatá až rudá). */
 const WATER_PARS = `
+#define VODA 1
+float gWat = 0.0; /* 3.1: jak silně se tu zrcadlí Slunce (zlatá cesta) */
 varying float vWat;
 uniform vec3 uSunC, uMoonC, uMoonV;
 uniform float uSunAR, uMoonAR, uTime;
@@ -318,7 +320,9 @@ if (vWat > 0.5) {
   vec2 ruv = cp.w > 0.0 ? clamp(cp.xy / cp.w * 0.5 + 0.5, vec2(0.002), vec2(0.998)) : vec2(gl_FragCoord.x / uRes.x, 0.998);
   vec3 Ls = texture2D(uSkyL, ruv).rgb * uExpS + pow(texture2D(uSceneT, ruv).rgb, vec3(2.2)) * texture2D(uTT, ruv).rgb;
   float rough = sqrt(0.003 + 0.00512 * 5.0);
-  vec3 spec = uSunC * wGGX(N, V, uSunV, rough, uSunAR) * mix(1.0, vVis, uSunFrac) + uMoonC * wGGX(N, V, uMoonV, rough, uMoonAR);
+  vec3 specS = uSunC * wGGX(N, V, uSunV, rough, uSunAR) * mix(1.0, vVis, uSunFrac);
+  gWat = 1.0 - exp(-max(specS.r, max(specS.g, specS.b)) * 2.6);
+  vec3 spec = specS + uMoonC * wGGX(N, V, uMoonV, rough, uMoonAR);
   /* 3.0b: odlesky se zachovaným odstínem – u nízkého Slunce zlatavá cesta po hladině, ne bílá (tónování by velmi jasné
      místo vybělilo; Ondřej 17. 12. podle Planetky 8) */
   { float sm = max(max(spec.r, spec.g), spec.b); spec *= min(1.0, 2.2 / max(sm, 1e-6)); }
@@ -472,7 +476,13 @@ export function createKrajina(S, renderer) {
              /* v noci barvy blednou (vidění tyčinkami) */
              float lc = dot(c, vec3(0.2126, 0.7152, 0.0722));
              c = mix(c, lc * vec3(0.86, 0.95, 1.12), uNight * 0.8);
-             gl_FragColor.rgb = c * Tf + Lh * (1.0 - Tf) * uFogOn; }`
+             gl_FragColor.rgb = c * Tf + Lh * (1.0 - Tf) * uFogOn;
+             #ifdef VODA
+             /* 3.1: zlatá cesta drží barvu Slunce i tam, kde ji bělila odražená záře oblohy a opar u obzoru */
+             if (gWat > 0.003) { vec3 hs = mix(uSunC / max(max(uSunC.r, max(uSunC.g, uSunC.b)), 1e-9), vec3(1.0), 0.08), lw = vec3(0.2126, 0.7152, 0.0722);
+               gl_FragColor.rgb = mix(gl_FragColor.rgb, min(hs * dot(gl_FragColor.rgb, lw) / dot(hs, lw), vec3(1.0)), 0.78 * gWat); }
+             #endif
+           }`
         );
     };
     return mat;
