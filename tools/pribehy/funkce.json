@@ -1,0 +1,13 @@
+[
+  { "id": "F-SLU-01", "n": "Hodiny zrnka světla", "co": "jediný údaj, který provází celý díl: jak dlouho před dopadem na tvář", "soubor": "src/ui/pribeh_hud.js", "potom": "jen v příbězích" },
+  { "id": "F-SLU-02", "n": "Zvon", "co": "chvění Slunce: zvuk složený z naměřených kmitočtů (BiSON) a vlnění povrchu", "soubor": "src/render/nitro.js, src/audio/zvon.js", "potom": "karta Slunce → Nitro → Zvuk" },
+  { "id": "F-SLU-03", "n": "Řez", "co": "výseč Sluncem se třemi vrstvami, popisky vrstev", "soubor": "src/render/nitro.js", "potom": "karta Slunce → Nitro → Řez" },
+  { "id": "F-SLU-04", "n": "Ponor a hloubkoměr", "co": "pohled zevnitř v libovolné hloubce, teplota, hustota a tlak z Modelu S", "soubor": "src/render/nitro.js, src/ui/nitro.js", "potom": "karta Slunce → Nitro → Ponor" },
+  { "id": "F-SLU-05", "n": "Ztracené světlo", "co": "náhodná procházka světla jako zlatá nit, hra „vyveď zrnko ven“", "soubor": "src/render/nitro.js, src/ui/nitro.js", "potom": "součást ponoru v zářivé zóně" },
+  { "id": "F-SLU-06", "n": "Tip", "co": "posluchač tipne dřív, než se měří; výsledek se s tipem porovná", "soubor": "src/ui/pribeh_hud.js", "potom": "ve všech dílech" },
+  { "id": "F-SLU-07", "n": "Sklenice na váze", "co": "litr plynu z dané hloubky: teplota, hmotnost, výkon", "soubor": "src/render/sklenice.js, src/ui/nitro.js", "potom": "karta Slunce → Nitro → Sklenice (z libovolné hloubky)" },
+  { "id": "F-SLU-08", "n": "Vypařené rozhraní", "co": "tlačítka a okna se odpaří, na konci dílu se vrátí", "soubor": "src/ui/pribeh_hud.js", "potom": "jen v příbězích" },
+  { "id": "F-SLU-09", "n": "Mikroskop", "co": "protony, které se odpuzují, a jedna fúze", "soubor": "src/render/nitro.js", "potom": "karta Slunce → Nitro → Mikroskop" },
+  { "id": "F-SLU-10", "n": "Stínohra", "co": "dějiny lidí jako stíny na zářící stěně, vlastní kresby", "soubor": "src/ui/stinohra.js", "potom": "jen v příbězích" },
+  { "id": "F-SLU-11", "n": "Nástroje po příběhu", "co": "panel Nitro Slunce na kartě a v superkartě", "soubor": "src/ui/nitro.js", "potom": "karta a superkarta Slunce" }
+]

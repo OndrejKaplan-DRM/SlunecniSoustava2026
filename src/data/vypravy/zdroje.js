@@ -152,4 +152,38 @@ export const ZDROJE = {
   nobel1978_rychle: { n: 'nobelprize.org – Speed read: Tuning in to Big Bang’s echo (anténa v Holmdelu, šum, holubi)', u: 'https://www.nobelprize.org/prizes/physics/1978/speedread/' },
   esa_planck: { n: 'ESA: Planck reveals an almost perfect Universe (nejstarší světlo z doby 380 000 let, stáří 13,82 mld. let)', u: 'https://www.esa.int/Science_Exploration/Space_Science/Planck/Planck_reveals_an_almost_perfect_Universe' },
   nasa_wmap_cmb: { n: 'NASA WMAP: Tests of Big Bang – the CMB (2,7251 K proti 2,7249 K)', u: 'https://map.gsfc.nasa.gov/universe/bb_tests_cmb.html' },
+  /* --- příběh P01 (3.1, ověřeno 17. 12. 2026) --- */
+  model_s: {
+    n: 'Model S: Christensen-Dalsgaard a kol. (1996), Science 272, 1286 (teplota, hustota, tlak, složení a výkon v každé hloubce Slunce)',
+    u: 'https://users-phys.au.dk/~jcd/solar_models/',
+  },
+  mitalas1992: {
+    n: 'Mitalas a Sills (1992), Astrophysical Journal 401, 759: světlo se ze středu Slunce prodírá asi 170 000 let, průměrný skok 0,9 mm',
+    u: 'https://ui.adsabs.harvard.edu/abs/1992ApJ...401..759M/abstract',
+  },
+  stix2003: {
+    n: 'Stix (2003), Solar Physics 212, 3 – pro znalce: počítá-li se místo světla teplo celého Slunce, vymění se až za asi 30 milionů let',
+    u: 'https://doi.org/10.1023/A:1022952621810',
+  },
+  msfc_granule: { n: 'NASA Marshall: Photospheric Features (granule asi 1 000 km, trvají asi 20 minut)', u: 'https://solarscience.msfc.nasa.gov/feature1.shtml' },
+  msfc_nitro: { n: 'NASA Marshall: The Solar Interior (konvektivní zóna hluboká asi 200 000 km, 2 miliony stupňů na jejím dně)', u: 'https://solarscience.msfc.nasa.gov/interior.shtml' },
+  soho_zvuk: { n: 'Stanford SOLAR Center: The Singing Sun (chvění Slunce ze sondy SOHO převedené na zvuk)', u: 'https://solar-center.stanford.edu/singing/index.html' },
+  bison2009: {
+    n: 'Broomhall a kol. (2009), MNRAS 396, L100: kmitočty Slunce z 23 let měření sítě BiSON (z nich je složený zvuk v aplikaci)',
+    u: 'https://arxiv.org/abs/0903.5219',
+  },
+  openstax_bmr: { n: 'OpenStax College Physics 2e, kap. 7.8: výkon lidského těla (spánek 83 W, klid vsedě 120 W)', u: 'https://openstax.org/books/college-physics-2e/pages/7-8-work-energy-and-power-in-humans' },
+  adelberger2011: {
+    n: 'Adelberger a kol. (2011), Reviews of Modern Physics 83, 195: Solar fusion cross sections II (deuteron v jádru Slunce vydrží asi vteřinu)',
+    u: 'https://arxiv.org/abs/1004.2318',
+  },
+  si_neandertal: { n: 'Smithsonian Human Origins: Homo neanderthalensis (Evropa, před 400 000 až 40 000 lety)', u: 'https://humanorigins.si.edu/evidence/human-fossils/species/homo-neanderthalensis' },
+  lr04: { n: 'Lisiecki a Raymo (2005), Paleoceanography 20, PA1003: střídání dob ledových z usazenin na dně oceánů', u: 'https://doi.org/10.1029/2004PA001071' },
+  hublin2020: { n: 'Hublin a kol. (2020), Nature 581, 299: lidé našeho druhu v jeskyni Bačo Kiro před asi 45 000 lety', u: 'https://www.mpg.de/14778668/the-oldest-upper-paleolithic-homo-sapiens-in-europe' },
+  mzm_venuse: { n: 'Moravské zemské muzeum: Věstonická venuše (pálená hlína, stáří necelých 30 000 let)', u: 'https://www.mzm.cz/fileadmin/user_upload/tiskova-zprava/2018/TZ_-_vysledky_zkoumani_VV.pdf' },
+  galileo_skvrny: { n: 'Rice University, The Galileo Project: Sunspots (první pozorování dalekohledem koncem roku 1610)', u: 'http://galileo.rice.edu/sci/observations/sunspots.html' },
+  neutrina_tok: {
+    n: 'Tok neutrin u Země spočtený z výkonu Slunce: dvě neutrina na každých 26,2 MeV, tedy asi 65 miliard na centimetr čtvereční za sekundu (shoda s měřením: Borexino 2018)',
+    u: 'https://www.nature.com/articles/s41586-018-0624-y',
+  },
 };
