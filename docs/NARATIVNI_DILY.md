@@ -54,9 +54,15 @@ u scén, `DECISIONS.md` důvody, `TODO.md` stav. Žádná funkce bez řádku v t
 
 ## 5. Tabulka dílů a funkcí
 
-| Díl | Scéna | Funkce | Soubor | Zkouška | Stav |
-|---|---|---|---|---|---|
-| (první kostra čeká na Ondřejovo schválení) | | | | | |
+Tabulka se vyrábí ze scénářů: `npm run scenar` → `docs/pribehy/FUNKCE.md` (díl → kapitola → funkce → soubor → kde zůstane).
+Stav dílů a plán série: `docs/pribehy/SERIE.md`.
+
+| Díl | Text | Funkce | Zkouška | Hlas |
+|---|---|---|---|---|
+| P01 Oheň, který nespěchá | napsaný, **čeká na Ondřejovo „ano“** | F-SLU-01 až 11 hotové | `test:pribehy`, `t_pribeh.mjs`, `t_dosah.mjs` | nenamluvený |
+| P02 Bratr, který nečekal | kostra | – | – | – |
+| P03 Noc, kdy přibyl Měsíc | kostra | – | – | – |
+| P04 Jiskřička (děti) | kostra | – | – | – |
 
 Náměty od Ondřeje k prvním dílům (nejsou schválené kostry):
 - **Slunce zevnitř:** řez Sluncem (jádro, zóna záření, konvekce, fotosféra, chromosféra, koróna), filtry, „virtuální ponorka“,
@@ -69,3 +75,13 @@ Náměty od Ondřeje k prvním dílům (nejsou schválené kostry):
 
 Připomínky Ondřeje ze snímků a relací jdou do `TODO.md` (oddíl Chyby) s datem; každá sešna začne nejvýš 20–30 % času
 opravami ze seznamu, každá oprava má zkoušku (nebo kontrolu v sondě) a zápis `std log bug --ref`.
+
+## 7. Jak se píše příběh v kódu (od 3.1)
+
+- Jediný zdroj je `src/data/pribehy/pNN_*.js`. Replika `{ t: text, a: 'akce', po: 'akce po větě', pauza, ceka, o: 'co je vidět' }`.
+- Kapitola má `od` = výchozí stav (akce provedené skokem). Díky tomu jde příběh spustit, přerušit a navázat v kterékoli kapitole.
+- `ceka: 1` = průvodkyně domluví a čeká na tip nebo hru (vlastní limit 16–26 s, šipka doprava přeskočí).
+- Nová akce: do `src/ui/pribeh_akce.js` i s rychlou podobou (`rychle`), úklid do `cisto()`, kontrola parametrů do `tools/test/t_pribehy.mjs`.
+- Rozhraní v příběhu: `body.pribeh` schová všechno, co není `.vy-ui` nebo `.pb`. Funkce přidaná později se tam sama neobjeví.
+- Namluvení: po schválení textu zapsat `tools/vo/davka.json` (`pribeh`, `schvaleno`, `limitKreditu`) a odeslat; zbytek udělá
+  GitHub Actions (`.github/workflows/hlas.yml`) s tajemstvím `ELEVEN_API_KEY`.

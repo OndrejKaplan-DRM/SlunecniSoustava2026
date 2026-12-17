@@ -1,11 +1,19 @@
 # Sluneční soustava 200 – autoři, zdroje a licence
 
-Stav k 17. 12. 2026, verze 3.0b (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–3.0).
+Stav k 17. 12. 2026, verze 3.1 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–3.0).
 
 ## Autorství
 - Námět, zadání, odborná kontrola a testování: **Ing. Ondřej Kaplan, Ph.D.** (ondrej.kaplan@gmail.com).
 - Kód napsaly podle jeho zadání modely **Claude Fable 5.2** a od verze 2.1 též **Claude Opus 5.5** (Anthropic). Vývoj probíhal po iteracích ve větvích `iterace-N`; každou verzi hlídají automatické testy (`npm test`, `npm run test:fakta`).
 - Aplikace je zdarma, bez reklam a bez registrace. Neodesílá žádné údaje; nastavení a postup hry ukládá jen do úložiště prohlížeče.
+
+## Verze 3.1: příběh Oheň, který nespěchá, a nitro Slunce
+- **Stavba nitra Slunce:** Model S (J. Christensen-Dalsgaard a kol. 1996, Science 272, 1286), volně dostupná data
+  Aarhuské univerzity, https://users-phys.au.dk/~jcd/solar_models/. V aplikaci je tabulka 72 hloubek.
+- **Zvuk Slunce:** skládá se v prohlížeči ze sinusů podle kmitočtů změřených sítí BiSON (A.-M. Broomhall a kol. 2009,
+  MNRAS 396, L100). Žádná cizí nahrávka.
+- **Proudění, řez, pohled zevnitř, sklenice, mikroskop, stínohra, ikony:** vlastní kód a vlastní kresba, žádný cizí podklad.
+- Prameny tvrzení v příběhu má každá kapitola pod 📚, přehled a seznam ilustrací je v `zdroje/SLUNCE_NITRO.md`.
 
 ## Verze 3.0b: stromy v krajině Země
 - **Půda Marsu zblízka:** NASA/JPL-Caltech/MSSS, PIA25175 „Curiosity Finds Gator-Back Rocks on Greenheugh“ (images.nasa.gov,

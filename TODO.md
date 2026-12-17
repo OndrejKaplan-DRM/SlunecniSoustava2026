@@ -10,19 +10,34 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] zvuk a výkon ověřit na skutečných zařízeních (Lenovo T460, telefon, tablet, televize);
 - [ ] položku ☰ „📷 Zapnout Screenshoter“ schovat (jen `?nahravani` / tajné menu) – je pro testování, ne pro děti.
 
-## Další vývoj: vyprávěné díly (Ondřej 17. 12. 16:20 a 16:26)
-Postup v `docs/NARATIVNI_DILY.md`: nejdřív kostra příběhu → scénář s časováním → schválení → funkce do příběhu → profil
-rozhraní dílu → zkoušky → namluvení. Nepřekombinovat, dát se dosledovat (tabulka díl → scéna → funkce → zkouška).
-- [ ] Kostry prvních dílů mluveného průvodce jako příběhy (Slunce zevnitř, Stvoření Měsíce …) – ke schválení.
-- [ ] Profil rozhraní dílu (seznam povoleného, předpoklady nástrojů, hluboký čas jako scéna) – návrh rozhraní v kódu až
-      podle prvního schváleného scénáře.
+## Iterace 33 → verze 3.1 (větev `iterace-33` z `iterace-32`, 17. 12. 2026)
+### Čeká na Ondřeje
+- [ ] **Text P01** (`docs/pribehy/P01_scenar.md`): přečíst a říct ano, nebo co změnit. Bez toho se nenamlouvá.
+- [ ] **Tajemství `ELEVEN_API_KEY`** v nastavení repozitáře (Settings → Secrets and variables → Actions). Potom stačí zapsat
+      `tools/vo/davka.json` a GitHub Actions příběh namluví (asi 2 400 kreditů).
+- [ ] Zkouška 3.1 na T460: plynulost řezu, ponoru a louky na začátku; zvuk zvonu a hukotu (v sandboxu ho neslyším).
+- [ ] Pořadí dalších dílů (`docs/pribehy/SERIE.md`): P02 Bratr, který nečekal / P03 Noc, kdy přibyl Měsíc / P04 Jiskřička.
+
+### Hotovo
+- [x] Příběh P01 Oheň, který nespěchá: 9 kapitol, 68 replik, 7:48; běží s titulky (a s hlasem prohlížeče, když nějaký je).
+- [x] F-SLU-01 až 11 (hodiny, zvon, řez, ponor, zlatá nit s hrou, tip, sklenice, odpaření rozhraní, mikroskop, stínohra, panel).
+- [x] Přehrávač: titulní karta, kapitoly, klidový režim ovládání, pauza beze změny obrazu, úplný návrat stavu.
+- [x] Průvodce (příběhy + výpravy), ☰ po oddílech, telefony na výšku i na šířku.
+- [x] Zkoušky `test:pribehy` (605 kontrol), `t_pribeh.mjs`, `t_dosah.mjs`; sonda `sonda_nitro.mjs`.
+- [x] Zlatá hodina proti Slunci, zlatá cesta na moři, zrna Slunce zblízka i v nejnižší kvalitě.
+
+### Zbývá
+- [ ] Namluvení P01 po schválení, pak poslech časování (pauzy u zvonu, mikroskopu a „Čtvrt wattu“).
+- [ ] P02: kostra → scénář → funkce (obraz Slunce z neutrin skrz Zemi, detektor, den a noc).
+- [ ] Dětská verze textu P01, nebo rovnou P04 Jiskřička?
 
 ## Chyby a připomínky (nezapomenout; nejvýš 20–30 % sešny, každá se zkouškou)
-- [ ] Cesta po hladině u nízkého Slunce bělavá, ne zlatá (záře oblohy kolem Slunce u obzoru bílá) – 17. 12.
-- [ ] Zlatá hodina proti Slunci: krajina skoro černá silueta (expozice) – 17. 12.
+- [x] Cesta po hladině u nízkého Slunce bělavá, ne zlatá – opraveno 17. 12. (3.1), sonda `sonda_povrch.mjs`.
+- [x] Zlatá hodina proti Slunci: krajina skoro černá silueta – opraveno 17. 12. (3.1).
 - [ ] Duny ve stínu šedohnědé, poušť z dálky stále jednotvárná; města hrubá (bloky, dlažba) – 17. 12.
+- [ ] Louka zblízka hladká bez stébel (vidět v prvním obraze P01) – 17. 12.
 - [ ] Hloubka ostrosti: síla a výkon na T460 neověřeny (Ondřej) – 17. 12.
-- [ ] Ondřejovy snímky z 14:26 byly ze složky v3_0 (před stromy z atlasu a teplým Sluncem) – po zkoušce 3.0b nové připomínky.
+- [ ] Ondřejovy snímky z 14:26 byly ze složky v3_0 (před stromy z atlasu a teplým Sluncem) – po zkoušce 3.1 nové připomínky.
 
 ## Iterace 32 → verze 3.0 (větev `iterace-32` z `iterace-31`, 16.–17. 12. 2026)
 Zadání Ondřeje 16. 12. 23:43 (velký skok: vyprávěné výpravy, 100 mutací, Slunce, dráhy, chůze, západy, kotouče, přistání, hry),

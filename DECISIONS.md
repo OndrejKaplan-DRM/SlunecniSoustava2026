@@ -322,3 +322,30 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem ne
   spodek nejvýš 3 cm nad nejnižším bodem mřížky pod sebou a vršek nad zemí (dřív až 0,77 m nad zemí).
 - **Deník standardů** (sw-standardy, etapa S1) založen 17. 12. 16:23 na konci sešny; záznamy této sešny dopsány zpětně.
 
+## 3.1 (17. 12. 2026, větev `iterace-33`) – první vyprávěný příběh
+Zadání Ondřeje: namluvený průvodce s mnoha díly, příběh a scénář první, funkce na poptávku; „uhranout uživatele, ukázat mu něco,
+co ještě neviděl – nejen ve vesmíru, ale i v rámci softwarové aplikace“; rozhraní čisté, okna se zasouvají, nic důležitého se
+neztratí.
+
+- **První díl = Slunce zevnitř, hrdina = jedno zrnko světla** (P01 Oheň, který nespěchá). Proč: Ondřejovy náměty (řez, ponorka,
+  vzorkovač, váha, mikroskop) tu mají důvod a pointu: litr středu Slunce hřeje pětkrát méně než litr člověka.
+- **Postaveno bez čekání na schválení textu** (výjimka z pravidla v `docs/NARATIVNI_DILY.md`, Ondřej napsal „pokračuj“ a nebyl
+  u počítače). Text se dá dál levně měnit, nic není namluvené. Nenamlouvat, dokud neřekne ano.
+- **Příběh je film, ne výprava:** při pauze se neukazuje rozhraní aplikace, obraz zůstane stát. Vidět je jen to, co je
+  v seznamu povoleného (`body.pribeh`). Konec vrátí čas, těleso, kameru, filtry i povrch přesně tam, kde uživatel byl.
+- **Kapitola má výchozí stav** (`od`), proto jde navázat, přeskočit i zkoušet kdekoli.
+- **Nitro podle Modelu S**, ne podle zaokrouhlených čísel z učebnic: přístroje ukazují hodnoty v libovolné hloubce.
+- **Proudění spočítané dopředu** (C, 4 minuty, 741 kB) místo simulace za běhu. Zkoušky: malá simulace v JS (512 × 64) byla
+  zblízka rozmazaná a brala 2–3 ms na krok; smyčka 160 snímků stojí jeden dotaz do textury a je ostrá.
+- **Pohled zevnitř = čtyři válcové „závěsy“ s prouděním, dno a strop.** Slepé uličky: objem krokovaný po paprsku (mlha beze
+  tvarů, 26 kroků), plochy sloupů ze šumu (vypadaly jako skály v kaňonu).
+- **Střed Slunce je bílý prostor bez stínů** s kuchyňskou váhou: světlo tam opravdu svítí ze všech stran stejně. Písmo se
+  převrátí na tmavé, zlatá nit se kreslí krycí barvou (sčítání by v bílé zmizelo).
+- **Galileo promítá Slunce na papír**, nedívá se do dalekohledu – historicky přesné a bezpečné jako vzor pro děti.
+- **Nástroje po příběhu** jsou v jednom panelu Nitro Slunce (karta Slunce, Superkarta, ☰). Uvnitř Slunce zmizí zbytek rozhraní.
+- **Průvodce:** nahoře příběhy, pod nimi jen připravené výpravy. Dřív 100 dlaždic, z toho 64 zamčených.
+- **☰ po oddílech**, na počítači bez položek, které jsou v horní liště. Filtr Slunce v ☰ zůstal, v liště není.
+- **Zkouška dosažitelnosti** (`t_dosah.mjs`) hlídá 31 základních funkcí na 6 sestavách; hned napoprvé našla čtyři ztráty.
+- **Zlatá hodina proti Slunci:** krajina má vlastní expozici (oko se přizpůsobuje místně) a listí s trávou propouštějí světlo.
+- **Zlatá cesta na moři** drží odstín Slunce i po odrazu zářící oblohy.
+- **Odhad délky řeči** se počítá z měření 487 nahrávek (77,5 ms na znak + 351 ms na větu − 287 ms), dřív 14 znaků/s.

@@ -37,6 +37,10 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   (`src/render/stromy.js`, `tools/krajina/stromy/`), dráhy s mizejícím koncem, klouzavý přílet (4 s). Do `main` jen s Ondřejovým
   „ano“. Klíč ElevenLabs jen v `~/.eleven_key`. Krajina po připomínkách 17. 12. 14:26: kameny `src/render/kameny.js` (tvary, Golombek),
   půda Marsu z fotky, duny a štěrk v poušti, hloubka ostrosti krajiny, skalisko uprostřed oceánu, okna na povrchu uklizená.
+- `iterace-33` – verze 3.1 (zkušební, 17. 12. 2026, z `iterace-32`): první vyprávěný příběh P01 Oheň, který nespěchá (text čeká na
+  Ondřejovo „ano“, nenamluvený), nitro Slunce podle Modelu S (řez, ponor, sklenice, mikroskop) a panel Nitro Slunce, Průvodce
+  místo 100 dlaždic, ☰ po oddílech, zlatá hodina a zlatá cesta. Zkoušky `test:pribehy`, `t_pribeh`, `t_dosah`. Do `main` jen
+  s Ondřejovým „ano“. Text příběhu se mění jen v `src/data/pribehy/`, potom `npm run scenar`.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 
 ## Spuštění
@@ -56,6 +60,11 @@ node tools/test/t_24.mjs /tmp/t24                       # 2.4: předání kamer,
 node tools/test/t_nahravani.mjs /tmp/tn                 # 2.6: Screenshoter 0.3 z ☰ (WebP+XMP, svg, série, 5 cyklů), pás úplného zatmění
 node tools/test/t_26.mjs /tmp/t26                       # 2.6: kotouče Slunce a Měsíce z povrchu, přistání 3 s, vzlet 2,6 s
 node tools/test/t_30b.mjs /tmp/t30b                     # 3.0b: žluté/bílé Slunce, akce výprav (nad, strana, velikost, jas, mřížka), západ
+npm run test:pribehy                                    # 3.1: scénáře příběhů – akce, parametry, prameny a každé číslo proti modelu
+npm run scenar                                          # 3.1: scénář s časováním a tabulka funkcí z dat příběhu
+node tools/test/t_pribeh.mjs /tmp/pb p01                # 3.1: celý příběh se snímkem každé repliky a návratem stavu (~12 min; KAP=0,3 vybrané)
+node tools/test/t_dosah.mjs /tmp/dosah                  # 3.1: každá základní funkce má viditelný ovladač (6 sestav, dospělí i děti)
+node tools/test/sonda_nitro.mjs /tmp/n kroky.json       # 3.1: sonda vzhledu: [["jméno","kód",čekání ms],…]
 node tools/test/sonda_povrch.mjs /tmp/sonda '[["mars",18.44,77.45,25,120]]'   # sonda vzhledu: snímky z povrchu (těleso, š, d, Slunce °, odklon °)
 node tools/build/build_offline.mjs /tmp/S200.html --hi   # jeden soubor HTML na flashku (musí mít < 400 MB)
 node tools/build/build_slozka.mjs /tmp/S200_slozka       # 2.5: složka na disk (index.html + data/ + Screenshots/ + NAVOD.txt)
@@ -109,6 +118,10 @@ Repo je připojené ke skillu sw-standardy (github.com/OndrejKaplan-DRM/STANDARD
   (STANDARDS: `git pull --rebase`, smí se měnit jen deník, lekce a podněty).
 
 ## Pasti (stály čas)
+- Příběhy (3.1): nová akce musí mít rychlou podobu a úklid v `cisto()`; kontrolní slovo `ceka` čeká až PO dořečení věty (ve výpravách
+  před ní). `body.pribeh` schovává vše mimo `.vy-ui` a `.pb` – nový prvek příběhu bez třídy `.pb` nebude vidět.
+- `classList.toggle(x, undefined)` přepíná, nenastavuje – vždy `!!hodnota`. `[hidden]` přebije vlastní `display` – přidat pravidlo.
+- Dlouhý výpočet (proudění) v C, ne v numpy: 4 minuty místo půl hodiny.
 - Kameny (3.0b): rozmístění silným hashem `hS` (hash2 dává spirály), výška z `gridY` (ne `yAt`), po přestavbě mřížky `usadit`;
   zkouška `kamenyLev` v t_23. Krajina kreslená do vlastního cíle (hloubka ostrosti) dává lineární barvy: sRGB a alfa řeší `DOF_FS`.
 - Kontroly barvy obzoru jen nad mořem (skalisko 30° s. š., 40° z. d.) – v Praze domy, na venkově les.

@@ -6,7 +6,7 @@ Interaktivní 3D model Sluneční soustavy v prohlížeči: 201 těles ve skute�
 dospělé a dětské rozhraní, minutová ukázka ovládání, čtyři pohledy na Slunce, zvuky, hudba a hra pro mladého astronoma.
 
 - **Spustit:** https://ondrejkaplan-drm.github.io/SlunecniSoustava2026/
-- **Verze:** 3.0b – zkušební (17. 12. 2026, větev `iterace-32`: 3.0b – Slunce zase žluté jako v atlasech (skutečnou bílou ukáže průvodkyně), Velká rudá skvrna je při zmínce vidět, výpravy občas použijí nástroje aplikace (noční strana, porovnání velikostí, reálný jas, osa a mřížka, povrch Venuše pod mraky); 3.0: Výpravy vesmírem – vyprávěné díly s hlasem průvodkyně (ElevenLabs, Katy), 9 témat × 4 díly, zdroje u každé scény; Slunce bílé z vesmíru se skupinami skvrn podle skutečného čísla skvrn SILSO; dráhy s mizejícím koncem jako v NASA Eyes; klouzavý přílet při přistání; předtím 2.6 na `iterace-31`: Screenshoter 0.3.0 (zapnutí jedním kliknutím v nabídce ☰, snímky WebP do složky `Screenshots/` vedle `index.html`, série s videoklipem), přistání 3 s a vzlet 2,6 s, kotouče Slunce a Měsíce z povrchu zvětšené „jako okno“ (u zatmění skutečná velikost); předtím 2.5 na `iterace-30`: Screenshoter 0.2.0 jako poslední položka nabídky ☰ a verze ve složce na disk; předtím 2.4b na `iterace-29`: nahrávání testu – snímky s metadaty a pípnutím pro komentované testování, nástroj Screenshoter; předtím 2.4 na `iterace-28`: přistání a vzlet jako jeden plynulý let atmosférou, z povrchu se neodlétá omylem, oslnění kolem Slunce a Měsíce, „Slunce odsud“ v zajímavostech, moře se sluneční a měsíční cestou; předtím 2.3 na `iterace-27`: chůze po povrchu, sestup z výšky, přistání dvojklikem a kolečkem pod kurzor, zajímavosti po přistání, prstence s vysvětlením, oblaka obrů v pohybu; předtím 2.2b na `iterace-26`: pohled z povrchu s krajinou a oblohou – rozptyl světla v atmosféře, soumrak, lom světla, výškové mapy Měsíce a Marsu, přistání zaměřovacím křížkem; 2.2b: tlačítka přistání a vzletu se stavem, noční vidění, stíny terénu, plošší oblaka obrů s věžemi; předtím 2.1 na `iterace-25`: atmosféry a složení těles, srovnání ve dvojici, kalibrace poloh proti JPL Horizons; přehled změn: `docs/ZMENY.md`). V `main` a na stránce (GitHub Pages) je 2.4b (6. 12. 2026); předchozí veřejná 1.2 je na větvi `verze-1.2` · zdarma, bez reklam, bez registrace a bez sběru dat
+- **Verze:** 3.1 – zkušební (17. 12. 2026, větev `iterace-33`): první vyprávěný příběh Oheň, který nespěchá (Slunce zevnitř), panel Nitro Slunce, Průvodce místo stěny dlaždic, nabídka ☰ po oddílech. Dřívější verze: `docs/ZMENY.md`.
 - **Bez internetu:** `npm run offline:hi` vyrobí jeden soubor HTML, který se otevře dvojklikem (na flashku, do školy)
 - **Autor:** Ing. Ondřej Kaplan, Ph.D. (ondrej.kaplan@gmail.com) – námět, zadání, odborná kontrola a testování. Kód napsaly podle jeho zadání modely Claude Fable 5.2 a Claude Opus 5.5 (Anthropic).
 - **Licence:** kód MIT (`LICENSE`); mapy, písmo, zvuky a hudba mají vlastní licence – přehled v `CREDITS.md`
@@ -14,13 +14,16 @@ dospělé a dětské rozhraní, minutová ukázka ovládání, čtyři pohledy n
 ## Co aplikace umí
 - Skutečné měřítko 1 : 1 a skutečné polohy těles pro libovolné datum (stroj času se slavnými okamžiky).
 - 44 těles se skutečnou mapou ze snímků sond, 21 z nich s velkou mapou načítanou až zblízka; ostatní povrchy jsou označené ilustrace.
-- Slunce počítané za běhu: bílé světlo, H-alfa, EUV 304 Å a koronograf.
+- Slunce počítané za běhu: bílé světlo, H-alfa, EUV 304 Å a koronograf; nitro s řezem, ponorem až do středu, vzorkem na váze a mikroskopem.
+- Průvodce: vyprávěné příběhy a 36 namluvených výprav po planetách.
 - Dětské rozhraní s přirovnáními, hádankami, deníkem a albem; dospělé s jednotkami a zdroji.
 - Počítač, tablet, telefon i velká obrazovka (☰ → Zobrazení).
 
 ## Jak se hlídá správnost
 - `npm test` – regresní ukázka ovládání v prohlížeči (10 kroků, bez chyb v konzoli).
 - `npm run test:fakta` – shoda dat, textů a výpočtů (hustoty, rozměry, výstřednosti, průlet Apophisu 2029).
+- `npm run test:pribehy` – každé číslo vyprávění se přepočítává z modelu, každá akce příběhu musí existovat.
+- `node tools/test/t_dosah.mjs` – žádná základní funkce se nesmí ztratit (počítač, telefon, tablet, dospělí i děti).
 - `docs/VYDANI.md` – kontrolní seznam před každým zveřejněním.
 - Co je skutečné a co ilustrace, říká aplikace na kartě každého tělesa; přesnost a meze výpočtů jsou v `CREDITS.md`.
 

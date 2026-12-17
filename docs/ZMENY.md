@@ -645,3 +645,8 @@ Zadání Ondřeje (24. 11.): 1) atmosféry a složení, 2) srovnání velikostí
 - [ ] Obloha za soumraku je všude stejná (neví o směru ke Slunci) – ranní a večerní záře jen jako ilustrace.
 - [ ] Telefon a tablet: snímky panelu „Obloha odsud“ (`mobshot.mjs`), nápověda k panelu.
 
+## 3.1 (17. 12. 2026, `iterace-33` z `iterace-32`)
+Vyprávěný příběh Oheň, který nespěchá (9 kapitol, 7:48, s titulky, zatím bez hlasu) a vše, co potřeboval: řez Sluncem s prouděním,
+pohled zevnitř do libovolné hloubky, zlatá nit s hrou, litr středu Slunce na kuchyňské váze, mikroskop s jednou fúzí, stínohra dějin,
+zvuk Slunce z naměřených kmitů. Nástroje zůstávají v panelu Nitro Slunce. Průvodce (příběhy a 36 výprav), ☰ po oddílech, zkouška
+dosažitelnosti funkcí. Oprava zlaté hodiny proti Slunci a zlaté cesty na moři, zrna na Slunci zblízka.

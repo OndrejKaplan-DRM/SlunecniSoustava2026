@@ -94,6 +94,24 @@ a volají jeho funkce (`flyTo`, `jump`, `setSunMode`…); zpět dostávají udá
   Pohled „Z místa“ u zatmění volá `ui.povrch.enter(…, { quiet: true })` z `ui/udalosti.js`.
 - Výšky oken v CSS se počítají z `var(--vh)` (na telefonu `100dvh`) a dělí měřítkem rozhraní `var(--bk)`.
 
+## Moduly přidané ve verzi 3.1 (příběhy a nitro Slunce)
+| Modul | Co dělá |
+|---|---|
+| `data/pribehy/` | scénáře příběhů (jediný zdroj textu, akcí a pramenů); `index.js` = seznam i s chystanými |
+| `ui/vyprava.js` | přehrávač výprav i příběhů; `dil(c)`: číslo = výprava ze skladače, `pNN` = příběh; titulní karta, kapitoly, klid |
+| `ui/pribeh_akce.js` | akce příběhů (`zpet`, `rez`, `ponor`, `nit`, `sklenice`, `mikro`, `stin`, `cesta`…), každá i rychle; úklid `cisto()` |
+| `ui/pribeh_hud.js` | přístroje příběhu: hodiny, hloubkoměr, tipy, popisky, počítadlo, záblesk, odpaření rozhraní (třída `.pb`) |
+| `ui/stinohra.js` | stínohra: šest scén z vlastní kresby (SVG z kódu) |
+| `ui/nitro.js` | panel Nitro Slunce (`S200.nitro`): řez, zvuk, ponor, vzorek z libovolné hloubky, mikroskop |
+| `core/slunce_nitro.js`, `data/slunce_model.js` | Model S: `nitro(r)`, `vzorek(r)`; tabulku vyrábí `tools/data/slunce_model_build.py` |
+| `render/nitro.js` | řídicí modul (`S.nitro`): stav řezu a ponoru, `zahrej()` = překlad shaderů po krocích, pořadí kreslení |
+| `render/nitro_rez.js`, `nitro_objem.js`, `nitro_nit.js` | stěny řezu; pohled zevnitř; zlatá nit (náhodná procházka) |
+| `render/nitro_proud.js` + `dist/nitro/` | předem spočítané proudění jako 3D textura (1024 × 160 × 160) |
+| `render/sklenice.js`, `render/mikroskop.js` | zavařovačka na váze; protony a jedna fúze |
+| `audio/zvon.js` | kmity Slunce z dat BiSON, hukot vařící vrstvy |
+
+Když je kamera uvnitř (`S.nitro.uvnitr()`), engine nekreslí scénu ani popisky a vstup (tah, kolečko) jde do `S.nitro`.
+
 ## Co je velké a zaslouží rozdělit
 `render/engine.js` (1850 řádků), `ui/ui.js` (1805) a `audio/audio.js` (1453) jsou každý jedna velká funkce se sdíleným vnitřním stavem.
 Rozdělení na menší moduly (např. engine: kamera, tělesa, mapy, souhvězdí, 2D vrstva) vyžaduje předat tento stav výslovně – je to samostatný krok.
