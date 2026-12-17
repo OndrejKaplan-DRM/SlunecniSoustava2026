@@ -12,6 +12,7 @@ import { ATM, ATM_NAD, OVERCAST, OBRI, krajinaMista, KR } from '../data/krajiny.
 import { skyDir, sunAt, hemi, groundExt, ssa } from './atmo.js';
 import { buildTeren, buildTerenGen, buildTrees, seedOf, biome, fbm } from './teren.js';
 import { buildRocks, nearRocks, rockGeos, rockMat, usadit, zem } from './kameny.js';
+import { createTrava } from './trava.js';
 import { buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi, snih, travaBarva } from './stromy.js';
 import { buildBudovy, budovyPatch, nactiSvetla, zastavenost, mestoKruh } from './budovy.js';
 import HI_IDS from '../data/hi.json';
@@ -448,13 +449,17 @@ export function createKrajina(S, renderer) {
              reflectedLight.directDiffuse *= mix(1.0, ls, uLS * uSunFrac);
            }
            /* 3.1: protisvětlo – listí a tráva světlo propouštějí, proti nízkému Slunci se okraje korun a stébla rozzáří */
-           #if defined(STROM) || defined(ZEME_PZ)
+           #if defined(STROM) || defined(ZEME_PZ) || defined(TRAVA)
            { float pr = pow(max(dot(-normalize(vViewPosition), uSunV), 0.0), 7.0); vec3 sb = mix(uPros, vec3(dot(uPros, vec3(0.2126, 0.7152, 0.0722))), 0.30);
              #ifdef STROM
              float ok = 1.0 - abs(normalize(normal).z); vec3 pk = diffuseColor.rgb * vec3(1.10, 1.0, 0.45) * (0.26 + 2.3 * ok * ok);
              #else
              /* tráva jen tam, kam Slunce opravdu svítí: zastínění se pozná z poměru přímého světla k nezastíněnému (dlouhé stíny stromů) */
+             #ifdef TRAVA
+             vec3 pk = diffuseColor.rgb * vec3(1.14, 1.0, 0.40) * (0.35 + 2.1 * vSt * vSt); /* stéblo: špička prosvítá nejvíc */
+             #else
              vec3 pk = diffuseColor.rgb * vec3(1.12, 1.0, 0.45) * 0.95 * (1.0 - vPz.x);
+             #endif
              #if NUM_DIR_LIGHTS > 0
              { float m0 = max(dot(normalize(normal), directionalLights[0].direction), 0.0); vec3 pl = diffuseColor.rgb * directionalLights[0].color * m0 * RECIPROCAL_PI;
                pk *= mix(0.12, 1.0, clamp(dot(reflectedLight.directDiffuse, vec3(1.0)) / max(dot(pl, vec3(1.0)), 1e-5), 0.0, 1.0)); }
@@ -487,6 +492,8 @@ export function createKrajina(S, renderer) {
     };
     return mat;
   };
+  /* 3.1: tráva kolem chodce (opravdová stébla) – dřív byla louka u nohou hladká plocha */
+  const trava = createTrava(patch);
   /* 2.3: pohyb oblačné vrstvy obrů – „matematický trik“: šumová textura posouvaná větrem ve dvou střídajících se fázích
      (flow map: každá fáze se posune nejvýš o půl periody, prolnutí skryje návrat), zkroucená druhou texturou (víry),
      drobné víry rychleji a se střihem; jemné vlnění výšek ve vrcholech (pulzuje), reliéf ze šumu jen ve stínování
@@ -985,6 +992,7 @@ export function createKrajina(S, renderer) {
     hProf = null;
     job = null;
     nearR = null;
+    trava.nova(null);
     if (!terScene) return;
     terScene.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
@@ -1082,6 +1090,7 @@ export function createKrajina(S, renderer) {
       o.kg = kgAt(q.lat, q.lon);
       o.erg = o.kg === 4 || o.kg === 5 ? 1 : 0;
       o.trava = travaBarva(o.kg, q.lat, S.jd);
+      o.zima = obdobi(q.lat, S.jd) === 2;
     }
     /* 3.0b: město (podle nočních světel) – v něm šedá dlažba a asfalt místo louky */
     o.mesto = b.id === 'earth' ? mestoKruh(seed, Math.max(0, zastavenost(q.lat, q.lon))) : null;
@@ -1101,6 +1110,7 @@ export function createKrajina(S, renderer) {
     shKey = null;
     terScene = new THREE.Scene();
     terScene.add(ground, sunL, sunL.target, psL, psL.target, hemL);
+    trava.nova(terScene);
     /* kameny: barva podle půdy v místě (tmavší, méně prachu); stromy jen na Zemi */
     const c0 = [ter.geo.attributes.color.getX(0), ter.geo.attributes.color.getY(0), ter.geo.attributes.color.getZ(0)];
     /* kameny: na Marsu tmavý čedič s prachem, jinde podle půdy */
@@ -1359,6 +1369,7 @@ export function createKrajina(S, renderer) {
       }
       m.instanceColor.needsUpdate = true;
     }
+    trava.stin(ter);
   }
   /* 2.4: oslnění – směry a síla zdrojů (Slunce, nejjasnější těleso) */
   const gB = [0, 0, 0];
@@ -1795,6 +1806,7 @@ export function createKrajina(S, renderer) {
       ter
     );
     if (nearR) nearR.x = 1e9;
+    trava.znovu();
     hProf = job.hp;
     visKey = job.sl;
     visT = performance.now();
@@ -1933,6 +1945,8 @@ export function createKrajina(S, renderer) {
     shadowsOn = S.quality >= 1 || !document.body.classList.contains('mob');
     build(q);
     setCam(q, v);
+    const w = q.walk;
+    trava.kolem(lastO, ter, w ? w.x : 0, w ? w.z : 0, q.hOff || 0, S.quality < 1 || (lastO && lastO.lite), performance.now() / 1000);
     update(q, v);
   }
   function render(scene, camera) {
@@ -2014,7 +2028,9 @@ export function createKrajina(S, renderer) {
     prep,
     adjust,
     on: () => !!S.surf && !S.surf.quiet && S.krajinaOn !== false,
-    state: () => ({ ...stat, key }),
+    state: () => ({ ...stat, key, trava: trava.stat() }),
+    travaKontrola: (mista) => trava.kontrola(ter, mista),
+    travaKolem: (x, z) => trava.kolem(lastO, ter, x, z, 0, false, 0),
     /* zkoušky: uniformy krajiny */
     uni: U,
     glareU: glareMat.uniforms,

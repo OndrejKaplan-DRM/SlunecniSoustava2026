@@ -7,7 +7,7 @@ Stav k 17. 12. 2026, verze 3.1 (zkušební; dřívější stav popisu 1.2 dopln�
 - Kód napsaly podle jeho zadání modely **Claude Fable 5.2** a od verze 2.1 též **Claude Opus 5.5** (Anthropic). Vývoj probíhal po iteracích ve větvích `iterace-N`; každou verzi hlídají automatické testy (`npm test`, `npm run test:fakta`).
 - Aplikace je zdarma, bez reklam a bez registrace. Neodesílá žádné údaje; nastavení a postup hry ukládá jen do úložiště prohlížeče.
 
-## Verze 3.1: příběh Oheň, který nespěchá, a nitro Slunce
+## Verze 3.1: příběh Slunce nespěchá a nitro Slunce
 - **Stavba nitra Slunce:** Model S (J. Christensen-Dalsgaard a kol. 1996, Science 272, 1286), volně dostupná data
   Aarhuské univerzity, https://users-phys.au.dk/~jcd/solar_models/. V aplikaci je tabulka 72 hloubek.
 - **Zvuk Slunce:** skládá se v prohlížeči ze sinusů podle kmitočtů změřených sítí BiSON (A.-M. Broomhall a kol. 2009,

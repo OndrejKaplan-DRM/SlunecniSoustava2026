@@ -11,7 +11,7 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { fbm } from './teren.js';
 
 const TAU = Math.PI * 2;
-function hS(ix, iy, s) {
+export function hS(ix, iy, s) {
   let h =
     Math.imul(ix | 0, 0x27d4eb2d) ^
     Math.imul((iy | 0) + 0x632be5ab, 0x165667b1) ^

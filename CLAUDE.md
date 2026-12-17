@@ -37,7 +37,7 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   (`src/render/stromy.js`, `tools/krajina/stromy/`), dráhy s mizejícím koncem, klouzavý přílet (4 s). Do `main` jen s Ondřejovým
   „ano“. Klíč ElevenLabs jen v `~/.eleven_key`. Krajina po připomínkách 17. 12. 14:26: kameny `src/render/kameny.js` (tvary, Golombek),
   půda Marsu z fotky, duny a štěrk v poušti, hloubka ostrosti krajiny, skalisko uprostřed oceánu, okna na povrchu uklizená.
-- `iterace-33` – verze 3.1 (zkušební, 17. 12. 2026, z `iterace-32`): první vyprávěný příběh P01 Oheň, který nespěchá (text čeká na
+- `iterace-33` – verze 3.1 (zkušební, 17. 12. 2026, z `iterace-32`): první vyprávěný příběh P01 Slunce nespěchá (text čeká na
   Ondřejovo „ano“, nenamluvený), nitro Slunce podle Modelu S (řez, ponor, sklenice, mikroskop) a panel Nitro Slunce, Průvodce
   místo 100 dlaždic, ☰ po oddílech, zlatá hodina a zlatá cesta. Zkoušky `test:pribehy`, `t_pribeh`, `t_dosah`. Do `main` jen
   s Ondřejovým „ano“. Text příběhu se mění jen v `src/data/pribehy/`, potom `npm run scenar`.

@@ -1,4 +1,4 @@
-// Soustava 200 – ztracené světlo (3.1, F-SLU-05): náhodná procházka zrnka světla jako zlatá nit v prostoru kolem kamery.
+// Soustava 200 – ztracené světlo (3.1, F-SLU-05): náhodná procházka světla jako zlatá nit v prostoru kolem kamery.
 // Kroky mají náhodný směr a exponenciálně rozdělenou délku (tak světlo v plynu skutečně skáče; střední krok v zářivé zóně
 // je asi milimetr). Procházka je v každém měřítku stejně zamotaná, proto se při „tisíc, milion, miliarda“ jen oddálí
 // a naváže další – posun roste s odmocninou počtu skoků.

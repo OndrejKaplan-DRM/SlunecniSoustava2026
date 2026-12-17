@@ -635,7 +635,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     }
     pauza('uzivatel');
   };
-  /* 3.1: v příběhu se vstup nedostane k aplikaci pod ním: klik ukáže ovládání (ve hře pošle zrnko), mezerník a Esc zastaví,
+  /* 3.1: v příběhu se vstup nedostane k aplikaci pod ním: klik ukáže ovládání (ve hře pošle foton), mezerník a Esc zastaví,
      šipky posouvají; uvnitř Slunce se dá tahem rozhlížet */
   let tah = null;
   function zasahPribeh(e) {

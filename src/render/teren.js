@@ -609,6 +609,23 @@ export function* buildTerenGen(o) {
       a = Math.round((th / TAU) * NA - (k & 1) * 0.5);
     return visA[1 + k * NA + (((a % NA) + NA) % NA)];
   };
+  /* 3.1 (tráva): výška viditelné mřížky, druh krajiny, barva půdy a stín terénu v jednom bodě najednou
+     out = [y, druh, r, g, b, viditelnost Slunce]; (x, z) vůči středu mřížky */
+  const trsAt = (x, z, out) => {
+    const r = Math.hypot(x, z);
+    let v = 0;
+    out[0] = gridY(x, z);
+    if (r > rMin) {
+      const k = Math.max(0, Math.min(NR - 1, Math.round(Math.log(r / rMin) / lq))),
+        a = Math.round((((Math.atan2(x, -z) + TAU) % TAU) / TAU) * NA - (k & 1) * 0.5);
+      v = 1 + k * NA + (((a % NA) + NA) % NA);
+    }
+    out[1] = kinds ? kinds[v] : 0;
+    out[2] = col[v * 3];
+    out[3] = col[v * 3 + 1];
+    out[4] = col[v * 3 + 2];
+    out[5] = visA[v];
+  };
   /* s = směr ke Slunci v soustavě krajiny (x východ, y nahoru, z jih), jednotkový */
   /* po kouscích (slice): vrací řízení po každých 1 500 vrcholech */
   const computeVisGen = function* (s, slice) {
@@ -697,6 +714,7 @@ export function* buildTerenGen(o) {
     computeVis,
     computeVisGen,
     visAt,
+    trsAt,
     horizon,
     cx,
     cy,

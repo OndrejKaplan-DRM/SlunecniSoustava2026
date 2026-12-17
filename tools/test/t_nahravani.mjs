@@ -158,7 +158,7 @@ console.log('== 2.6: ☰ → 📷 Zapnout / Vypnout Screenshoter, 5 cyklů');
     await page.click('#b-scrsh');
   };
   ok(
-    await page.evaluate(() => document.querySelector('#more').lastElementChild.id === 'b-scrsh'),
+    await page.evaluate(() => [...document.querySelectorAll('#more button')].pop().id === 'b-scrsh'),
     'položka je v ☰ poslední'
   );
   ok((await label()) === '📷 Zapnout Screenshoter', 'popisek „Zapnout“');
@@ -293,7 +293,7 @@ console.log('== ?nahravani: zatmění Slunce 2027, kurzor nad pásem úplnosti; 
     pod && pod.aplikace && (pod.aplikace.co || []).includes('pás úplného zatmění'),
     'pod kurzorem: pás úplného zatmění'
   );
-  ok(/Verze 2\.6/.test(r.meta.aplikace.verze || ''), 'verze aplikace ' + r.meta.aplikace.verze);
+  ok((r.meta.aplikace.verze || '').startsWith((fs.readFileSync('dist/index.html', 'utf8').match(/class="ver">(Verze [\d.]+\w?)/) || [])[1]), 'verze aplikace ' + r.meta.aplikace.verze);
   /* série: dvojí ťuknutí */
   await page.mouse.move(500, 320);
   /* ve swiftshaderu je snímek stránky ~0,3–0,5 s a klávesy z Playwrightu přicházejí až po něm → okno dvojího ťuknutí měřené

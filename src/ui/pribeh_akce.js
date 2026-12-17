@@ -112,7 +112,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       S.paused = true;
       S.jd = ak.najdiSlunce(EARTH, +x.a[0], +x.a[1], +x.o.slunce, false, Date.parse(x.o.od + 'T12:00:00Z') / 86400000 + 2440587.5);
     },
-    zrnko(x, rychle) {
+    foton(x, rychle) {
       if (rychle) return;
       const d = S.surf ? poloha() : null;
       H.dopad(d && d[0], d && d[1]);
@@ -328,7 +328,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     const s = S.R && S.R[SUN];
     return s && s.sx > 0 && s.sx < innerWidth && s.sy > 0 && s.sy < innerHeight ? [s.sx, s.sy] : null;
   }
-  /* hra: kliknutí pošle zrnko zvoleným směrem, ono kousek poslechne a pak odskočí, kam chce */
+  /* hra: kliknutí pošle foton zvoleným směrem, kousek poslechne a pak ho plyn pohltí a vyšle jiný jinam */
   function klik(e) {
     if (!V.hra || !N.uvnitr()) return false;
     const n = N.nit(),
@@ -350,20 +350,21 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     return true;
   }
   const RADY = [
-    [0, 1e3, 'tisíc skoků'],
-    [1300, 1e6, 'milion skoků'],
-    [2500, 1e9, 'miliarda skoků'],
+    [0, 1e3, 'tisíc předávek'],
+    [1300, 1e6, 'milion předávek'],
+    [2500, 1e9, 'miliarda předávek'],
   ];
+  const predavek = (n) => `${H.tis(n)}\u00a0${n === 1 ? 'předávka' : n > 1 && n < 5 ? 'předávky' : 'předávek'}`;
   const posun = (n) => 0.9 * Math.sqrt(n), /* mm; střední volná dráha 0,9 mm (Mitalas a Sills 1992) */
     delka = (mm) => (mm < 10 ? `${H.des(mm, 1)}\u00a0mm` : mm < 1000 ? `${H.des(mm / 10, mm < 100 ? 1 : 0)}\u00a0cm` : `${H.tis(mm / 1000)}\u00a0m`);
   function krokPocitadla(now) {
     const p = V.poc;
     if (p.druh === 'skutecne') {
       const s = N.nit().stav();
-      H.pocitadlo(`${H.tis(s.skoku - p.od)} skoků`, `od startu jen ${delka(Math.max(0.1, s.posun * 0.9))}, ven zbývá 350\u00a0000 km`);
+      H.pocitadlo(predavek(s.skoku - p.od), `od startu jen ${delka(Math.max(0.1, s.posun * 0.9))}, ven zbývá 350\u00a0000 km`);
     } else if (p.druh === 'rady') {
       const t = now - p.t0;
-      if (t < 0) return H.pocitadlo(`${H.tis(N.nit().stav().skoku)} skoků`, '');
+      if (t < 0) return H.pocitadlo(predavek(N.nit().stav().skoku), '');
       const k = t < RADY[1][0] ? 0 : t < RADY[2][0] ? 1 : 2;
       H.pocitadlo(RADY[k][2], `od startu asi ${delka(posun(RADY[k][1]))}, ven zbývá 350\u00a0000 km`);
       N.nit().rychlost([240, 900, 2400][k]);

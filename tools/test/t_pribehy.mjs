@@ -39,16 +39,18 @@ const V = {
   stin: (x) => x.a[0] === '0' || !!SCENY[x.a[0]],
   tip: (x) => ['stari', 'watt', 'vysledek', '0'].includes(x.a[0]),
   sklenice: (x) => ['vezmi', 'vytahni', 'napln', 'teplota', 'vaha', 'watt', 'srovnani', '0'].includes(x.a[0]),
-  mikro: (x) => ['1', 'dvojice', 'cekej', 'fuze', 'zrnko', '0'].includes(x.a[0]),
+  mikro: (x) => ['1', 'dvojice', 'cekej', 'fuze', 'foton', '0'].includes(x.a[0]),
   nit: (x) => ['1', 'hra', 'rychle', '0'].includes(x.a[0]),
   zpet: (x) => ['start', 'slunce', 'domu'].includes(x.a[0]) || +x.a[0] > 0,
   hodiny: (x) => /^-?[\d.]+[rdhms]?$/.test(x.a[0]),
   rozhrani: (x) => ['1', 'vypar'].includes(x.a[0]),
-  zrnko: (x) => x.a[0] === 'dopad',
+  foton: (x) => x.a[0] === 'dopad',
   let: (x) => x.a[0] === 'sun' || x.a[0] === 'earth',
   pristat: (x) => Math.abs(+x.a[1]) <= 90 && Math.abs(+x.a[2]) <= 180,
   chvile: (x) => Math.abs(+x.a[0]) <= 90 && !!x.o.slunce && !!x.o.od,
 };
+/* obraty, které Ondřej odmítl (17. 12. 2026): novotvary, nepřesná nebo neobvyklá spojení – docs/NARATIVNI_DILY.md §2 */
+const NEPSAT = [/zrnk\w* světla/i, /světeln\w+ balíč/i, /litr tebe/i, /ze dveří|^Dveře/i, /\bbratr/i, /plyn stojí/i, /rozdrobí/i, /přehoupl/i];
 for (const p of PRIBEHY.filter((x) => x.bloky)) {
   console.log(`== ${p.id} ${p.nazev}`);
   ok(p.nazev && p.otazka && p.zaver && p.pro, p.id + ': chybí název, otázka, závěr nebo pro koho je');
@@ -64,6 +66,8 @@ for (const p of PRIBEHY.filter((x) => x.bloky)) {
       }
       ok(r.t.length <= 260, `${b.id}: replika má ${r.t.length} znaků (nejvýš 260)`);
       ok(!/!/.test(r.t), `${b.id}: vykřičník v „${r.t.slice(0, 40)}“`);
+      for (const z of NEPSAT) ok(!z.test(r.t), `${b.id}: odmítnutý obrat ${z} v „${r.t.slice(0, 50)}“`);
+      ok(!/sedmdesát/.test(r.t) || !/energi/i.test(r.t), `${b.id}: 170 000 let platí pro fotony, ne pro energii (Stix 2003)`);
       for (const v of r.t.split(/(?<=[.?])\s/)) ok(v.split(' ').length <= 30, `${b.id}: věta má ${v.split(' ').length} slov: „${v.slice(0, 50)}…“`);
       ok(!!r.ceka === /(^|\|)(tip:(stari|watt)|nit:hra)/.test(r.a || ''), `${b.id}: čekání na posluchače nesedí s akcí „${r.a}“`);
     }
@@ -89,10 +93,10 @@ const CISLA = [
   ['Přes sto padesát kilogramů', c0.kg, 150, 160, 'kg'],
   ['čtyřicet olympijských bazénů', c0.J / BAZEN_J, 37, 45, 'bazénů'],
   ['Čtvrt wattu', c0.W, 0.22, 0.29, 'W'],
-  ['asi pětkrát víc než litr středu', CLOVEK.W / CLOVEK.l / c0.W, 4.4, 5.6, '×'],
+  ['asi pětkrát víc tepla než litr středu', CLOVEK.W / CLOVEK.l / c0.W, 4.4, 5.6, '×'],
   ['stovky kilometrů za vteřinu', Math.sqrt((3 * 1.380649e-23 * c0.T) / 1.67262e-27) / 1000, 300, 900, 'km/s'],
   ['čeká miliardy let', (c0.X / 1.6726e-24 / c0.eps) * ((26.73e6 / 4) * 1.602e-12) / 3.156e7 / 1e9, 2, 12, 'mld. let'],
-  ['Prošel celým Sluncem za dvě vteřiny', R_KM / c, 2, 2.6, 's'],
+  ['Za dvě vteřiny bylo ze Slunce venku', R_KM / c, 2, 2.6, 's (ze středu na povrch)'],
   ['šedesát pět miliard', (3.828e33 / (26.2e6 * 1.602e-12)) * 2 / (4 * Math.PI * (AU * 1e5) ** 2) / 1e9, 60, 70, 'mld./cm²/s'],
 ];
 for (const [t, v, a, b, j] of CISLA) {

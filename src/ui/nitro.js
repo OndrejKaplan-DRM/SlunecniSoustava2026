@@ -1,4 +1,4 @@
-// Soustava 200 – panel „Nitro Slunce“ (3.1, F-SLU-11): nástroje z příběhu Oheň, který nespěchá, k volnému použití. Zvenku řez
+// Soustava 200 – panel „Nitro Slunce“ (3.1, F-SLU-11): nástroje z příběhu Slunce nespěchá k volnému použití. Zvenku řez
 // a zvuk, uvnitř hloubka (posuvník, kolečko, šipky), sklenice na váze a mikroskop. Údaje počítá src/core/slunce_nitro.js
 // z Modelu S. Otevírá se z karty Slunce, ze Superkarty a z ☰; uvnitř Slunce zmizí zbytek rozhraní (bylo by k ničemu)
 // a vrátí se tlačítkem Ven nebo klávesou Esc.
@@ -10,7 +10,7 @@ const CSS = `
 #nb { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--dk, 120px) + 12px); z-index: 59; display: none; max-width: 94vw; padding: 10px 14px 12px; border-radius: 18px; color: #fbf1de; font-size: 14.5px; background: rgba(24, 11, 4, 0.82); border: 1px solid rgba(255, 190, 90, 0.42); backdrop-filter: blur(8px); }
 #nb.on { display: block; }
 #nb .hl { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 2px 8px; } #nb .hl b { font-size: 16.5px; color: #ffdf9e; font-weight: 600; }
-#nb [hidden] { display: none !important; }
+#nb [hidden] { display: none !important; } #nb .po i { font-style: normal; }
 #nb .x { width: 30px; height: 30px; padding: 0; border-radius: 50%; }
 #nb .rd { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
 #nb button { font: inherit; color: inherit; cursor: pointer; border-radius: 13px; padding: 8px 14px; border: 1px solid rgba(255, 220, 160, 0.28); background: rgba(255, 214, 140, 0.09); display: inline-flex; align-items: center; gap: 8px; }
@@ -73,7 +73,7 @@ export function createNitroPanel(S, A, ui, pb) {
   e.id = 'nb';
   e.innerHTML = `<div class="hl"><b>Nitro Slunce</b><button class="x" data-n="x" aria-label="Zavřít">×</button></div>
 <div class="rd vn"><button data-n="rez">${IKONY.rez}Rozkrojit</button><button data-n="zvuk">${IKONY.zvuk}Poslechnout</button><button class="hlv" data-n="dovnitr">${IKONY.ponor}Ponořit se dovnitř</button><button data-n="pribeh">▶ Příběh</button></div>
-<div class="uv"><div class="po"><input type="range" min="0" max="1000" value="0" aria-label="Hloubka"><span style="left:14%">vaří se</span><span style="left:52%">stojí</span><span style="left:88%">jádro</span></div>
+<div class="uv"><div class="po"><input type="range" min="0" max="1000" value="0" aria-label="Hloubka"><span style="left:14%"><i class="do">konvektivní zóna</i><i class="dt">tady to vře</i></span><span style="left:52%"><i class="do">zářivá zóna</i><i class="dt">tady to jen září</i></span><span style="left:88%">jádro</span></div>
 <div class="ud"><div><b class="t"></b><small>teplota</small></div><div><b class="h"></b><small>hloubka</small></div><div><b class="p"></b><small>tlak</small></div><div><b class="s"></b><small>tolik uletí světlo mezi dvěma srážkami</small></div></div>
 <div class="rd"><button data-n="ven">${IKONY.ven}Ven</button><button data-n="skl">${IKONY.sklenice}<span>Nabrat litr</span></button><button data-n="mik">${IKONY.mikro}<span>Mikroskop</span></button><button data-n="cek" hidden>Počkat na srážku</button></div><p class="po-zn"></p></div>`;
   document.body.appendChild(e);
@@ -171,8 +171,8 @@ export function createNitroPanel(S, A, ui, pb) {
       N.mikro().nastav('fuze');
       U.tc = setTimeout(() => {
         if (!U.mik) return;
-        N.mikro().nastav('zrnko');
-        zn('Dva protony se spojily, za chvíli se přidal třetí a kousek hmoty se změnil ve světlo.');
+        N.mikro().nastav('foton');
+        zn('Dva protony se spojily a za vteřinu se přidal třetí. Nové jádro váží o trochu méně než jeho části, rozdíl odletěl jako světlo.');
         U.ceka = false;
         kresli();
       }, 3000);

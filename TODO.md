@@ -16,10 +16,10 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] **Tajemství `ELEVEN_API_KEY`** v nastavení repozitáře (Settings → Secrets and variables → Actions). Potom stačí zapsat
       `tools/vo/davka.json` a GitHub Actions příběh namluví (asi 2 400 kreditů).
 - [ ] Zkouška 3.1 na T460: plynulost řezu, ponoru a louky na začátku; zvuk zvonu a hukotu (v sandboxu ho neslyším).
-- [ ] Pořadí dalších dílů (`docs/pribehy/SERIE.md`): P02 Bratr, který nečekal / P03 Noc, kdy přibyl Měsíc / P04 Jiskřička.
+- [ ] Pořadí dalších dílů (`docs/pribehy/SERIE.md`): P02 Slunce o půlnoci / P03 Noc, kdy přibyl Měsíc / P04 Jiskřička.
 
 ### Hotovo
-- [x] Příběh P01 Oheň, který nespěchá: 9 kapitol, 68 replik, 7:48; běží s titulky (a s hlasem prohlížeče, když nějaký je).
+- [x] Příběh P01 Slunce nespěchá (text přepsaný po Ondřejově připomínce 17. 12. 19:39: foton a štafeta místo zrnka): 9 kapitol; běží s titulky (a s hlasem prohlížeče, když nějaký je).
 - [x] F-SLU-01 až 11 (hodiny, zvon, řez, ponor, zlatá nit s hrou, tip, sklenice, odpaření rozhraní, mikroskop, stínohra, panel).
 - [x] Přehrávač: titulní karta, kapitoly, klidový režim ovládání, pauza beze změny obrazu, úplný návrat stavu.
 - [x] Průvodce (příběhy + výpravy), ☰ po oddílech, telefony na výšku i na šířku.

@@ -27,6 +27,15 @@ Nesmí to působit překombinovaně ani chaoticky a musí se to dát dosledovat.
 - Zpětný odkaz na konci (to, co bylo na začátku záhadou, je teď jasné) a háček na další díl.
 - Tři úrovně (děti, amatéři, odborníci): stejná kostra, jiný jazyk a hloubka – ne jiný příběh.
 
+**Jazyk (Ondřej 17. 12. 2026: „nejen, že jsou nepřesné, ale ani se nejedná o běžná spojení“):**
+- Hlavní věc dílu má jméno, které v češtině existuje (foton, neutrino, granule), a drží ho celý díl. Žádné novotvary
+  („zrnko světla“) ani střídání názvů pro totéž.
+- Přirovnání jen obecně známé (štafeta, hrnec s vodou, zvon) a jen takové, které sedí i fyzikálně. Osobní rysy
+  („bratr“, „nechce se mu“) jen v dětských dílech.
+- Korektura věta po větě, než se text pošle: *Řekl by to takhle člověk nahlas? Obstojí to před fyzikem? Nezní to, jako by
+  jedna věc byla jiná (foton, který urazí celou cestu)?*
+- Zakázané obraty hlídá `npm run test:pribehy` (seznam `NEPSAT`); po každé připomínce Ondřeje se doplní.
+
 ## 3. Profil rozhraní dílu – aby se neotevřela Pandořina skříňka
 
 Riziko: každý díl přidá okna, ikony a režimy a jejich kombinace (díl × nástroj × čas × těleso) se nedají vyzkoušet.
@@ -59,8 +68,8 @@ Stav dílů a plán série: `docs/pribehy/SERIE.md`.
 
 | Díl | Text | Funkce | Zkouška | Hlas |
 |---|---|---|---|---|
-| P01 Oheň, který nespěchá | napsaný, **čeká na Ondřejovo „ano“** | F-SLU-01 až 11 hotové | `test:pribehy`, `t_pribeh.mjs`, `t_dosah.mjs` | nenamluvený |
-| P02 Bratr, který nečekal | kostra | – | – | – |
+| P01 Slunce nespěchá | přepsaný 17. 12. večer po připomínce Ondřeje, **čeká na jeho „ano“** | F-SLU-01 až 11 hotové | `test:pribehy`, `t_pribeh.mjs`, `t_dosah.mjs` | nenamluvený |
+| P02 Slunce o půlnoci | kostra | – | – | – |
 | P03 Noc, kdy přibyl Měsíc | kostra | – | – | – |
 | P04 Jiskřička (děti) | kostra | – | – | – |
 

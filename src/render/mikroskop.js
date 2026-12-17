@@ -18,7 +18,7 @@ void main(){ float r = length(vQ); float ml = exp(-max(0.0, vZ - 7.0) * 0.16); v
     c = ja * (0.34 + 0.30 * z) + ja * o * 1.25 + mix(ja, vec3(1.0, 0.95, 0.8), 0.7) * q * 0.55 + vec3(1.0) * pow(max(dot(n, normalize(vec3(-0.4, 0.6, 0.7))), 0.0), 26.0) * 0.35; a = 1.0; }
   float g = exp(-(r - 1.0) * 3.4) * step(1.0, r) * smoothstep(2.2, 1.3, r) * (0.42 + 1.4 * vD.z);
   c = c * a + ja * g; gl_FragColor = vec4(c * vD.y * ml * uA, a * uA * min(1.0, ml * 1.3) * min(1.0, vD.y * 1.6)); }`;
-/* vlnění silového pole mezi odpuzujícími se protony, záblesk, zrnko světla, odlétající bratr */
+/* vlnění silového pole mezi odpuzujícími se protony, záblesk, první foton, odlétající neutrino */
 const FS_P = /* glsl */ `varying vec2 vUv; uniform vec2 uAs; uniform vec2 uA1; uniform vec2 uB1; uniform float uPole; uniform float uT; uniform float uBl; uniform float uZr; uniform vec2 uS; uniform float uNe; uniform vec2 uNp; uniform float uA;
 void main(){ vec2 q = (vUv * 2.0 - 1.0) * uAs; vec3 c = vec3(0.0);
   if (uPole > 0.003) { vec2 m = 0.5 * (uA1 + uB1), d = uB1 - uA1; float l = max(length(d), 1e-3); d /= l; vec2 p = q - m; float x = dot(p, d), y = dot(p, vec2(-d.y, d.x)), w = l * 0.30;
@@ -103,13 +103,13 @@ export function createMikroskop() {
     return [x * c2 - y * s2, x * s2 + y * c2, l];
   }
   const O = {
-    /* volne | dvojice | cekej | fuze | zrnko */
+    /* volne | dvojice | cekej | fuze | foton */
     nastav(m, rychle) {
       D.rezim = m;
       D.cas = 0;
-      D.zrC = m === 'zrnko' ? 1 : 0;
+      D.zrC = m === 'foton' ? 1 : 0;
       D.rychC = m === 'cekej' ? 5 : m === 'volne' ? 1 : 0.45;
-      D.ostC = m === 'dvojice' || m === 'fuze' || m === 'zrnko' ? 0.16 : 1;
+      D.ostC = m === 'dvojice' || m === 'fuze' || m === 'foton' ? 0.16 : 1;
       D.rozpad = m === 'fuze' ? 0 : -1;
       if (rychle) {
         D.rych = D.rychC;
@@ -132,7 +132,7 @@ export function createMikroskop() {
       D.zr += (D.zrC - D.zr) * Math.min(1, dt * 1.6);
       const m = D.rezim,
         h = dt * D.rych,
-        par = m === 'dvojice' || m === 'fuze' || m === 'zrnko';
+        par = m === 'dvojice' || m === 'fuze' || m === 'foton';
       /* ostatní částice: volný let, odpuzování, návrat z druhé strany */
       for (let i = par ? 3 : 0; i < N; i++) {
         const a = 4 * i,
@@ -188,8 +188,8 @@ export function createMikroskop() {
           [x, y, l] = dvojice(u * 1.35, k, false);
           poleC = clamp(1.25 - l) * 1.1;
         } else {
-          /* fúze: 0–0,55 s sblížení, záblesk, bratr odletí, po 1 s třetí proton, zrod zrnka */
-          const u = m === 'zrnko' ? 9 : D.cas;
+          /* fúze: 0–0,55 s sblížení, záblesk, neutrino odletí, po 1 s třetí proton, vznik fotonu */
+          const u = m === 'foton' ? 9 : D.cas;
           spoj = u > 0.5;
           [x, y, l] = spoj ? [0.2, 0.055, 0.2] : dvojice(-1.2 * (1 - u / 0.5), 0, true);
           if (spoj && !D.bylo) {
@@ -205,7 +205,7 @@ export function createMikroskop() {
             D.zrC = 1;
           }
         }
-        if (m !== 'fuze' && m !== 'zrnko') D.bylo = D.bylo3 = false;
+        if (m !== 'fuze' && m !== 'foton') D.bylo = D.bylo3 = false;
         const R = 0.46;
         P.set([x, y, zP, R, -x, -y, zP, R], 0);
         Q.set([0, 1, poleC, 0.1, spoj ? 1 : 0, 1, poleC, 0.6], 0);
@@ -213,11 +213,11 @@ export function createMikroskop() {
           const e = hl(t3),
             w = 0.5 + D.t * 0.8;
           P.set([3.6 * (1 - e) + 0.16 * Math.cos(w), -2.2 * (1 - e) - 0.24, zP + 0.02, R], 8);
-          Q.set([0, t3 > 0 || m === 'zrnko' ? 1 : 0, 0, 0.35], 8);
+          Q.set([0, t3 > 0 || m === 'foton' ? 1 : 0, 0, 0.35], 8);
         } else {
           Q[9] = 0;
         }
-        /* promítnutí dvojice do obrazu pro kreslení pole a zrnka */
+        /* promítnutí dvojice do obrazu pro kreslení pole a fotonu */
         const f = 1 / Math.tan((kam.fov * Math.PI) / 360) / (9 - zP);
         UP.uA1.value.set(x * f, y * f);
         UP.uB1.value.set(-x * f, -y * f);

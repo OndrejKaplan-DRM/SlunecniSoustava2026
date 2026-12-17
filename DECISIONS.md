@@ -327,10 +327,16 @@ Zadání Ondřeje: namluvený průvodce s mnoha díly, příběh a scénář prv
 co ještě neviděl – nejen ve vesmíru, ale i v rámci softwarové aplikace“; rozhraní čisté, okna se zasouvají, nic důležitého se
 neztratí.
 
-- **První díl = Slunce zevnitř, hrdina = jedno zrnko světla** (P01 Oheň, který nespěchá). Proč: Ondřejovy náměty (řez, ponorka,
+- **První díl = Slunce zevnitř, hrdina = světlo na tvé tváři** (P01 Slunce nespěchá). Proč: Ondřejovy náměty (řez, ponorka,
   vzorkovač, váha, mikroskop) tu mají důvod a pointu: litr středu Slunce hřeje pětkrát méně než litr člověka.
 - **Postaveno bez čekání na schválení textu** (výjimka z pravidla v `docs/NARATIVNI_DILY.md`, Ondřej napsal „pokračuj“ a nebyl
   u počítače). Text se dá dál levně měnit, nic není namluvené. Nenamlouvat, dokud neřekne ano.
+- **Vyprávění přepsáno 17. 12. v 19:39 po připomínce Ondřeje** („obraty nejsou přesné ani běžné“, podklad: posudek Gemini).
+  „Zrnko světla“ → **foton**, jeho cesta ven → **štafeta fotonů**: foton letěl osm minut, štafeta běžela 170 000 let; tip osm
+  minut i víc než sto tisíc let mají pravdu každý jinak a panel to řekne. Pryč „dveře“, „bratr“, „plyn stojí“, „litr tebe“.
+  Nepřevzato z posudku: víc názvů pro jednu věc a „energie“ spojená se 170 000 lety (Stix 2003: teplo Slunce asi 30 mil. let).
+  Název dílu „Oheň, který nespěchá“ → „Slunce nespěchá“ (Slunce nehoří), P02 „Bratr, který nečekal“ → „Slunce o půlnoci“.
+  Tabulka změn: `docs/pribehy/P01_kostra.md`, pravidla jazyka: `docs/NARATIVNI_DILY.md` §2.
 - **Příběh je film, ne výprava:** při pauze se neukazuje rozhraní aplikace, obraz zůstane stát. Vidět je jen to, co je
   v seznamu povoleného (`body.pribeh`). Konec vrátí čas, těleso, kameru, filtry i povrch přesně tam, kde uživatel byl.
 - **Kapitola má výchozí stav** (`od`), proto jde navázat, přeskočit i zkoušet kdekoli.

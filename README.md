@@ -6,7 +6,7 @@ Interaktivní 3D model Sluneční soustavy v prohlížeči: 201 těles ve skute�
 dospělé a dětské rozhraní, minutová ukázka ovládání, čtyři pohledy na Slunce, zvuky, hudba a hra pro mladého astronoma.
 
 - **Spustit:** https://ondrejkaplan-drm.github.io/SlunecniSoustava2026/
-- **Verze:** 3.1 – zkušební (17. 12. 2026, větev `iterace-33`): první vyprávěný příběh Oheň, který nespěchá (Slunce zevnitř), panel Nitro Slunce, Průvodce místo stěny dlaždic, nabídka ☰ po oddílech. Dřívější verze: `docs/ZMENY.md`.
+- **Verze:** 3.1 – zkušební (17. 12. 2026, větev `iterace-33`): první vyprávěný příběh Slunce nespěchá (Slunce zevnitř), panel Nitro Slunce, Průvodce místo stěny dlaždic, nabídka ☰ po oddílech. Dřívější verze: `docs/ZMENY.md`.
 - **Bez internetu:** `npm run offline:hi` vyrobí jeden soubor HTML, který se otevře dvojklikem (na flashku, do školy)
 - **Autor:** Ing. Ondřej Kaplan, Ph.D. (ondrej.kaplan@gmail.com) – námět, zadání, odborná kontrola a testování. Kód napsaly podle jeho zadání modely Claude Fable 5.2 a Claude Opus 5.5 (Anthropic).
 - **Licence:** kód MIT (`LICENSE`); mapy, písmo, zvuky a hudba mají vlastní licence – přehled v `CREDITS.md`

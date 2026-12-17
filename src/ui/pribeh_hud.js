@@ -16,6 +16,7 @@ body.pb-svetlo .pb, body.pb-svetlo #vy-tit { color: #3a1d06; text-shadow: 0 0 10
 #pb-hl { left: max(30px, 2.6vw); top: 50%; height: min(44vh, 400px); transform: translateY(-46%); width: 250px; }
 #pb-hl .osa { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; border-radius: 3px; overflow: hidden; background: linear-gradient(#8a2f08 0 28.7%, #d9791a 28.7% 75%, #ffe9b0 75% 100%); box-shadow: 0 0 0 1px rgba(0,0,0,0.25); }
 #pb-hl .z { position: absolute; left: 16px; font-size: 12px; opacity: 0.62; white-space: nowrap; }
+#pb-hl .z i { font-style: normal; } .pb .dt, #nb .dt { display: none; } body.kid .pb .dt, body.kid #nb .dt { display: inline; } body.kid .pb .do, body.kid #nb .do { display: none; }
 #pb-hl .uk { position: absolute; left: -5px; top: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 9px; white-space: nowrap; }
 #pb-hl .uk i { width: 15px; height: 15px; border-radius: 50%; background: #fff7e0; box-shadow: 0 0 0 3px rgba(60,20,0,0.6), 0 0 16px 5px rgba(255,210,110,0.75); flex: none; }
 #pb-hl .uk .b { background: rgba(28, 10, 2, 0.46); border-radius: 12px; padding: 5px 12px 6px; text-shadow: none; transition: background 0.8s; }
@@ -88,19 +89,21 @@ const MEZ = '\u00a0',
   };
 export const ROK = 31557600,
   DEN = 86400;
-export function kdy(s) {
+/* kolik času zbývá do dopadu fotonu (hodiny příběhu), slova podle čísla */
+const tvar = (n, a, b, c) => `${tis(n)}${MEZ}${n === 1 ? a : n > 1 && n < 5 ? b : c}`;
+export function zbyva(s) {
   if (s < 0.05) return 'právě teď';
-  if (s < 59.5) return `před ${s < 10 ? des(s, 1) : Math.round(s)} s`;
+  if (s < 59.5) return `${s < 10 ? des(s, 1) : Math.round(s)}${MEZ}s`;
   if (s < 3600) {
     const v = Math.round(s);
-    return `před ${Math.floor(v / 60)} min ${String(v % 60).padStart(2, '0')} s`;
+    return `${Math.floor(v / 60)}${MEZ}min ${String(v % 60).padStart(2, '0')}${MEZ}s`;
   }
-  if (s < 1.5 * DEN) return `před ${Math.round(s / 3600)} h`;
-  if (s < 14 * DEN) return `před ${Math.round(s / DEN)} dny`;
-  if (s < 46 * DEN) return 'asi před měsícem';
-  if (s < 2 * ROK) return `před ${Math.round(s / DEN / 30.44)} měsíci`;
+  if (s < 1.5 * DEN) return `${Math.round(s / 3600)}${MEZ}h`;
+  if (s < 14 * DEN) return tvar(Math.round(s / DEN), 'den', 'dny', 'dní');
+  if (s < 46 * DEN) return 'asi měsíc';
+  if (s < 2 * ROK) return tvar(Math.round(s / DEN / 30.44), 'měsíc', 'měsíce', 'měsíců');
   const r = s / ROK;
-  return `před ${tis(r < 1000 ? r : trida(r, 3))} lety`;
+  return tvar(r < 1000 ? Math.round(r) : trida(r, 3), 'rok', 'roky', 'let');
 }
 export const stupne = (K) => {
   const c = K - 273.15;
@@ -153,8 +156,8 @@ export function createHud(S) {
     document.body.appendChild(e);
     return e;
   };
-  const hod = el('pb-hod', '<span class="l">zrnko světla</span><span class="h n"></span><span class="t"></span>'),
-    hl = el('pb-hl', '<div class="osa"></div><span class="z" style="top:14.3%;transform:translateY(-50%)">vaří se</span><span class="z" style="top:52%;transform:translateY(-50%)">stojí</span><span class="z" style="top:87.5%;transform:translateY(-50%)">jádro</span><div class="uk"><i></i><span class="b"><b class="n"></b><small class="n"></small></span></div>'),
+  const hod = el('pb-hod', '<span class="l">foton dopadl</span><span class="h n"></span><span class="t"></span>'),
+    hl = el('pb-hl', '<div class="osa"></div><span class="z" style="top:14.3%;transform:translateY(-50%)"><i class="do">konvektivní zóna</i><i class="dt">tady to vře</i></span><span class="z" style="top:52%;transform:translateY(-50%)"><i class="do">zářivá zóna</i><i class="dt">tady to jen září</i></span><span class="z" style="top:87.5%;transform:translateY(-50%)">jádro</span><div class="uk"><i></i><span class="b"><b class="n"></b><small class="n"></small></span></div>'),
     skl = el('pb-skl', IKO.sklenice),
     sta = el('pb-stari', `<div class="od">${TIPY.map((t, k) => `<button data-k="${k}">${t}</button>`).join('')}</div>`, 'pb pb-tip'),
     vys = el('pb-vys'),
@@ -193,10 +196,13 @@ export function createHud(S) {
   };
   H.hodinyCas = () => C.t;
   const hT = hod.querySelector('.h'),
+    hP = hod.querySelector('.l'),
     tT = hod.querySelector('.t');
   function kresliHod() {
-    const t = kdy(C.t);
+    const t = zbyva(C.t),
+      l = C.t < 0.05 ? 'foton dopadl' : 'do dopadu na tvou tvář zbývá';
     if (hT.textContent !== t) hT.textContent = t;
+    if (hP.textContent !== l) hP.textContent = l;
   }
   /* ---- hloubkoměr ---- */
   const D = { on: false };
@@ -254,7 +260,15 @@ export function createHud(S) {
   });
   H.tipVysledek = () => {
     tT.classList.remove('on');
-    vys.innerHTML = `${H.tip.stari >= 0 ? `<div class="r"><span>tvůj tip</span><b>${TIPY[H.tip.stari]}</b></div>` : ''}<div class="r sk"><span>cesta ze středu Slunce</span><b class="n">170${MEZ}000 let</b></div><div class="r"><span>vařící vrstvou</span><b>asi měsíc</b></div><div class="r"><span>od Slunce k tobě</span><b class="n">${kdy(H.letMin || 499).replace('před ', '')}</b></div>`;
+    /* dvě poctivé odpovědi: poslední foton letěl osm minut, štafeta fotonů ze středu 170 000 let; zvýrazní se ta, kterou
+       posluchač tipl (bez tipu nebo při jiném tipu štafeta) */
+    const k = H.tip.stari,
+      r = (a, b, c) => `<div class="r${c ? ' sk' : ''}"><span>${a}</span><b class="n">${b}</b></div>`;
+    vys.innerHTML =
+      (k >= 0 ? r('tvůj tip', TIPY[k], 0) : '') +
+      r('štafeta fotonů ze středu Slunce', `170${MEZ}000 let`, k !== 0) +
+      r('proudem plynu na povrch', 'asi měsíc', 0) +
+      r('poslední foton k tobě', zbyva(H.letMin || 499), k === 0);
     vys.classList.add('on');
   };
   H.tipZavri = () => {
@@ -371,9 +385,9 @@ export function createHud(S) {
     VR.k = 0;
     if (on && !vrs.childElementCount)
       vrs.innerHTML = [
-        ['vaří se', `200${MEZ}000 km`],
-        ['stojí', `320${MEZ}000 km`],
-        ['jádro', `poloměr 174${MEZ}000 km`],
+        ['konvektivní zóna', `plyn vře, 200${MEZ}000 km`],
+        ['zářivá zóna', `teplo nese záření, 320${MEZ}000 km`],
+        ['jádro', `vzniká teplo, poloměr 174${MEZ}000 km`],
       ]
         .map(([a, b]) => `<g><path/><text>${a}</text><text class="m">${b}</text></g>`)
         .join('');
@@ -392,7 +406,7 @@ export function createHud(S) {
       const [x, y, u, v] = P[k],
         X = s.sx + x * pr,
         Y = s.sy + y * pr,
-        Q = Math.min(innerWidth - 190, s.sx + u * pr),
+        Q = Math.min(innerWidth - 240, s.sx + u * pr),
         R = s.sy + v * pr,
         [c, t1, t2] = g.children;
       c.setAttribute('d', `M${X.toFixed(1)} ${Y.toFixed(1)}L${(Q - 10).toFixed(1)} ${R.toFixed(1)}`);
@@ -403,7 +417,7 @@ export function createHud(S) {
       g.classList.toggle('on', !VR.k || VR.k === k + 1);
     });
   }
-  /* ---- záblesk a zrnko, které dopadne na tvář ---- */
+  /* ---- záblesk a foton, který dopadne na tvář ---- */
   const B = { v: 0, rych: 1 };
   H.blesk = (v = 1, ms = 1400) => {
     B.v = v;

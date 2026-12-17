@@ -264,7 +264,10 @@ for (const lay of which) {
         const c = o.line.geometry.attributes.color.array,
           p = o.line.geometry.attributes.position.array,
           n = c.length / 4 - 1,
-          h = n >> 1,
+          /* od 3.0 jde stopa celý oběh do minulosti: poslední vzorek = těleso, nultý = o oběh zpět (těsně před tělesem),
+             body zhuštěné u tělesa (podíl oběhu zpět = (1 − k/n)²) */
+          h = n,
+          z = (podil) => Math.round(n * (1 - Math.sqrt(podil))),
           a = (k) => +c[k * 4 + 3].toFixed(3),
           P0 = [sim.P[i * 3], sim.P[i * 3 + 1], sim.P[i * 3 + 2]];
         sim.updateAll(S.jd + 1);
@@ -275,9 +278,9 @@ for (const lay of which) {
         return {
           fade: S.orbFade,
           head: a(h),
-          ahead: a(h + 1),
-          back: a(h - 60),
-          half: a(0),
+          ahead: a(0),
+          back: a(z(0.1)),
+          half: a(z(0.5)),
           op: +o.line.material.opacity.toFixed(3),
           vis: o.line.visible,
           proti: d[0] * v[0] + d[1] * v[1] + d[2] * v[2] < 0,
