@@ -44,7 +44,9 @@ void main(){
   vec3 o = normalize(vO);
   float lat = asin(clamp(o.z, -1.0, 1.0)), lon = atan(o.y, o.x);
   float u0 = lon * 0.15915494 + 0.5, ua = fract(u0), ub = fract(u0 + 0.5) - 0.5;
-  vec2 uv = vec2(fwidth(ua) < fwidth(ub) ? ua : ub, lat * 0.31830989 + 0.5);
+  /* 3.1: + 0.001 – mimo šev jsou obě derivace stejné a rozhodovalo zaokrouhlení: sousední body braly různou délku, derivace
+     vyšla obrovská a vzal se nejhrubší stupeň mapy (tečky na Zemi a v Mléčné dráze) */
+  vec2 uv = vec2(fwidth(ua) < fwidth(ub) + 0.001 ? ua : ub, lat * 0.31830989 + 0.5);
   vec3 alb = uHasMap > 0.0 ? mix(uCol, texture2D(tMap, uv).rgb, uHasMap) : uCol;   // mapa se po načtení plynule prolne
   if (uHi > 0.0) alb = mix(alb, texture2D(tHi, uv).rgb, uHi);   // velká mapa (maps/hi) se zblízka prolne přes malou
   float l2w = 0.0;
@@ -170,7 +172,7 @@ void main(){
   vec3 o = normalize(vO); float lat = asin(clamp(o.z, -1.0, 1.0)), lon = atan(o.y, o.x);
   float dR = abs(mod(lon - uRez.x + PI, 2.0 * PI) - PI); if (uRez.y > 0.0 && dR < uRez.y) discard; /* 3.1: řez */
   float u0 = lon * 0.15915494 + 0.5, ua = fract(u0), ub = fract(u0 + 0.5) - 0.5;
-  vec2 uv = vec2(fwidth(ua) < fwidth(ub) ? ua : ub, lat * 0.31830989 + 0.5);
+  vec2 uv = vec2(fwidth(ua) < fwidth(ub) + 0.001 ? ua : ub, lat * 0.31830989 + 0.5);
   vec3 V = normalize(-(uCtr + vP)); float mu = max(dot(normalize(vN), V), 0.0);
   float px = length(fwidth(o)) + 1e-7;
   float wS = 1.0 - smoothstep(0.10, 0.34, px * 28.0), wM = 1.0 - smoothstep(0.10, 0.34, px * 120.0), wG = (1.0 - smoothstep(0.10, 0.34, px * 560.0)) * max(step(0.5, uQ), smoothstep(0.07, 0.035, px * 560.0)); wM *= 1.0 - smoothstep(0.85, 1.0, wG); /* 3.1: zblízka zrna i v nejnižší kvalitě – stačí jedno měřítko */
@@ -435,11 +437,12 @@ void main(){
 // Hvězdy: ve vesmíru neblikají (mihotání dělá až vzduch nad Zemí), proto svítí klidně. Slabé jsou ostrý bod, jasné mají malé jádro,
 // měkkou zář a u těch nejjasnějších náznak kříže jako na snímcích z dalekohledu. Barva podle teploty, o něco sytější.
 export const STAR_VS = /* glsl */ `
-attribute float aMag; attribute vec3 aCol; uniform float uPx; uniform float uGain;
+attribute float aMag; attribute vec3 aCol; uniform float uPx; uniform float uGain; uniform float uNoc;
 varying vec3 vCol; varying float vA; varying float vB;
 void main(){
   gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position.z = gl_Position.w * 0.999;
-  float I = pow(10.0, -0.4 * (aMag - 1.0)) * uGain;                 // 1 mag → 1, 6 mag → 0,01, Sirius → 9,6
+  // 1 mag → 1, 6 mag → 0,01, Sirius → 9,6; 3.1: uNoc = oko přivyklé tmě na povrchu – slabé hvězdy přidají víc než jasné
+  float I = pow(10.0, -0.4 * (aMag - 1.0) * (1.0 - 0.3 * uNoc)) * uGain * (1.0 + 1.6 * uNoc);
   float L = log(1.0 + I * 6.0) / 2.302585;
   vB = smoothstep(0.55, 1.5, L);                                    // asi 45 nejjasnějších hvězd
   vec3 sat = max(mix(vec3(dot(aCol, vec3(0.3333))), aCol, 1.4), 0.0);
@@ -462,7 +465,7 @@ export const SKY_FS = /* glsl */ `
 uniform sampler2D tSky; uniform mat3 uS2Eq; uniform float uGain; varying vec3 vD;
 void main(){ vec3 e = uS2Eq * normalize(vD); float ra = atan(e.y, e.x), de = asin(clamp(e.z, -1.0, 1.0));
   float u0 = 0.25 - ra * 0.15915494, ua = fract(u0), ub = fract(u0 + 0.5) - 0.5;
-  vec3 c = texture2D(tSky, vec2(fwidth(ua) < fwidth(ub) ? ua : ub, de * 0.31830989 + 0.5)).rgb;
+  vec3 c = texture2D(tSky, vec2(fwidth(ua) < fwidth(ub) + 0.001 ? ua : ub, de * 0.31830989 + 0.5)).rgb;
   gl_FragColor = vec4(c * uGain, 1.0);
   #include <colorspace_fragment>
 }`;

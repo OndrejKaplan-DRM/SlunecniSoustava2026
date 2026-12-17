@@ -15,7 +15,7 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] **Text P01** (`docs/pribehy/P01_scenar.md`): přečíst a říct ano, nebo co změnit. Bez toho se nenamlouvá.
 - [ ] **Tajemství `ELEVEN_API_KEY`** v nastavení repozitáře (Settings → Secrets and variables → Actions). Potom stačí zapsat
       `tools/vo/davka.json` a GitHub Actions příběh namluví (asi 2 400 kreditů).
-- [ ] Zkouška 3.1 na T460: plynulost řezu, ponoru a louky na začátku; zvuk zvonu a hukotu (v sandboxu ho neslyším).
+- [ ] Zkouška 3.1 na T460: plynulost řezu, ponoru a louky s trávou na začátku (asi 350 tisíc vrcholů v záběru); zvuk zvonu a hukotu (v sandboxu ho neslyším).
 - [ ] Pořadí dalších dílů (`docs/pribehy/SERIE.md`): P02 Slunce o půlnoci / P03 Noc, kdy přibyl Měsíc / P04 Jiskřička.
 
 ### Hotovo
@@ -24,7 +24,7 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [x] Přehrávač: titulní karta, kapitoly, klidový režim ovládání, pauza beze změny obrazu, úplný návrat stavu.
 - [x] Průvodce (příběhy + výpravy), ☰ po oddílech, telefony na výšku i na šířku.
 - [x] Zkoušky `test:pribehy` (605 kontrol), `t_pribeh.mjs`, `t_dosah.mjs`; sonda `sonda_nitro.mjs`.
-- [x] Zlatá hodina proti Slunci, zlatá cesta na moři, zrna Slunce zblízka i v nejnižší kvalitě.
+- [x] Zlatá hodina proti Slunci, zlatá cesta na moři, zrna Slunce zblízka i v nejnižší kvalitě, tráva kolem chodce.
 
 ### Zbývá
 - [ ] Namluvení P01 po schválení, pak poslech časování (pauzy u zvonu, mikroskopu a „Čtvrt wattu“).
@@ -35,7 +35,7 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [x] Cesta po hladině u nízkého Slunce bělavá, ne zlatá – opraveno 17. 12. (3.1), sonda `sonda_povrch.mjs`.
 - [x] Zlatá hodina proti Slunci: krajina skoro černá silueta – opraveno 17. 12. (3.1).
 - [ ] Duny ve stínu šedohnědé, poušť z dálky stále jednotvárná; města hrubá (bloky, dlažba) – 17. 12.
-- [ ] Louka zblízka hladká bez stébel (vidět v prvním obraze P01) – 17. 12.
+- [x] Louka zblízka hladká bez stébel (vidět v prvním obraze P01) – 17. 12. večer tráva kolem chodce (`src/render/trava.js`), zkouška `t_trava.mjs`.
 - [ ] Hloubka ostrosti: síla a výkon na T460 neověřeny (Ondřej) – 17. 12.
 - [ ] Ondřejovy snímky z 14:26 byly ze složky v3_0 (před stromy z atlasu a teplým Sluncem) – po zkoušce 3.1 nové připomínky.
 

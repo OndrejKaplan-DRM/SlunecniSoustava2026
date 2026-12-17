@@ -45,6 +45,7 @@ const V = {
   hodiny: (x) => x.a[0] === 'slunce' || /^-?[\d.]+[rdhms]?$/.test(x.a[0]),
   rozhrani: (x) => ['1', 'vypar'].includes(x.a[0]),
   foton: (x) => x.a[0] === 'dopad',
+  neutrina: (x) => ['0', '1', 'zespodu'].includes(x.a[0]),
   let: (x) => x.a[0] === 'sun' || x.a[0] === 'earth',
   pristat: (x) => Math.abs(+x.a[1]) <= 90 && Math.abs(+x.a[2]) <= 180,
   chvile: (x) => Math.abs(+x.a[0]) <= 90 && !!x.o.slunce && !!x.o.od,

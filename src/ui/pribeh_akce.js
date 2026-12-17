@@ -76,8 +76,12 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       cam.t = k - Math.exp(Math.log(d0) + (Math.log(d1) - Math.log(d0)) * e);
     } else {
       const a = Math.max(0.02, L.a),
-        b = Math.max(0.02, L.b);
-      cam.t = Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * e);
+        b = Math.max(0.02, L.b),
+        lg = Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * e),
+        q = b < a ? Math.max(0, Math.min(1, (e - 0.35) / 0.6)) : 1,
+        w = q * q * (3 - 2 * q);
+      /* cesta domů: nejdřív rovnoměrně (hodiny odpočítávají minuty), ke konci logaritmicky (Země plynule roste) */
+      cam.t = (1 - w) * (a + (b - a) * e) + w * lg;
     }
     naPaprsku(cam.t, L.kSlunci);
     if (!L.kSlunci && L.b > 100 && L.b > L.a) {
@@ -95,7 +99,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
   }
 
   /* kolik obrazu dole zabere posuvník s titulkem */
-  const dole = () => Math.min(0.66, 0.09 + 236 / innerHeight);
+  const dole = () => Math.min(0.66, 0.09 + 256 / innerHeight);
   const X = {
     /* uklidit scénu celého příběhu (začátek kapitoly, konec, ukončení) */
     cisto() {
@@ -188,7 +192,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       }
       if (k === 'domu') {
         V.sway = null;
-        return letet(K, 0.045, za, false, rychle);
+        return letet(K, 0.045, ms(x, (V.veta || 5000) + 2600), false, rychle);
       }
       return letet(Math.max(0.05, cam.t), +k, za, false, rychle);
     },
@@ -246,13 +250,13 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       }
       const n = N.nit();
       if (k === '1') {
-        n.zacni(N.pred(6.4, 0, 0.1), 5, { krok: 0.36, tah: 0.06 });
+        n.zacni(N.predCil(6.4, 0, 0.1), 5, { krok: 0.36, tah: 0.06 });
         V.poc = null;
         return;
       }
       if (k === 'hra') {
         if (rychle) return;
-        if (!n.viditelna()) n.zacni(N.pred(6.4, 0, 0.1), 0);
+        if (!n.viditelna()) n.zacni(N.predCil(6.4, 0, 0.1), 0);
         n.rychlost(0);
         V.poc = { druh: 'skutecne', od: n.stav().skoku };
         V.hra = { kliku: 0 };
@@ -268,7 +272,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
         });
       }
       if (k === 'rychle') {
-        if (!n.viditelna()) n.zacni(N.pred(6.4, 0, 0.1), 0);
+        if (!n.viditelna()) n.zacni(N.predCil(6.4, 0, 0.1), 0);
         n.rychlost(rychle ? 600 : 70);
         n.vejdi(1.75);
         V.poc = { druh: 'rady', t0: performance.now() + (V.info ? V.info.ms : 5200) + 350 };
@@ -294,7 +298,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       N.rezim('plyn', rychle);
       N.mir(null, +r > 0.74 ? 0.36 : 0.03, rychle);
       const n = N.nit();
-      if (!n.viditelna()) n.zacni(N.pred(6.4, 0.2, 1.05), 9, { krok: 0.34, tah: 0.05 });
+      if (!n.viditelna()) n.zacni(N.predCil(6.4, 0.2, 1.05), 9, { krok: 0.34, tah: 0.05 });
       n.rychlost(9);
       n.vejdi(0.95);
       H.hloubka(true);
@@ -317,6 +321,31 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     },
     stin(x, rychle) {
       T.ukaz(x.a[0], rychle);
+    },
+    /* proud neutrin jako čáry: 1 = od Slunce, zespodu = skrz Zemi pod nohama, 0 = konec */
+    neutrina(x, rychle) {
+      const k = x.a[0];
+      H.pocitadlo(x.a.includes('pocet') ? 'asi 65 miliard za vteřinu' : null, 'na každý čtvereční centimetr · čáry jsou jen ilustrace');
+      if (k === '0') return H.neutrina(null, rychle);
+      const d = poloha() || [innerWidth / 2, innerHeight * 0.5];
+      H.neutrina(k === 'zespodu' ? [innerWidth / 2, innerHeight * 2.3] : d, rychle);
+    },
+    /* čas v místě se vrátí k minulé půlnoci (nejnižší Slunce za posledních 12 hodin) */
+    pulnoc(x, rychle) {
+      if (!S.surf) return;
+      const a = S.jd;
+      let b = a,
+        m = 9;
+      for (let k = 0; k <= 72; k++) {
+        S.jd = a - k / 144;
+        updateAll(S.jd);
+        const e = S.surfDir(0).el;
+        if (e < m) ((m = e), (b = S.jd));
+      }
+      S.jd = rychle ? b : a;
+      updateAll(S.jd);
+      V.cas = rychle ? null : { a, b, t0: performance.now(), za: ms(x, 2800) };
+      S.wake();
     },
   };
   const zvuk = (jm) => {
@@ -390,6 +419,12 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
         f();
       }
       if (V.let) krokLetu(now);
+      if (V.cas) {
+        const u = Math.min(1, (now - V.cas.t0) / V.cas.za);
+        S.jd = V.cas.a + (V.cas.b - V.cas.a) * hladce(u);
+        S.wake();
+        if (u >= 1) V.cas = null;
+      }
       if (V.sway && S.focus === SUN && !S.flying()) {
         const t = (now - V.sway.t0) / 1000;
         S.cam.yaw = V.sway.y + 0.10 * Math.sin(t * 0.21);
@@ -418,7 +453,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     requestAnimationFrame(V.krok);
   }
   function cisto() {
-    V.let = V.hra = V.poc = V.sway = V.vrs = V.poVzletu = null;
+    V.let = V.hra = V.poc = V.sway = V.vrs = V.poVzletu = V.cas = null;
     cam.t = 0;
     S.naklon(0, true);
     H.cisto();

@@ -233,6 +233,14 @@ export function createNitro(S, renderer) {
     return [v.x, v.y, v.z];
   };
   N.pred = (d, x = 0, y = 0) => new THREE.Vector3(x, y, -d).applyMatrix4(M4);
+  /* totéž pro směr, kam se kamera teprve otáčí (N.mir) – jinak by nit začala tam, kam se díváme teď, a zůstala u okraje */
+  N.predCil = (d, x = 0, y = 0) => {
+    const c = Math.cos(I.pitchC),
+      z = new THREE.Vector3(-c * Math.cos(I.yawC), -c * Math.sin(I.yawC), -Math.sin(I.pitchC)),
+      a = new THREE.Vector3().crossVectors(Zv, z).normalize(),
+      b = new THREE.Vector3().crossVectors(z, a);
+    return new THREE.Vector3().addScaledVector(a, x).addScaledVector(b, y).addScaledVector(z, -d);
+  };
   N.render = (W, H, dt, now) => {
     const t = now / 1000,
       u = clamp((now - I.t0) / I.T),

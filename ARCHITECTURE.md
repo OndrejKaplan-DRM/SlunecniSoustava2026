@@ -108,7 +108,8 @@ a volají jeho funkce (`flyTo`, `jump`, `setSunMode`…); zpět dostávají udá
 | `render/nitro_rez.js`, `nitro_objem.js`, `nitro_nit.js` | stěny řezu; pohled zevnitř; zlatá nit (náhodná procházka) |
 | `render/nitro_proud.js` + `dist/nitro/` | předem spočítané proudění jako 3D textura (1024 × 160 × 160) |
 | `render/sklenice.js`, `render/mikroskop.js` | zavařovačka na váze; protony a jedna fúze |
-| `audio/zvon.js` | kmity Slunce z dat BiSON, hukot vařící vrstvy |
+| `audio/zvon.js` | kmity Slunce z dat BiSON, hukot vroucí vrstvy |
+| `render/trava.js` | tráva kolem chodce: trsy stébel v buňkách 3 × 3 m, dvě úrovně (12 a 42 m) × 8 výsečí, stavba po kouscích; `S.krajina.travaKontrola()` pro zkoušky |
 
 Když je kamera uvnitř (`S.nitro.uvnitr()`), engine nekreslí scénu ani popisky a vstup (tah, kolečko) jde do `S.nitro`.
 

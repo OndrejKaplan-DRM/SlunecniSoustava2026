@@ -88,7 +88,8 @@ for (const k of KAP || [0]) {
         snimky.push(f);
       }
       const x = await navic();
-      if (x.length) ok(false, `replika ${kl}: navíc je vidět ${x.join(', ')}`);
+      /* příběh mohl mezitím skončit (pomalý snímek poslední věty) – pak je rozhraní aplikace zase vidět správně */
+      if (x.length && (await st()).stav !== 'nic') ok(false, `replika ${kl}: navíc je vidět ${x.join(', ')}`);
       const c = await p.evaluate(() => window.S200.vyprava.pribeh.ceka());
       if (c) {
         /* tip nebo hra: odpovědět jako člověk */

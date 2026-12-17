@@ -111,6 +111,7 @@ export function createStinohra() {
       clearTimeout(t);
       if (!jm || jm === '0') {
         s.classList.remove('on');
+        document.body.classList.remove('pb-stin');
         je = null;
         t = setTimeout(() => (s.innerHTML = ''), rychle ? 0 : 1200);
         return;
@@ -121,6 +122,7 @@ export function createStinohra() {
         /* měkký okraj stínu: rozmazání jen jednou přes celou scénu */
         s.innerHTML = `<defs><filter id="pbst" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><g class="scena"><g filter="url(#pbst)">${SCENY[jm]()}</g></g>`;
         s.classList.add('on');
+        document.body.classList.add('pb-stin'); /* titulek leží na tmavé zemi stínohry */
       };
       if (je && !rychle) {
         s.classList.remove('on');

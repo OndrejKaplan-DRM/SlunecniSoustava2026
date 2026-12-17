@@ -354,4 +354,8 @@ neztratí.
 - **Zkouška dosažitelnosti** (`t_dosah.mjs`) hlídá 31 základních funkcí na 6 sestavách; hned napoprvé našla čtyři ztráty.
 - **Zlatá hodina proti Slunci:** krajina má vlastní expozici (oko se přizpůsobuje místně) a listí s trávou propouštějí světlo.
 - **Zlatá cesta na moři** drží odstín Slunce i po odrazu zářící oblohy.
+- **Tráva = geometrie, ne obrázky.** Trsy 13–15 stébel z 1–3 trojúhelníků, stéblo se natáčí ke kameře až ve shaderu a v dálce
+  se rozšíří na bod obrazu; žádná průhlednost (levné na slabé grafice). První pokus (5–6 stébel, 20 cm) vypadal jako
+  strniště; pomohla výška 30 cm, klasy a vyrovnání barvy s půdou v dálce. V úsporné kvalitě čtvrtina vrcholů. Nová tráva
+  jen tam, kde mapa ukazuje louku nebo les a podnebí ji dovolí; výška a hustota podle Köppena jsou odhad, ne měření.
 - **Odhad délky řeči** se počítá z měření 487 nahrávek (77,5 ms na znak + 351 ms na větu − 287 ms), dřív 14 znaků/s.

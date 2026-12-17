@@ -9,5 +9,6 @@
   {"id": "F-SLU-08", "n": "Vypařené rozhraní", "co": "tlačítka a okna se odpaří, na konci dílu se vrátí", "soubor": "src/ui/pribeh_hud.js", "potom": "jen v příbězích"},
   {"id": "F-SLU-09", "n": "Mikroskop", "co": "protony, které se odpuzují, a jedna fúze", "soubor": "src/render/mikroskop.js", "potom": "karta Slunce → Nitro → Mikroskop"},
   {"id": "F-SLU-10", "n": "Stínohra", "co": "dějiny lidí jako stíny na zářící stěně, vlastní kresby", "soubor": "src/ui/stinohra.js", "potom": "jen v příbězích"},
-  {"id": "F-SLU-11", "n": "Nástroje po příběhu", "co": "panel Nitro Slunce na kartě a v superkartě", "soubor": "src/ui/nitro.js", "potom": "karta a superkarta Slunce"}
+  {"id": "F-SLU-11", "n": "Nástroje po příběhu", "co": "panel Nitro Slunce na kartě a v superkartě", "soubor": "src/ui/nitro.js", "potom": "karta a superkarta Slunce"},
+  {"id": "F-SLU-12", "n": "Proud neutrin", "co": "čáry od Slunce přes celý obraz; o půlnoci letí zespodu, skrz Zemi", "soubor": "src/ui/pribeh_hud.js, src/ui/pribeh_akce.js", "potom": "základ dílu P02 Slunce o půlnoci"}
 ]

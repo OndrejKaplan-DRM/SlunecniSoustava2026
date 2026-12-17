@@ -7,6 +7,7 @@ const CSS = `
 .pb { position: fixed; z-index: 58; color: #fbf3e2; font-family: inherit; transition: opacity 0.6s, color 0.8s; opacity: 0; pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,0.55), 0 0 18px rgba(0,0,0,0.35); }
 .pb.on { opacity: 1; }
 body.pb-svetlo .pb, body.pb-svetlo #vy-tit { color: #3a1d06; text-shadow: 0 0 10px rgba(255,255,255,0.9); }
+body.pb-stin #vy-tit { color: #fff6e0 !important; text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 10px rgba(30,10,0,0.85) !important; }
 .pb .n { font-variant-numeric: tabular-nums; }
 #pb-hod { left: max(26px, 2.4vw); top: calc(9vh + 18px); }
 #pb-hod .l { display: block; font-size: 12.5px; letter-spacing: 0.04em; opacity: 0.78; margin: 0 0 1px 1px; }
@@ -40,14 +41,15 @@ body.pb-svetlo #pb-hl .uk .b { background: rgba(255, 255, 255, 0.72); }
 #pb-vys .r b { font-weight: 600; }
 #pb-vys .r.sk { background: rgba(204, 120, 20, 0.82); }
 #pb-watt { width: min(860px, 90vw); bottom: calc(9vh + 84px); }
-#pb-watt .os { position: relative; height: 92px; margin: 0 10px; }
-#pb-watt .li { position: absolute; left: 0; right: 0; top: 52px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #7a4a1c, #e08a1e 55%, #c2410c); }
-#pb-watt .v { position: absolute; top: 0; transform: translateX(-50%); text-align: center; font-size: 12px; line-height: 1.2; width: 92px; }
-#pb-watt .v svg { display: block; width: 30px; height: 30px; margin: 0 auto 22px; }
-#pb-watt .uk { position: absolute; top: 55px; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fffaf0; border: 5px solid #8a2c0a; box-shadow: 0 2px 8px rgba(80,30,0,0.45); }
+#pb-watt .os { position: relative; height: 112px; margin: 0 10px; }
+#pb-watt .li { position: absolute; left: 0; right: 0; top: 72px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #7a4a1c, #e08a1e 55%, #c2410c); }
+#pb-watt .v { position: absolute; top: 0; height: 62px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; font-size: 12px; line-height: 1.15; width: 92px; }
+#pb-watt .v::after { content: ''; position: absolute; left: 50%; top: 65px; width: 2px; height: 7px; margin-left: -1px; background: currentColor; opacity: 0.45; }
+#pb-watt .v svg { display: block; width: 28px; height: 28px; margin: 0 0 3px; flex: none; }
+#pb-watt .uk { position: absolute; top: 75px; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fffaf0; border: 5px solid #8a2c0a; box-shadow: 0 2px 8px rgba(80,30,0,0.45); }
 #pb-watt .uk::after { content: attr(data-v); position: absolute; left: 50%; bottom: -35px; transform: translateX(-50%); font-size: 17px; font-weight: 700; white-space: nowrap; color: #5a1d05; background: rgba(255,255,255,0.86); padding: 1px 9px; border-radius: 9px; }
 #pb-watt.hra .uk { cursor: grab; }
-#pb-watt .tl { margin-top: 24px; min-height: 42px; }
+#pb-watt .tl { margin-top: 20px; min-height: 42px; }
 #pb-watt button { padding: 9px 20px; border-radius: 14px; border: none; background: #8a2c0a; color: #fff6e6; font-size: 16px; font-weight: 600; }
 #pb-watt button:hover, #pb-watt button:focus-visible { background: #b23c10; outline: none; }
 #pb-watt:not(.hra) .tl { visibility: hidden; }
@@ -65,6 +67,7 @@ body.pb-svetlo #pb-hl .uk .b { background: rgba(255, 255, 255, 0.72); }
 #pb-vrs path { fill: none; stroke: #fff3da; stroke-width: 1.5; }
 #pb-blesk { inset: 0; background: #fffbf0; opacity: 0; transition: none; z-index: 56; }
 #pb-zrno { left: 0; top: 0; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%; transition: none; mix-blend-mode: screen; background: radial-gradient(circle, #fff 0 3%, rgba(255,232,170,0.95) 5%, rgba(255,186,70,0.42) 16%, rgba(255,150,40,0.12) 38%, transparent 62%); }
+#pb-neu { inset: 0; width: 100%; height: 100%; z-index: 55; transition: opacity 0.9s; }
 #pb-jis { inset: 0; width: 100%; height: 100%; opacity: 1; transition: none; z-index: 59; }
 /* odpaření rozhraní: na chvíli se ukáže celé rozhraní (bez vstupu), rozžhaví se a zmizí */
 body.pb-ui > *:not(.vy-ui):not(.pb) { pointer-events: none !important; }
@@ -475,6 +478,55 @@ export function createHud(S) {
       g.fill();
     }
   }
+  /* ---- neutrina: čáry od zdroje přes obrazovku; zdroj se plynule přesune (Slunce na obzoru → pod Zemí) ---- */
+  const NE = { on: false, p: [], c: [0, 0], cil: [0, 0] };
+  let neu = null;
+  H.neutrina = (zdroj, rychle) => {
+    if (!zdroj) {
+      NE.on = false;
+      NE.konec = performance.now();
+      if (neu) neu.classList.remove('on');
+      return;
+    }
+    if (!neu) neu = el('pb-neu', '', 'pb', 'canvas');
+    if (!NE.on || rychle) NE.c = zdroj.slice();
+    NE.cil = zdroj.slice();
+    NE.on = true;
+    if (!NE.p.length) for (let i = 0; i < 130; i++) NE.p.push({ s: Math.random(), v: 0.7 + 0.6 * Math.random(), x: Math.random(), y: Math.random() });
+    neu.classList.add('on');
+  };
+  function kresliNeu(now) {
+    const w = innerWidth,
+      h = innerHeight,
+      dt = (H.dt || 16) / 1000,
+      g = neu.getContext('2d'),
+      K = Math.min(1, dt * 2.1);
+    if (neu.width !== w || neu.height !== h) ((neu.width = w), (neu.height = h));
+    g.clearRect(0, 0, w, h);
+    if (!NE.on && now - NE.konec > 1000) return;
+    NE.c[0] += (NE.cil[0] - NE.c[0]) * K;
+    NE.c[1] += (NE.cil[1] - NE.c[1]) * K;
+    const [X, Y] = NE.c,
+      r0 = Math.max(9, Math.hypot(Math.max(0, -X, X - w), Math.max(0, -Y, Y - h))),
+      r1 = Math.hypot(Math.max(X, w - X), Math.max(Y, h - Y)),
+      lq = Math.log(r1 / r0);
+    g.globalCompositeOperation = 'lighter';
+    g.lineCap = 'round';
+    for (const p of NE.p) {
+      p.s += dt * p.v * 1.15;
+      if (p.s > 1) ((p.s = 0), (p.x = Math.random()), (p.y = Math.random()));
+      const a = Math.atan2(p.y * h - Y, p.x * w - X),
+        ra = r0 * Math.exp(lq * Math.max(0, p.s - 0.085)),
+        rb = r0 * Math.exp(lq * p.s),
+        j = Math.sin(Math.PI * p.s) ** 0.7;
+      g.strokeStyle = `rgba(176,218,255,${(0.5 * j).toFixed(3)})`;
+      g.lineWidth = 0.8 + 1.1 * p.s;
+      g.beginPath();
+      g.moveTo(X + ra * Math.cos(a), Y + ra * Math.sin(a));
+      g.lineTo(X + rb * Math.cos(a), Y + rb * Math.sin(a));
+      g.stroke();
+    }
+  }
   /* ---- snímek ---- */
   H.krok = (now) => {
     if (C.zdroj) {
@@ -544,6 +596,7 @@ export function createHud(S) {
       }
     }
     if (H.J) kresliJis(now);
+    if (neu && (NE.on || now - NE.konec < 1200)) kresliNeu(now);
   };
   H.cisto = () => {
     if (ceka) ceka.hotovo(-1);
@@ -553,6 +606,7 @@ export function createHud(S) {
     clearTimeout(H.tSk);
     H.pristroj(null);
     H.vrstvy(false);
+    H.neutrina(null);
     H.rozhrani(false);
     H.J = null;
     D.on = false;

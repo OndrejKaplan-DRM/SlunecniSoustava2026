@@ -1623,6 +1623,7 @@ export function createKrajina(S, renderer) {
       dp = lum(Epl) * plUp;
     U.uSunFrac.value = sunUp ? ds / (ds + dp + 1e-20) : 0;
     stat.night = nightF;
+    S.nocOko = atm ? nightF : 0; /* 3.1: oko přivyklé tmě vidí i víc hvězd a Mléčnou dráhu (engine.js) */
     /* směr ke Slunci v soustavě kamery krajiny (pro stínování regolitu) */
     U.uLS.value = ter && ter.ls !== undefined ? ter.ls : 0;
     lsDir.set(sE[0], sE[2], -sE[1]).transformDirection(terCam.matrixWorldInverse);

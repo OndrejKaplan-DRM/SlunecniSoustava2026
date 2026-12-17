@@ -15,3 +15,4 @@
 | **F-SLU-09** Mikroskop | protony, které se odpuzují, a jedna fúze | P01 Mikroskop | karta Slunce → Nitro → Mikroskop | `src/render/mikroskop.js` |
 | **F-SLU-10** Stínohra | dějiny lidí jako stíny na zářící stěně, vlastní kresby | P01 Cesta ven | jen v příbězích | `src/ui/stinohra.js` |
 | **F-SLU-11** Nástroje po příběhu | panel Nitro Slunce na kartě a v superkartě | P01 Neutrino | karta a superkarta Slunce | `src/ui/nitro.js` |
+| **F-SLU-12** Proud neutrin | čáry od Slunce přes celý obraz; o půlnoci letí zespodu, skrz Zemi | P01 Neutrino | základ dílu P02 Slunce o půlnoci | `src/ui/pribeh_hud.js, src/ui/pribeh_akce.js` |

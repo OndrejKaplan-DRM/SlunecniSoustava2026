@@ -64,6 +64,7 @@ npm run test:pribehy                                    # 3.1: scénáře příb
 npm run scenar                                          # 3.1: scénář s časováním a tabulka funkcí z dat příběhu
 node tools/test/t_pribeh.mjs /tmp/pb p01                # 3.1: celý příběh se snímkem každé repliky a návratem stavu (~12 min; KAP=0,3 vybrané)
 node tools/test/t_dosah.mjs /tmp/dosah                  # 3.1: každá základní funkce má viditelný ovladač (6 sestav, dospělí i děti)
+node tools/test/t_trava.mjs /tmp/tr                      # 3.1: tráva – posazení, ukotvení při chůzi, kde být nemá, rozpočet vrcholů
 node tools/test/sonda_nitro.mjs /tmp/n kroky.json       # 3.1: sonda vzhledu: [["jméno","kód",čekání ms],…]
 node tools/test/sonda_povrch.mjs /tmp/sonda '[["mars",18.44,77.45,25,120]]'   # sonda vzhledu: snímky z povrchu (těleso, š, d, Slunce °, odklon °)
 node tools/build/build_offline.mjs /tmp/S200.html --hi   # jeden soubor HTML na flashku (musí mít < 400 MB)
