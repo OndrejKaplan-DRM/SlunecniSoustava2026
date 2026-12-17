@@ -275,3 +275,41 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) s Ondřejovým souhlasem ne
   do začátku března a s horkým létem (Dfa…) v lednu a únoru. Na stromech zbělají plochy obrácené nahoru (normála z atlasu).
   Meze jsou vlastní hrubý odhad podle dne v roce, neověřeno proti měření sněhové pokrývky; počasí (zda zrovna sněží) se nemodeluje.
 
+## 3.0b – krajina po připomínkách (17. 12. 2026, Ondřej 14:26 se snímky ze složky v3_0)
+- **Kameny** (`src/render/kameny.js`; „jako z Duke Nukem 3D, ve spirálách, všechno oblázky, stejné tvarem, levitovaly“):
+  tvary – ostrohranný úlomek = konvexní obal 15–22 náhodných bodů zploštělého elipsoidu s 1–2 lomovými plochami a seříznutým
+  vrškem (jinak vycházely jehlany), deska (vrstva usazenin, zapuštěná 35–70 %), protáhlý úlomek, zvětralý balvan (dělený
+  dvacetistěn se šumem a odštěpenými plochami), oblázek; každý ve 2 variantách, směs podle typu krajiny (Mars úlomky a desky,
+  Venuše desky, Titan oblázky, Země hlavně úlomky). Velikosti: Golombek & Rapp (1997, JGR 102, 4117) a Golombek a kol. (2003):
+  podíl plochy pod kameny o průměru ≥ D je F(D) = k·e^(−qD), q = 1,79 + 0,152/k; k = 0,12 × dřívější hustota (Mars ~0,1, Měsíc
+  ~0,03, Titan ~0,17, Venuše 0,24), na Zemi jen poušť mimo erg (0,07). Velké (≥ 0,3 m) v prstencích 6–420 m s průměrem
+  ≥ 0,006 · vzdálenost, drobné (6–32 cm) kolem chodce ≥ 0,0075 · vzdálenost (u hranice dorostou z nuly). Rozmístění silným
+  hashem (dřívější hash2 měl mezi sousedními k korelace → spirály), shluky šumem. Výška = nejnižší bod viditelné mřížky pod
+  kamenem (7 bodů) minus zapuštění; po přestavbě mřížky při chůzi se velké kameny posadí znovu (`usadit`) – jinak levitovaly
+  (u nohou je mřížka jemnější než v dálce). Zrnitost kamene: textura půdy ze tří směrů (kámen nemá UV).
+- **Půda Marsu z fotografie**: NASA/JPL-Caltech/MSSS PIA25175 (Curiosity, Greenheugh), popředí snímku natažené svisle ×2,56
+  (zkrácení perspektivou), jas vydělený rozmazaným jasem (bez světla snímku), dlaždice 512 px ≈ 2,5 m navazující prolnutím
+  přesahu 96 px (prolnutí s posunutou kopií mělo uprostřed šev). Velké skvrny (druhé měřítko) z rozmazané mipmapy.
+  Sytost Marsu 0,62 → 0,8 (Ondřej: „vyšisovaný obraz“; snímky s vyváženou bílou jsou sytě hnědé) – vlastní volba.
+- **Poušť na Zemi**: duny jen v pravé poušti (Köppen BWh, BWk) v „písečných mořích“ desítek km (šum 9 km; dřív maska 420 m – ergy
+  nebyly vidět): příčné duny po 280 m do ~15 m a megaduny po 1 400 m do ~55 m, hřbety SZ–JV (kolmo na pasát), návětrný svah
+  mírný, závětrný u úhlu sypání; tvary menší, než mřížka v dálce udrží, se tlumí (jinak moaré). Mimo erg štěrkové pláně (reg)
+  tmavší a s kameny. Barva písku ve velkých skvrnách (2,4 km a 700 m) a na dunách (hřbet světlejší, úpatí tmavší). Detail půdy
+  Země ve třech kanálech: tráva, písek s čeřinami (~10 cm), štěrk (1–4 cm); podíl písku a štěrku nese atribut `pz`. Profil dun
+  a rozestupy jsou vlastní hrubý odhad podle typických hodnot, ne data o konkrétním ergu.
+- **Tráva a listí podle období** (`travaBarva`, „příroda na jaře šťavnatě zelená“): jaro sytě zelené, léto zelené, ve Středomoří
+  v létě a ve stepi mimo jaro sláma, podzim a zima bez sněhu do hněda; mladé listí listnáčů na jaře ×(0,92; 1,22; 0,74).
+- **Hloubka ostrosti** jen vrstvy krajiny (hvězdy a obloha zůstávají ostré): krajina do vlastního cíle (poloviční přesnost,
+  4× vyhlazení, hloubka z logaritmického bufferu), rozostření kruhem 16 vzorků, vzorek přispívá jen tehdy, když jeho vlastní
+  rozostření dosáhne k bodu (ostré věci se nerozmazávají do pozadí). Ohnisko = vzdálenost, kde paprsek ze středu pohledu narazí
+  na terén (vyhlazeně). Blízko: rozostřené, co je blíž než 0,6 · ohnisko (nejvýš 7 m) – u nohou při pohledu do dálky; daleko:
+  mírně od max(600 m, 60 · ohnisko). Při zorném poli pod 30–45° (dalekohled) vypnuté, na telefonu a v kvalitě 0 také.
+- **Uprostřed oceánu zůstat na moři** („kliknul jsem doprostřed oceánu a vynoří se vyprahlá scenerie“): je-li nejbližší pevnina
+  dál než 25 km, pozorovatel stojí na malém skalisku (6 m) nad hladinou; u pobřeží se dál přistává na nejbližší pevnině (2.4).
+- **Odlesky Slunce na hladině se zachovaným odstínem** (zlatavá cesta u nízkého Slunce): jas odlesku se omezí, než ho tónování
+  vybělí. Záře oblohy kolem Slunce je ale u obzoru bělavá, takže cesta vychází světle zlatavá až bílá – otevřené.
+- **Vesnice v suchém podnebí** (Köppen B) jen při silnějších nočních světlech (urb ≥ 0,12) a s plochými střechami a hliněnými
+  zdmi v barvě písku (snímek: evropská vesnice uprostřed Sahary). Ve městě dlažba poloviční (mezi ulicemi zahrady).
+- **Okna na povrchu** („obloha samé okno“): nápověda po přistání dole nad dokem a dlouhá jen poprvé, pak jen místo; okno
+  zajímavostí (`#surfp`) se po 12 s samo zasune do boku (odklad.js) jako ostatní.
+

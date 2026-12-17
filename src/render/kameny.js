@@ -49,7 +49,8 @@ const SMES = {
   regolit: [0.45, 0.08, 0, 0.12, 0.35],
   venuse: [0.2, 0.75, 0, 0.05, 0],
   titan: [0, 0, 0.85, 0, 0.15],
-  zeme: [0.35, 0.15, 0, 0.1, 0.4],
+  /* Země: kameny hlavně v poušti – ostrohranné úlomky s pouštním lakem (ne říční oblázky) */
+  zeme: [0.55, 0.2, 0, 0.15, 0.1],
   led: [0.55, 0.25, 0, 0.1, 0.1],
   sira: [0.5, 0.2, 0, 0.1, 0.2],
   duny: [0, 0, 0.5, 0, 0.5],

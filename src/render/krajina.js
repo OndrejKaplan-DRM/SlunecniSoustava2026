@@ -1085,9 +1085,11 @@ export function createKrajina(S, renderer) {
           ? [c0[0] * 0.55, c0[1] * 0.55, c0[2] * 0.62]
           : T.typ === 'titan'
             ? [0.5, 0.45, 0.4] /* ledové oblázky jsou světlejší než půda */
-            : b.id === 'earth'
-              ? [0.11, 0.075, 0.05] /* pouštní kámen s pouštním lakem (tmavě hnědý) */
-              : c0.map((v) => v * 0.8);
+            : T.typ === 'led'
+              ? c0.map((v) => v * 0.92) /* kry ledu, ne tmavé kameny */
+              : b.id === 'earth'
+                ? [0.11, 0.075, 0.05] /* pouštní kámen s pouštním lakem (tmavě hnědý) */
+                : c0.map((v) => v * 0.8);
     /* 3.0b: světlejší zaprášené nebo světlé kameny (směs s tmavými podle náhody) */
     o.rockLight =
       T.typ === 'venuse'

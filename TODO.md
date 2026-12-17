@@ -40,6 +40,16 @@ Zadání Ondřeje 16. 12. 23:43 (velký skok: vyprávěné výpravy, 100 mutací
       Ověřeno snímky: Praha (prosinec, červenec, říjen), tajga, Amazonie, Serengeti, Miami, Řím, Sahara.
 - [x] **Sezónní sníh** na zemi a na korunách podle podnebí a data (tajga souvisle, Praha ve skvrnách od poloviny prosince).
 - [x] **Namluveny všechny hratelné díly** (36 dílů, 487 replik; nově 372 za 17 425 kreditů). Výslovnost cizích jmen přes `mluvene()`.
+- [x] **Krajina po připomínkách 17. 12. 14:26** (snímky ze složky v3_0): kameny podle skutečných polí (`src/render/kameny.js`:
+      ostrohranné úlomky z konvexního obalu, desky, protáhlé úlomky, zvětralé balvany, oblázky; 2 varianty každého tvaru;
+      velikosti podle Golombek & Rapp 1997; silný hash místo spirál; posazené na viditelnou mřížku i po přestavbě při chůzi),
+      půda Marsu z fotografie Curiosity (PIA25175), Mars sytější (sat 0,62 → 0,8), Venuše s deskami (Venera 13/14), kry ledu
+      světlé, Země: duny v ergu (příčné + megaduny, závětrný svah ~33°), štěrkové pláně s kameny, barevné skvrny písku, tráva
+      a listí podle podnebí a období (jaro sytě zelené), v suchém podnebí ploché střechy a hliněné zdi (Sahara bez evropské vesnice),
+      město řidší dlažba; hloubka ostrosti jen krajiny (hvězdy ostré, ohnisko z paprsku do terénu, dalekohled bez rozostření);
+      uprostřed oceánu skalisko místo posunu na pevninu (u pobřeží do 25 km dál na pevninu); odlesky Slunce na hladině
+      s odstínem; nápověda po přistání dole a jen poprvé, okno zajímavostí se samo zasune; kamera se při vyprávění pomalu otáčí.
+      Zkoušky: t_krajina 50/50 (západ měřen nad Atlantikem), t_23 16/16, t_30b, t_vypravy 11/11, tut bez chyb, t_slozka 19/19.
 
 ### Neuděláno / další krok
 - [ ] Ondřej poslechne díly 1–2 v aplikaci na T460 → doladit texty (krátké věty, otázky, „!“ jen u senzací), pak namluvit zbytek
@@ -48,8 +58,10 @@ Zadání Ondřeje 16. 12. 23:43 (velký skok: vyprávěné výpravy, 100 mutací
       zvláštní mluvené znění pro 20 kapitol (dospělé a dětské), pak `vypis_pruvodce.mjs` a namluvit.
 - [ ] Zbývající témata (007, 009, 012–025) – každé s ověřenými zdroji.
 - [ ] Hry-intermezza (Ponorka do jádra Slunce, Útěk z černé díry, Pád do černé díry, rychlost blízká světlu).
-- [ ] Chůze: hloubka ostrosti, rychlejší pohyb, biomy Země podle polohy (lesy, louky, pouště, města), lepší stromy (teď kužely
-      a elipsoidy), srovnání s fotkami; západy (zlatá hodina, rudý soumrak, modrý západ na Marsu) zkontrolovat proti fotkám.
+- [ ] Chůze: rychlejší pohyb; srovnání krajiny s fotkami dál (města zatím hrubá: bloky s okny, dlažba); západy (zlatá hodina,
+      rudý soumrak, modrý západ na Marsu) proti fotkám – cesta po hladině je u obzoru spíš bělavá (záře oblohy kolem Slunce bílá).
+- [ ] Ondřej vyzkouší krajinu 3.0b na T460 (výkon hloubky ostrosti: cíl s poloviční přesností a 4× vyhlazením; vypnout
+      `S.dof = false`, na telefonu a v nižší kvalitě vypnutá).
 - [ ] Kotouče na obloze: projít Měsíc a Slunce ve dne i v noci a z jiných těles (×4,3 „jako okno“ z 2.6 zůstává).
 - [ ] Vzlet zatím kolmo (klouzání jen při přistání).
 - [ ] Dětské menu: schovat víc funkcí.

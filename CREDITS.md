@@ -8,6 +8,11 @@ Stav k 17. 12. 2026, verze 3.0b (zkušební; dřívější stav popisu 1.2 dopln
 - Aplikace je zdarma, bez reklam a bez registrace. Neodesílá žádné údaje; nastavení a postup hry ukládá jen do úložiště prohlížeče.
 
 ## Verze 3.0b: stromy v krajině Země
+- **Půda Marsu zblízka:** NASA/JPL-Caltech/MSSS, PIA25175 „Curiosity Finds Gator-Back Rocks on Greenheugh“ (images.nasa.gov,
+  volné užití s uvedením autora) – popředí snímku převedené na dlaždici jasu `dist/krajina/mars_det.webp` (`tools/maps/mars_detail.py`,
+  originál `zdroje/mars_foto/PIA25175_large.jpg`).
+- **Velikosti kamenů:** Golombek, M. & Rapp, D. (1997), Size-frequency distributions of rocks on Mars and Earth analog sites,
+  JGR 102(E2), 4117–4129, doi:10.1029/96JE03319; Golombek a kol. (2003), JGR 108(E12), 8086, doi:10.1029/2002JE002035.
 
 - **Stromy:** EZ-Tree 1.1.0 (Daniel Greenheck, npm `@dgreenheck/ez-tree`, licence MIT, `zdroje/ez-tree/LICENSE`) – procedurální
   smrky, borovice, duby, jasany, břízy (osika s kůrou břízy), keře a z nich upravené tropické listnáče a akácie, včetně textur

@@ -167,7 +167,8 @@ const T = {
      obraz byl vyšisovaný – na snímcích Curiosity s vyváženou bílou je půda sytě hnědá) */
   mars: { typ: 'mars', ls: 0.35, far: 700, mid: 12, near: 0.3, krat: 0.35, kam: 0.8, kamMax: 0.55, mlha: 45, sat: 0.8 },
   zeme: { typ: 'zeme', far: 180, mid: 18, near: 0.15, krat: 0, kam: 0.03, kamMax: 0.6, mlha: 60, stromy: 1 },
-  venuse: { typ: 'venuse', far: 300, mid: 8, near: 0.25, krat: 0.05, kam: 0.4, kamMax: 0.5, mlha: 8 },
+  /* Venuše: na snímcích Venery 13 a 14 ploché desky skal skoro všude, mezi nimi jemná půda (3.0b: desek víc, kam 0,4 → 2) */
+  venuse: { typ: 'venuse', far: 300, mid: 8, near: 0.25, krat: 0.05, kam: 2, kamMax: 0.6, mlha: 8 },
   /* Titan u Huygensu: rovina s oblázky z vodního ledu 1–15 cm (Tomasko a kol. 2005) */
   titan: { typ: 'titan', far: 150, mid: 6, near: 0.08, krat: 0, kam: 1.4, kamMax: 0.2, mlha: 6 },
   duny: { typ: 'duny', far: 150, mid: 6, near: 0.1, krat: 0, kam: 0.05, kamMax: 0.2, mlha: 6, duny: 1 },
