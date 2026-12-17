@@ -1,0 +1,86 @@
+{
+ "titan_jezera": {
+  "nasa_id": "PIA19051",
+  "url": "https://images-assets.nasa.gov/image/PIA19051/PIA19051~orig.jpg",
+  "title": "Perspective on Kraken Mare Shores",
+  "credit": "NASA/JPL-Caltech/ASI",
+  "date": "2015:02:12 17:23:01"
+ },
+ "tecka": {
+  "nasa_id": "PIA23645",
+  "url": "https://images-assets.nasa.gov/image/PIA23645/PIA23645~large.jpg",
+  "title": "Pale Blue Dot Revisited",
+  "credit": "NASA/JPL-Caltech",
+  "date": "12 February 2020"
+ },
+ "zare_iss": {
+  "nasa_id": "iss023e058455",
+  "url": "https://images-assets.nasa.gov/image/iss023e058455/iss023e058455~large.jpg",
+  "title": "Earth Observations taken by the Expedition 23 Crew",
+  "credit": "JSC",
+  "date": "2010:05:29"
+ },
+ "jupiter_zare": {
+  "nasa_id": "hubble-captures-vivid-auroras-in-jupiters-atmosphere_28000029525_o",
+  "url": "https://images-assets.nasa.gov/image/hubble-captures-vivid-auroras-in-jupiters-atmosphere_28000029525_o/hubble-captures-vivid-auroras-in-jupiters-atmosphere_28000029525_o~large.jpg",
+  "title": "Hubble Captures Vivid Auroras in Jupiter’s Atmosphere",
+  "credit": "GSFC",
+  "date": "30 June 2016"
+ },
+ "xdf": {
+  "nasa_id": "GSFC_20171208_Archive_e001651",
+  "url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001651/GSFC_20171208_Archive_e001651~large.jpg",
+  "title": "Hubble Goes to the eXtreme to Assemble Farthest-Ever View of the Universe",
+  "credit": "GSFC",
+  "date": "12/8/2017"
+ },
+ "enceladus_gejzir": {
+  "nasa_id": "PIA07758",
+  "url": "https://images-assets.nasa.gov/image/PIA07758/PIA07758~orig.jpg",
+  "title": "Fountains of Enceladus",
+  "credit": "NASA/JPL/Space Science Institute",
+  "date": "2005:11:28 21:22:07"
+ },
+ "wmap": {
+  "nasa_id": "PIA16874",
+  "url": "https://images-assets.nasa.gov/image/PIA16874/PIA16874~large.jpg",
+  "title": "The Universe Comes into Sharper Focus",
+  "credit": "NASA/JPL-Caltech/ESA",
+  "date": "2013:03:21 12:30:02"
+ },
+ "phobos_zatmeni": {
+  "nasa_id": "PIA25179",
+  "url": "https://images-assets.nasa.gov/image/PIA25179/PIA25179~orig.jpg",
+  "title": "Perseverance's Mastcam-Z Captures a Phobos Solar Eclipse",
+  "credit": "NASA/JPL-Caltech/ASU/MSSS/SSI",
+  "date": "20 April 2022"
+ },
+ "krab": {
+  "nasa_id": "PIA03606",
+  "url": "https://images-assets.nasa.gov/image/PIA03606/PIA03606~large.jpg",
+  "title": "Most Detailed Image of the Crab Nebula",
+  "credit": "NASA/ESA/JPL/Arizona State Univ.",
+  "date": "2005:12:01 21:09:21"
+ },
+ "slunce_vlny": {
+  "nasa_id": "PIA20214",
+  "url": "https://images-assets.nasa.gov/image/PIA20214/PIA20214~orig.jpg",
+  "title": "Comparing Wavelengths",
+  "credit": "NASA/GSFC/Solar Dynamics Observatory",
+  "date": "2015:12:12 00:42:54"
+ },
+ "io_tvashtar": {
+  "nasa_id": "PIA10249",
+  "url": "https://images-assets.nasa.gov/image/PIA10249/PIA10249~orig.jpg",
+  "title": "Seeing Red",
+  "credit": "NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute",
+  "date": "2008:02:28 18:00:17"
+ },
+ "webb_pole": {
+  "nasa_id": "webb_first_deep_field",
+  "url": "https://images-assets.nasa.gov/image/webb_first_deep_field/webb_first_deep_field~large.jpg",
+  "title": "Webb_first_deep_field_SMACS_0723",
+  "credit": "NASA ESA CSA STScI",
+  "date": "2022:07:12"
+ }
+}

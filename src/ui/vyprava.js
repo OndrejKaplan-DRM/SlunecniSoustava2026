@@ -7,6 +7,7 @@ import { createHlas } from '../audio/hlas.js';
 import { createAkce, rozeber } from './vyprava_akce.js';
 import { vety } from '../core/rec.js';
 import { seznam, epizoda, ZDROJE } from './vyprava_sklad.js';
+import { FOTO as FOTKY } from '../data/vypravy/foto.js';
 
 const CSS = `
 .vy-ui { position: fixed; z-index: 60; font-family: inherit; }
@@ -120,7 +121,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       document.body.classList.add('vy-karta');
     },
   };
-  const FOTO = {}; /* plní src/data/vypravy/foto.js přes V.fotky() */
+  const FOTO = Object.assign({}, FOTKY); /* src/data/vypravy/foto.js */
   const ak = createAkce(S, A, ui, povrch, obloha, OK);
 
   const V = { hry: {}, H };
