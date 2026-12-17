@@ -204,6 +204,11 @@ export function createChuze(S, A, ui) {
     W.t += dt;
     const gz = W.g / G0;
     if (W.feet === null) {
+      /* 3.0: po klouzavém příletu začíná chodec tam, kde kamera dosedla */
+      if (q.gx !== undefined && isFinite(q.gx)) {
+        W.x = q.gx;
+        W.z = q.gz;
+      }
       W.feet = ground(W.x, W.z);
       W.eye = W.feet;
     }

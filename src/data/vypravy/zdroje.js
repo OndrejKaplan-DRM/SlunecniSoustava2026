@@ -138,4 +138,18 @@ export const ZDROJE = {
     n: 'SILSO, Royal Observatory of Belgium: měsíční číslo slunečních skvrn (verze 2); nejvyšší měsíc cyklu 25 je srpen 2024 (216,0), vyhlazené maximum říjen 2024 (160,9)',
     u: 'https://www.sidc.be/SILSO/datafiles',
   },
+  nasa_deep_fields: {
+    n: 'NASA Science: Hubble Deep Fields (1995: 10 dní, ~3 000 galaxií, 1/13 průměru úplňku; 2004: 10 000 galaxií; XDF: 5 500 galaxií, až 13,2 mld. let)',
+    u: 'https://science.nasa.gov/mission/hubble/science/universe-uncovered/hubble-deep-fields/',
+  },
+  nasa_hubble: { n: 'NASA Science: Hubble Space Telescope (start 24. 4. 1990, nízká oběžná dráha)', u: 'https://science.nasa.gov/mission/hubble/' },
+  nasa_m31: { n: 'NASA Hubble: Messier 31, galaxie v Andromedě (2,5 milionu světelných let)', u: 'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/' },
+  nasa_webb: { n: 'NASA Science: James Webb Space Telescope (start 25. 12. 2021, L2 1,5 mil. km od Země)', u: 'https://science.nasa.gov/mission/webb/' },
+  nasa_webb_zrcadlo: { n: 'NASA Webb FAQ: hlavní zrcadlo asi 6,5 m', u: 'https://webb.nasa.gov/content/about/faqs/faq.html' },
+  nasa_webb_rany: { n: 'NASA Science: Webb – Early Universe (infračervená citlivost, MoM-z14 asi 280 mil. let po velkém třesku)', u: 'https://science.nasa.gov/mission/webb/early-universe/' },
+  nasa_webb_pole: { n: 'NASA Image Library: Webb’s First Deep Field, kupa SMACS 0723 a gravitační čočka (12. 7. 2022)', u: 'https://images.nasa.gov/details/webb_first_deep_field' },
+  nobel1978: { n: 'Nobelova cena za fyziku 1978: Penzias a Wilson za objev reliktního mikrovlnného záření', u: 'https://www.nobelprize.org/prizes/physics/1978/summary/' },
+  nobel1978_rychle: { n: 'nobelprize.org – Speed read: Tuning in to Big Bang’s echo (anténa v Holmdelu, šum, holubi)', u: 'https://www.nobelprize.org/prizes/physics/1978/speedread/' },
+  esa_planck: { n: 'ESA: Planck reveals an almost perfect Universe (nejstarší světlo z doby 380 000 let, stáří 13,82 mld. let)', u: 'https://www.esa.int/Science_Exploration/Space_Science/Planck/Planck_reveals_an_almost_perfect_Universe' },
+  nasa_wmap_cmb: { n: 'NASA WMAP: Tests of Big Bang – the CMB (2,7251 K proti 2,7249 K)', u: 'https://map.gsfc.nasa.gov/universe/bb_tests_cmb.html' },
 };

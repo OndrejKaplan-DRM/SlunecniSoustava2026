@@ -254,7 +254,12 @@ export function createPovrch(S, A, ui) {
         azT: q.az,
         fov0: FOV_ORBIT,
         fovT: q.fov,
+        /* 3.0: klouzavý přílet – ve spodní části sestupu kamera letí vodorovně ve směru konečného pohledu
+           (60 m až 1,5 km podle výšky předání), dosedne o kus dál a chodec začíná tam */
+        gD: Math.max(60, Math.min(1500, 60 * hS)),
       };
+      q.gx = q.gz = undefined;
+      q.walk = null;
       q.el = EL_DOWN;
       q.az = tr.az0;
       q.fov = q.fovNow = FOV_ORBIT;
@@ -287,6 +292,7 @@ export function createPovrch(S, A, ui) {
     const d = q.desc,
       u = (performance.now() - d.t0) / 1000 / d.T;
     if (u >= 1) {
+      if (d.gD) glide(q, d, 1);
       q.desc = null;
       q.hOff = 0;
       q.el = d.elT;
@@ -299,6 +305,7 @@ export function createPovrch(S, A, ui) {
     S.diskRamp = diskRamp(u);
     S.diskFov = d.fovT;
     q.hOff = Math.max(0, (alt - d.aE) * 1000);
+    if (d.gD) glide(q, d, u);
     /* pohled se zvedá od kolmo dolů k obzoru po celou spodní část sestupu (je vidět obzor, barva oblohy a opar) */
     const uv = tiltAt(alt, d.aE, d.hS);
     q.el = d.el0 + (d.elT - d.el0) * uv;
@@ -306,6 +313,21 @@ export function createPovrch(S, A, ui) {
     q.fov = q.fovNow = d.fov0 + (d.fovT - d.fov0) * uv;
     S.wake();
   });
+  /* 3.0: vodorovná část klouzavého příletu: podíl dráhy podle času od předání (plynulý rozjezd i dosednutí); kamera drží
+     výšku nad místem přistání, nad vyšším terénem aspoň pár metrů nad zemí; na konci stojí přesně tam, kde začne chodec */
+  function glide(q, d, u) {
+    const s0 = Math.max(0, Math.min(1, (u - d.uH) / Math.max(1e-3, 1 - d.uH))),
+      gp = s0 * s0 * (3 - 2 * s0),
+      D = d.gD * gp,
+      x = Math.sin(d.azT) * D,
+      z = -Math.cos(d.azT) * D,
+      ya = S.krajina && S.krajina.yAt ? S.krajina.yAt(x, z) : null,
+      yg = ya === null || !isFinite(ya) ? 0 : ya,
+      clear = 3 * (1 - gp);
+    q.gx = x;
+    q.gz = z;
+    q.walk = { x, z, eye: Math.max(yg * gp, yg + clear - q.hOff), roll: 0, ground: yg };
+  }
   /* vzlet: tatáž křivka pozpátku – z očí do výšky předání pohled klesá kolmo dolů, pak převezme kamera oběžné dráhy */
   let asc = null;
   function ascTick() {

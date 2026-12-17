@@ -5,7 +5,7 @@
 // postupně během celé spodní části sestupu – je vidět, jak se mění barva oblohy a opar (obálka atmosféry).
 import { B } from '../core/sim.js';
 
-export const T_DOWN = 3.0; /* s, přistání (oběžná dráha → oči); 2.6: z 5,5 s na 3 s (Ondřej 6. 12.: „zrychli na 3 s, zkusíme to“) */
+export const T_DOWN = 4.0; /* s, přistání (oběžná dráha → oči); 2.6: z 5,5 s na 3 s (Ondřej 6. 12.); 3.0: 4 s kvůli klouzavému příletu (Ondřej 16. 12.: „snést se a chvilku klouzat“) */
 export const T_UP = 2.6; /* s, vzlet (oči → oběžná dráha); 2.6: z 4,8 s úměrně přistání (Ondřej 6. 12.) */
 export const EL_DOWN = (-89.5 * Math.PI) / 180;
 export const FOV_ORBIT = 45; /* zorné pole kamery oběžné dráhy (engine FOV) */
