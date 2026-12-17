@@ -11,7 +11,7 @@ Stav: návrh 17. 12. 2026, čeká na Ondřejovo „ano“. Scénář ani kód k 
 | **Pro koho** | návrh: zvídaví (dřív „znalci“) – je to detektivka a nic předem vědět nepotřebuje |
 
 **Děj.** Zimní půlnoc u téhož okna jako v P01, sníh a hvězdy. *Vezmi si fotoaparát a vyfoť Slunce.* Kde vlastně teď je? Posluchač
-hledá po obloze, až mu průvodkyně poradí: dolů, skrz podlahu, 63 stupňů pod obzorem. Cvak. Snímek je černý, světlo Zemí neprojde.
+ho hledá na obloze, až mu průvodkyně poradí: dolů, skrz podlahu, 63 stupňů pod obzorem. Cvak. Snímek je černý, světlo Zemí neprojde.
 Neutrino ano. Země zprůhlední: pod nohama je vidět druhá strana planety, zemské jádro, dvě tmavá místa hluboko v plášti a daleko
 za tím malý svítící kotouček. Ne celé Slunce, jen jeho jádro.
 
@@ -27,10 +27,10 @@ na povrchu by to bylo poznat až za miliony let.
 
 **Vyvrcholení.** Ticho, Slunce v hledáčku slábne. Pak Kanada, dva kilometry pod zemí, detektor s těžkou vodou, který jako první pozná
 všechny tři druhy neutrin. Posluchač otočí přepínačem: první druh, druhý, třetí. Slunce se rozsvítí naplno. Neutrina nechyběla, jen se
-cestou změnila na druh, který starší detektory neviděly. Slunce hoří, jak má.
+cestou změnila na druh, který starší detektory neviděly. Slunci nic není, svítí, jak má.
 
-**Rozuzlení.** Zpátky u okna. Černý snímek ze začátku je vyvolaný: *Slunce o půlnoci. Expozice pět set dní. Foceno podlahou.* A ještě
-něco, co nikdo nečekal: v noci je tohle Slunce asi o tři procenta jasnější než ve dne. Země totiž cestou část neutrin změní zpátky.
+**Rozuzlení.** Zpátky u okna. Černý snímek ze začátku je vyvolaný: *Slunce o půlnoci. Expozice pět set dní. Foceno skrz podlahu.* A ještě
+jedno překvapení: v noci je tohle Slunce asi o tři procenta jasnější než ve dne. Země totiž cestou část neutrin změní zpátky.
 
 **Co si posluchač odnese.** Jednu větu, kterou doma zopakuje („Slunce svítí i o půlnoci, jen zespodu, a dokonce o kousek víc“),
 a zážitek, že i chybějící číslo může být objev.

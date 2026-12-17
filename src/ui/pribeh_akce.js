@@ -171,7 +171,8 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       }
       if (k === 'srovnani') {
         H.wattZavri();
-        g().ram(0.11, 0.2, rychle);
+        /* nahoře místo na popisky nad víčky (na nízkém displeji telefonu by jinak zajely pod černý pruh) */
+        g().ram(Math.max(0.11, 0.09 + 28 / innerHeight), 0.2, rychle);
         g().srovnani(true, rychle);
         H.pristroj('watt', rychle);
         H.pristroj('druha', rychle);
