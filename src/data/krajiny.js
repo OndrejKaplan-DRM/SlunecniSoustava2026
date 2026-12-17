@@ -163,8 +163,9 @@ const T = {
   /* Měsíc: na snímcích z Apolla jsou kameny hlavně drobné, balvany jen ojediněle (u čerstvých kráterů) */
   regolit: { typ: 'regolit', ls: 1, far: 900, mid: 14, near: 0.5, krat: 1, kam: 0.22, kamMax: 0.8, mlha: 0 },
   merkur: { typ: 'regolit', ls: 1, far: 1100, mid: 50, near: 0.7, krat: 1, kam: 0.3, kamMax: 1.1, mlha: 0 },
-  /* Mars: barevné mapy jsou kvůli vzhledu přesycené, na snímcích vozítek je půda hnědožlutá (sat) */
-  mars: { typ: 'mars', ls: 0.35, far: 700, mid: 12, near: 0.3, krat: 0.35, kam: 0.8, kamMax: 0.55, mlha: 45, sat: 0.62 },
+  /* Mars: barevné mapy jsou kvůli vzhledu přesycené, na snímcích vozítek je půda hnědožlutá (sat; 3.0b: 0,62 → 0,8, Ondřej 17. 12.:
+     obraz byl vyšisovaný – na snímcích Curiosity s vyváženou bílou je půda sytě hnědá) */
+  mars: { typ: 'mars', ls: 0.35, far: 700, mid: 12, near: 0.3, krat: 0.35, kam: 0.8, kamMax: 0.55, mlha: 45, sat: 0.8 },
   zeme: { typ: 'zeme', far: 180, mid: 18, near: 0.15, krat: 0, kam: 0.03, kamMax: 0.6, mlha: 60, stromy: 1 },
   venuse: { typ: 'venuse', far: 300, mid: 8, near: 0.25, krat: 0.05, kam: 0.4, kamMax: 0.5, mlha: 8 },
   /* Titan u Huygensu: rovina s oblázky z vodního ledu 1–15 cm (Tomasko a kol. 2005) */

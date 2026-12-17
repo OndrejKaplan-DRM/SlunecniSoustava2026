@@ -34,6 +34,26 @@ function denRoku(jd, lat) {
     n = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86400000;
   return lat < 0 ? (n + 182.5) % 365.25 : n;
 }
+/* 3.0b: barva trávy (lineární RGB) podle podnebí a ročního období (Ondřej 17. 12.: „příroda na jaře šťavnatě zelená“):
+   jaro sytě zelené, léto zelené, v suchém létě (Středomoří) a mimo jaro ve stepi sláma, podzim a zima bez sněhu do hněda */
+export function travaBarva(kg, lat, jd) {
+  const n = denRoku(jd, lat),
+    JARO = [0.055, 0.15, 0.024],
+    LETO = [0.06, 0.125, 0.027],
+    SUCHO = [0.12, 0.1, 0.045],
+    PODZIM = [0.07, 0.095, 0.032],
+    ZIMA = [0.062, 0.078, 0.036];
+  if (kg === 1 || kg === 2) return [0.045, 0.13, 0.025];
+  if (kg === 3) return Math.abs(lat) < 5 || (n > 120 && n < 300) ? [0.06, 0.13, 0.03] : SUCHO;
+  if (kg >= 4 && kg <= 7) return n > 85 && n < 150 ? [0.075, 0.12, 0.034] : SUCHO;
+  if (kg >= 8 && kg <= 10) return n > 150 && n < 290 ? SUCHO : n > 60 && n < 150 ? JARO : LETO;
+  if (kg === 29) return n > 160 && n < 240 ? [0.06, 0.1, 0.035] : [0.07, 0.08, 0.045];
+  if (Math.abs(lat) < 23) return LETO;
+  if (n >= 80 && n < 160) return JARO;
+  if (n >= 160 && n < 235) return LETO;
+  if (n >= 235 && n < 320) return PODZIM;
+  return ZIMA;
+}
 /* roční období listnáčů mírného pásu: 0 léto, 1 podzim (žloutnou), 2 zima (bez listí) */
 export function obdobi(lat, jd) {
   const L = Math.abs(lat);
@@ -336,6 +356,12 @@ export function buildStromy(o, ter, fbm, wake) {
     mix = sk.mix.filter((m) => m[1] > 0),
     podzim = sk.podzim,
     zima = sk.zima,
+    jaro =
+      !sk.zima &&
+      !sk.podzim &&
+      Math.abs(o.lat) > 23 &&
+      denRoku(o.jd || 2461000, o.lat) >= 95 &&
+      denRoku(o.jd || 2461000, o.lat) < 170,
     tot = mix.reduce((s, m) => s + m[1], 0),
     /* hustota podle podnebí: poušť jen pár keřů, savana řídká */
     NMAX = Math.round((o.lite ? 2600 : 7000) * Math.max(0.04, sk.h)),
@@ -384,7 +410,8 @@ export function buildStromy(o, ter, fbm, wake) {
     const vr = D[1][Math.floor(hash(k, 4, seed) * D[1].length) % D[1].length],
       H = D[0][0] + (D[0][1] - D[0][0]) * hash(k, 5, seed + 3),
       S = vr[1] * H,
-      y = ter.yAt(x, z) + vr[2] * H - 0.15;
+      gy = ter.gridY ? ter.gridY(x, z) : -1e9,
+      y = (gy < -1e8 ? ter.yAt(x, z) : gy) + vr[2] * H - 0.15; /* výška viditelné mřížky, ne jemného reliéfu */
     ps.set(x, y, z);
     sc.set(S, S, 1);
     qt.identity();
@@ -392,8 +419,10 @@ export function buildStromy(o, ter, fbm, wake) {
     im.setMatrixAt(n, m4);
     /* barva: listí lesa je tmavší než louka (koruny se navzájem stíní); jehličnany ještě tmavší */
     const v = 0.85 + 0.3 * hash(k, 6, seed),
-      tm = d === 'smrk' || d === 'borovice' ? 0.3 : d.endsWith('_z') ? 0.42 : 0.34;
-    cc.setRGB(tm * v, tm * v * (0.95 + 0.1 * hash(k, 7, seed)), tm * v);
+      tm = d === 'smrk' || d === 'borovice' ? 0.3 : d.endsWith('_z') ? 0.42 : 0.34,
+      /* 3.0b: na jaře mladé listí listnáčů světlejší a sytě zelené (Ondřej: příroda na jaře šťavnatě zelená) */
+      jr = jaro && LISTNAC.has(d) ? [0.92, 1.22, 0.74] : jaro && d !== 'ker' ? [0.95, 1.08, 0.88] : [1, 1, 1];
+    cc.setRGB(tm * v * jr[0], tm * v * (0.95 + 0.1 * hash(k, 7, seed)) * jr[1], tm * v * jr[2]);
     im.setColorAt(n, cc);
     aStr[n * 4] = vr[0];
     aStr[n * 4 + 1] = hash(k, 8, seed) * TAU;

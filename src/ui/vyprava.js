@@ -248,6 +248,8 @@ export function createVyprava(S, A, ui, povrch, obloha) {
         continue;
       }
       const r = b.r[ri];
+      /* 3.0b: když věta míří kamerou na konkrétní místo, kamera se během ní neunáší */
+      if (/(^|\|)(nad|strana|skvrna|velikost|pristat|pohled|obloha):/.test(r.a || '')) drzet = performance.now() + H.info(r.t, r.s).ms + 600;
       const cek = ak.proved(r.a);
       if (r.ceka) await cek;
       if (moje !== beh) return;
@@ -552,6 +554,22 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     }
   });
 
+  /* 3.0b (Ondřej 17. 12.: „ať scéna není tak statická, planetou občas otáčej“): při vyprávění kamera pomalu obíhá těleso
+     (asi 2° za sekundu, s mírným houpáním nahoru a dolů); ne na povrchu, při letu, při zapnutém otáčení a během vět, které
+     míří na konkrétní místo */
+  let drzet = 0,
+    tD = 0;
+  const unaseni = (t) => {
+    const dt = tD ? Math.min(0.1, (t - tD) / 1000) : 0;
+    tD = t;
+    if (stav === 'hraje' && !S.surf && !S.trans && !S.flying() && !S.autoRot && t > drzet && S.cam) {
+      S.cam.yaw += dt * 0.035;
+      S.cam.pitch = Math.max(-1.2, Math.min(1.2, S.cam.pitch + Math.sin(t / 7000) * dt * 0.006));
+      S.wake();
+    }
+    requestAnimationFrame(unaseni);
+  };
+  requestAnimationFrame(unaseni);
   V.otevri = otevri;
   V.spust = spust;
   V.pauza = pauza;

@@ -121,7 +121,10 @@ export function buildBudovy(o, ter, fbm) {
   const urb = o.urb || 0,
     seed = o.seed,
     out = [];
-  if (urb < 0.04) return { meshes: out, nechat: () => -1, n: 0 };
+  /* 3.0b: v suchém podnebí (Köppen B) ploché střechy a hliněné zdi, a jen kde opravdu svítí sídlo (Ondřej 17. 12.: evropská
+     vesnice uprostřed Sahary) */
+  const sucho = o.kg >= 4 && o.kg <= 7;
+  if (urb < (sucho ? 0.12 : 0.04)) return { meshes: out, nechat: () => -1, n: 0 };
   const domy = [],
     bloky = [];
   const volne = (x, z, r) => {
@@ -151,9 +154,9 @@ export function buildBudovy(o, ter, fbm) {
         x = cx + Math.cos(ax) * t - Math.sin(ax) * off,
         z = cz + Math.sin(ax) * t + Math.cos(ax) * off;
       if (Math.hypot(x - cx, z - cz) > R || !volne(x, z, 8)) continue;
-      const w = 8 + 5 * hash(k, 9, seed + v),
-        d = 7 + 4 * hash(k, 10, seed + v),
-        h = 4.5 + 3.5 * hash(k, 11, seed + v);
+      const w = (sucho ? 6 : 8) + 5 * hash(k, 9, seed + v),
+        d = (sucho ? 6 : 7) + 4 * hash(k, 10, seed + v),
+        h = sucho ? 3.2 + 2.6 * hash(k, 11, seed + v) : 4.5 + 3.5 * hash(k, 11, seed + v);
       domy.push([
         x,
         z,
@@ -202,12 +205,17 @@ export function buildBudovy(o, ter, fbm) {
     kand.sort((p, q) => p[0] * p[0] + p[1] * p[1] - q[0] * q[0] - q[1] * q[1]);
     for (const b of kand.slice(0, BMAX)) bloky.push(b);
   }
-  const mk = (list, stit) => {
+  /* výška viditelné mřížky (jemný reliéf v dálce mřížka nemá) */
+  const yG = (a, b) => {
+    const g = ter.gridY ? ter.gridY(a, b) : -1e9;
+    return g < -1e8 ? ter.yAt(a, b) : g;
+  };
+  const mk = (list, stit, styl = 0) => {
     if (!list.length) return null;
     const g = domGeo(stit),
       aB = new Float32Array(list.length * 4),
       mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-    mat.userData.budova = { stit: stit ? 1 : 0 };
+    mat.userData.budova = { stit: stit ? 1 : 0, styl };
     const im = new THREE.InstancedMesh(g, mat, list.length),
       m4 = new THREE.Matrix4(),
       qt = new THREE.Quaternion(),
@@ -216,8 +224,7 @@ export function buildBudovy(o, ter, fbm) {
       ay = new THREE.Vector3(0, 1, 0);
     list.forEach(([x, z, w, h, d, rot, r], k) => {
       /* spodek o kus pod terénem (svah) */
-      const y =
-        Math.min(ter.yAt(x - w / 2, z), ter.yAt(x + w / 2, z), ter.yAt(x, z - d / 2), ter.yAt(x, z + d / 2)) - 0.3;
+      const y = Math.min(yG(x - w / 2, z), yG(x + w / 2, z), yG(x, z - d / 2), yG(x, z + d / 2)) - 0.3;
       ps.set(x, y, z);
       qt.setFromAxisAngle(ay, rot);
       sc.set(w, h, d);
@@ -235,8 +242,8 @@ export function buildBudovy(o, ter, fbm) {
     im.instanceMatrix.needsUpdate = true;
     return im;
   };
-  const a = mk(domy, true),
-    b = mk(bloky, false);
+  const a = sucho ? mk(domy, false, 1) : mk(domy, true),
+    b = mk(bloky, false, sucho ? 1 : 0);
   if (a) out.push(a);
   if (b) out.push(b);
   /* kde je město, stromy jen v parcích (vrací true = tady nestavět strom) */
@@ -266,11 +273,13 @@ export function buildBudovy(o, ter, fbm) {
 export function budovyPatch(mat) {
   const ob = mat.onBeforeCompile,
     key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '',
-    stit = mat.userData.budova ? mat.userData.budova.stit : 1;
-  mat.customProgramCacheKey = () => key + 'bud' + stit;
+    stit = mat.userData.budova ? mat.userData.budova.stit : 1,
+    styl = mat.userData.budova ? mat.userData.budova.styl || 0 : 0;
+  mat.customProgramCacheKey = () => key + 'bud' + stit + styl;
   mat.onBeforeCompile = (sh, r) => {
     if (ob) ob(sh, r);
     sh.uniforms.uStit = { value: stit };
+    sh.uniforms.uStyl = { value: styl };
     sh.vertexShader = sh.vertexShader
       .replace(
         '#include <common>',
@@ -283,7 +292,7 @@ export function budovyPatch(mat) {
     sh.fragmentShader = sh.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform float uStit; varying float vCast; varying vec4 vBud; varying vec3 vLp; varying vec3 vLn;'
+        '#include <common>\nuniform float uStit, uStyl; varying float vCast; varying vec4 vBud; varying vec3 vLp; varying vec3 vLn;'
       )
       .replace(
         '#include <color_fragment>',
@@ -293,6 +302,8 @@ export function budovyPatch(mat) {
     vec3 om = mix(mix(vec3(0.62, 0.58, 0.50), vec3(0.70, 0.62, 0.42), fract(r * 7.3)), vec3(0.78, 0.76, 0.72), step(0.6, fract(r * 3.1)));
     vec3 st = uStit > 0.5 ? mix(vec3(0.42, 0.16, 0.10), vec3(0.30, 0.22, 0.20), step(0.7, fract(r * 5.7))) : vec3(0.34, 0.34, 0.35);
     if (uStit < 0.5) om = mix(om, vec3(0.55, 0.60, 0.66), step(0.75, fract(r * 11.3)) * step(30.0, vBud.z)); /* skleněné věže */
+    /* suché podnebí: hliněné a omítnuté zdi v barvě písku, plochá střecha stejně */
+    if (uStyl > 0.5) { om = mix(vec3(0.70, 0.58, 0.42), vec3(0.82, 0.73, 0.58), fract(r * 7.3)); om = mix(om, vec3(0.62, 0.45, 0.31), step(0.72, fract(r * 3.1))); st = om * 0.9; }
     vec3 c = vCast > 0.5 ? st : om;
     float win = 0.0;
     if (vCast < 0.5 && abs(vLn.y) < 0.5) {

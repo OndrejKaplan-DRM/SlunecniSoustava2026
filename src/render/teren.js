@@ -269,6 +269,33 @@ export function* buildTerenGen(o) {
     /* „květák“ na povrchu věže */
     return h > 0 ? h * (0.84 + 0.16 * Math.abs(fbm(x / 3200, y / 3200, seed + 47, 3))) : 0;
   };
+  /* 3.0b: písečné moře (erg) v pravé poušti: příčné duny kolmo na pasát (hřbety SZ–JV), rozestup ~300 m, výška do ~18 m,
+     návětrný svah mírný, závětrný strmý; mezi ergy štěrkové pláně (reg) s kameny. Maska stejná jako v kameny.js (bez kamenů). */
+  const ergM = (x, y) => {
+      /* písečná moře o rozměrech desítek km, okraje rozeklané (Ondřej: v Sahaře nebyly duny vůbec vidět – maska po 420 m) */
+      const f = fbm(x / 9000, -y / 9000, seed + 91, 3) + 0.25 * fbm(x / 900, -y / 900, seed + 92, 2) + 0.12;
+      return f <= 0 ? 0 : f >= 0.2 ? 1 : (f / 0.2) * (f / 0.2) * (3 - (2 * f) / 0.2);
+    },
+    dunaF = [0, 0],
+    /* profil duny: návětrný svah mírný, závětrný (sesuvný) svah u úhlu sypání ~33°; s = fáze 0–1 */
+    prof = (s, lee) => (s < 1 - lee ? Math.pow(s / (1 - lee), 1.25) : Math.pow(1 - (s - 1 + lee) / lee, 1.3)),
+    /* útlum tvarů menších, než mřížka v dálce udrží (jinak moaré) */
+    utlum = (minD, lam) => Math.max(0, Math.min(1, 1 - (minD - 0.12 * lam) / (0.2 * lam))),
+    duna = (x, y, minD = 1) => {
+      const w = 0.3 * fbm(x / 1500, y / 1500, seed + 95, 3) + 0.12 * fbm(x / 500, y / 500, seed + 96, 2),
+        u = (x * 0.83 + y * 0.56) / 280 + w,
+        s = u - Math.floor(u),
+        p = prof(s, 0.09),
+        U = (x * 0.8 + y * 0.6) / 1400 + 0.6 * fbm(x / 6000, y / 6000, seed + 99, 2),
+        S2 = U - Math.floor(U),
+        P2 = prof(S2, 0.07),
+        hg = 15 * (0.55 + 0.45 * fbm(x / 2500, y / 2500, seed + 97, 2)),
+        H2 = 55 * Math.max(0, 0.35 + fbm(x / 12000, y / 12000, seed + 98, 2));
+      dunaF[0] = p;
+      dunaF[1] = s > 0.91 || S2 > 0.93 ? 1 : 0;
+      return p * hg * utlum(minD, 280) + P2 * H2 * utlum(minD, 1400);
+    },
+    smR = [0, 0, 0, 0];
   /* reliéf (m) v bodě (x východ, y sever); minD = nejmenší kráter, který má smysl při hustotě mřížky */
   const ej = [0];
   const relief = (x, y, minD, la, lo) => {
@@ -293,6 +320,13 @@ export function* buildTerenGen(o) {
       h += T.far * (0.65 * ridged(x / 26000, y / 26000, seed, 5) + 0.35 * fbm(x / 9000, y / 9000, seed + 3, 4));
     if (T.mid) h += T.mid * fbm(x / 600, y / 600, seed + 5, 5);
     if (T.near) h += T.near * fbm(x / 7, y / 7, seed + 11, 4);
+    if (earth && o.erg && la !== undefined) {
+      const m = ergM(x, y);
+      if (m > 0.005) {
+        sample(la, lo, smR);
+        if (biome(smR[0], smR[1], smR[2]) === 'poust') h += m * duna(x, y, minD);
+      }
+    }
     if (T.duny) {
       /* lineární duny ve směru západ–východ (Titan: výška asi 100 m, rozestup 2–3 km) */
       const w = y / 2600 + 0.35 * fbm(x / 9000, y / 9000, seed + 13, 3);
@@ -320,7 +354,9 @@ export function* buildTerenGen(o) {
     sm = [0, 0, 0, 0],
     kinds = earth ? new Uint8Array(nV) : null,
     /* 2.4: vodní hladina (moře na Zemi) – shader krajiny ji kreslí jako vodu s odrazem oblohy a sluneční cestou */
-    wat = new Float32Array(nV);
+    wat = new Float32Array(nV),
+    /* 3.0b: podíl písku a štěrku (detail půdy na Zemi: tráva / písek s čeřinami / štěrk) */
+    pz = earth ? new Float32Array(nV * 2) : null;
   for (let k = 0; k < NR; k++) rr[k] = k === 0 ? rMin : rMin * Math.pow(q, k);
   /* výška pozorovatele (střed) */
   const h0 = relief(0, 0, 0.5, lat0, lon0);
@@ -386,7 +422,8 @@ export function* buildTerenGen(o) {
     if (earth) {
       let bk = biome(sm[0], sm[1], sm[2]);
       /* 2.4: na místě přistání vždy pevná zem (mapa má body po ~10 km, u pobřeží by pozorovatel stál na vodě); do 6 m skála nad vodou (stojíš na kraji útesu) */
-      if (bk === 'more' && Math.hypot(x, y) < 6) bk = 'poust';
+      let skal = 0;
+      if (bk === 'more' && Math.hypot(x, y) < 6) ((bk = 'poust'), (skal = 1));
       kinds[v] = KIND[bk];
       if (bk === 'more') {
         /* hladina moře: výška nula vůči moři, barva vody */
@@ -397,11 +434,48 @@ export function* buildTerenGen(o) {
         c2 = 0.055;
         k = 1;
       } else if (bk === 'les') {
-        /* louka: mapa ukazuje směs lesů a polí, zblízka je pod nohama tráva */
-        const g = 0.55 + 0.25 * fbm(x / 400, y / 400, seed + 41, 3);
-        c0 = c0 * (1 - g) + 0.045 * g;
-        c1 = c1 * (1 - g) + 0.085 * g;
-        c2 = c2 * (1 - g) + 0.02 * g;
+        /* louka: mapa ukazuje směs lesů a polí, zblízka je pod nohama tráva (3.0b: barva podle podnebí a období, skvrny
+           sytější a světlejší trávy po desítkách metrů) */
+        const g = 0.55 + 0.25 * fbm(x / 400, y / 400, seed + 41, 3),
+          tr = o.trava || [0.045, 0.085, 0.02],
+          sk = fbm(x / 60, y / 60, seed + 42, 3),
+          tg = 1 + 0.12 * sk;
+        c0 = c0 * (1 - g) + tr[0] * (1 - 0.15 * sk) * g;
+        c1 = c1 * (1 - g) + tr[1] * tg * g;
+        c2 = c2 * (1 - g) + tr[2] * g;
+      } else if (bk === 'poust') {
+        /* 3.0b: poušť nebyla všude stejná (Ondřej 17. 12.): velké skvrny načervenalého a bledého písku, štěrkové pláně (reg)
+           tmavší a šedohnědé, na dunách světlé hřbety a návětrné svahy, tmavší stinné úpatí */
+        const L = fbm(x / 2400, y / 2400, seed + 61, 3),
+          M = fbm(x / 110, y / 110, seed + 62, 3),
+          er = o.erg ? ergM(x, y) : 0;
+        const L2 = fbm(x / 700, y / 700, seed + 64, 3);
+        c0 *= (1 + 0.16 * L) * (1 + 0.08 * L2);
+        c1 *= (1 - 0.02 * L) * (1 + 0.05 * L2);
+        c2 *= (1 - 0.2 * L) * (1 + 0.02 * L2);
+        const gv = (1 - er) * Math.max(0, Math.min(1, 0.45 + 1.5 * M)) * (o.erg ? 0.6 : 0.35);
+        c0 += (c0 * 0.6 - c0) * gv;
+        c1 += (c1 * 0.6 - c1) * gv;
+        c2 += (c2 * 0.7 - c2) * gv;
+        if (er > 0.01) {
+          duna(x, y);
+          const p = dunaF[0],
+            lee = dunaF[1],
+            b = er * (0.14 * p - 0.1 * (1 - p) - 0.08 * lee);
+          c0 *= 1 + b * 1.1;
+          c1 *= 1 + b;
+          c2 *= 1 + b * 0.8;
+        }
+        pz[v * 2] = 1;
+        pz[v * 2 + 1] = gv / 0.6;
+        if (skal) {
+          /* skalisko v moři: tmavá omšelá skála, ne písek pouště */
+          const t = 0.8 + 0.4 * fbm(x / 1.5, y / 1.5, seed + 66, 2);
+          c0 = 0.07 * t;
+          c1 = 0.068 * t;
+          c2 = 0.062 * t;
+          pz[v * 2 + 1] = 1;
+        }
       } else if (bk === 'led') {
         c0 = c1 = 0.75;
         c2 = 0.8;
@@ -412,7 +486,7 @@ export function* buildTerenGen(o) {
           dc = Math.hypot(x - cx - M.cx, -(y - cy) - M.cz) / M.R;
         if (dc < 1) {
           const park = fbm(x / 260, y / 260, seed + 93, 3) > 0.22 ? 0.25 : 1,
-            m = (1 - Math.pow(dc, 6)) * 0.85 * park,
+            m = (1 - Math.pow(dc, 6)) * 0.5 * park /* 3.0b: ulice a dvory, mezi nimi zahrady (dřív souvislý asfalt) */,
             g = 0.085 + 0.03 * fbm(x / 9, y / 9, seed + 94, 2);
           c0 += (g - c0) * m;
           c1 += (g - c1) * m;
@@ -452,6 +526,7 @@ export function* buildTerenGen(o) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   geo.setAttribute('wat', new THREE.BufferAttribute(wat, 1));
+  if (pz) geo.setAttribute('pz', new THREE.BufferAttribute(pz, 2));
   geo.setIndex(new THREE.BufferAttribute(ix, 1));
   /* normály po kouscích (stejně jako three computeVertexNormals: součet normál trojúhelníků ve vrcholu) */
   const nrA = new Float32Array(nV * 3);
@@ -629,175 +704,7 @@ export function* buildTerenGen(o) {
   };
 }
 /* ---------- kameny, oblázky, stromy ---------- */
-function rockGeo(seed, kind) {
-  /* sloučit vrcholy, jinak má každá stěna vlastní normálu a kámen je hranatý jako krystal */
-  const g = mergeVertices(
-      new THREE.IcosahedronGeometry(1, kind === 'oblazek' ? 2 : 1).deleteAttribute('normal').deleteAttribute('uv')
-    ),
-    p = g.attributes.position;
-  for (let k = 0; k < p.count; k++) {
-    let x = p.getX(k),
-      y = p.getY(k),
-      z = p.getZ(k);
-    const n =
-      gnoise(x * 1.3 + seed, y * 1.3 + z * 0.7, seed) * 0.5 +
-      gnoise(x * 2.9 + z, z * 2.9 + seed, seed + 3) * 0.25 +
-      gnoise(y * 6.1 + x, z * 6.1, seed + 5) * 0.08;
-    let s = kind === 'oblazek' ? 1 + 0.08 * n : 1 + 0.45 * n;
-    /* hranatost: rovné odštěpené plochy */
-    if (kind !== 'oblazek') {
-      const a = hash2(Math.round(x * 3), Math.round(z * 3), seed);
-      if (a > 0.6) s *= 0.85;
-    }
-    if (kind === 'deska') y *= 0.22;
-    else if (kind !== 'oblazek') y *= 0.72;
-    else y *= 0.6;
-    /* spodek zarovnat: kámen leží */
-    if (y < -0.25) y = -0.25 + (y + 0.25) * 0.3;
-    p.setXYZ(k, x * s, y * s, z * s);
-  }
-  g.computeVertexNormals();
-  return g;
-}
-export function buildRocks(o, ter) {
-  const T = o.T,
-    seed = o.seed,
-    meshes = [];
-  if (!T.kam || ter.deck) return meshes;
-  const kind = T.typ === 'venuse' ? 'deska' : T.typ === 'titan' ? 'oblazek' : 'kamen',
-    mat = new THREE.MeshLambertMaterial({ vertexColors: false, color: 0xffffff }),
-    sets = [
-      {
-        n: Math.round((o.lite ? 350 : 700) * T.kam),
-        r0: 4,
-        r1: 260,
-        s0: 0.06 * T.kamMax,
-        s1: T.kamMax,
-        shadow: true,
-        p: 4,
-      },
-      {
-        n: Math.round((o.lite ? 1000 : 2400) * Math.min(1.5, T.kam)),
-        r0: 0.7,
-        r1: 25,
-        s0: 0.012,
-        s1: 0.1 * T.kamMax + 0.03,
-        shadow: true,
-        p: 2.6,
-      },
-    ],
-    m4 = new THREE.Matrix4(),
-    qt = new THREE.Quaternion(),
-    eu = new THREE.Euler(),
-    sc = new THREE.Vector3(),
-    ps = new THREE.Vector3(),
-    cc = new THREE.Color(),
-    tint = o.rockCol || [0.3, 0.28, 0.26];
-  let si = 0;
-  for (const st of sets) {
-    const g = rockGeo(seed + si * 7, kind),
-      im = new THREE.InstancedMesh(g, mat, st.n),
-      xz = new Float32Array(st.n * 2),
-      rt = new Float32Array(st.n * 2);
-    let n = 0;
-    for (let k = 0; k < st.n * 3 && n < st.n; k++) {
-      const u = hash2(k, si, seed + 55),
-        /* hustota klesá se vzdáleností jako 1/r (víc kamenů blízko, kde jsou vidět) */
-        r = st.r0 * Math.pow(st.r1 / st.r0, u),
-        th = hash2(k, si, seed + 56) * TAU,
-        x = r * Math.sin(th),
-        z = -r * Math.cos(th);
-      /* shluky: kameny u kráterů a v pásech */
-      if (fbm(x / 40, z / 40, seed + 57, 2) < -0.25 + 0.2 * hash2(k, 3, seed)) continue;
-      if (ter.kindAt(x, z) === 1) continue; /* ne v moři */
-      if (o.mesto && Math.hypot(x - o.mesto.cx, z - o.mesto.cz) < o.mesto.R * 0.95)
-        continue; /* 3.0b: ne na dlažbě města */
-      const s = st.s0 * Math.pow(st.s1 / st.s0, Math.pow(hash2(k, si, seed + 58), st.p)),
-        y = ter.yAt(x, z);
-      eu.set(hash2(k, 4, seed) * 0.5 - 0.25, hash2(k, 5, seed) * TAU, hash2(k, 6, seed) * 0.5 - 0.25);
-      qt.setFromEuler(eu);
-      const ax = 0.7 + 0.6 * hash2(k, 7, seed),
-        az = 0.7 + 0.6 * hash2(k, 8, seed);
-      sc.set(s * ax, s, s * az);
-      ps.set(x, y + s * 0.12, z);
-      m4.compose(ps, qt, sc);
-      im.setMatrixAt(n, m4);
-      const v = 0.7 + 0.6 * hash2(k, 9, seed);
-      cc.setRGB(tint[0] * v, tint[1] * v, tint[2] * v);
-      im.setColorAt(n, cc);
-      xz[n * 2] = x;
-      xz[n * 2 + 1] = z;
-      /* 2.3: poloměr a vršek kamene pro kolize chodce */
-      rt[n * 2] = s * Math.max(ax, az) * 0.85;
-      rt[n * 2 + 1] = y + s * 0.12 + s * 0.62;
-      n++;
-    }
-    im.count = n;
-    /* poloha a barva kamenů pro stín terénu (kámen ve stínu kopce nebo kráteru nesvítí) */
-    im.userData.base = im.instanceColor ? im.instanceColor.array.slice(0, n * 3) : null;
-    im.userData.xz = xz.slice(0, n * 2);
-    im.userData.rt = rt.slice(0, n * 2);
-    im.castShadow = st.shadow;
-    im.receiveShadow = true;
-    im.instanceMatrix.needsUpdate = true;
-    if (im.instanceColor) im.instanceColor.needsUpdate = true;
-    meshes.push(im);
-    si++;
-  }
-  return meshes;
-}
-/* 2.3 (chůze): kameny v okolí chodce – buňky 3 × 3 m ukotvené v soustavě místa (stejná buňka = stejný kámen, i po přestavbě),
-   do 40 m od chodce; na okraji se kámen zmenší do ztracena (nic neproblikne); u místa přistání řidší, tam jsou kameny
-   z buildRocks. Vrací pole poloh a vlastností pro InstancedMesh (plní ho krajina). */
-export const NEAR_R = 40;
-export function nearRocks(o, ter, wx, wz, out) {
-  const T = o.T,
-    seed = o.seed + 901,
-    C = 3,
-    dens = Math.min(1.6, T.kam || 0) * 0.55,
-    s1 = 0.35 * (T.kamMax || 0.5) + 0.04,
-    s0 = 0.015;
-  let n = 0;
-  if (!T.kam || ter.deck) return 0;
-  const i0 = Math.floor((wx - NEAR_R) / C),
-    i1 = Math.floor((wx + NEAR_R) / C),
-    j0 = Math.floor((wz - NEAR_R) / C),
-    j1 = Math.floor((wz + NEAR_R) / C);
-  for (let i = i0; i <= i1; i++)
-    for (let j = j0; j <= j1; j++)
-      for (let m = 0; m < 2; m++) {
-        if (n >= out.cap) return n;
-        const hx = hash2(i * 2 + m, j, seed),
-          hz = hash2(i * 2 + m, j, seed + 1),
-          x = (i + hx) * C,
-          z = (j + hz) * C,
-          d = Math.hypot(x - wx, z - wz);
-        if (d > NEAR_R) continue;
-        const dl = Math.hypot(x, z),
-          pl = dens * (0.25 + 0.75 * Math.min(1, Math.max(0, (dl - 25) / 35)));
-        if (hash2(i * 2 + m, j, seed + 2) > pl) continue;
-        if (fbm(x / 40, z / 40, o.seed + 57, 2) < -0.25 + 0.2 * hash2(i, j, seed + 3)) continue;
-        if (ter.kindAt(x - ter.cx, z + ter.cy) === 1) continue;
-        if (o.mesto && Math.hypot(x - o.mesto.cx, z - o.mesto.cz) < o.mesto.R * 0.95) continue; /* 3.0b: ne na dlažbě */
-        const fade = Math.min(1, (NEAR_R - d) / 10),
-          s = s0 * Math.pow(s1 / s0, Math.pow(hash2(i * 2 + m, j, seed + 4), 2.4)) * fade,
-          y = ter.yAt(x, z),
-          ax = 0.7 + 0.6 * hash2(i, j * 2 + m, seed + 5),
-          az = 0.7 + 0.6 * hash2(i, j * 2 + m, seed + 6),
-          k = n * 8;
-        out.d[k] = x;
-        out.d[k + 1] = y + s * 0.12;
-        out.d[k + 2] = z;
-        out.d[k + 3] = s;
-        out.d[k + 4] = ax;
-        out.d[k + 5] = az;
-        out.d[k + 6] = hash2(i, j, seed + 7) * TAU;
-        out.d[k + 7] = 0.7 + 0.6 * hash2(i, j, seed + 8);
-        n++;
-      }
-  return n;
-}
-export { rockGeo };
+/* 3.0b: kameny jsou v kameny.js (tvary, velikosti podle Golombeka, rozmístění) */
 /* stromy: jen na Zemi a jen tam, kde mapa ukazuje les nebo trávu (nikdy na jiném tělese) */
 export function buildTrees(o, ter) {
   if (o.id !== 'earth') return [];

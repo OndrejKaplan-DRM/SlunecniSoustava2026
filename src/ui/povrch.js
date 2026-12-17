@@ -40,6 +40,7 @@ const NOTE = {
   neptune: 'Neptun nemá pevný povrch. Stojíš na horní vrstvě oblak.',
 };
 const WIND = ['S', 'SV', 'V', 'JV', 'J', 'JZ', 'Z', 'SZ'];
+let nPrist = 0;
 export function createPovrch(S, A, ui) {
   const $ = (s) => document.querySelector(s),
     bar = $('#surf'),
@@ -275,12 +276,15 @@ export function createPovrch(S, A, ui) {
     if (!opt.quiet) {
       const b = B[i],
         walk = !touch() && !/^(jupiter|saturn|uranus|neptune)$/.test(b.id);
-      ui.toast(
-        kid()
-          ? `Stojíš na tělese ${b.cs}! Tahej a rozhlížej se. ${touch() ? 'Dvěma prsty' : 'Kolečkem'} si oblohu přiblížíš jako dalekohledem.${walk ? ' Projít se můžeš klávesami W A S D.' : ''}`
-          : `Stojíš na povrchu (${b.cs}, ${place(q)}). Tahem se rozhlížíš, ${touch() ? 'dvěma prsty' : 'kolečkem'} měníš zorné pole jako dalekohledem.${walk ? ' Procházka: W A S D, Shift běh, mezerník skok.' : ''} Zpátky do vesmíru: 🚀 Vzlétnout, dvakrát Esc nebo ${touch() ? 'znovu roztažením prstů' : 'po pauze znovu kolečkem'} ven.`,
-        7000
-      );
+      /* 3.0b: dlouhá nápověda jen při prvním přistání (Ondřej 17. 12.: obloha samé okno), pak jen místo */
+      if (nPrist++ > 0) ui.toast(`📍 ${b.cs}, ${place(q)}`, 3500);
+      else
+        ui.toast(
+          kid()
+            ? `Stojíš na tělese ${b.cs}! Tahej a rozhlížej se. ${touch() ? 'Dvěma prsty' : 'Kolečkem'} si oblohu přiblížíš jako dalekohledem.${walk ? ' Projít se můžeš klávesami W A S D.' : ''}`
+            : `Stojíš na povrchu (${b.cs}, ${place(q)}). Tahem se rozhlížíš, ${touch() ? 'dvěma prsty' : 'kolečkem'} měníš zorné pole jako dalekohledem.${walk ? ' Procházka: W A S D, Shift běh, mezerník skok.' : ''} Zpátky do vesmíru: 🚀 Vzlétnout, dvakrát Esc nebo ${touch() ? 'znovu roztažením prstů' : 'po pauze znovu kolečkem'} ven.`,
+          6000
+        );
     }
     S.wake();
   }
@@ -290,7 +294,10 @@ export function createPovrch(S, A, ui) {
     const q = S.surf;
     if (!q || !q.desc) return;
     const d = q.desc,
-      u = S.descU !== undefined ? S.descU : (performance.now() - d.t0) / 1000 / d.T; /* S.descU: zkoušky (pevný okamžik sestupu) */
+      u =
+        S.descU !== undefined
+          ? S.descU
+          : (performance.now() - d.t0) / 1000 / d.T; /* S.descU: zkoušky (pevný okamžik sestupu) */
     if (u >= 1) {
       if (d.gD) glide(q, d, 1);
       q.desc = null;

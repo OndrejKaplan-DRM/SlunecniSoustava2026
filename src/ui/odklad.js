@@ -6,6 +6,7 @@ export function createOdklad(S) {
   const OKNA = [
     { sel: '#landfacts', ikona: '🛸', jm: 'Co je tu jinak', po: 7000 },
     { sel: '#surf', ikona: '🔭', jm: 'Pohled z povrchu', po: 9000 },
+    { sel: '#surfp', ikona: '📝', jm: 'Zajímavosti', po: 12000 },
     { sel: '#card', ikona: 'ℹ️', jm: 'Karta tělesa', po: 9000 },
     { sel: '#mission', ikona: '🎯', jm: 'Hádanka', po: 9000 },
   ];

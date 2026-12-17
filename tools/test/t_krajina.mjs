@@ -187,13 +187,13 @@ const adj = await page.evaluate(async () => {
   };
 });
 ok(
-  !!adj.more && /moře/.test(adj.more.msg),
-  `střed Atlantiku → posun na pevninu (${adj.more && adj.more.lat.toFixed(1)}°, ${adj.more && adj.more.lon.toFixed(1)}°)`
+  !!adj.more && adj.more.more === 1 && adj.more.lat === 30 && /moře/.test(adj.more.msg),
+  `3.0b: střed Atlantiku → zůstane na moři, skalisko (${adj.more && adj.more.msg.replace(/^.*asi /, 'pevnina asi ')})`
 );
 ok(adj.praha === null, 'Praha zůstane, kde je');
 ok(
-  !!adj.pacifik,
-  `rovník v Tichém oceánu → nejbližší ostrov nebo pevnina (${adj.pacifik && adj.pacifik.msg.replace(/^.*asi /, 'asi ')})`
+  !!adj.pacifik && /moře/.test(adj.pacifik.msg),
+  `rovník v Tichém oceánu → zpráva o moři (${adj.pacifik && adj.pacifik.msg.replace(/^.*asi /, 'asi ')})`
 );
 console.log('== barvy oblohy a světlo');
 await go('earth', 50.09, 14.42, 40, 'sun', 25, 70);
@@ -201,8 +201,8 @@ let c = await color('zeme_den', 0.1, 0.05, 0.9, 0.2);
 s = await st();
 ok(c[2] > c[0] + 25 && c[2] > 120, `Země ve dne: obloha modrá (${c})`);
 ok(s.dim > 0.9, `ve dne hvězdy zmizí (ztlumení ${s.dim.toFixed(2)})`);
-/* 3.0b: v Praze jsou domy (zástavba podle nočních světel) a zakryly by obzor – západ se měří na venkově u Rakovníka */
-await go('earth', 50.1, 13.73, 1.5, 'sun', 4, 50, true);
+/* 3.0b: v Praze jsou domy a u Rakovníka les (oba zakryjí obzor) – západ se měří uprostřed Atlantiku ze skaliska nad hladinou */
+await go('earth', 30, -40, 1.5, 'sun', 4, 50, true);
 c = await color('zeme_zapad', 0.3, 0.38, 0.7, 0.46);
 s = await st();
 ok(c[0] > c[2] + 40, `západ Slunce: u obzoru ke Slunci oranžovo (${c})`);
