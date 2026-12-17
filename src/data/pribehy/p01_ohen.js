@@ -18,6 +18,7 @@ export default {
   bloky: [
     {
       id: 'p01.okno',
+      od: OKNO + '|hodiny:0,skryt',
       nazev: 'Okno',
       cil: 'Otevřít otázku a dát posluchači do ruky tip a sklenici.',
       z: ['nssdc_slunce'],
@@ -34,6 +35,7 @@ export default {
     },
     {
       id: 'p01.zpatky',
+      od: OKNO + '|hodiny:0|sklenice:vezmi',
       nazev: 'Proti proudu',
       cil: 'Vrátit se po paprsku k Slunci a zbořit první, příliš snadnou odpověď.',
       z: ['nssdc_slunce', 'msfc_granule'],
@@ -50,6 +52,7 @@ export default {
     },
     {
       id: 'p01.zvon',
+      od: 'let:sun,r=1.9|hodiny:499s|sklenice:vezmi',
       nazev: 'Zvon',
       cil: 'Vysvětlit, jak víme, co je uvnitř, a otevřít Slunce.',
       z: ['soho_zvuk', 'bison2009', 'model_s', 'msfc_nitro'],
@@ -65,6 +68,7 @@ export default {
     },
     {
       id: 'p01.dolu',
+      od: 'let:sun,r=0.9|hodiny:499s|sklenice:vezmi',
       nazev: 'Dolů',
       cil: 'Projít vařící vrstvou do ticha a na vlastní kůži zjistit, proč světlo nemůže ven.',
       z: ['model_s', 'msfc_nitro', 'mitalas1992'],
@@ -83,6 +87,7 @@ export default {
     },
     {
       id: 'p01.sklenice',
+      od: 'ponor:0.5|sklenice:vezmi',
       nazev: 'Sklenice',
       cil: 'Tři měření. Dvě očekávaná, třetí převrátí všechno, co si posluchač o Slunci myslel.',
       z: ['model_s', 'nssdc_slunce', 'openstax_bmr'],
@@ -103,6 +108,7 @@ export default {
     },
     {
       id: 'p01.mikroskop',
+      od: 'ponor:0|sklenice:vytahni|sklenice:napln',
       nazev: 'Mikroskop',
       cil: 'Najít důvod: trpělivost protonů. Zrnko světla se narodí před očima.',
       z: ['model_s', 'adelberger2011'],
@@ -121,6 +127,7 @@ export default {
     },
     {
       id: 'p01.ven',
+      od: 'ponor:0',
       nazev: 'Cesta ven',
       cil: 'Projít 170 000 let spolu se světlem. Dějiny lidí jako stínohra na stěně z ohně.',
       z: ['mitalas1992', 'stix2003', 'si_neandertal', 'lr04', 'hublin2020', 'mzm_venuse', 'galileo_skvrny'],
@@ -141,6 +148,7 @@ export default {
     },
     {
       id: 'p01.odpoved',
+      od: OKNO + '|hodiny:0',
       nazev: 'Odpověď',
       cil: 'Vrátit se k prvnímu obrazu, porovnat tip a dát celku smysl.',
       z: ['mitalas1992', 'stix2003', 'nssdc_slunce'],
@@ -154,6 +162,7 @@ export default {
     },
     {
       id: 'p01.bratr',
+      od: OKNO + '|hodiny:0',
       nazev: 'Bratr',
       cil: 'Háček na další díl a předání nástrojů.',
       z: ['adelberger2011', 'neutrina_tok'],

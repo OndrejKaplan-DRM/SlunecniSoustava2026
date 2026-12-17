@@ -211,6 +211,10 @@ export function createNitro(S, renderer) {
     Zv = new THREE.Vector3(0, 0, 1);
   N.kamera = kamera;
   /* bod před kamerou ve vzdálenosti d (do strany x, nahoru y) */
+  N.smer = (x, y) => {
+    const v = new THREE.Vector3(x, y, 0.15 * Math.sin(x * 9 + y * 7)).normalize().transformDirection(M4);
+    return [v.x, v.y, v.z];
+  };
   N.pred = (d, x = 0, y = 0) => new THREE.Vector3(x, y, -d).applyMatrix4(M4);
   N.render = (W, H, dt, now) => {
     const t = now / 1000,
