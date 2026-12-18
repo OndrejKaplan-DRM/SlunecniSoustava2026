@@ -35,6 +35,8 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [x] Po prohlídce snímků opraveno: na povrchu Slunce se odpařila jen mapka místo celého rozhraní, Slunce prvního obrazu bylo schované
       za stromem, popisky na víčkách sklenic, tvar a velikost Věstonické venuše, neviditelní stavitelé, jméno kapitoly v ovládání.
 - [x] Zlatá hodina proti Slunci, zlatá cesta na moři, zrna Slunce zblízka i v nejnižší kvalitě, tráva kolem chodce.
+- [x] Regrese 18. 12. 6:50–7:11 (zkoušky, které po večerních změnách neběžely): `test:model` 120, `test:vernost`, `test:sceny`,
+      `test:fakta` 201, `t_povrch` 203, `t_l2` 12, `t_obloha`, `t_scena` 125, `t_hi` 11/11, `t_nahravani` 33/33, `tut` 10/10 – bez chyb.
 
 ### Zbývá
 - [ ] Namluvení P01 (dávka `tools/vo/davka.json` odeslaná 18. 12.), pak kontrola časování a poslech u Ondřeje (pauzy u zvonu,
@@ -46,7 +48,12 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 ## Chyby a připomínky (nezapomenout; nejvýš 20–30 % sešny, každá se zkouškou)
 - [x] Cesta po hladině u nízkého Slunce bělavá, ne zlatá – opraveno 17. 12. (3.1), sonda `sonda_povrch.mjs`.
 - [x] Zlatá hodina proti Slunci: krajina skoro černá silueta – opraveno 17. 12. (3.1).
-- [ ] Duny ve stínu šedohnědé, poušť z dálky stále jednotvárná; města hrubá (bloky, dlažba) – 17. 12.
+- [ ] Duny ve stínu šedohnědé, poušť z dálky stále jednotvárná; města hrubá (bloky, dlažba) – 17. 12. (můj zápis po snímcích).
+      Sonda 18. 12. (`sonda_povrch`, Slunce 6–15°): na skutečných ergech (Erg Chebbi 31,15/−3,98, Velký východní erg 30,5/7,5,
+      Rub al-Chálí 20,5/50, Namib −24,73/15,35) duny skoro nejsou vidět. Maska ergů je náhodný šum (9 km), ne mapa; duny 10–15 m
+      na 280 m a ráno skoro rovnoběžně se Sluncem bez stínů; Erg Chebbi a Namib vyšly jako štěrková pláň. Návrh (K): ergy z mapy
+      (jasné písčité plochy v Blue Marble), výška dun podle druhu (Namib až stovky m), světlo odražené od osvětlených svahů
+      do stínů. Čeká na Ondřejovo pořadí.
 - [x] Po snížení kvality stály na povrchu jiné stromy – úsporná krajina teď bere všechny do 260 m a ubírá jen v dálce (`t_trava`).
 - [x] Tečky na Zemi a v Mléčné dráze, noční obloha z povrchu bez hvězd – opraveno 17. 12. večer (3.1), `t_30b`.
 - [x] Louka zblízka hladká bez stébel (vidět v prvním obraze P01) – 17. 12. večer tráva kolem chodce (`src/render/trava.js`), zkouška `t_trava.mjs`.
