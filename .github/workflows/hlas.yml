@@ -8,7 +8,7 @@ name: Namluvit příběh
 on:
   push:
     branches: ['iterace-*']
-    paths: ['tools/vo/davka.json']
+    paths: ['tools/vo/davka.json', '.github/workflows/hlas.yml']
 permissions:
   contents: write
 concurrency:
@@ -44,12 +44,21 @@ jobs:
             const o = require("crypto").createHash("sha256").update(L.map((r) => r.h).join("")).digest("hex").slice(0, 16);
             if (d.otisk && d.otisk !== o) throw new Error(`text se od schválení změnil: otisk ${o}, schváleno ${d.otisk}`);
             console.log(`replik ${L.length}, otisk ${o}`);'
+      - name: Najít klíč (vypíše jen ano/ne, hodnotu nikdy)
+        run: |
+          echo "tajemství Actions ELEVEN_API_KEY: ${{ secrets.ELEVEN_API_KEY != '' }}"
+          echo "tajemství Actions ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY != '' }}"
+          echo "tajemství Actions ELEVEN_LABS_API_KEY: ${{ secrets.ELEVEN_LABS_API_KEY != '' }}"
+          echo "tajemství Actions ELEVENLABS_KEY: ${{ secrets.ELEVENLABS_KEY != '' }}"
+          echo "tajemství Actions XI_API_KEY: ${{ secrets.XI_API_KEY != '' }}"
+          echo "proměnná (záložka Variables, ne Secrets) ELEVEN_API_KEY: ${{ vars.ELEVEN_API_KEY != '' }}"
+          echo "proměnná (záložka Variables, ne Secrets) ELEVENLABS_API_KEY: ${{ vars.ELEVENLABS_API_KEY != '' }}"
       - name: Namluvit
         env:
-          ELEVEN_API_KEY: ${{ secrets.ELEVEN_API_KEY }}
+          ELEVEN_API_KEY: ${{ secrets.ELEVEN_API_KEY || secrets.ELEVENLABS_API_KEY || secrets.ELEVEN_LABS_API_KEY || secrets.ELEVENLABS_KEY || secrets.XI_API_KEY }}
           LIMIT: ${{ steps.d.outputs.limit }}
         run: |
-          if [ -z "$ELEVEN_API_KEY" ]; then echo "::error::Chybí tajemství ELEVEN_API_KEY v nastavení repozitáře"; exit 1; fi
+          if [ -z "$ELEVEN_API_KEY" ]; then echo "::error::Chybí tajemství ELEVEN_API_KEY (Settings → Secrets and variables → Actions → Secrets → Repository secrets); viz krok Najít klíč"; exit 1; fi
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           python3 -I tools/vo/namluv_el.py --vstup /tmp/radky.json --ven dist/vo --limit-kreditu "$LIMIT"
       - name: Vrátit nahrávky na větev
