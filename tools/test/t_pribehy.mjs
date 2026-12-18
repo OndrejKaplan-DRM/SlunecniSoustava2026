@@ -82,10 +82,14 @@ const NEPSAT = [
   /rozdrobí/i,
   /přehoupl/i,
 ];
-for (const p of PRIBEHY.filter((x) => x.bloky)) {
-  console.log(`== ${p.id} ${p.nazev}`);
+/* hotový díl má `bloky`; scénář ke schválení má `scenar` – u něj se hlídá text, zdroje a čísla, akce zatím ne (jsou návrh) */
+const CEKA_RE = /(^|\|)(tip:(stari|watt|den)|nit:hra|hledacek:(hledej|dolu)|druhy:\d)/;
+for (const p of PRIBEHY.filter((x) => x.bloky || x.scenar)) {
+  const navrh = !p.bloky;
+  console.log(`== ${p.id} ${p.nazev}${navrh ? ' (scénář ke schválení)' : ''}`);
   ok(p.nazev && p.otazka && p.zaver && p.pro, p.id + ': chybí název, otázka, závěr nebo pro koho je');
-  for (const b of p.bloky) {
+  ok(!(p.bloky && p.scenar), p.id + ': díl má zároveň bloky i scénář');
+  for (const b of p.bloky || p.scenar) {
     ok(typeof b.od === 'string', `${b.id}: chybí výchozí stav kapitoly (od)`);
     ok((b.z || []).length > 0, `${b.id}: bez zdroje`);
     for (const z of b.z || []) ok(ZDROJE[z] && ZDROJE[z].n, `${b.id}: zdroj ${z} není v zdroje.js`);
@@ -97,7 +101,7 @@ for (const p of PRIBEHY.filter((x) => x.bloky)) {
         `${b.id}: funkce ${f} není ve funkce.json`
       );
     for (const r of b.r) {
-      for (const x of [...rozeber(r.a), ...rozeber(r.po)]) {
+      for (const x of navrh ? [] : [...rozeber(r.a), ...rozeber(r.po)]) {
         ok(akce.has(x.n), `${b.id}: neznámá akce ${x.n}`);
         if (V[x.n]) ok(V[x.n](x), `${b.id}: ${x.n}:${x.a.join(',')} má neplatný parametr`);
       }
@@ -110,12 +114,9 @@ for (const p of PRIBEHY.filter((x) => x.bloky)) {
       );
       for (const v of r.t.split(/(?<=[.?])\s/))
         ok(v.split(' ').length <= 30, `${b.id}: věta má ${v.split(' ').length} slov: „${v.slice(0, 50)}…“`);
-      ok(
-        !!r.ceka === /(^|\|)(tip:(stari|watt)|nit:hra)/.test(r.a || ''),
-        `${b.id}: čekání na posluchače nesedí s akcí „${r.a}“`
-      );
+      ok(!!r.ceka === CEKA_RE.test(r.a || ''), `${b.id}: čekání na posluchače nesedí s akcí „${r.a}“`);
     }
-    for (const x of rozeber(b.od))
+    for (const x of navrh ? [] : rozeber(b.od))
       ok(akce.has(x.n) && (!V[x.n] || V[x.n](x)), `${b.id}: výchozí stav – akce ${x.n}:${x.a.join(',')}`);
   }
 }
@@ -173,8 +174,42 @@ const CISLA = [
     'mld./cm²/s',
   ],
 ];
-for (const [t, v, a, b, j] of CISLA) {
-  ok(txt.includes(t), `číslo „${t}“ už v textu není – oprav zkoušku`);
+/* čísla vyprávění P02 (scénář ke schválení) – každé spočítané nezávisle z geometrie Země a z měření v pramenech (zdroje.js) */
+const st = Math.PI / 180,
+  RZ = 6371,
+  hl =
+    90 - 50.52 + 23.436 /* hloubka pod obzorem při dolní kulminaci = 90° − φ − δ, v zimě δ = −23,436° (50,52° s. š.) */,
+  tok = ((3.828e33 / (26.2e6 * 1.602e-12)) * 2) / (4 * Math.PI * (AU * 1e5) ** 2) /* všechna neutrina, cm⁻² s⁻¹ */,
+  B8 = 5.25e6 /* bór 8, všechny druhy (SNO 2013) */,
+  /* nádrž Super-K (válec 39,3 × 41,4 m) z pohledu Slunce o půlnoci slunovratu v Kamioce (36,43° s. š.), plocha v cm² */
+  hk = (90 - 36.43 + 23.436) * st,
+  plocha = (Math.PI * 19.65 ** 2 * Math.sin(hk) + 2 * 19.65 * 41.4 * Math.cos(hk)) * 1e4,
+  vstup =
+    180 - (50.52 + 2 * hl) /* zeměpisná šířka, kde paprsek od Slunce vstoupí do Země (za pólem, na 164,8° z. d.) */,
+  txt2 = (PRIBEHY.find((p) => p.id === 'p02').scenar || []).flatMap((b) => b.r.map((r) => r.t)).join(' ');
+const CISLA2 = [
+  ['šedesát tři stupňů pod obzorem', hl, 62.5, 63.4, '°'],
+  ['jedenáct tisíc kilometrů', 2 * RZ * Math.sin(hl * st), 10500, 11500, 'km (tětiva Zemí)'],
+  ['necelé čtyři setiny vteřiny', (2 * RZ * Math.sin(hl * st)) / c, 0.03, 0.0399, 's'],
+  [
+    'vnějším jádrem z tekutého železa',
+    RZ * Math.cos(hl * st),
+    1221,
+    3480,
+    'km od středu – mezi vnitřním a vnějším jádrem (PREM)',
+  ],
+  ['uprostřed Tichého oceánu', vstup, -20, 20, '° s. š. na 164,8° z. d.'],
+  ['asi jedno z dvanácti tisíc', tok / B8, 11000, 13500, '×'],
+  ['asi miliarda miliard neutrin', tok * plocha, 0.7e18, 1.5e18, 'za sekundu nádrží'],
+  ['asi dvacet dva', 65443 / 2970, 21, 23, 'za den (SK-IV)'],
+  ['necelá polovina', 2.336 / 5.25, 0.4, 0.499, '× všech druhů (SK I–IV / SNO)'],
+  ['necelá polovina', 2.336 / 5.05, 0.4, 0.499, '× modelu BP2000'],
+  ['jen na třetinu', 0.317, 0.28, 0.37, '× (SNO, elektronová / všechna)'],
+  ['asi o tři procenta', 3.2, 2.5, 3.5, '% (SK I–IV, 2014)'],
+  ['asi o tři procenta', 2.62, 2.5, 3.5, '% (SK-IV, 2024)'],
+];
+for (const [t, v, a, b, j, tx] of [...CISLA.map((x) => [...x, txt]), ...CISLA2.map((x) => [...x, txt2])]) {
+  ok(tx.includes(t), `číslo „${t}“ už v textu není – oprav zkoušku`);
   ok(v >= a && v <= b, `„${t}“: model dává ${v.toPrecision(4)} ${j}, čekáno ${a}–${b}`);
   console.log(`  ${v >= a && v <= b ? 'ok' : '!!'}  ${t} → ${v.toPrecision(4)} ${j}`);
 }

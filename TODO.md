@@ -15,7 +15,10 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [x] **Text P01** schválen 18. 12. 2026 v 1:45 („Schvaluju - můžeš s tím do Elevenlabs“).
 - [x] **Kostra P02** schválena 18. 12. 2026 v 1:47 („Schvaluju i kostru P02. Super“).
 - [x] **Tajemství `ELEVEN_API_KEY`** vloženo do GitHubu (Ondřej 18. 12. 2026 v 1:11, „Hotovo“).
-- [ ] **Scénář P02** (`docs/pribehy/P02_scenar.md`): přečíst a říct ano, nebo co změnit. Funkce F-NEU stavím až potom.
+- [ ] **Scénář P02** (`docs/pribehy/P02_scenar.md`, 63 replik, asi 7 minut): přečíst a říct ano, nebo co změnit. Funkce F-NEU
+      stavím až potom. Oprava proti kostře: věta o Fowlerovi (viz poznámky scénáře).
+- [ ] **Klíč ElevenLabs přesunout z Variables do Secrets** (Settings → Secrets and variables → Actions): workflow proměnnou
+      nepoužije, v logu veřejného repa by se nezakryla. Pak spustím namluvení P01 znovu.
 - [ ] Zkouška 3.1 na T460: plynulost řezu, ponoru a louky s trávou na začátku (asi 350 tisíc vrcholů v záběru); zvuk zvonu a hukotu (v sandboxu ho neslyším).
 - [ ] Pořadí dalších dílů (`docs/pribehy/SERIE.md`): P02 Slunce o půlnoci / P03 Noc, kdy přibyl Měsíc / P04 Jiskřička.
 

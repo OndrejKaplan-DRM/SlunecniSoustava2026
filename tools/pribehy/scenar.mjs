@@ -15,13 +15,19 @@ const CEKA = {
   'tip:stari': 9000,
   'tip:watt': 12000,
   'nit:hra': 14000,
-}; /* odhad, jak dlouho posluchač tipuje nebo hraje */
+  'tip:den': 9000,
+  'hledacek:hledej': 8000,
+  'hledacek:dolu': 4000,
+  'druhy:': 3000,
+}; /* odhad, jak dlouho posluchač tipuje, hledá nebo přepíná */
+/* díl s polem `bloky` je hotový; s polem `scenar` je to scénář ke schválení (akce jsou návrh) */
+const kapitoly = (p) => p.bloky || p.scenar;
 
-let znaky = 0;
-for (const p of PRIBEHY.filter((x) => x && x.bloky)) {
-  let t = 0;
+for (const p of PRIBEHY.filter((x) => x && kapitoly(x))) {
+  let t = 0,
+    znaky = 0;
   const casti = [];
-  for (const b of p.bloky) {
+  for (const b of kapitoly(p)) {
     const od = t;
     const radky = b.r.map((r) => {
       const c = Object.entries(CEKA).reduce((x, [k, v]) => ((r.a || '').includes(k) && r.ceka ? x + v : x), 0);
@@ -43,21 +49,22 @@ for (const p of PRIBEHY.filter((x) => x && x.bloky)) {
 # ${p.id.toUpperCase()} – ${p.nazev}
 *${p.podtitul}*
 
-**Otázka dílu:** ${p.otazka}  
-**Délka:** ${mmss(t)} (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** ${p.bloky.reduce((x, b) => x + b.r.length, 0)} · **znaků k namluvení:** ${znaky}
+${p.bloky ? '' : `**Stav:** ${p.navrh || 'scénář ke schválení'}. Sloupec Akce je návrh funkcí, aplikace je zatím nezná.\n\n`}**Otázka dílu:** ${p.otazka}  
+**Délka:** ${mmss(t)} (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** ${kapitoly(p).reduce((x, b) => x + b.r.length, 0)} · **znaků k namluvení:** ${znaky}
 (asi ${Math.round(znaky * 0.55)} kreditů)
-
+${(p.poznamky || []).map((x) => '\n' + x + '\n').join('')}
 ${casti.join('\n')}`;
   fs.writeFileSync(path.join(koren, 'docs/pribehy', p.id.toUpperCase() + '_scenar.md'), md);
   console.log(p.id, mmss(t), 'znaků', znaky);
 }
 /* tabulka funkcí: díl → scéna → funkce → soubor → zkouška */
 const kde = new Map(FUN.map((f) => [f.id, []]));
-for (const p of PRIBEHY.filter((x) => x && x.bloky))
-  for (const b of p.bloky)
+for (const p of PRIBEHY.filter((x) => x && kapitoly(x)))
+  for (const b of kapitoly(p))
     for (const f of b.fn || []) {
       if (!kde.has(f)) throw new Error(`scéna ${b.id} chce neznámou funkci ${f}`);
-      kde.get(f).push(`${p.id.toUpperCase()} ${b.nazev}`);
+      const k = `${p.id.toUpperCase()} ${b.nazev}${p.bloky ? '' : ' (návrh)'}`;
+      if (!kde.get(f).includes(k)) kde.get(f).push(k);
     }
 fs.writeFileSync(
   path.join(koren, 'docs/pribehy/FUNKCE.md'),

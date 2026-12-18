@@ -186,4 +186,68 @@ export const ZDROJE = {
     n: 'Tok neutrin u Země spočtený z výkonu Slunce: dvě neutrina na každých 26,2 MeV, tedy asi 65 miliard na centimetr čtvereční za sekundu (shoda s měřením: Borexino 2018)',
     u: 'https://www.nature.com/articles/s41586-018-0624-y',
   },
+  /* --- příběh P02 Slunce o půlnoci (3.1, ověřeno 18. 12. 2026) --- */
+  icrr_sk: {
+    n: 'Kamioka Observatory, ICRR Tokio: Super-Kamiokande (1 000 m pod zemí v dole Mozumi, 50 000 tun vody, od dubna 1996)',
+    u: 'https://www-sk.icrr.u-tokyo.ac.jp/en/about/outline/',
+  },
+  superk_detektor: {
+    n: 'Super-Kamiokande, Hosaka a kol. (2006), Phys. Rev. D 73, 112001: detektor, čidla, Čerenkovův kužel, směr elektronu s přesností asi 25° při 10 MeV',
+    u: 'https://arxiv.org/abs/hep-ex/0508053',
+  },
+  superk_sk4: {
+    n: 'Super-Kamiokande (2024), Phys. Rev. D 109, 092001: 65 443 neutrin ze Slunce za 2 970 dní (asi 22 za den), tok bóru 8 2,31 × 10⁶ cm⁻² s⁻¹, den a noc zvlášť',
+    u: 'https://arxiv.org/abs/2312.12907',
+  },
+  superk_dn2014: {
+    n: 'Renshaw a kol. (2014), Phys. Rev. Lett. 112, 091805: v noci o 3,2 ± 1,1 ± 0,5 % víc neutrin než ve dne – Země část z nich změní zpátky na elektronová',
+    u: 'https://arxiv.org/abs/1312.5176',
+  },
+  apod_neutrina: { n: 'NASA APOD 5. 6. 1998: Neutrino Sun – snímek Slunce z neutrin, 500 dní měření Super-Kamiokande', u: 'https://apod.nasa.gov/apod/ap980605.html' },
+  davis1968: {
+    n: 'Davis, Harmer a Hoffman (1968), Phys. Rev. Lett. 20, 1205: první měření neutrin ze Slunce v dole Homestake (Jižní Dakota) – méně, než mělo být',
+    u: 'https://doi.org/10.1103/PhysRevLett.20.1205',
+  },
+  fowler1972: {
+    n: 'Fowler (1972), Nature 238, 24: What Cooks with Solar Neutrinos? – dvě „zoufalá vysvětlení“, jedno z nich nedávno promíchané jádro Slunce',
+    u: 'https://www.nature.com/articles/238024a0',
+  },
+  fowler1978: {
+    n: 'Fowler (1978), Engineering & Science (Caltech): The Case of the Missing Solar Neutrinos – populární shrnutí: buď nové poznatky o neutrinech, nebo o Slunci',
+    u: 'https://calteches.library.caltech.edu/372/1/neutrinos.pdf',
+  },
+  dilke_gough1972: {
+    n: 'Dilke a Gough (1972), Nature 240, 262: The Solar Spoon – jádro Slunce se promíchá každých pár set milionů let, doby ledové a dočasně méně neutrin',
+    u: 'https://www.nature.com/articles/240262a0',
+  },
+  pontecorvo1967: {
+    n: 'Pontecorvo (1967; Sov. Phys. JETP 26, 984): kvůli přeměnám neutrin bude pozorovatelných neutrin ze Slunce dvakrát méně – citace v přehledu Bilenky (1999)',
+    u: 'https://arxiv.org/abs/hep-ph/9908335',
+  },
+  sno2002: {
+    n: 'SNO, Ahmad a kol. (2002), Phys. Rev. Lett. 89, 011301: neutrina všech tří druhů dohromady (5,09 × 10⁶ cm⁻² s⁻¹) – tolik, kolik má Slunce posílat',
+    u: 'https://arxiv.org/abs/nucl-ex/0204008',
+  },
+  sno2013: {
+    n: 'SNO, Aharmim a kol. (2013), Phys. Rev. C 88, 025501: všechny tři fáze – celkem 5,25 × 10⁶ cm⁻² s⁻¹, z toho elektronových 0,317',
+    u: 'https://arxiv.org/abs/1109.0763',
+  },
+  mcdonald2015: { n: 'Nobelova přednáška A. McDonalda (2015): Sudbury, 2 km pod zemí v dole na nikl, 1 000 tun těžké vody', u: 'https://www.nobelprize.org/uploads/2018/06/mcdonald-lecture.pdf' },
+  nobel2015: { n: 'Nobelova cena za fyziku 2015: Takaaki Kajita (Super-Kamiokande) a Arthur McDonald (SNO) za objev oscilací neutrin', u: 'https://www.nobelprize.org/prizes/physics/2015/summary/' },
+  b16_ssm: {
+    n: 'Vinyoles a kol. (2017), ApJ 835, 202: standardní modely Slunce B16 – kolik neutrin z bóru 8 má přilétat (4,5 až 5,5 × 10⁶ cm⁻² s⁻¹ podle složení)',
+    u: 'https://arxiv.org/abs/1611.09867',
+  },
+  giunti2003: {
+    n: 'Giunti a Laveder (2003): Essential Solar Neutrinos – kde ve Slunci vznikají jednotlivé druhy neutrin (bór 8 jen v samém středu) a jejich energie',
+    u: 'https://arxiv.org/abs/hep-ph/0301276',
+  },
+  prem1981: {
+    n: 'Dziewonski a Anderson (1981), PEPI 25, 297: model Země PREM – vnější jádro z tekutého železa do 3 480 km od středu, vnitřní pevné do 1 221 km',
+    u: 'https://doi.org/10.1016/0031-9201(81)90046-7',
+  },
+  yuan2023: {
+    n: 'Yuan a kol. (2023), Nature 623, 95: dvě rozlehlé oblasti u dna pláště (pod Afrikou a Tichým oceánem) jako možné zbytky planety Theia – hypotéza',
+    u: 'https://www.usgs.gov/publications/moon-forming-impactor-a-source-earths-basal-mantle-anomalies',
+  },
 };

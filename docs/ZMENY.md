@@ -652,3 +652,6 @@ zvuk Slunce z naměřených kmitů. Nástroje zůstávají v panelu Nitro Slunce
 dosažitelnosti funkcí. Oprava zlaté hodiny proti Slunci a zlaté cesty na moři, zrna na Slunci zblízka, tráva kolem chodce.
 Nízké Slunce z povrchu je nejjasnější místo obrazu (dřív splynulo se zlatou oblohou), noční obloha ze Země má hvězdy, zmizely
 bílé tečky na Zemi, Marsu a v Mléčné dráze.
+
+**18. 12. 2026:** text P01 schválen a odeslán k namluvení (GitHub Actions, hlas Katy; dávka hlídá otisk schváleného textu).
+Scénář P02 Slunce o půlnoci (8 kapitol, 63 replik, asi 7 minut) ke schválení – v datech jako `scenar`, díl zatím nejde pustit.

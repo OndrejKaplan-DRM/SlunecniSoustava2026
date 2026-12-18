@@ -327,6 +327,12 @@ Zadání Ondřeje: namluvený průvodce s mnoha díly, příběh a scénář prv
 co ještě neviděl – nejen ve vesmíru, ale i v rámci softwarové aplikace“; rozhraní čisté, okna se zasouvají, nic důležitého se
 neztratí.
 
+- **18. 12. 2026 (K)** – Scénář P02 je v datech jako pole `scenar` (ne `bloky`): v Průvodci zůstává mezi chystanými, nic se
+  z něj nenamluví a zkouška hlídá text, zdroje a čísla, ne akce (ty jsou jen návrh funkcí F-NEU). Po schválení a stavbě funkcí
+  se pole přejmenuje. Proti schválené kostře: Fowler v roce 1972 nenapsal „buď neutrina, nebo zhasíná Slunce“, ale navrhl
+  nedávno promíchané jádro, které na čas hřeje méně (Nature 238, 24); neutrina jako podezřelý jsou Pontecorvo 1967. Přidán tip
+  „kolik nádrž za den zachytí“, popisek „pět set nocí“ (snímek o půlnoci skládá jen noční tečky), fotí se silná neutrina
+  z bóru 8 (slabá z P01 žádný směrový detektor nezachytí).
 - **18. 12. 2026 (O)** – Text P01 schválen k namluvení („Schvaluju - můžeš s tím do Elevenlabs“, 1:45) a kostra P02 ke scénáři
   („Schvaluju i kostru P02. Super“, 1:47). Klíč ElevenLabs je jen tajemství repozitáře `ELEVEN_API_KEY` (Ondřej, 1:11). Namlouvá
   GitHub Actions (`.github/workflows/hlas.yml`) po zápisu `tools/vo/davka.json`; strop dávky 3 000 kreditů proti odhadu 2 615,
