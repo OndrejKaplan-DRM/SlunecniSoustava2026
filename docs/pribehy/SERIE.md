@@ -16,12 +16,12 @@ a v příběhu půjčí posluchači jeden nebo dva nástroje aplikace. Nástroj 
 - **Konec vrací na začátek.** Poslední obraz je stejný jako první, jen mu teď posluchač rozumí jinak.
 
 ## Díly
-Stav: ✍ scénář hotový · 🦴 kostra · 💡 námět. Pořadí není závazné, každý díl jde pustit samostatně.
+Stav: ✍ scénář hotový · 🦴 kostra · 💡 námět · ✔ schválil Ondřej. Pořadí není závazné, každý díl jde pustit samostatně.
 
 | Č. | Název | Pro koho | Otázka | Zvrat | Co aplikace ukáže poprvé | Stav |
 |---|---|---|---|---|---|---|
-| P01 | **Slunce nespěchá** | zvídaví | Jak dlouho k tobě putovalo světlo, které ti právě dopadlo na tvář? | Litr tvého těla vyrábí pětkrát víc tepla než litr středu Slunce | řez Sluncem, ponor do jádra, litr Slunce na kuchyňské váze, mikroskop, tip | ✍ |
-| P02 | **Slunce o půlnoci** | zvídaví | Dá se vyfotit Slunce o půlnoci? | Snímek vyjde, ale Slunce na něm svítí jen na necelou polovinu: něco se děje s neutriny, nebo zhasíná? | focení skrz podlahu, průhledná Země, snímek skládaný z jednotlivých neutrin | 🦴 |
+| P01 | **Slunce nespěchá** | zvídaví | Jak dlouho k tobě putovalo světlo, které ti právě dopadlo na tvář? | Litr tvého těla vyrábí pětkrát víc tepla než litr středu Slunce | řez Sluncem, ponor do jádra, litr Slunce na kuchyňské váze, mikroskop, tip | ✍ ✔ 18. 12. |
+| P02 | **Slunce o půlnoci** | zvídaví | Dá se vyfotit Slunce o půlnoci? | Snímek vyjde, ale Slunce na něm svítí jen na necelou polovinu: něco se děje s neutriny, nebo zhasíná? | focení skrz podlahu, průhledná Země, snímek skládaný z jednotlivých neutrin | 🦴 ✔ 18. 12. |
 | P03 | **Noc, kdy přibyl Měsíc** | zvídaví | Z čeho je Měsíc? | Z nás. Apollo přivezlo kameny, které jsou skoro k nerozeznání od pozemských | hluboký čas, srážka s Theiou, Měsíc na dosah a jeho vzdalování | 🦴 |
 | P04 | **Jiskřička** | děti 5–9 | Kudy ven ze Slunce? | Ven se dostane ten, kdo se nevzteká | totéž co P01, menší a hravější; Jiskřička mluví a zlobí | 🦴 |
 | P05 | **Sto dvacet sedm minut** | zvídaví | Jak dlouho vydržíš na Venuši? | Sonda měla vydržet půl hodiny, vysílala přes dvě | přistání s odpočtem, tlak a teplota na přístrojích, barvy povrchu | 💡 |
@@ -36,7 +36,7 @@ Stav: ✍ scénář hotový · 🦴 kostra · 💡 námět. Pořadí není záva
 Námět s nejistým faktem se před psaním kostry ověří v pramenech (P05 délka provozu Veněry 13, P06 dráha Apophisu podle
 JPL Horizons, P03 izotopová podobnost měsíčních hornin).
 
-## P02 – Slunce o půlnoci (kostra ke schválení)
+## P02 – Slunce o půlnoci (kostra schválená 18. 12.)
 Celá kostra s prameny a seznamem funkcí: `docs/pribehy/P02_kostra.md` (přepracovaná 17. 12. večer). Posluchač chce vyfotit Slunce
 o půlnoci, míří dolů skrz Zemi a snímek skládá z jednotlivých neutrin zachycených v detektoru pod horou. Zvrat je skutečná
 událost ze 70. let: neutrin chybělo tolik, že fyzici vážně zvažovali, jestli Slunce nezhasíná.

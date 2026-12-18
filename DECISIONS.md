@@ -327,6 +327,10 @@ Zadání Ondřeje: namluvený průvodce s mnoha díly, příběh a scénář prv
 co ještě neviděl – nejen ve vesmíru, ale i v rámci softwarové aplikace“; rozhraní čisté, okna se zasouvají, nic důležitého se
 neztratí.
 
+- **18. 12. 2026 (O)** – Text P01 schválen k namluvení („Schvaluju - můžeš s tím do Elevenlabs“, 1:45) a kostra P02 ke scénáři
+  („Schvaluju i kostru P02. Super“, 1:47). Klíč ElevenLabs je jen tajemství repozitáře `ELEVEN_API_KEY` (Ondřej, 1:11). Namlouvá
+  GitHub Actions (`.github/workflows/hlas.yml`) po zápisu `tools/vo/davka.json`; strop dávky 3 000 kreditů proti odhadu 2 615,
+  aby se při jiné ceně za znak nic nepřečerpalo (kdyby nestačil, skript skončí a hotové repliky zůstanou).
 - **První díl = Slunce zevnitř, hrdina = světlo na tvé tváři** (P01 Slunce nespěchá). Proč: Ondřejovy náměty (řez, ponorka,
   vzorkovač, váha, mikroskop) tu mají důvod a pointu: litr lidského těla vyrábí pětkrát víc tepla než litr středu Slunce.
 - **Postaveno bez čekání na schválení textu** (výjimka z pravidla v `docs/NARATIVNI_DILY.md`, Ondřej napsal „pokračuj“ a nebyl

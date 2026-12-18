@@ -1,6 +1,6 @@
-# P02 – Slunce o půlnoci (kostra ke schválení)
+# P02 – Slunce o půlnoci (kostra)
 
-Stav: návrh 17. 12. 2026, čeká na Ondřejovo „ano“. Scénář ani kód k ní zatím nejsou. Fakta ověřená v pramenech (seznam dole).
+Stav: schválená Ondřejem 18. 12. 2026 v 1:47 („Schvaluju i kostru P02. Super“). Scénář: `docs/pribehy/P02_scenar.md`, kód zatím žádný. Fakta ověřená v pramenech (seznam dole).
 
 | | |
 |---|---|

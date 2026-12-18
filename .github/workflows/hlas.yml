@@ -1,7 +1,8 @@
 # Namluvení schváleného příběhu hlasem ElevenLabs (3.1). Klíč API žije jen jako tajemství repozitáře ELEVEN_API_KEY
 # (Settings → Secrets and variables → Actions), nikdy v souborech, ve výpisu ani v chatu.
 # Spustí se jen tehdy, když na pracovní větev přijde změna tools/vo/davka.json – a ta se zapisuje až po Ondřejově „ano“
-# k textu: { "pribeh": "p01", "schvaleno": "kdo, kdy a čím to schválil", "limitKreditu": 3000 }.
+# k textu: { "pribeh": "p01", "schvaleno": "kdo, kdy a čím to schválil", "otisk": "…", "limitKreditu": 3000 }.
+# otisk = prvních 16 znaků sha256 ze spojených klíčů replik (node tools/vo/vypis.mjs --pribeh p01).
 # Nahrávky (dist/vo/*.mp3 a index.json) se vrátí commitem na tutéž větev; hotové repliky se přeskočí a neplatí znovu.
 name: Namluvit příběh
 on:
@@ -34,7 +35,15 @@ jobs:
       - name: Vypsat repliky
         env:
           PRIBEH: ${{ steps.d.outputs.pribeh }}
-        run: node tools/vo/vypis.mjs --pribeh "$PRIBEH" > /tmp/radky.json
+        run: |
+          node tools/vo/vypis.mjs --pribeh "$PRIBEH" > /tmp/radky.json
+          # otisk schváleného textu (sha256 klíčů replik): když se text po schválení změnil, nenamlouvá se nic
+          node -e '
+            const L = JSON.parse(require("fs").readFileSync("/tmp/radky.json", "utf8"));
+            const d = JSON.parse(require("fs").readFileSync("tools/vo/davka.json", "utf8"));
+            const o = require("crypto").createHash("sha256").update(L.map((r) => r.h).join("")).digest("hex").slice(0, 16);
+            if (d.otisk && d.otisk !== o) throw new Error(`text se od schválení změnil: otisk ${o}, schváleno ${d.otisk}`);
+            console.log(`replik ${L.length}, otisk ${o}`);'
       - name: Namluvit
         env:
           ELEVEN_API_KEY: ${{ secrets.ELEVEN_API_KEY }}

@@ -12,10 +12,10 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 
 ## Iterace 33 → verze 3.1 (větev `iterace-33` z `iterace-32`, 17. 12. 2026)
 ### Čeká na Ondřeje
-- [ ] **Text P01** (`docs/pribehy/P01_scenar.md`): přečíst a říct ano, nebo co změnit. Bez toho se nenamlouvá.
-- [ ] **Kostra P02** (`docs/pribehy/P02_kostra.md`, jedna strana): ano, nebo co změnit. Scénář píšu až potom.
-- [ ] **Tajemství `ELEVEN_API_KEY`** v nastavení repozitáře (Settings → Secrets and variables → Actions). Potom stačí zapsat
-      `tools/vo/davka.json` a GitHub Actions příběh namluví (asi 2 600 kreditů).
+- [x] **Text P01** schválen 18. 12. 2026 v 1:45 („Schvaluju - můžeš s tím do Elevenlabs“).
+- [x] **Kostra P02** schválena 18. 12. 2026 v 1:47 („Schvaluju i kostru P02. Super“).
+- [x] **Tajemství `ELEVEN_API_KEY`** vloženo do GitHubu (Ondřej 18. 12. 2026 v 1:11, „Hotovo“).
+- [ ] **Scénář P02** (`docs/pribehy/P02_scenar.md`): přečíst a říct ano, nebo co změnit. Funkce F-NEU stavím až potom.
 - [ ] Zkouška 3.1 na T460: plynulost řezu, ponoru a louky s trávou na začátku (asi 350 tisíc vrcholů v záběru); zvuk zvonu a hukotu (v sandboxu ho neslyším).
 - [ ] Pořadí dalších dílů (`docs/pribehy/SERIE.md`): P02 Slunce o půlnoci / P03 Noc, kdy přibyl Měsíc / P04 Jiskřička.
 
@@ -34,8 +34,9 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [x] Zlatá hodina proti Slunci, zlatá cesta na moři, zrna Slunce zblízka i v nejnižší kvalitě, tráva kolem chodce.
 
 ### Zbývá
-- [ ] Namluvení P01 po schválení, pak poslech časování (pauzy u zvonu, mikroskopu a „Čtvrt wattu“).
-- [ ] P02: po schválení kostry scénář, pak funkce F-NEU-01 až 06 (hledáček, průhledná Země, neutrinový pohled, detektor, snímek z teček,
+- [ ] Namluvení P01 (dávka `tools/vo/davka.json` odeslaná 18. 12.), pak kontrola časování a poslech u Ondřeje (pauzy u zvonu,
+      mikroskopu a „Čtvrt wattu“).
+- [ ] P02: scénář ke schválení, potom funkce F-NEU-01 až 06 (hledáček, průhledná Země, neutrinový pohled, detektor, snímek z teček,
       přepínač druhů).
 - [ ] Dětská verze textu P01, nebo rovnou P04 Jiskřička?
 

@@ -49,7 +49,9 @@ def main():
             print('HTTP', st, b[:200]); time.sleep(5 * (pokus + 1))
         if st != 200:
             print('vynechávám', h); continue
-        kred += int(hd.get('character-cost', len(s)))
+        # cena repliky z hlavičky (velikost písmen se u HTTP/2 liší); bez ní se počítá 1 kredit na znak (horní odhad)
+        cena = next((v for kk, v in hd.items() if kk.lower() == 'character-cost'), None)
+        kred += int(cena) if cena else len(s)
         d = json.loads(b)
         raw = os.path.join(tmp, h + '.mp3')
         open(raw, 'wb').write(base64.b64decode(d['audio_base64']))
