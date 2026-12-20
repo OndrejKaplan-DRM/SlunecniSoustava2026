@@ -1,5 +1,5 @@
 // Příběh P02 – Slunce o půlnoci (detektivka s neutriny). Stav: SCÉNÁŘ SCHVÁLENÝ 20. 12. 2026 i k namluvení (Ondřej ve 20:05:
-// „Schvaluji scenar P02 namluvit taky dik“). Repliky jsou zatím v poli `scenar`, ne `bloky`: díl se v Průvodci ukáže jen
+// „Schvaluji scenar P02 namluvit taky dik“), namluvený týž večer (63/63). Repliky jsou zatím v poli `scenar`, ne `bloky`: díl se v Průvodci ukáže jen
 // mezi chystanými, dokud nejsou hotové funkce F-NEU-01 až 06 (akce v poli `a` jsou jejich návrh). Namlouvá se výslovně
 // (tools/vo/vypis.mjs --pribeh p02). Text replik už neměnit – změna = nový klíč a nové kredity. Čitelně: npm run scenar.
 // Slovník dílu (pravidla v docs/NARATIVNI_DILY.md §2): neutrino (žádné „bratr“, „posel“), druh neutrina (ne „chuť“),
@@ -15,6 +15,7 @@ export default {
   podtitul: 'Detektivka o neutrinech, která chyběla',
   otazka: 'Dá se vyfotit Slunce o půlnoci?',
   pro: 'vsichni',
+  namluveno: '20. 12. 2026, ElevenLabs Katy v4, 63 replik, 1 992 kreditů (GitHub Actions, běh 50667936201)',
   navrh: 'scénář schválený 20. 12. 2026 (i k namluvení), funkce F-NEU se staví – díl zatím nejde pustit',
   nastroje: ['hledacek', 'zeme', 'neutrina', 'detektor', 'snimek', 'druhy'],
   profil: { telesa: ['earth', 'sun'], ukaz: ['hledacek', 'snimek', 'druhy'] },

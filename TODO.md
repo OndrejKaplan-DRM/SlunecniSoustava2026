@@ -39,8 +39,12 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 ### Zbývá
 - [x] Namluvení P01: 20. 12. 2026, 69/69 replik, 2 095 kreditů, řeč 6:51 (běh GitHub Actions 50667345934).
 - [ ] Kontrola časování P01 s nahrávkami (t_pribeh) a poslech u Ondřeje (pauzy u zvonu, mikroskopu a „Čtvrt wattu“).
-- [ ] Namluvení P02 (dávka 20. 12.), potom funkce F-NEU-01 až 06 (hledáček, průhledná Země, neutrinový pohled, detektor,
-      snímek z teček, přepínač druhů) a přejmenování `scenar` → `bloky`.
+      Whisper (medium, 132 replik P01 a P02): průměrná shoda 0,974; po prověření large-v3 zůstává jen samotné „Teď.“ (P01, mikroskop),
+      které Whisper slyší jako „Peť!“ – poslechnout. Délky nahrávek proti odhadu: medián 1,04 (P01) a 1,02 (P02).
+- [x] Namluvení P02: 20. 12. 2026, 63/63 replik, 1 992 kreditů, řeč 6:23 (běh 50667936201). Oba díly 4 087 kreditů.
+- [ ] Funkce F-NEU-01 až 06 (hledáček, průhledná Země, neutrinový pohled, detektor, snímek z teček, přepínač druhů)
+      a přejmenování `scenar` → `bloky`. Rozpracováno 20. 12.: `render/ilustrace.js`, `ilu_zeme.js`, `ilu_detektor.js`,
+      `ui/neutrina_hud.js`, `ui/pribeh_neutrina.js` (WIP, zatím nezapojené do příběhu).
 - [ ] Dětská verze textu P01, nebo rovnou P04 Jiskřička?
 
 ## Chyby a připomínky (nezapomenout; nejvýš 20–30 % sešny, každá se zkouškou)
