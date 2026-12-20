@@ -139,21 +139,22 @@ export function createHlas(A) {
     };
     /* pojistka konce nahrávky: když přehrávač pořád hraje a posouvá se (pomalý stroj začal hrát pozdě), počká na zbytek;
        když stojí, replika skončí, ať příběh nezamrzne */
-    let poloha = -1;
+    let poloha = -1,
+      cekal = 0;
     const pojistka = () => {
       if (stav !== 'hraje') return;
       const e = el;
-      if (
-        e &&
-        !e.ended &&
-        !e.paused &&
-        e.duration &&
-        e.currentTime < e.duration - 0.05 &&
-        e.currentTime > poloha + 0.01
-      ) {
-        poloha = e.currentTime;
-        casovac = setTimeout(pojistka, Math.max(500, (e.duration - e.currentTime) * 1000 + 1500));
-        return;
+      if (e && !e.ended && !e.error) {
+        /* nahrávka ještě nezačala (přetížený stroj ji načte pozdě): počkat, nejvýš třikrát po 1,5 s */
+        if ((!e.duration || e.readyState < 3) && cekal++ < 3) {
+          casovac = setTimeout(pojistka, 1500);
+          return;
+        }
+        if (!e.paused && e.duration && e.currentTime < e.duration - 0.05 && e.currentTime > poloha + 0.01) {
+          poloha = e.currentTime;
+          casovac = setTimeout(pojistka, Math.max(500, (e.duration - e.currentTime) * 1000 + 1500));
+          return;
+        }
       }
       dokonci('konec');
     };

@@ -12,12 +12,15 @@ const MISTA_JM = ['pod Afrikou', 'pod Tichým oceánem'];
 const hladce = (u) => u * u * (3 - 2 * u);
 
 export function createNeutrinaAkce(S, A, veta = () => 0) {
-  let I = null;
-  const ilu = () => I || (I = S.ilustrace = createIlustrace(S)),
-    H = createNeutrinaHud(S, () => I);
+  /* ilustrace je jedna pro celou aplikaci (S.ilustrace): sdílí ji karta Země (průhledná Země) a příběh */
+  const ilu = () => S.ilustrace || (S.ilustrace = createIlustrace(S)),
+    H = createNeutrinaHud(S, () => S.ilustrace);
   const V = { mir: null, cek: null };
   /* koule SNO svítí podle podílu zachycených neutrin (ilustrace) */
-  H.onDruhy = (n, p) => I && I.druh === 'sno' && I.sv.na(0.2 + 0.8 * p, 900);
+  H.onDruhy = (n, p) => {
+    const I = S.ilustrace;
+    if (I && I.druh === 'sno') I.sv.na(0.2 + 0.8 * p, 900);
+  };
   const zvuk = (jm) => {
     try {
       A.play(jm);
@@ -100,7 +103,7 @@ export function createNeutrinaAkce(S, A, veta = () => 0) {
     zeme(x, rychle) {
       const k = x.a[0];
       if (k === '0') {
-        if (I) I.vypni(rychle);
+        if (S.ilustrace) S.ilustrace.vypni(rychle);
         H.stitkyPryc();
         H.ilustrace(false);
         if (V.snimek) {
@@ -216,7 +219,7 @@ export function createNeutrinaAkce(S, A, veta = () => 0) {
       if (k === 'slabne') return H.slabne(1 / H.OCEK, rychle);
       if (k === '0') return H.slabne(1, rychle);
       if (k === 'hotovy') {
-        if (I) I.vypni(rychle);
+        if (S.ilustrace) S.ilustrace.vypni(rychle);
         H.ilustrace(false);
         H.misto(null);
         H.odhadZavri();
@@ -245,7 +248,8 @@ export function createNeutrinaAkce(S, A, veta = () => 0) {
   };
   /* Slunce v neutrinech (akce neutrina:pohled a neutrina:silna z pribeh_akce.js) */
   function slunce(k, rychle) {
-    if (!I || I.druh !== 'zeme') X.zeme({ a: ['pruhledna'], o: {} }, true);
+    if (!S.ilustrace || S.ilustrace.druh !== 'zeme') X.zeme({ a: ['pruhledna'], o: {} }, true);
+    const I = ilu();
     if (k === 'pohled') {
       I.kamera('slunce', rychle ? 0 : 4600);
       I.foto.na(1, rychle ? 0 : 3000);
@@ -255,6 +259,22 @@ export function createNeutrinaAkce(S, A, veta = () => 0) {
       I.ty.na(0, rychle ? 0 : 900);
       H.stitkyPryc();
     } else if (k === 'silna') I.slr.na(0.045, rychle ? 0 : 2200);
+  }
+  /* rozhlížení tahem během příběhu: přehrávač ťuknutí na plátno jinak spolkne; jen s hledáčkem na povrchu */
+  let tah = null;
+  addEventListener('pointermove', (e) => {
+    if (!tah) return;
+    S.rotate(e.clientX - tah[0], e.clientY - tah[1]);
+    tah = [e.clientX, e.clientY];
+  });
+  addEventListener('pointerup', () => (tah = null));
+  addEventListener('pointercancel', () => (tah = null));
+  function klik(e) {
+    const I = S.ilustrace;
+    if (!S.surf || !H.hledacekOn() || (I && I.on() && I.kryje())) return false;
+    tah = [e.clientX, e.clientY];
+    V.mir = null; /* posluchač míří sám */
+    return true;
   }
   function krok(now) {
     const q = S.surf;
@@ -273,14 +293,16 @@ export function createNeutrinaAkce(S, A, veta = () => 0) {
   function cisto() {
     V.mir = null;
     V.snimek = false;
+    tah = null;
     if (V.cek) V.cek.konec();
-    if (I) I.vypni(true);
+    if (S.ilustrace) S.ilustrace.vypni(true);
     H.cisto();
   }
   return {
     X,
     slunce,
     krok,
+    klik,
     cisto,
     ceka: () => !!V.cek || H.ceka(),
     preskoc() {

@@ -744,6 +744,7 @@ export function createEngine(canvas, overlay) {
       uBila: { value: 0 },
       uRez: { value: new THREE.Vector4(0, 0, 0, 0) } /* 3.1: řez Sluncem (render/nitro.js) */,
       uZv: { value: new THREE.Vector4(0, 0, 0, 0) } /* 3.1: chvění Slunce jako zvon */,
+      uNeu: { value: new THREE.Vector2(0.1, 1) } /* 3.1 (P02): filtr neutrina */,
     };
     const mat = new THREE.ShaderMaterial({
       uniforms: U,
@@ -1705,6 +1706,8 @@ export function createEngine(canvas, overlay) {
     return { az: o[0], el: o[1] };
   };
   S.surfBasis = () => ({ n: sN, e: sE, no: sNo });
+  /* 3.1: kamera pro ilustrace přes obraz (průhledná Země na kartě Země): směry v soustavě poloh P a ohnisko v bodech */
+  S.camVec = () => ({ fwd, right, up, F, W, H });
   /* 2.3: je směr v (scéna, od pozorovatele) pod obzorem nebo za terénem krajiny? (hvězdy, jména a značky se pak nekreslí) */
   S.under = (v) => {
     if (!S.surf) return false;
@@ -2116,11 +2119,14 @@ export function createEngine(canvas, overlay) {
           U.uCor.value = S.sunMode === 3 ? sstep(5, 16, pr) : 0; /* z dálky zůstává Slunce vidět jako hvězda */
           U.uQ.value = S.quality;
           U.uBila.value = S.sunWhite ? 1 : 0;
+          /* 3.1 (P02): filtr neutrina – podíl zachycených druhů (elektronová 0,317 podle SNO, zbytek napůl) */
+          U.uNeu.value.y = [0.317, 0.6585, 1][(S.neuDruhy || 3) - 1];
           obnovSkvrny(U);
           nitro.slunce(mesh, U, dt, now, b.R);
           if (loops) {
             const lu = loops.material.uniforms;
-            lu.uI.value = (S.sunMode === 0 ? 0.0 : 1.0) * Math.min(1, pr / (S.sunMode === 3 ? 50 : 120));
+            lu.uI.value =
+              (S.sunMode === 0 || S.sunMode === 4 ? 0.0 : 1.0) * Math.min(1, pr / (S.sunMode === 3 ? 50 : 120));
             lu.uErupt.value = flare.t >= 0 ? flare.t : 0;
             loops.visible = lu.uI.value > 0.01 && pr > 30;
           }
@@ -2162,10 +2168,11 @@ export function createEngine(canvas, overlay) {
           core = Math.max(b.R, (2.6 * dist) / F);
           g.uS.value = core * 16;
           I =
-            (S.sunMode === 2 ? 0.8 : S.sunMode === 1 ? 0.35 : 0.3) *
+            (S.sunMode === 2 ? 0.8 : S.sunMode === 1 ? 0.35 : S.sunMode === 4 ? 0.12 : 0.3) *
             (0.08 + 0.92 * Math.min(1, Math.max(0, dist / b.R - 1) / 7));
           /* 3.0: v bílém světle a při zatmění bílá záře (skutečná barva Slunce z vesmíru), ve filtrech barva filtru */
-          if (S.sunMode === 1) g.uC.value.set(1, 0.45, 0.25);
+          if (S.sunMode === 4) g.uC.value.set(0.62, 0.82, 1);
+          else if (S.sunMode === 1) g.uC.value.set(1, 0.45, 0.25);
           else if (S.sunMode === 2 || !S.sunWhite) g.uC.value.set(1, 0.74, 0.42);
           else g.uC.value.set(1, 0.93, 0.84);
           if (g.uDiskD) g.uDiskD.value = S.sunWhite ? 0.9 : 0.25; /* žluté: záře přes kotouč skoro jako ve 2.6 */

@@ -68,8 +68,8 @@ Stav dílů a plán série: `docs/pribehy/SERIE.md`.
 
 | Díl | Text | Funkce | Zkouška | Hlas |
 |---|---|---|---|---|
-| P01 Slunce nespěchá | schválený 18. 12., **namluvený 20. 12.** (69 replik) | F-SLU-01 až 12 hotové | `test:pribehy`, `t_pribeh.mjs`, `t_dosah.mjs` | nenamluvený |
-| P02 Slunce o půlnoci | scénář **schválený 20. 12.** i k namluvení; funkce F-NEU se staví (v datech zatím pole `scenar`) | návrh F-NEU-01 až 06 | – | – |
+| P01 Slunce nespěchá | schválený 18. 12. | F-SLU-01 až 12 hotové | `test:pribehy`, `t_pribeh.mjs` (HLAS=1), `t_dosah.mjs` | **namluvený 20. 12.** (69 replik, 2 095 kreditů) |
+| P02 Slunce o půlnoci | scénář schválený 20. 12. | F-NEU-01 až 06 hotové 20. 12. (příběh; filtr Slunce „neutrina“ a průhledná Země na kartě Země) | `test:pribehy`, `t_pribeh.mjs p02` (HLAS=1), `t_p02.mjs`, `sonda_pribeh.mjs` | **namluvený 20. 12.** (63 replik, 1 992 kreditů) |
 | P03 Noc, kdy přibyl Měsíc | kostra | – | – | – |
 | P04 Jiskřička (děti) | kostra | – | – | – |
 

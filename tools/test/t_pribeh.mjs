@@ -154,7 +154,7 @@ const prekryvy = () =>
         '#ne-dr .po',
         '#ne-od .od',
         '#ne-od .vy',
-        '#ne-dn',
+        '#ne-sn .dn',
         '#ne-foto',
         '#ne-mi',
         '#ne-hled .sip',
@@ -252,10 +252,11 @@ for (const k of KAP || [0]) {
       if (x.length && (await st()).stav !== 'nic') ok(false, `replika ${kl}: navíc je vidět ${x.join(', ')}`);
       const pr = await prekryvy();
       if (pr.length && (await st()).stav !== 'nic') ok(false, `replika ${kl}: překryv ${pr.join(', ')}`);
-      const kp = await p.evaluate(() =>
-        [...document.querySelectorAll('#vy-pill .kap button')].findIndex((e) => e.classList.contains('ted'))
-      );
-      const tedka = await st();
+      /* ovládání a stav přehrávače v jednom okamžiku (dvě volání za sebou se při pomalém kreslení rozejdou o přechod kapitoly) */
+      const [kp, tedka] = await p.evaluate(() => [
+        [...document.querySelectorAll('#vy-pill .kap button')].findIndex((e) => e.classList.contains('ted')),
+        window.S200.vyprava.stav(),
+      ]);
       if (tedka.stav !== 'nic' && kp !== tedka.bi) ok(false, `replika ${kl}: ovládání ukazuje kapitolu ${kp + 1}`);
       if (await p.evaluate(() => document.body.classList.contains('pb-ui') && !document.querySelector('.pb-hori'))) {
         const ch = await rozhrani();
@@ -280,8 +281,11 @@ for (const k of KAP || [0]) {
         });
         if (co === 'rozhled') {
           /* P02: rozhlédnout se a namířit dolů tahem myší jako člověk; směr svislého tahu se zjistí z prvního pokusu */
-          let smer = 1;
+          let smer = 1,
+            tahu = 0;
+          const t0 = Date.now();
           for (let i = 0; i < 7 && (await p.evaluate(() => window.S200.vyprava.pribeh.ceka())); i++) {
+            tahu++;
             const el0 = await p.evaluate(() => window.S200.S.surf.el),
               [x0, y0, x1, y1] =
                 i < 2
@@ -297,6 +301,7 @@ for (const k of KAP || [0]) {
           console.log(
             '  ' +
               kl +
+              ` po ${tahu} tazích za ${((Date.now() - t0) / 1000).toFixed(1)} s` +
               ' pohled: ' +
               JSON.stringify(
                 await p.evaluate(() => [window.S200.S.surf.az, window.S200.S.surf.el].map((x) => +x.toFixed(2)))

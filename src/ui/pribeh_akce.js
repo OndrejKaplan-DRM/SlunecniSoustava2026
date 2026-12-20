@@ -381,6 +381,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
   }
   /* hra: kliknutí pošle foton zvoleným směrem, kousek poslechne a pak ho plyn pohltí a vyšle jiný jinam */
   function klik(e) {
+    if (NE.klik(e)) return true; /* P02: rozhlížení tahem s hledáčkem */
     if (!V.hra || !N.uvnitr()) return false;
     const n = N.nit(),
       h = n.hlava().clone().project(N.kamera),

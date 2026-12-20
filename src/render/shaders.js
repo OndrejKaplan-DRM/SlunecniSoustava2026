@@ -162,6 +162,7 @@ export const SUN_FS = /* glsl */ `
 #include <logdepthbuf_pars_fragment>
 uniform sampler2D tMap; uniform float uHasMap; uniform vec3 uCtr; uniform float uTime; uniform float uMode; uniform vec4 uFlare; uniform vec4 uAR[24]; uniform vec4 uAB[24]; uniform float uQ; uniform float uCor; uniform float uBila;
 uniform vec4 uRez; uniform vec4 uZv; /* 3.1: uRez = (azimut výseče, půlúhel, nůž 0–1, ztlumení slupky), uZv = (síla barev, čas, vychýlení, –) */
+uniform vec2 uNeu; /* 3.1 (P02): filtr neutrina – (šířka oblasti vzniku v poloměrech Slunce, podíl zachycených druhů) */
 varying vec3 vO; varying vec3 vN; varying vec3 vP;
 ${NOISE}
 ${SUNLIB}
@@ -263,6 +264,10 @@ void main(){
     float spic = exp(-pow(uRez.z * 3.3 - (1.5708 - lat), 2.0) * 220.0 - dR * dR * 260.0);
     float k = 1.0 - smoothstep(0.0, 0.25, uRez.y); col += vec3(1.0, 0.93, 0.75) * (li * 2.2 + hl + spic * 2.5) * k; }
   if (uRez.y > 0.0) col += vec3(1.0, 0.72, 0.34) * exp(-(dR - uRez.y) * 34.0 * max(0.15, cos(lat))) * 0.85;   // rozžhavená hrana řezu
+  if (uMode > 3.5) {                                   // 3.1 (P02): neutrina – svítí jen střed, kde vznikají (ilustrace podle modelu Slunce)
+    float r2 = 1.0 - mu * mu;
+    col = vec3(0.62, 0.82, 1.0) * exp(-0.5 * r2 / (uNeu.x * uNeu.x)) * 1.8 * uNeu.y + vec3(1.0, 0.52, 0.16) * pow(1.0 - mu, 8.0) * 0.35;
+  }
   col *= 1.0 - uRez.w;                                 // 3.1: oko se přizpůsobí světlu zevnitř, slupka potmaví
   col *= 1.0 - uCor;                                   // koronograf: zakrytý kotouč
   gl_FragColor = vec4(col, 1.0);

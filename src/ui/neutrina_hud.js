@@ -4,7 +4,7 @@
 // (Super-Kamiokande IV), jen v noci (51,7 % doby), směr každého rozmazaný Gaussem 20° (rozlišení asi 25° u elektronu
 // 10 MeV plus úhel rozptylu); falešné tečky (radioaktivita, kosmické záření) rovnoměrně, na dvě pravé jedna – odhad.
 const CSS = `
-#ne-hled { inset: 7vh 6vw calc(9vh + 74px) 6vw; }
+#ne-hled { inset: calc(9vh + 14px) 6vw calc(9vh + 74px) 6vw; }
 #ne-hled i { position: absolute; width: 46px; height: 46px; border: 0 solid rgba(255, 246, 226, 0.8); }
 #ne-hled i:nth-child(1) { left: 0; top: 0; border-width: 2px 0 0 2px; } #ne-hled i:nth-child(2) { right: 0; top: 0; border-width: 2px 2px 0 0; }
 #ne-hled i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 2px 2px; } #ne-hled i:nth-child(4) { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
@@ -19,15 +19,15 @@ const CSS = `
 #ne-cvak { inset: 0; background: #fff; z-index: 61; transition: opacity 0.55s; }
 #ne-foto { right: calc(6vw + 62px); bottom: calc(9vh + 132px); width: 168px; padding: 6px 6px 22px; background: #f4efe4; border-radius: 3px; box-shadow: 0 6px 22px rgba(0,0,0,0.55); transform: rotate(-3deg); color: #2c2418; text-shadow: none; font-size: 11.5px; text-align: center; }
 #ne-foto canvas { display: block; width: 100%; height: auto; background: #000; }
-#ne-sn { left: 50%; top: calc(7vh + 18px); transform: translateX(-50%); display: flex; gap: 22px; align-items: flex-start; }
+#ne-sn { left: 50%; top: calc(9vh + 24px); transform: translateX(-50%); display: flex; gap: 22px; align-items: flex-start; }
 #ne-sn .k { text-align: center; } #ne-sn canvas { display: block; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255,240,210,0.25); background: #000; }
 #ne-sn .k small { display: block; margin-top: 6px; font-size: 14px; opacity: 0.88; } #ne-sn .k:nth-child(2) { display: none; } #ne-sn.dva .k:nth-child(2) { display: block; }
 #ne-sn .pop { display: none; margin-top: 8px; font-size: 16px; font-weight: 600; letter-spacing: 0.02em; } #ne-sn.popisek .pop { display: block; }
 #ne-sn.tisk canvas { box-shadow: 0 0 0 9px #f4efe4, 0 0 0 10px #d8cfbf, 0 10px 32px rgba(0,0,0,0.6); }
-#ne-dn { left: 50%; transform: translateX(-50%); bottom: calc(9vh + 92px); width: min(420px, 80vw); }
-#ne-dn .r { display: flex; align-items: center; gap: 10px; margin: 5px 0; font-size: 15px; } #ne-dn .r span { width: 62px; }
-#ne-dn .r i { flex: 1; height: 12px; border-radius: 6px; background: rgba(255,255,255,0.12); overflow: hidden; } #ne-dn .r i u { display: block; height: 100%; background: linear-gradient(90deg, #f6c66a, #fff1c8); }
-#ne-dn .r b { width: 58px; text-align: right; font-variant-numeric: tabular-nums; }
+#ne-sn .dn { display: none; width: min(420px, 80vw); margin: 10px auto 0; } #ne-sn .dn.on { display: block; }
+#ne-sn .dn .r { display: flex; align-items: center; gap: 10px; margin: 5px 0; font-size: 15px; } #ne-sn .dn .r span { width: 62px; text-align: left; }
+#ne-sn .dn .r i { flex: 1; height: 12px; border-radius: 6px; background: rgba(255,255,255,0.12); overflow: hidden; } #ne-sn .dn .r i u { display: block; height: 100%; background: linear-gradient(90deg, #f6c66a, #fff1c8); }
+#ne-sn .dn .r b { width: 58px; text-align: right; font-variant-numeric: tabular-nums; }
 #ne-dr { left: 50%; transform: translateX(-50%); bottom: calc(9vh + 92px); text-align: center; }
 #ne-dr.on { pointer-events: auto; } #ne-dr .od { display: flex; gap: 10px; justify-content: center; }
 #ne-dr button { min-width: 150px; padding: 11px 16px 12px; border-radius: 15px; border: 1px solid rgba(190, 226, 255, 0.55); background: rgba(6, 16, 28, 0.66); color: #eef6ff; font-size: 16px; font-weight: 600; transition: background 0.2s, transform 0.2s, box-shadow 0.3s; }
@@ -41,9 +41,9 @@ const CSS = `
 #ne-od button:hover, #ne-od button:focus-visible { background: rgba(214, 130, 24, 0.85); outline: none; }
 #ne-od.vybrano button { opacity: 0.25; pointer-events: none; } #ne-od.vybrano button.ja { opacity: 1; background: rgba(226, 142, 30, 0.95); }
 #ne-od .vy { margin-top: 10px; font-size: 18px; font-weight: 600; min-height: 24px; }
-#ne-ilu { right: calc(6vw + 12px); top: calc(7vh + 10px); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; }
+#ne-ilu { right: calc(6vw + 12px); top: calc(9vh + 26px); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; }
 #ne-ilu.on { opacity: 0.7; }
-#ne-mi { left: max(26px, 2.4vw); top: calc(9vh + 14px); } #ne-mi b { display: block; font-size: clamp(20px, 2.1vw, 30px); font-weight: 650; } #ne-mi small { font-size: 14px; opacity: 0.85; }
+#ne-mi { left: calc(6vw + 18px); top: calc(9vh + 30px); } #ne-mi b { display: block; font-size: clamp(20px, 2.1vw, 30px); font-weight: 650; } #ne-mi small { font-size: 14px; opacity: 0.85; }
 .ne-st { position: fixed; left: 0; top: 0; z-index: 57; font-size: 13.5px; white-space: nowrap; transform: translate(-50%, -140%); color: #f2f6ff; text-shadow: 0 1px 3px #000, 0 0 10px #000; transition: opacity 0.5s; opacity: 0; pointer-events: none; }
 .ne-st.on { opacity: 0.95; }
 `;
@@ -130,9 +130,10 @@ export function createNeutrinaHud(S, ilu) {
     k2 = mk(sn, 'div', 'k'),
     c2 = mk(k2, 'canvas'),
     l2 = mk(k2, 'small', '', 'jak měl vypadat'),
-    pop = mk(k1, 'div', 'pop', 'Slunce o půlnoci · expozice 500 nocí · foceno skrz podlahu');
-  const dn = el('ne-dn'),
-    dr = el('ne-dr'),
+    pop = mk(k1, 'div', 'pop', 'Slunce o půlnoci · expozice 500 nocí · foceno skrz podlahu'),
+    /* noc × den pod snímkem (patří k němu, nesmí ho překrýt) */
+    dn = mk(k1, 'div', 'dn');
+  const dr = el('ne-dr'),
     od = el('ne-od'),
     ilT = el('ne-ilu'),
     mi = el('ne-mi');
@@ -254,6 +255,7 @@ export function createNeutrinaHud(S, ilu) {
       cit.classList.remove('on');
     }
   };
+  N.hledacekOn = () => hled.classList.contains('on');
   N.sipka = (txt) => {
     sip.textContent = '';
     if (!txt) return sip.classList.remove('on');

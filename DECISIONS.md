@@ -327,6 +327,18 @@ Zadání Ondřeje: namluvený průvodce s mnoha díly, příběh a scénář prv
 co ještě neviděl – nejen ve vesmíru, ale i v rámci softwarové aplikace“; rozhraní čisté, okna se zasouvají, nic důležitého se
 neztratí.
 
+- **20. 12. 2026 (P)** – Funkce P02 hotové v příběhu (moje rozhodnutí při stavbě, text replik beze změny):
+  - **Japonsko průletem nad průhlednou Zemí** (`zeme:japonsko`: povrch zase zneprůhlední, vnitřek zhasne), pak prolnutí do nádrže;
+    Kanada rovnou prolnutím s popiskem místa. Žádné přistání navíc – jeden obrazový jazyk ilustrace.
+  - **Koule SNO snímek z teček nemá:** směr neutrina nepozná. Místo snímku podíl zachycených (sloupec) a jas koule podle druhů.
+  - **Podezřelý Slunce:** při Fowlerovi slábne *očekávaný* snímek (kdyby jádro hřálo méně, přiletělo by méně), ne změřený.
+  - **Mionová a tauonová napůl:** úhel θ23 je blízko 45° a přesně se měří (sin²θ23 asi 0,47–0,57 podle T2K, NOvA a globálních
+    fitů); dělení „podle parametrů“ by předstíralo přesnost, kterou nemáme. Popisek to říká.
+  - **Po příběhu zůstává, co slibuje poslední namluvená věta:** pátý filtr Slunce „neutrina“ (s přepínačem tří druhů) a tlačítko
+    „Průhledná Země“ na kartě Země. Průhledná Země mimo příběh jde přesně za kamerou aplikace a překryje jen kotouč Země; vypne
+    se po odletu jinam, po přistání a na začátku příběhu.
+  - **Hlas:** pojistka konce nahrávky (délka + 4 s) dřív utnula nahrávku, která na pomalém stroji začala hrát pozdě (zkouška
+    t_pribeh HLAS=1: 26 z 69 replik P01 trvalo déle, než ukazuje index, nejvíc 3,7×). Teď počká, dokud přehrávač hraje a posouvá se.
 - **20. 12. 2026 (O)** – Scénář P02 schválen i k namluvení dřív, než jsou hotové funkce („Scvaluji scenar P02 namluvit taky
   dik“, 20:05). Namlouvá se výslovně (`vypis.mjs --pribeh p02` bere i pole `scenar`); text replik se při stavbě funkcí už
   nemění (jinak nový klíč a nové kredity). P01 namluven týž večer: 69 replik, 2 095 kreditů (odhad byl 2 615).

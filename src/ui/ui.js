@@ -6,6 +6,7 @@ import { PRSTENCE } from '../data/prstence.js';
 import { drawBall, ballSize, loadMap } from '../render/ball.js';
 import { pairView } from './porovnani.js';
 import { RATE_LABEL } from '../render/engine.js';
+import { createIlustrace } from '../render/ilustrace.js';
 import { createTutorial } from './tutorial.js';
 import CAT from '../data/cat.json';
 import { createPreload } from '../core/preload.js';
@@ -18,7 +19,7 @@ const $ = (s) => document.querySelector(s),
     if (h !== undefined) e.innerHTML = h;
     return e;
   };
-const SUNN = ['bílé světlo', 'H-alfa', 'EUV 304 Å', 'koronograf'];
+const SUNN = ['bílé světlo', 'H-alfa', 'EUV 304 Å', 'koronograf', 'neutrina'];
 const nf = (x, d = 0) => x.toLocaleString('cs-CZ', { maximumFractionDigits: d, minimumFractionDigits: 0 });
 const sig = (x) => (x >= 100 ? nf(x) : x >= 10 ? nf(x, 1) : x >= 1 ? nf(x, 2) : nf(x, 3));
 const TYPE = {
@@ -622,11 +623,34 @@ export function createUI(S, A) {
         'H-alfa (656 nm): chromosféra – tmavá vlákna (filamenty), světlé plochy kolem skvrn a protuberance nad okrajem.',
         'EUV 304 Å: vrstva nad chromosférou, asi 50 000 °C. Září aktivní oblasti, oblouky plazmatu podél magnetického pole a protuberance nad okrajem. Barva je dohodnutá – tohle světlo oko nevidí.',
         'Koronograf: kotouč je zakrytý, jako když Slunce při úplném zatmění schová Měsíc. Vynikne korona – řídký plyn horký přes milion stupňů, který magnetické pole češe do paprsků. Růžové výběžky na okraji jsou protuberance. Tvar korony je ilustrace.',
+        K()
+          ? 'Neutrina: tak by Slunce viděl detektor neutrin. Svítí jen jeho střed – tam se spojují atomová jádra a neutrina vznikají. Je to ilustrace: opravdový snímek z neutrin je mnohem rozmazanější.'
+          : 'Neutrina: Slunce tak, jak by ho „viděl“ detektor neutrin. Svítí jen střed, kde se spojují atomová jádra – asi desetina poloměru Slunce. Ilustrace podle modelu Slunce: skutečný snímek z neutrin (Super-Kamiokande) je rozmazaný na desítky stupňů.',
       ];
+    /* 3.1 (P02): u filtru neutrina tři druhy – kolik Slunce svítí, když detektor vidí jen některé (elektronová 0,317 podle SNO) */
+    const nd = S.neuDruhy || 3,
+      neuRow =
+        S.sunMode === 4
+          ? `<span class="neud">${['elektronová', '+ mionová', '+ tauonová'].map((t, k) => `<button data-a="neudruh" data-k="${k + 1}" class="mini${k < nd ? ' on' : ''}">${t}</button>`).join(' ')} <small>${[32, 66, 100][nd - 1]} % ${nd === 3 ? '– všechny tři druhy (SNO, 2002)' : nd === 1 ? '– jen elektronová (SNO)' : '– mionová a tauonová napůl, přesné dělení se zatím měří'}</small></span>`
+          : '';
     const sunBox =
       i === SUN
-        ? `<div class="sunf"><button data-a="nitro" class="pri" title="Rozkrojit Slunce, ponořit se do něj a nabrat litr jeho středu">🔪 ${K() ? 'Rozkrojit Slunce' : 'Nitro: řez, ponor, vzorek'}</button> <button data-a="sunf" class="pri">🔆 Filtr: ${SUNN[S.sunMode]} (V)</button><p>${SUNF[S.sunMode]} <small>Skvrny a erupce jsou ilustrace: poloha podle aktivních oblastí snímku SDO, ne dnešní stav.</small></p><p class="sunw">${K() ? '⚪ <b>Víš, že Slunce je bílé?</b> Z vesmíru svítí čistě bíle, protože v jeho světle jsou všechny barvy duhy dohromady. Žluté ho vidíme jen ze Země: vzduch rozhází modré světlo po celé obloze (proto je nebe modré) a k nám od Slunce dojde víc žluté. Při západu letí světlo vzduchem nejdelší cestou, a tak je Slunce oranžové až červené.' : '⚪ <b>Skutečná barva Slunce je bílá.</b> Vyzařuje všechny barvy viditelného světla v podobné míře, takže mimo atmosféru se jeví jako bílé. Ze Země vypadá nažloutle, protože vzduch rozptyluje krátké vlnové délky (modrou) do všech směrů – Rayleighův rozptyl, proto je obloha modrá – a v přímém svazku jich ubude. U obzoru prochází světlo delší dráhou vzduchem, proto je Slunce oranžové až červené. Žlutooranžový odstín v tomto modelu je zavedená kreslířská konvence, ne skutečná barva.'}</p></div>`
+        ? `<div class="sunf"><button data-a="nitro" class="pri" title="Rozkrojit Slunce, ponořit se do něj a nabrat litr jeho středu">🔪 ${K() ? 'Rozkrojit Slunce' : 'Nitro: řez, ponor, vzorek'}</button> <button data-a="sunf" class="pri">🔆 Filtr: ${SUNN[S.sunMode]} (V)</button><p>${SUNF[S.sunMode]} ${S.sunMode === 4 ? neuRow : '<small>Skvrny a erupce jsou ilustrace: poloha podle aktivních oblastí snímku SDO, ne dnešní stav.</small>'}</p><p class="sunw">${K() ? '⚪ <b>Víš, že Slunce je bílé?</b> Z vesmíru svítí čistě bíle, protože v jeho světle jsou všechny barvy duhy dohromady. Žluté ho vidíme jen ze Země: vzduch rozhází modré světlo po celé obloze (proto je nebe modré) a k nám od Slunce dojde víc žluté. Při západu letí světlo vzduchem nejdelší cestou, a tak je Slunce oranžové až červené.' : '⚪ <b>Skutečná barva Slunce je bílá.</b> Vyzařuje všechny barvy viditelného světla v podobné míře, takže mimo atmosféru se jeví jako bílé. Ze Země vypadá nažloutle, protože vzduch rozptyluje krátké vlnové délky (modrou) do všech směrů – Rayleighův rozptyl, proto je obloha modrá – a v přímém svazku jich ubude. U obzoru prochází světlo delší dráhou vzduchem, proto je Slunce oranžové až červené. Žlutooranžový odstín v tomto modelu je zavedená kreslířská konvence, ne skutečná barva.'}</p></div>`
         : '';
+    /* 3.1 (P02): průhledná Země na kartě Země (ilustrace přes skutečnou Zemi, render/ilustrace.js) */
+    const prOn = !!(S.ilustrace && S.ilustrace.volna),
+      earthBox =
+        i === EARTH
+          ? `<div class="sunf"><button data-a="pruhledna" class="pri${prOn ? ' on' : ''}" title="Ilustrace: Země jako ze skla – plášť, jádro a dvě tmavá místa u dna pláště">🫧 ${prOn ? (K() ? 'Zase neprůhledná' : 'Zpět: neprůhledná Země') : 'Průhledná Země'}</button>${
+              prOn
+                ? `<p>${
+                    K()
+                      ? 'Země je teď jako ze skla. Uvnitř je kamenný plášť a jádro ze železa – venku tekuté, uprostřed pevné. Ta dvě tmavá místa jsou obrovské oblasti hluboko pod Afrikou a pod Tichým oceánem.'
+                      : 'Ilustrace podle modelu PREM: kamenný plášť, vnější jádro z tekutého železa (od hloubky 2 890 km) a pevné vnitřní jádro (od 5 150 km). Dvě tmavá místa u dna pláště pod Afrikou a Tichým oceánem jsou rozlehlé oblasti, kde se zemětřesné vlny šíří pomaleji (Garnero a McNamara 2008).'
+                  }</p>`
+                : ''
+            }</div>`
+          : '';
     const fx = factsOf(b, { moons: MOONS[b.id], sunAU: inf.sun / AU, isSun: i === SUN }),
       ib = fx.length
         ? `<button class="ib${factsOpen ? ' on' : ''}" data-a="facts" title="Další zajímavosti" aria-label="Další zajímavosti">i</button>`
@@ -682,7 +706,7 @@ export function createUI(S, A) {
         ]);
       $('#card').innerHTML =
         `<div class="hd"><div class="ball">${ico(i, 56)}</div><div><h2>${b.cs}</h2><div class="sub">${sub}</div></div>${ib}<div class="stamp ${seen ? 'on' : ''}">${seen ? '✓' : '?'}</div></div>
-        <p class="kid">${kid}</p><div class="tiles">${tiles.map((t) => `<div><span>${t[0]}</span><p>${t[1]}</p></div>`).join('')}</div>${b.adult ? `<p class="adult"><b>Pro zvídavé:</b> ${b.adult}</p>` : ''}${b.missions ? `<p class="adult">🛰️ <b>Byly tu sondy:</b> ${b.missions}</p>` : ''}${fbox}${sunBox}
+        <p class="kid">${kid}</p><div class="tiles">${tiles.map((t) => `<div><span>${t[0]}</span><p>${t[1]}</p></div>`).join('')}</div>${b.adult ? `<p class="adult"><b>Pro zvídavé:</b> ${b.adult}</p>` : ''}${b.missions ? `<p class="adult">🛰️ <b>Byly tu sondy:</b> ${b.missions}</p>` : ''}${fbox}${sunBox}${earthBox}
         <p class="src">${b.mk === 'foto' ? '📷 Tak to tam opravdu vypadá – fotily to sondy.' : i === SUN ? '' : '🎨 Zblízka to nikdo nevyfotil, povrch je namalovaný.'}</p>
         <div class="row">${S.focus === i ? `<button data-a="close" class="pri">🔍 Blíž</button><button data-a="far">🔭 Dál</button>` : `<button data-a="go" class="pri">🚀 Leť tam!</button>`}${i === SUN ? '' : surfBtn(i)}${p > 0 ? `<button data-a="parent">↑ ${B[p].cs}</button>` : ''}</div>`;
       cardExtra(i);
@@ -692,7 +716,7 @@ export function createUI(S, A) {
     $('#card').innerHTML =
       `<div class="hd"><div class="ball">${ico(i, 46)}</div><div><h2>${b.cs}</h2><div class="sub">${sub}${b.name !== b.cs && !/[()]/.test(b.name) ? ' · ' + b.name.replace('`', 'ʻ') : ''}</div></div>${ib}<div class="stamp ${seen ? 'on' : ''}" title="${seen ? 'Navštíveno' : 'Ještě nenavštíveno'}">${seen ? '✓' : '?'}</div></div>
       <p class="kid">${kid}</p><table>${rows.map((r) => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>${b.adult ? `<p class="adult">${b.adult}</p>` : ''}${fbox}
-      ${sunBox}<p class="src">${b.mk === 'foto' ? '📷 Povrch: skutečné snímky ze sond.' : i === SUN ? '' : '🎨 Povrch: ilustrace – zblízka ho zatím nikdo nevyfotil celý.'}${b.src === 'pamet' ? ' Dráha jen přibližná.' : ''}${COVER[b.id] ? '<br>🗺️ ' + COVER[b.id] : ''}<br>${A.note(i)}</p>
+      ${sunBox}${earthBox}<p class="src">${b.mk === 'foto' ? '📷 Povrch: skutečné snímky ze sond.' : i === SUN ? '' : '🎨 Povrch: ilustrace – zblízka ho zatím nikdo nevyfotil celý.'}${b.src === 'pamet' ? ' Dráha jen přibližná.' : ''}${COVER[b.id] ? '<br>🗺️ ' + COVER[b.id] : ''}<br>${A.note(i)}</p>
       <div class="row">${S.focus === i ? `<button data-a="close" class="pri">Přiblížit</button><button data-a="far">Oddálit</button>` : `<button data-a="go" class="pri">Leť tam ⏎</button>`}${i === SUN ? '' : surfBtn(i)}${p > 0 ? `<button data-a="parent">↑ ${B[p].cs}</button>` : ''}</div>`;
     cardExtra(i);
     drawSub();
@@ -760,6 +784,13 @@ export function createUI(S, A) {
     const a = (e.target.closest('[data-a]') || e.target).dataset.a,
       i = S.sel;
     if (a === 'sunf') return act.sunf();
+    /* 3.1 (P02): druhy neutrin u filtru neutrina, průhledná Země na kartě Země */
+    if (a === 'neudruh') {
+      S.neuDruhy = +e.target.closest('[data-a]').dataset.k;
+      drawCard(i);
+      return S.wake();
+    }
+    if (a === 'pruhledna') return act.pruhledna();
     if (a === 'facts') {
       factsOpen = !factsOpen;
       drawCard(i);
@@ -991,7 +1022,7 @@ export function createUI(S, A) {
       const c = $('#sunchip'),
         on = S.focus === SUN && !S.cam.fly;
       c.classList.toggle('on', on);
-      if (on) c.lastChild.textContent = ' Filtr: ' + SUNN[S.sunMode] + ' → ' + SUNN[(S.sunMode + 1) % 4];
+      if (on) c.lastChild.textContent = ' Filtr: ' + SUNN[S.sunMode] + ' → ' + SUNN[(S.sunMode + 1) % SUNN.length];
     }
     const inf = S.info(S.focus),
       b = B[S.focus];
@@ -1271,9 +1302,18 @@ export function createUI(S, A) {
       if (document.body.classList.contains('cine')) act.cine();
       tut.start();
     },
+    /* 3.1 (P02): průhledná Země přes skutečnou Zemi; vypne se po odletu jinam nebo po přistání */
+    pruhledna() {
+      const I = S.ilustrace || (S.ilustrace = createIlustrace(S)),
+        on = !I.volna;
+      if (on && S.focus !== EARTH) S.flyTo(EARTH);
+      I.volnaZeme(on);
+      A.play('click');
+      if (S.sel === EARTH) drawCard(EARTH);
+    },
     sunf() {
-      S.setSunMode((S.sunMode + 1) % 4);
-      A.play(['sun_white', 'sun_halpha', 'sun_euv', 'sun_white'][S.sunMode]);
+      S.setSunMode((S.sunMode + 1) % SUNN.length);
+      A.play(['sun_white', 'sun_halpha', 'sun_euv', 'sun_white', 'sun_euv'][S.sunMode]);
       if (S.sel === SUN) drawCard(SUN);
       if (S.focus !== SUN) toast('Filtr Slunce: ' + SUNN[S.sunMode]);
     },
@@ -1719,6 +1759,15 @@ export function createUI(S, A) {
   /* držené klávesy a pomalé otáčení: volá hlavní smyčka enginu jednou za snímek */
   /* meze modelu: polohy jsou ověřené proti JPL DE422 pro roky −1000 až 3000; mimo ně jednou taktně upozorníme a nic neomezujeme */
   let outRange = false;
+  /* 3.1 (P02): průhledná Země z karty platí jen u Země – po odletu jinam, přistání nebo začátku příběhu se vypne */
+  S.ticks.push(() => {
+    const I = S.ilustrace;
+    const pb = document.body.classList.contains('pribeh');
+    if (I && I.volna && !S.cam.fly && (S.focus !== EARTH || S.surf || pb)) {
+      I.volnaZeme(false, pb);
+      if (S.sel === EARTH) drawCard(EARTH);
+    }
+  });
   S.ticks.push(() => {
     const y = 2000 + (S.jd - 2451545) / 365.25,
       o = y < -1000 || y > 3000;

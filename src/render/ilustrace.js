@@ -3,8 +3,9 @@
 // nebo místo něj (když zakrývá vše). Kamera ilustrace má tři polohy: „oko“ (živě podle pohledu z povrchu – posluchač se
 // může rozhlížet), „výřez“ (stranou od roviny pozorovatel–střed Země–Slunce, cesta neutrina je vidět jako čára) a „slunce“
 // (u Slunce, při přeletu se vzdálenost mění logaritmicky). Hodnoty se mění plynule (anim), vše jde i skokem (rychle).
+// Mimo příběh (karta Země, „volná“ průhledná Země) jde kamera přesně za kamerou aplikace a ilustrace jen překryje kotouč Země.
 import * as THREE from 'three';
-import { SUN, EARTH, P } from '../core/sim.js';
+import { SUN, EARTH, P, basis } from '../core/sim.js';
 import { ZEME_FS, enuOsy, bodEnu, MISTA, MISTA_R } from './ilu_zeme.js';
 import { DET_FS } from './ilu_detektor.js';
 
@@ -135,6 +136,39 @@ export function createIlustrace(S) {
     const pruchod = s[2] < 0 ? -2 * R * s[2] : 0;
     return { os, s, D, pruchod, lat: q.lat, lon: q.lon };
   }
+  /* volná průhledná Země (karta Země): soustava = soustava Země (x k nultému poledníku, z k severnímu pólu), kamera
+     = kamera aplikace; počítá se každý snímek, Země se otáčí a kamera létá */
+  const m9 = new Array(9);
+  const tel = (v) => [
+    v[0] * m9[0] + v[1] * m9[1] + v[2] * m9[2],
+    v[0] * m9[3] + v[1] * m9[4] + v[2] * m9[5],
+    v[0] * m9[6] + v[1] * m9[7] + v[2] * m9[8],
+  ];
+  const OS_ZEME = { e: [1, 0, 0], n: [0, 1, 0], u: [0, 0, 1] };
+  function geoVolna() {
+    basis(EARTH, S.jd, m9);
+    const ds = [P[SUN * 3] - P[EARTH * 3], P[SUN * 3 + 1] - P[EARTH * 3 + 1], P[SUN * 3 + 2] - P[EARTH * 3 + 2]],
+      D = Math.hypot(ds[0], ds[1], ds[2]),
+      s = tel(ds).map((x) => x / D);
+    return { os: OS_ZEME, s, D, pruchod: 0, lat: 90, lon: 0 };
+  }
+  function kamVolna() {
+    const v = S.camVec(),
+      C = S.camPos,
+      p = tel([C[0] - P[EARTH * 3], C[1] - P[EARTH * 3 + 1], C[2] - P[EARTH * 3 + 2]]),
+      x = tel([v.right.x, v.right.y, v.right.z]),
+      y = tel([v.up.x, v.up.y, v.up.z]),
+      z = tel([-v.fwd.x, -v.fwd.y, -v.fwd.z]);
+    X.set(x[0], x[1], x[2]).normalize();
+    Y.set(y[0], y[1], y[2]).normalize();
+    Z.set(z[0], z[1], z[2]).normalize();
+    tmpM.makeBasis(X, Y, Z);
+    return {
+      p,
+      q: new THREE.Quaternion().setFromRotationMatrix(tmpM),
+      fov: (2 * Math.atan(v.H / 2 / v.F) * 180) / Math.PI,
+    };
+  }
   /* kamera „oko“: přesně pohled z povrchu (azimut, výška, zorné pole) */
   function oko() {
     const q = S.surf,
@@ -201,6 +235,11 @@ export function createIlustrace(S) {
   };
   /* ---- veřejné ovládání ---- */
   I.zeme = (rychle) => {
+    if (I.volna) {
+      /* příběh přebírá ilustraci z karty Země */
+      I.volna = false;
+      I.druh = null;
+    }
     if (I.druh !== 'zeme') {
       I.druh = 'zeme';
       I.geo = geometrie();
@@ -213,6 +252,7 @@ export function createIlustrace(S) {
   };
   I.detektor = (druh, rychle) => {
     const now = performance.now();
+    I.volna = false;
     /* prolnutí: předchozí scéna se kreslí pod novou, dokud nová nenaběhne */
     if (I.druh && I.druh !== druh && !rychle && I.mix.v(now) > 0.99) {
       I.pred = I.druh;
@@ -234,7 +274,10 @@ export function createIlustrace(S) {
     if (!I.druh) return;
     I.mix.na(0, rychle ? 0 : 1300);
     I.pred = null;
-    if (rychle) I.druh = null;
+    if (rychle) {
+      I.druh = null;
+      I.volna = false;
+    }
     S.wake();
   };
   /* kamera nad místem na Zemi (zeměpisná šířka a délka, výška v km), přelet logaritmicky podle vzdálenosti od místa */
@@ -246,13 +289,29 @@ export function createIlustrace(S) {
       now = performance.now();
     I.kam = { a: kameraNyni(now), b: pohled(p, c, nh, 44), t0: now, za: Math.max(1, za), log: c };
   };
+  /* karta Země: průhledná Země přes skutečnou Zemi (plášť, jádra, dvě místa u dna pláště) */
+  I.volnaZeme = (on, rychle) => {
+    if (!on) {
+      /* stmívání spustit jen jednou (opakované volání by ho pokaždé začalo znovu a nikdy by nedoběhlo) */
+      if (I.volna && (rychle || I.mix.b !== 0)) I.vypni(rychle);
+      return;
+    }
+    I.volna = true;
+    I.druh = 'zeme';
+    I.kam = null;
+    I.pred = null;
+    for (const k of ['kos', 'cesta', 'sl', 'foto', 'ty', 'pov']) I[k].hned(0);
+    I.mista.hned(1);
+    I.mix.na(1, rychle ? 0 : 900);
+    S.wake();
+  };
   I.on = () => !!I.druh;
   I.kryje = () => {
     const now = performance.now();
     if (I.pred && now < I.predDo) return true;
     return I.mix.v(now) >= 0.999 && (I.druh !== 'zeme' || I.kos.v(now) >= 0.999);
   };
-  I.bezPopisku = () => I.mix.v(performance.now()) > 0.4;
+  I.bezPopisku = () => !I.volna && I.mix.v(performance.now()) > 0.4;
   /* kde je bod scény Země na obrazovce (pro popisky v HUD): [x, y] nebo null */
   I.naObrazovce = (bod) => {
     if (I.druh !== 'zeme' || !I.posledni) return null;
@@ -276,7 +335,14 @@ export function createIlustrace(S) {
     };
   };
   function kresli(druh, mix, now, W, H) {
-    const k = druh === 'zeme' ? (druh === I.druh ? kameraNyni(now) : I.predKam || kameraNyni(now)) : detKamera(druh);
+    const k =
+      druh === 'zeme' && I.volna
+        ? kamVolna()
+        : druh === 'zeme'
+          ? druh === I.druh
+            ? kameraNyni(now)
+            : I.predKam || kameraNyni(now)
+          : detKamera(druh);
     if (druh === I.druh && druh === 'zeme') I.posledni = k;
     const U = druh === 'zeme' ? ZU : DU,
       t = Math.tan((k.fov * Math.PI) / 360);
@@ -286,7 +352,7 @@ export function createIlustrace(S) {
     U.uCam.value.set(k.p[0], k.p[1], k.p[2]);
     U.uMix.value = mix;
     if (druh === 'zeme') {
-      const g = I.geo || (I.geo = geometrie());
+      const g = I.volna ? geoVolna() : I.geo || (I.geo = geometrie());
       if (!g) return;
       ZU.uS.value.set(g.s[0], g.s[1], g.s[2]);
       ZU.uSunD.value = g.D;
@@ -330,6 +396,7 @@ export function createIlustrace(S) {
     const mix = I.mix.v(now);
     if (mix <= 0.001 && I.mix.b === 0) {
       I.druh = I.pred = null;
+      I.volna = false;
       return;
     }
     const ac = renderer.autoClear;

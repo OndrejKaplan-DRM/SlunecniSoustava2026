@@ -42,9 +42,14 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
       Whisper (medium, 132 replik P01 a P02): průměrná shoda 0,974; po prověření large-v3 zůstává jen samotné „Teď.“ (P01, mikroskop),
       které Whisper slyší jako „Peť!“ – poslechnout. Délky nahrávek proti odhadu: medián 1,04 (P01) a 1,02 (P02).
 - [x] Namluvení P02: 20. 12. 2026, 63/63 replik, 1 992 kreditů, řeč 6:23 (běh 50667936201). Oba díly 4 087 kreditů.
-- [ ] Funkce F-NEU-01 až 06 (hledáček, průhledná Země, neutrinový pohled, detektor, snímek z teček, přepínač druhů)
-      a přejmenování `scenar` → `bloky`. Rozpracováno 20. 12.: `render/ilustrace.js`, `ilu_zeme.js`, `ilu_detektor.js`,
-      `ui/neutrina_hud.js`, `ui/pribeh_neutrina.js` (WIP, zatím nezapojené do příběhu).
+- [x] Funkce F-NEU-01 až 06 v příběhu (20. 12.): hledáček s rozhlížením tahem, průhledná Země s cestou neutrina a dvěma místy
+      u dna pláště, Slunce v neutrinech, průlet nad Japonsko, nádrž Super-Kamiokande se zábleskem, koule SNO, snímek z teček
+      (noci, falešné tečky, měřítko, očekávání, slábnutí, noc × den), přepínač tří druhů, odhad. `scenar` → `bloky`.
+      Zkoušky: `test:pribehy` 2 401 kontrol, `t_pribeh p02 HLAS=1` (63/63 z nahrávek), sonda `sonda_pribeh.mjs`.
+- [x] Po příběhu (slibuje to poslední namluvená věta): pátý filtr Slunce „neutrina“ s přepínačem tří druhů a tlačítko
+      „Průhledná Země“ na kartě Země (jde za kamerou, vypne se po odletu, přistání a na začátku příběhu). Zkouška `t_p02.mjs`.
+- [ ] Ondřej: poslech P01 a P02 v aplikaci (zvuk v sandboxu neslyším), hlavně „Teď.“ v P01; vzhled ilustrací na T460
+      (plný obraz shaderu: průhledná Země, nádrž, koule) – výkon swiftshader neukáže.
 - [ ] Dětská verze textu P01, nebo rovnou P04 Jiskřička?
 
 ## Chyby a připomínky (nezapomenout; nejvýš 20–30 % sešny, každá se zkouškou)
