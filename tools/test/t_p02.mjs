@@ -51,7 +51,9 @@ const klik = (sel) =>
   p.evaluate((sel) => {
     const e = document.querySelector(sel);
     if (!e) return 'chybí ' + sel;
-    e.scrollIntoView({ block: 'center' }); /* dolní řada karty (Přiblížit, Oddálit) je přilepená a zakryla by poslední řádky */
+    e.scrollIntoView({
+      block: 'center',
+    }); /* dolní řada karty (Přiblížit, Oddálit) je přilepená a zakryla by poslední řádky */
     const r = e.getBoundingClientRect(),
       h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (!h || (h !== e && !e.contains(h))) return 'překryto: ' + (h ? h.id || h.className : '?');
