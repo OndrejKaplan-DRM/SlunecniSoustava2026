@@ -1,6 +1,6 @@
 # Sluneční soustava 200 – autoři, zdroje a licence
 
-Stav k 17. 12. 2026, verze 3.1 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–3.0).
+Stav k 20. 12. 2026, verze 3.1 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–3.0).
 
 ## Autorství
 - Námět, zadání, odborná kontrola a testování: **Ing. Ondřej Kaplan, Ph.D.** (kontakt je v nápovědě aplikace).
