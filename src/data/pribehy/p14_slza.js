@@ -1,4 +1,6 @@
-// Příběh P14 (oblouk V1 bible série) – Slza stará 13,8 miliardy let. Stav: SCÉNÁŘ KE SCHVÁLENÍ (Kristína, 20. 12. 2026).
+// Příběh P14 (oblouk V1 bible série) – Slza stará 13,8 miliardy let. Stav: SCÉNÁŘ SCHVÁLENÝ 20. 12. 2026 ve 23:48 i k namluvení
+// (Ondřej: „Schvaluji V1 a P14. Nech to namluvit“), namluvený týž večer (69/69). Text replik už neměnit – změna = nový klíč
+// a nové kredity; akce v poli `a` a výchozí stavy kapitol (`od`) se měnit smí. Napsala Kristína 20. 12. 2026.
 // Kostra schválená Ondřejem 20. 12. 2026 ve 22:32; slza ze dne po pohřbu podle jeho volby ve 22:39 („Ani jedno. Vymysli reálný
 // příklad, neboj se negativních témat…“). Akce jsou návrh funkcí (F-SER-01, 02, F-VES-01 až 04), aplikace je zatím nezná.
 // Čitelně: npm run scenar → docs/pribehy/P14_scenar.md. Čísla hlídá tools/test/t_pribehy.mjs (CISLA3).
@@ -15,7 +17,8 @@ export default {
   podtitul: 'Příběh o slze, Velkém třesku a hvězdách, které umřely',
   otazka: 'Jak stará je slza, která ti právě stekla po tváři?',
   pro: 'vsichni',
-  navrh: 'scénář ke schválení (Kristína, 20. 12. 2026)',
+  navrh: 'scénář schválený 20. 12. 2026 ve 23:48, namluvený; funkce se staví',
+  namluveno: '20. 12. 2026, ElevenLabs Katy v4, 69 replik, 2 036 kreditů, řeč 6:39 (GitHub Actions, běh 50690966870)',
   nastroje: ['mikroskop', 'kalendar', 'puvod', 'pec', 'mracno', 'kolobeh'],
   profil: { telesa: ['earth'], ukaz: ['mikroskop', 'kalendar', 'puvod'] },
   zaver: 'Kalendář vesmíru najdeš v Průvodci, tabulku původu prvků v nabídce ☰ mezi nástroji.',

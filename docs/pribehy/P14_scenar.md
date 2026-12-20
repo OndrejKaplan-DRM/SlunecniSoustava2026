@@ -2,11 +2,11 @@
 # P14 – Slza stará 13,8 miliardy let
 *Příběh o slze, Velkém třesku a hvězdách, které umřely*
 
-**Stav:** scénář ke schválení (Kristína, 20. 12. 2026). Sloupec Akce je návrh funkcí, aplikace je zatím nezná.
+**Stav:** scénář schválený 20. 12. 2026 ve 23:48, namluvený; funkce se staví. Sloupec Akce je návrh funkcí, aplikace je zatím nezná.
 
 **Otázka dílu:** Jak stará je slza, která ti právě stekla po tváři?  
-**Délka:** 7:03 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 69 · **znaků k namluvení:** 4622
-(asi 2542 kreditů)
+**Délka:** 7:03 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 69 · **znaků k namluvení:** 4620
+(asi 2541 kreditů)
 
 **Co je ilustrace (řekne se nahlas nebo ukáže nápisem):** kapka na skle, molekuly v mikroskopu, pec prvních minut, hvězda, která se rozletí, mračno s ledem, koloběh vody. **Spočítané:** kalendář vesmíru, teplota pece, poměry deuteria v miskách. **Odhad:** počítadlo atomů z cizích slz (předpoklady v 📚 kapitoly a v kostře).
 
@@ -99,7 +99,7 @@
 
 **Zdroje:** [Woosley a Weaver (1995), ApJS 101, 181: vývoj a výbuchy hmotných hvězd, kolik kyslíku a dalších prvků vyvrhnou](https://doi.org/10.1086/192237) · [Ekström a kol. (2012), A&A 537, A146: modely hvězd s rotací – hvězda 20 hmotností Slunce žije asi 9–10 milionů let](https://doi.org/10.1051/0004-6361/201117751) · [ESO (20. 3. 2025, eso2507): ALMA našla kyslík v galaxii JADES-GS-z14-0, kterou vidíme asi 300 milionů let po Velkém třesku](https://www.eso.org/public/news/eso2507/)
 
-## Otisk prstu (4:07–5:18)
+## Otisk prstu (4:07–5:17)
 **K čemu scéna je:** Druhý zvrat: deuterium ze druhé kapitoly ukáže, že voda je zčásti starší než Slunce.  
 **Funkce:** F-VES-02
 
@@ -120,16 +120,16 @@
 
 **Zdroje:** [Epstein, Lattimer a Schramm (1976), Nature 263, 198: deuterium nevzniká ve hvězdách ani jinde ve vesmíru, jen ve Velkém třesku](https://doi.org/10.1038/263198a0) · [Cooke, Pettini a Steidel (2018), ApJ 855, 102: prvotní deuterium D/H = (2,527 ± 0,030) · 10⁻⁵, tj. asi 25 na milion vodíků](https://doi.org/10.3847/1538-4357/aaab53) · [Hagemann, Nief a Roth (1970), Tellus 22, 712: deuterium v oceánské vodě (SMOW) 155,76 na milion vodíků, asi jeden z 6 420](https://doi.org/10.3402/tellusa.v22i6.10278) · [Cleeves a kol. (2014), Science 345, 1590: 30–50 % vody v oceánech pochází z ledu mezihvězdného mračna, je starší než Slunce](https://doi.org/10.1126/science.1258055)
 
-## Cizí slzy (5:18–6:03)
+## Cizí slzy (5:17–6:03)
 **K čemu scéna je:** Třetí zvrat bez útěchy navíc: v každé slze jsou atomy ze slz těch, kteří tu byli před námi. Odhad řečený jako odhad.  
 **Funkce:** F-VES-03
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 5:18 | Voda na Zemi pořád koluje. Odpaří se, naprší, steče do moře a vypijeme ji. | Ilustrace: Země zdálky, šipky koloběhu mezi mořem, mraky a pevninou. | `kolobeh:1` |
+| 5:17 | Voda na Zemi pořád koluje. Odpaří se, naprší, steče do moře a vypijeme ji. | Ilustrace: Země zdálky, šipky koloběhu mezi mořem, mraky a pevninou. | `kolobeh:1` |
 | 5:24 | Lidé plakali vždycky. Nad mrtvými, ve válkách, bolestí. I štěstím. |  |  |
 | 5:31 | Od doby, kdy na světě žijí lidé jako my, se jich narodilo asi sto sedmnáct miliard. Každý vyplakal litry slz. |  |  |
-| 5:41 | Ty slzy se za tisíce let rozmíchaly v moři, v mracích i v řekách. |  |  |
+| 5:40 | Ty slzy se za tisíce let rozmíchaly v moři, v mracích i v řekách. |  |  |
 | 5:46 | Spočítala jsem to. Je to jen odhad, ale řádově sedí. | Počítadlo nad kapkou: atomů v kapce, z toho ze slz jiných lidí – s nápisem „odhad“. | `slzy:pocitadlo` |
 | 5:51 | V jedné tvé slze je asi bilion atomů, které už jednou byly ve slze někoho jiného. *(ticho)* |  |  |
 | 5:59 | Kdo to byl, se nikdy nedozvíme. *(ticho)* |  |  |
@@ -147,7 +147,7 @@
 | 6:11 | Voda v ní může být starší než Slunce, víc než čtyři a půl miliardy let. |  | `kalendar:slunce` |
 | 6:17 | Kyslík v ní je ještě starší. Vznikl ve hvězdách, které umřely dřív. |  | `kalendar:hvezdy` |
 | 6:23 | A jádrům vodíku je třináct miliard osm set milionů let. Jsou starší než všechny hvězdy. | Kalendář: 1. ledna (jádra vodíku), mezi lednem a zářím (hvězdy, které uvařily kyslík), 1. září (Slunce, voda), dnešek. | `kalendar:zacatek` |
-| 6:31 | Nejmladší věc dnešního dne je zároveň to nejstarší, co máš. *(ticho)* |  |  |
+| 6:30 | Nejmladší věc dnešního dne je zároveň to nejstarší, co máš. *(ticho)* |  |  |
 
 **Zdroje:** [Planck Collaboration (2020), A&A 641, A6: Planck 2018 – kosmologické parametry, stáří vesmíru 13,787 ± 0,020 miliardy let](https://doi.org/10.1051/0004-6361/201833910) · [Cleeves a kol. (2014), Science 345, 1590: 30–50 % vody v oceánech pochází z ledu mezihvězdného mračna, je starší než Slunce](https://doi.org/10.1126/science.1258055)
 

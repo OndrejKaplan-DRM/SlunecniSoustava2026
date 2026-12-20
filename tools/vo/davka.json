@@ -1,8 +1,8 @@
 {
-  "pribeh": "p14",
-  "schvaleno": "Ondřej Kaplan 20. 12. 2026 ve 23:48 v chatu: „Schvaluji V1 a P14. Nech to namluvit“ (text docs/pribehy/P14_scenar.md, commit b70497e; výslovnost Cleevesová → Klívsová v src/core/rec.js)",
-  "repliky": 69,
-  "znaku": 4620,
-  "otisk": "dfb2e5577c36096c",
-  "limitKreditu": 3000
+  "pribeh": "p00",
+  "schvaleno": "Ondřej Kaplan 20. 12. 2026: text C ve 22:39 („Představení Kristíny … --> C“), namluvení s P14 ve 23:48 („Schvaluji V1 a P14. Nech to namluvit“); src/data/pribehy/p00_pruvodce.js",
+  "repliky": 1,
+  "znaku": 108,
+  "otisk": "f03f1b150230413d",
+  "limitKreditu": 200
 }
