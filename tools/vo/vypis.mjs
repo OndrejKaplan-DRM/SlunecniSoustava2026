@@ -4,6 +4,7 @@
 import { epizoda } from '../../src/ui/vyprava_sklad.js';
 import { klic, mluvene } from '../../src/core/rec.js';
 import { pribeh } from '../../src/data/pribehy/index.js';
+import p00 from '../../src/data/pribehy/p00_pruvodce.js'; /* představení Kristíny (není to díl) */
 
 const a = process.argv.slice(2);
 /* 3.1: vyprávěné příběhy (src/data/pribehy/) – stejné klíče nahrávek, jen jiný zdroj textu */
@@ -20,7 +21,7 @@ const pridej = (t, p, n) => {
   if (!out.has(h)) out.set(h, { h, s, p: p ? mluvene(p) : '', n: n ? mluvene(n) : '' });
 };
 for (const c of dily) {
-  const e = typeof c === 'string' ? pribeh(c) : epizoda(c);
+  const e = typeof c === 'string' ? (c === 'p00' ? p00 : pribeh(c)) : epizoda(c);
   /* příběh jmenovaný v --pribeh se smí namluvit i jako schválený scénář (pole `scenar`, funkce ještě nehotové) –
      výchozí výpis bez --pribeh bere jen hotové díly */
   const kap = e && (e.bloky || (typeof c === 'string' ? e.scenar : null));

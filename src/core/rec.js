@@ -44,6 +44,8 @@ const ZNAKY = [
   [/\bClipper\b/g, 'Klipr'],
   [/\bStephen Hawking\b/g, 'Stýven Hóking'],
   [/\bPerseverance\b/g, 'Persevírens'],
+  /* 3.1: P14 Slza (20. 12. 2026) */
+  [/\bCleeves/g, 'Klívs'] /* Cleevesová → Klívsová (\b za „á“ v JS nefunguje) */,
   [/\s{2,}/g, ' '],
   [/\s+([,.!?;:])/g, '$1'],
   [/,\s*,/g, ','],
