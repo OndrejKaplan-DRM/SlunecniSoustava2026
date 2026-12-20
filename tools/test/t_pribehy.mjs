@@ -238,6 +238,9 @@ const CISLA2 = [
     ok(m > 0, p.id + ': namluvený díl bez replik');
     console.log(`  ${ch ? '!!' : 'ok'}  ${p.id}: nahrávky ${m - ch}/${m}`);
   }
+  /* hratelný díl má obálku v Průvodci (tools/pribehy/obalka.mjs) */
+  for (const p of PRIBEHY.filter((x) => x.bloky))
+    ok(fs.existsSync(`dist/pribehy/${p.id}.webp`), `${p.id}: chybí obálka dist/pribehy/${p.id}.webp`);
 }
 for (const [t, v, a, b, j, tx] of [...CISLA.map((x) => [...x, txt]), ...CISLA2.map((x) => [...x, txt2])]) {
   ok(tx.includes(t), `číslo „${t}“ už v textu není – oprav zkoušku`);

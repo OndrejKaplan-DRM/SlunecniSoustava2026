@@ -16,6 +16,7 @@ const srv = http
     const f = path.join('dist', decodeURIComponent(q.url.split('?')[0] === '/' ? '/index.html' : q.url.split('?')[0]));
     fs.readFile(f, (e, d) => {
       if (e) {
+        console.log('  (404: ' + q.url + ')');
         r.writeHead(404);
         r.end();
       } else {
