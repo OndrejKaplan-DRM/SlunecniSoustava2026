@@ -23,7 +23,8 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
       na tebe“ (návrh 12 s); pořadí výroby (návrh: F-PRU-01, V1, Z4, A1, pak P03 a P04); měsíční rozpočet kreditů ElevenLabs
       (díl asi 2 000–2 600 kreditů).
 - [x] **Kostry V1 a Z4** schváleny 20. 12. 2026 ve 22:32; V1 přepsaná podle volby slzy (den po pohřbu, Cizí slzy).
-- [ ] **Scénář V1** – další krok podle pořadí.
+- [ ] **Scénář V1 = P14** napsaný 20. 12. (`src/data/pribehy/p14_slza.js`, `docs/pribehy/P14_scenar.md`: 9 kapitol, 69 replik,
+      asi 7 min, 4 622 znaků ≈ 2 540 kreditů) – čeká na Ondřejovo „ano“; čísla hlídá `test:pribehy` (CISLA3).
 
 ### Hotovo
 - [x] Příběh P01 Slunce nespěchá (text přepsaný po Ondřejově připomínce 17. 12. 19:39: foton a štafeta místo zrnka): 9 kapitol; běží s titulky (a s hlasem prohlížeče, když nějaký je).

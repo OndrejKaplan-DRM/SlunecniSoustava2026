@@ -42,7 +42,7 @@ for (const p of PRIBEHY.filter((x) => x && kapitoly(x))) {
     casti.push(
       `## ${b.nazev} (${mmss(od)}–${mmss(t)})\n**K čemu scéna je:** ${b.cil}  \n**Funkce:** ${(b.fn || []).join(', ')}\n\n| Čas | Hlas | Obraz | Akce |\n|---|---|---|---|\n${radky.join(
         '\n'
-      )}\n\n**Zdroje:** ${(b.z || []).map((k) => (ZDROJE[k] ? `[${ZDROJE[k].n}](${ZDROJE[k].u.split(' ')[0]})` : `⚠ ${k}`)).join(' · ')}\n`
+      )}\n\n**Zdroje:** ${(b.z || []).map((k) => (ZDROJE[k] ? (ZDROJE[k].u ? `[${ZDROJE[k].n}](${ZDROJE[k].u.split(' ')[0]})` : ZDROJE[k].n) : `⚠ ${k}`)).join(' · ')}\n`
     );
   }
   const md = `<!-- GENEROVÁNO: npm run scenar. Text se mění v src/data/pribehy/, ne tady. -->

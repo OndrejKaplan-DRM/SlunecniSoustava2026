@@ -190,7 +190,7 @@ psát. Pořadí uvnitř oblouku je doporučené, ne závazné: každý díl jde 
 ### Oblouk II – Největší příběh (Velký třesk)
 | Kód | Název | Otázka | Zvrat / pointa | Nástroj | Navazuje |
 |---|---|---|---|---|---|
-| V1 | Slza stará 13,8 miliardy let | Jak stará je voda v tvé slze? | Pec vychladla po dvaceti minutách. Dva ze tří atomů tvé slzy jsou vodík z té doby, starší než všechny hvězdy; kyslík se uvařil až ve hvězdě. | kalendář vesmíru, tabulka původu | H3, P13 |
+| V1 (P14) | Slza stará 13,8 miliardy let | Jak stará je voda v tvé slze? | Pec vychladla po dvaceti minutách. Dva ze tří atomů tvé slzy jsou vodík z té doby, starší než všechny hvězdy; kyslík se uvařil až ve hvězdě. | kalendář vesmíru, tabulka původu | H3, P13 |
 | V2 | Nejstarší světlo | Co je nejstarší, co můžeš vidět? | Penzias a Wilson čistili anténu od holubího trusu a šum zůstal: ozvěna Velkého třesku. Skvrny 1 : 100 000 jsou semínka galaxií. | mikrovlnné oči (reliktní záření na obloze z okna) | V4 |
 | V3 | Když se rozsvítilo | Kdy se ve vesmíru poprvé rozsvítilo? | první hvězdy jsou „třetí populace“; Webb vidí galaxii 280 milionů let po Velkém třesku (MoM-z14) | Webbovo oko | H6 |
 | V4 | Město ze spolknutých vesnic | Odkud se vzala naše Galaxie? | Galaxie vyrostla polykáním menších (Gaia-Encelados, odhady 8–11 miliard let) | Galaxie zvenku | G1, Z0 |

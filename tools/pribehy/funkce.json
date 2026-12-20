@@ -16,5 +16,14 @@
   {"id": "F-NEU-03", "n": "Neutrinový pohled", "co": "ze Slunce zbude jen oblast, kde vznikají neutrina (silná z bóru 8 jen v samém středu); planety skoro průhledné", "soubor": "src/render/ilu_zeme.js; filtr Slunce: src/render/shaders.js (SUN_FS, uMode 4), src/ui/ui.js", "potom": "filtry Slunce"},
   {"id": "F-NEU-04", "n": "Detektor", "co": "podzemní nádrž v Japonsku a koule v Kanadě: čidla, tma, Čerenkovův kužel a kroužek světla na stěně", "soubor": "src/render/ilu_detektor.js", "potom": "jen v příbězích"},
   {"id": "F-NEU-05", "n": "Snímek z teček", "co": "spočítaný snímek: 22 neutrin za den, jen v noci, falešné tečky, rozmazání asi 25°; srovnání s očekáváním, slábnutí a noc × den", "soubor": "src/ui/neutrina_hud.js", "potom": "jen v příbězích"},
-  {"id": "F-NEU-06", "n": "Přepínač tří druhů neutrin", "co": "elektronová (třetina, změřeno SNO), druhý a třetí druh (dělení je výpočet), všechny tři naplno", "soubor": "src/ui/neutrina_hud.js; u filtru Slunce: src/ui/ui.js (neudruh)", "potom": "u filtru Slunce"}
+  {"id": "F-NEU-06", "n": "Přepínač tří druhů neutrin", "co": "elektronová (třetina, změřeno SNO), druhý a třetí druh (dělení je výpočet), všechny tři naplno", "soubor": "src/ui/neutrina_hud.js; u filtru Slunce: src/ui/ui.js (neudruh)", "potom": "u filtru Slunce"},
+  {"id": "F-PRU-01", "n": "Počkám na tebe", "co": "tah nebo kolečko ve scéně příběh pozastaví, hlas se ztiší; po 12 s klidu nebo po ▶ návrat kamery a věta znovu", "soubor": "src/ui/vyprava.js, src/audio/hlas.js", "potom": "ve všech příbězích"},
+  {"id": "F-PRU-02", "n": "Představení Kristíny", "co": "jedna věta průvodkyně při prvním otevření Průvodce (text C schválený 20. 12. 2026)", "soubor": "", "potom": "Průvodce"},
+  {"id": "F-PRU-03", "n": "Řekni mi víc", "co": "u kapitoly čísla, zdroje a odkazy k ověření; nic se nenačítá samo", "soubor": "", "potom": "📚 kapitoly"},
+  {"id": "F-SER-01", "n": "Kalendář vesmíru", "co": "dějiny vesmíru jako jeden rok (1 den = 37,8 milionu let); pás pod obrazem se značkami dílů", "soubor": "", "potom": "Průvodce: kam díly patří"},
+  {"id": "F-SER-02", "n": "Tabulka původu prvků", "co": "barvy původu (Velký třesk, hvězdy, výbuchy, srážky) a atomy tvého těla", "soubor": "", "potom": "☰ Nástroje"},
+  {"id": "F-VES-01", "n": "Pec prvních minut", "co": "ilustrace podle výpočtu: teplota, hodiny minut, deuterium, helium, výsledek po 20 minutách", "soubor": "", "potom": "prolog série Všechno začíná"},
+  {"id": "F-VES-02", "n": "Mračno s ledem a dvě misky deuteria", "co": "led na zrnkách prachu při −260 °C; deuterium v peci × ve slze (šestkrát víc)", "soubor": "", "potom": "jen v příbězích"},
+  {"id": "F-VES-03", "n": "Koloběh vody a cizí slzy", "co": "koloběh vody nad Zemí a počítadlo atomů ze slz jiných lidí (odhad s předpoklady)", "soubor": "", "potom": "jen v příbězích"},
+  {"id": "F-VES-04", "n": "Mikroskop na slzu", "co": "kapka → molekuly vody → atomy, deuterium jinou barvou (mikroskop z P01 v novém režimu)", "soubor": "", "potom": "jen v příbězích"}
 ]

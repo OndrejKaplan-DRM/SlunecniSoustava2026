@@ -92,7 +92,7 @@ const NEPSAT = [
   /přehoupl/i,
 ];
 /* hotový díl má `bloky`; scénář ke schválení má `scenar` – u něj se hlídá text, zdroje a čísla, akce zatím ne (jsou návrh) */
-const CEKA_RE = /(^|\|)(tip:(stari|watt)|odhad:den|nit:hra|hledacek:(hledej|dolu)|druhy:[1-3])/;
+const CEKA_RE = /(^|\|)(tip:(stari|watt|slza)|odhad:den|nit:hra|hledacek:(hledej|dolu)|druhy:[1-3])/;
 for (const p of PRIBEHY.filter((x) => x.bloky || x.scenar)) {
   const navrh = !p.bloky;
   console.log(`== ${p.id} ${p.nazev}${navrh ? ' (scénář ke schválení)' : ''}`);
@@ -219,6 +219,50 @@ const CISLA2 = [
   ['asi o tři procenta', 3.2, 2.5, 3.5, '% (SK I–IV, 2014)'],
   ['asi o tři procenta', 2.62, 2.5, 3.5, '% (SK-IV, 2024)'],
 ];
+/* 3.1: P14 Slza stará 13,8 miliardy let (scénář ke schválení) – kalendář z Planck 2018, pec, deuterium, odhad cizích slz */
+const VEK = 13.787e9,
+  SEK = VEK / (365 * 86400) /* let na vteřinu kalendáře */,
+  D_PEC = 2.527e-5 /* Cooke 2018 */,
+  D_OCEAN = 155.76e-6 /* VSMOW, Hagemann 1970 */,
+  kapka = (0.01 / 18.015) * 6.022e23 * 3 /* atomů v kapce 10 µl */,
+  slzyKg = (117e9 * 25 * 365 * 2) / 1000 /* lidí × let × ml slz za den (obě oči) */,
+  vodaKg = 1.386e21 /* USGS */,
+  den0 = (t) => ((VEK - t) / VEK) * 365 /* kolik dní kalendáře uplynulo v době před t lety */,
+  txt3 = (PRIBEHY.find((p) => p.id === 'p14').scenar || []).flatMap((b) => b.r.map((r) => r.t)).join(' ');
+const CISLA3 = [
+  ['asi tisíc miliard miliard atomů', kapka, 0.6e21, 1.6e21, 'atomů v kapce 10 µl'],
+  ['asi jeden vodík z šesti tisíc čtyř set', 1 / D_OCEAN, 6300, 6500, '(VSMOW)'],
+  ['skoro osmatřicet milionů let', VEK / 365 / 1e6, 37, 37.99, 'mil. let na den'],
+  ['čtyři sta třicet sedm let', SEK, 436.6, 437.6, 'let na vteřinu'],
+  ['posledních dvanácti vteřin', 5200 / SEK, 11.5, 12.49, 's (písmo asi před 5 200 lety)'],
+  ['asi jedenáct minut před půlnocí', 300000 / SEK / 60, 10.5, 11.99, 'min (Homo sapiens 300 tisíc let)'],
+  ['Země vznikla druhého září', den0(4.54e9), 244, 244.999, 'dní od 1. ledna (2. září = 244 až 245)'],
+  ['asi šestsetkrát žhavější než střed Slunce', (Math.sqrt(0.74) * 1.1605e10) / 1.57e7, 550, 700, '× (teplota po 1 s)'],
+  [
+    'Po třech minutách vesmír vychladne na miliardu stupňů',
+    (Math.sqrt(1.32 / 180) * 1.1605e10) / 1e9,
+    0.8,
+    1.3,
+    'mld. K',
+  ],
+  ['Tři čtvrtiny vodíku, čtvrtina helia', 0.2453, 0.22, 0.27, 'podíl helia (Yp)'],
+  ['Asi dvacet pět atomů na milion', D_PEC * 1e6, 24.5, 25.99, 'na milion vodíků (Cooke 2018)'],
+  ['svítí jen asi deset milionů let', 9.5, 8, 11, 'mil. let (Ekström 2012, 20 M☉)'],
+  [
+    'Na našem kalendáři je to osmého ledna',
+    den0(VEK - 295e6),
+    7,
+    7.999,
+    'dní od 1. ledna (galaxie 290–300 mil. let, ESO 2025)',
+  ],
+  ['šestkrát víc, než kolik ho z pece vyšlo', D_OCEAN / D_PEC, 5.5, 6.6, '×'],
+  ['kolem minus dvou set šedesáti stupňů', 10 - 273.15, -268, -253, '°C (10 K)'],
+  ['asi sto sedmnáct miliard', 117.02e9, 116e9, 118e9, 'lidí (PRB 2022)'],
+  ['asi bilion atomů', (kapka * slzyKg) / vodaKg, 0.3e12, 3.5e12, 'atomů z cizích slz (odhad)'],
+  ['víc než čtyři a půl miliardy let', 4.567, 4.5, 5, 'mld. let (Slunce)'],
+  ['třináct miliard osm set milionů let', VEK / 1e9, 13.75, 13.85, 'mld. let'],
+  ['asi devět dní', 8.9, 8, 10, 'dní (Trenberth 1998)'],
+];
 /* 3.1: namluvený díl (pole namluveno) musí mít nahrávku každé repliky – změna textu po namluvení = nový klíč bez nahrávky */
 {
   const { klic, mluvene } = await nacti('src/core/rec.js'),
@@ -242,7 +286,11 @@ const CISLA2 = [
   for (const p of PRIBEHY.filter((x) => x.bloky))
     ok(fs.existsSync(`dist/pribehy/${p.id}.webp`), `${p.id}: chybí obálka dist/pribehy/${p.id}.webp`);
 }
-for (const [t, v, a, b, j, tx] of [...CISLA.map((x) => [...x, txt]), ...CISLA2.map((x) => [...x, txt2])]) {
+for (const [t, v, a, b, j, tx] of [
+  ...CISLA.map((x) => [...x, txt]),
+  ...CISLA2.map((x) => [...x, txt2]),
+  ...CISLA3.map((x) => [...x, txt3]),
+]) {
   ok(tx.includes(t), `číslo „${t}“ už v textu není – oprav zkoušku`);
   ok(v >= a && v <= b, `„${t}“: model dává ${v.toPrecision(4)} ${j}, čekáno ${a}–${b}`);
   console.log(`  ${v >= a && v <= b ? 'ok' : '!!'}  ${t} → ${v.toPrecision(4)} ${j}`);

@@ -262,4 +262,51 @@ export const ZDROJE = {
     n: 'Yuan a kol. (2023), Nature 623, 95: dvě rozlehlé oblasti u dna pláště (pod Afrikou a Tichým oceánem) jako možné zbytky planety Theia – hypotéza',
     u: 'https://www.usgs.gov/publications/moon-forming-impactor-a-source-earths-basal-mantle-anomalies',
   },
+  /* 3.1: P14 Slza stará 13,8 miliardy let (scénář ke schválení 20. 12. 2026) */
+  planck2018: {
+    n: 'Planck Collaboration (2020), A&A 641, A6: Planck 2018 – kosmologické parametry, stáří vesmíru 13,787 ± 0,020 miliardy let',
+    u: 'https://doi.org/10.1051/0004-6361/201833910',
+  },
+  sagan1977: { n: 'Carl Sagan (1977): The Dragons of Eden – kosmický kalendář (dějiny vesmíru jako jeden rok); přepočteno na 13,787 miliardy let' },
+  cooke2018: {
+    n: 'Cooke, Pettini a Steidel (2018), ApJ 855, 102: prvotní deuterium D/H = (2,527 ± 0,030) · 10⁻⁵, tj. asi 25 na milion vodíků',
+    u: 'https://doi.org/10.3847/1538-4357/aaab53',
+  },
+  epstein1976: {
+    n: 'Epstein, Lattimer a Schramm (1976), Nature 263, 198: deuterium nevzniká ve hvězdách ani jinde ve vesmíru, jen ve Velkém třesku',
+    u: 'https://doi.org/10.1038/263198a0',
+  },
+  hagemann1970: {
+    n: 'Hagemann, Nief a Roth (1970), Tellus 22, 712: deuterium v oceánské vodě (SMOW) 155,76 na milion vodíků, asi jeden z 6 420',
+    u: 'https://doi.org/10.3402/tellusa.v22i6.10278',
+  },
+  cleeves2014: {
+    n: 'Cleeves a kol. (2014), Science 345, 1590: 30–50 % vody v oceánech pochází z ledu mezihvězdného mračna, je starší než Slunce',
+    u: 'https://doi.org/10.1126/science.1258055',
+  },
+  woosley1995: {
+    n: 'Woosley a Weaver (1995), ApJS 101, 181: vývoj a výbuchy hmotných hvězd, kolik kyslíku a dalších prvků vyvrhnou',
+    u: 'https://doi.org/10.1086/192237',
+  },
+  ekstrom2012: {
+    n: 'Ekström a kol. (2012), A&A 537, A146: modely hvězd s rotací – hvězda 20 hmotností Slunce žije asi 9–10 milionů let',
+    u: 'https://doi.org/10.1051/0004-6361/201117751',
+  },
+  vanderent2017: {
+    n: 'van der Ent a Tuinenburg (2017), HESS 21, 779: voda pobude ve vzduchu v průměru asi 8–10 dní',
+    u: 'https://doi.org/10.5194/hess-21-779-2017',
+  },
+  prb2022: {
+    n: 'Population Reference Bureau (Kaneda a Haub, 2022): asi 117 miliard lidí kdy narozených',
+    u: 'https://www.prb.org/articles/how-many-people-have-ever-lived-on-earth/',
+  },
+  usgs_voda: {
+    n: 'USGS Water Science School: vody na Zemi asi 1 386 milionů km³ (1,386 · 10²¹ kg)',
+    u: 'https://www.usgs.gov/special-topics/water-science-school/science/how-much-water-there-earth',
+  },
+  eso2025_kyslik: {
+    n: 'ESO (20. 3. 2025, eso2507): ALMA našla kyslík v galaxii JADES-GS-z14-0, kterou vidíme asi 300 milionů let po Velkém třesku',
+    u: 'https://www.eso.org/public/news/eso2507/',
+  },
+  mishima1966: { n: 'Mishima a kol. (1966), Invest. Ophthalmol. 5, 264: objem slz v oku asi 6 µl, bazální tvorba řádově 1 µl za minutu' },
 };
