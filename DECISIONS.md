@@ -353,6 +353,11 @@ neztratí.
     tělesa, které rozhlížení zrušilo; věta zazní od začátku i s akcemi.
   - **Kolečko v příběhu nepřistává a nevzlétá** (posluchače `zoomIn`, `surfLeave` z kolečka a rady `surfEdge` v příběhu mlčí).
   - **Ruční pauza (⏸, mezerník) sama nepokračuje,** i když posluchač mezitím hýbe scénou; po ▶ se kamera vrátí stejně.
+- **20. 12. 2026 (S)** – P14 Slza stará 13,8 miliardy let schválená a namluvená (Ondřej 23:48: „Schvaluji V1 a P14. Nech to
+  namluvit“). Výslovnost **Cleevesová → Klívsová** ve vrstvě mluveného znění (`rec.js`; `\b` za „á“ v JS nefunguje, proto bez
+  koncové hranice). **Představení Kristíny jako pseudo-díl `p00`** (`src/data/pribehy/p00_pruvodce.js`): není v seznamu
+  Průvodce, `tools/vo/vypis.mjs` ho vypíše pro dávku hlasu; klíč nahrávky se počítá stejně jako u replik.
+
 
 - **20. 12. 2026 (O)** – Scénář P02 schválen i k namluvení dřív, než jsou hotové funkce („Scvaluji scenar P02 namluvit taky
   dik“, 20:05). Namlouvá se výslovně (`vypis.mjs --pribeh p02` bere i pole `scenar`); text replik se při stavbě funkcí už

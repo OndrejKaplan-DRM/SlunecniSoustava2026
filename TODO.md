@@ -23,8 +23,12 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
       na tebe“ (návrh 12 s); pořadí výroby (návrh: F-PRU-01, V1, Z4, A1, pak P03 a P04); měsíční rozpočet kreditů ElevenLabs
       (díl asi 2 000–2 600 kreditů).
 - [x] **Kostry V1 a Z4** schváleny 20. 12. 2026 ve 22:32; V1 přepsaná podle volby slzy (den po pohřbu, Cizí slzy).
-- [ ] **Scénář V1 = P14** napsaný 20. 12. (`src/data/pribehy/p14_slza.js`, `docs/pribehy/P14_scenar.md`: 9 kapitol, 69 replik,
-      asi 7 min, 4 622 znaků ≈ 2 540 kreditů) – čeká na Ondřejovo „ano“; čísla hlídá `test:pribehy` (CISLA3).
+- [x] **Scénář V1 = P14** schválen 20. 12. ve 23:48 („Schvaluji V1 a P14. Nech to namluvit“) a namluven: 69/69 replik,
+      2 036 kreditů, řeč 6:39 (běh 50690966870). Výslovnost Cleevesová → Klívsová (`rec.js`). Čísla hlídá `test:pribehy` (CISLA3).
+      Whisper (medium, 69 replik + představení): průměrná shoda 0,968; dvě sporná místa (krátké „Po tváři ti steče slza.“
+      a „sto sedmnáct miliard … litry slz“) large-v3 slyší správně. Rozdíly jsou jen čísla číslicemi a hranice slov.
+- [ ] **Funkce P14:** F-SER-01 kalendář vesmíru, F-SER-02 tabulka původu, F-VES-01 pec, F-VES-02 mračno a misky,
+      F-VES-03 koloběh a cizí slzy, F-VES-04 mikroskop na slzu; obálka `dist/pribehy/p14.webp`; pak `scenar` → `bloky`.
 
 ### Hotovo
 - [x] Příběh P01 Slunce nespěchá (text přepsaný po Ondřejově připomínce 17. 12. 19:39: foton a štafeta místo zrnka): 9 kapitol; běží s titulky (a s hlasem prohlížeče, když nějaký je).
@@ -59,7 +63,8 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] Dětská verze textu P01, nebo rovnou P04 Jiskřička?
 - [x] F-PRU-01 Počkám na tebe (20. 12.): tah nebo kolečko pozastaví, hlas se ztiší, po 12 s nebo ▶ návrat kamery a věta znovu;
       ⏱ 12 s / 30 s / až klepneš. Zkouška `t_cekam.mjs` 24/24; `test:pribehy`, `t_vypravy` 11/11 bez chyb.
-- [ ] F-PRU-02 představení Kristíny (text C schválený, namluvit s další dávkou), F-PRU-03 Řekni mi víc.
+- [ ] F-PRU-02 představení Kristíny: text C namluvený 20. 12. (8,6 s, 48 kreditů, `src/data/pribehy/p00_pruvodce.js`),
+      zbývá zapojit do Průvodce; F-PRU-03 Řekni mi víc.
 - [ ] Po schválení koster: scénáře V1 a Z4 a společné nástroje F-SER-01 kalendář vesmíru, F-SER-02 tabulka původu prvků,
       F-SER-08 strom života.
 
