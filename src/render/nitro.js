@@ -212,6 +212,7 @@ export function createNitro(S, renderer) {
     N.ponor(clamp(I.r1 + (k < 1 ? -0.045 : 0.045), 0, 0.995), 700);
   };
   N.volne = false; /* true = hloubku mění i uživatel (panel nástroje) */
+  N.pohled = () => ({ yaw: I.yawC, pitch: I.pitchC }); /* 3.1 F-PRU-01: kam se uvnitř díváme (návrat po zkoušení) */
   N.mir = (yaw, pitch, rychle) => {
     if (yaw !== null) I.yawC = yaw;
     if (pitch !== null) I.pitchC = pitch;

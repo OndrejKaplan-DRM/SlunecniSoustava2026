@@ -220,5 +220,31 @@ export function createHlas(A) {
     return ovl;
   };
   H.stop = () => H.posledni && H.posledni.stop();
+  /* 3.1 F-PRU-01 „Počkám na tebe“: hlas se během ms ztlumí a replika se pak zastaví (ne useknutím uprostřed slova).
+     Titulky a hlas prohlížeče se zastaví hned. Hlasitost sběrnice se po zastavení vrátí. */
+  /* Vrací Promise, která se splní po zastavení: další replika smí začít až potom (sdílený přehrávač by jinak
+     zastavila stará replika). */
+  H.ztlum = (ms = 600, o = H.posledni) => {
+    if (!o) return Promise.resolve();
+    const bus = o.zdroj === 'nahravka' && A.ctx && A.voiceBus ? A.voiceBus() : null;
+    if (!bus) {
+      o.stop();
+      return Promise.resolve();
+    }
+    const g = bus.gain,
+      t = A.ctx.currentTime;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(0, t + ms / 1000);
+    return new Promise((done) =>
+      setTimeout(() => {
+        o.stop();
+        const t2 = A.ctx.currentTime;
+        g.cancelScheduledValues(t2);
+        g.setValueAtTime(A.on ? A.vvol : 0, t2);
+        done();
+      }, ms)
+    );
+  };
   return H;
 }

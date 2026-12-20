@@ -753,7 +753,8 @@ export function createPovrch(S, A, ui) {
   let edgeHintT = { in: 0, out: 0 };
   S.bus.on('surfEdge', (k) => {
     const now = performance.now();
-    if (now - edgeHintT[k] < 20000 || S.trans) return;
+    /* 3.1: v příběhu (zkoušení, F-PRU-01) žádné rady k přistání a vzletu */
+    if (now - edgeHintT[k] < 20000 || S.trans || document.body.classList.contains('pribeh')) return;
     edgeHintT[k] = now;
     if (k === 'out')
       ui.toast(
@@ -803,6 +804,8 @@ export function createPovrch(S, A, ui) {
   /* 2.4: žádosti o odchod z povrchu (kolečko ven, únik skokem) jdou přes animovaný vzlet */
   S.bus.on('surfLeave', (o = {}) => {
     if (!S.surf) return;
+    /* 3.1: v příběhu kolečko nevzlétá (posluchač si jen zkouší scénu, F-PRU-01) */
+    if (o.why === 'kolecko' && document.body.classList.contains('pribeh')) return;
     exit({
       msg:
         o.msg ||

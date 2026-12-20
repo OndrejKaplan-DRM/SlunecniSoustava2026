@@ -78,6 +78,10 @@ body.pribeh #cineoff { display: none !important; }
 body.pribeh #vy-pill { top: auto; bottom: 10px; transition: opacity 0.5s; background: rgba(8, 12, 22, 0.55); border-color: rgba(255, 255, 255, 0.14); z-index: 61; }
 body.pribeh.vy-klid { cursor: none; } body.pribeh.vy-klid #vy-pill { opacity: 0; }
 #vy-pill .kap { display: inline-flex; gap: 5px; align-items: center; padding: 0 4px; }
+/* 3.1 F-PRU-01 „Počkám na tebe“: nápis a tenký odpočet, který se plní jen při nečinnosti */
+#vy-pill .zk { position: relative; padding: 2px 8px 5px; font-size: 13.5px; color: #ffe7b0; white-space: nowrap; }
+#vy-pill .zk .cd { position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+#vy-pill .zk .cd::after { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--zk, 0) * 100%); background: rgba(255, 200, 87, 0.85); transition: width 0.2s linear; }
 #vy-pill .kap button { width: 26px; height: 9px; padding: 0; border-radius: 5px; border: none; background: rgba(255, 255, 255, 0.24); position: relative; }
 #vy-pill .kap button::before { content: ""; position: absolute; inset: -9px -2px; } #vy-pill .kap button.ted { background: #ffc857; } #vy-pill .kap button.byl { background: rgba(255, 200, 87, 0.55); }
 #vy-titul { inset: 0; z-index: 70; background: #030303; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; pointer-events: none; transition: opacity 1.1s; color: #fbeed2; }
@@ -172,7 +176,22 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     ulozeno = null,
     navT = 0,
     navAkce = null,
-    pokrok = 0;
+    pokrok = 0,
+    zk = null /* 3.1 F-PRU-01 „Počkám na tebe“: { last, kam, auto } – posluchač si zkouší scénu */,
+    cekam = null /* příběh čeká na tip, hru nebo rozhlížení posluchače: zásah je odpověď, ne zkoušení */,
+    tlum = null /* hlas se právě tlumí (Promise) */,
+    zkT = 0;
+  /* jak dlouho počkat po posledním zásahu, než příběh sám pokračuje (s; 0 = dokud neklepnu); pamatuje se */
+  const CEK = [12, 30, 0];
+  let cekIdx = (() => {
+    try {
+      const v = localStorage.getItem('s200cekej'),
+        k = v === null ? 0 : CEK.indexOf(+v);
+      return k < 0 ? 0 : k;
+    } catch (e) {
+      return 0;
+    }
+  })();
   const pamet = (() => {
     try {
       return JSON.parse(localStorage.getItem('s200vy') || '{}') || {};
@@ -199,6 +218,13 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     const b = ep.bloky[bi];
     pill.classList.add('on');
     pill.classList.toggle('pauza', stav === 'pauza' && !ep.pribeh);
+    if (ep.pribeh && stav === 'pauza' && zk) {
+      const c = CEK[cekIdx];
+      pill.innerHTML = `<button class="hl" data-v="dal" title="Pokračovat (mezerník)">▶ Pokračovat</button><span class="zk">Zkoušíš si – počkám${
+        zk.auto && c ? '<i class="cd"></i>' : ''
+      }</span><button data-v="cekej" title="Jak dlouho počkat, než budu pokračovat sama">⏱ ${c ? c + ' s' : 'až klepneš'}</button><button data-v="zdroje" title="Zdroje této kapitoly">📚</button><button data-v="konec" title="Ukončit příběh">✕</button>`;
+      return;
+    }
     if (ep.pribeh) {
       const st = stav === 'pauza';
       pill.innerHTML = `<button class="${st ? 'hl' : ''}" data-v="${st ? 'dal' : 'pauza'}" title="${st ? 'Pokračovat' : 'Pozastavit'} (mezerník)">${st ? '▶ Pokračovat' : '⏸'}</button><span class="kap">${ep.bloky
@@ -234,6 +260,16 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     }
     if (v === 'zdroje') ukazZdroje();
     if (v === 'konec') konec(false);
+    if (v === 'cekej') {
+      cekIdx = (cekIdx + 1) % CEK.length;
+      try {
+        localStorage.setItem('s200cekej', String(CEK[cekIdx]));
+      } catch (er) {
+        /* nic */
+      }
+      if (zk) zk.last = performance.now();
+      kreslPill();
+    }
   });
 
   function kino(on) {
@@ -347,7 +383,9 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       if (r.ceka && ep.pribeh) {
         /* příběh: průvodkyně nejdřív domluví, pak čeká na tip nebo na hru (má vlastní časový limit) */
         ukazOvladani();
+        const tok = (cekam = {});
         await cek;
+        if (cekam === tok) cekam = null;
         if (moje !== beh) return;
       }
       if (r.po) ak.proved(r.po);
@@ -516,6 +554,8 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   window.addEventListener('pointermove', () => ep && ep.pribeh && ukazOvladani(), { passive: true });
   function naKapitolu(k) {
     if (!ep || !ep.bloky[k]) return;
+    zkKonec();
+    cekam = null;
     if (ovl) ovl.stop();
     H.stop();
     pb.preskoc();
@@ -550,8 +590,12 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   function pauza(duvod) {
     if (stav !== 'hraje' && stav !== 'kviz') return;
     beh++;
-    if (ovl) ovl.stop();
-    H.stop();
+    cekam = null;
+    if (duvod === 'zkousi' && ovl) tlum = H.ztlum(600, ovl).then(() => (tlum = null));
+    else {
+      if (ovl) ovl.stop();
+      H.stop();
+    }
     stav = 'pauza';
     if (ep && ep.pribeh) {
       /* příběh zůstane stát na plátně; rozhraní aplikace se neukazuje, jen ovládání příběhu */
@@ -569,6 +613,12 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   }
   function pokracuj() {
     if (!ep) return;
+    if (zk) {
+      const k = zk.kam;
+      zkKonec();
+      kreslPill();
+      return vratKameru(k).then(() => ep && stav === 'pauza' && pokracuj());
+    }
     nav.classList.remove('on');
     zdr.classList.remove('on');
     stav = 'hraje';
@@ -576,7 +626,9 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     if (!ep.pribeh) obnovScenu(); /* příběh stojí tam, kde se zastavil; větu zopakuje i s jejími akcemi */
     kreslPill();
     ukazOvladani();
-    hraj(++beh);
+    const b = ++beh;
+    if (tlum) tlum.then(() => b === beh && hraj(b));
+    else hraj(b);
   }
   function dalsi() {
     if (stav !== 'hraje' || !ovl) return;
@@ -590,6 +642,8 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   }
   function zastav() {
     beh++;
+    zkKonec();
+    cekam = null;
     if (ovl) ovl.stop();
     H.stop();
     titulek('');
@@ -697,8 +751,95 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   /* 3.1: v příběhu se vstup nedostane k aplikaci pod ním: klik ukáže ovládání (ve hře pošle foton), mezerník a Esc zastaví,
      šipky posouvají; uvnitř Slunce se dá tahem rozhlížet */
   let tah = null;
+  /* 3.1 F-PRU-01 „Počkám na tebe“ (bible série, oddíl 9): tah nebo kolečko ve scéně příběh pozastaví, hlas se ztiší
+     a scéna je volná (rozhlížení, přiblížení). Po CEK s bez činnosti (nebo po ▶) se kamera plynule vrátí a věta zazní
+     od začátku. Nevyrušuje: během čekání na tip, hru nebo rozhlížení je zásah odpovědí; v ilustraci s vlastní kamerou
+     a během letu kamery se nezkouší. */
+  const replika = () => ep && ep.bloky[bi] && ep.bloky[bi].r[ri];
+  const ilustraceKryje = () => !!(S.ilustrace && S.ilustrace.on() && !S.ilustrace.volna);
+  function mozeZkouset() {
+    if (!ep || !ep.pribeh || S.trans || (S.cam && S.cam.fly) || ilustraceKryje()) return false;
+    if (stav === 'pauza') return true;
+    return stav === 'hraje' && !cekam && !(replika() && replika().ceka);
+  }
+  const kamera = () => ({
+    focus: S.focus,
+    cam: { alt: S.cam.altT, yaw: S.cam.yaw, pitch: S.cam.pitch, ly: S.cam.ly, lp: S.cam.lp },
+    surf: S.surf
+      ? {
+          i: S.surf.i,
+          az: S.surf.az,
+          el: S.surf.el,
+          fov: S.surf.fov,
+          track: S.surf.track,
+          ox: S.surf.ox,
+          oy: S.surf.oy,
+        }
+      : null,
+    nit: S.nitro.uvnitr() && S.nitro.pohled ? S.nitro.pohled() : null,
+  });
+  const uhel = (d) => Math.atan2(Math.sin(d), Math.cos(d));
+  function vratKameru(k, ms = 1200) {
+    return new Promise((done) => {
+      if (!k) return done();
+      const c = S.cam,
+        q = S.surf,
+        a0 = { yaw: c.yaw, pitch: c.pitch, ly: c.ly, lp: c.lp },
+        vesmir = S.focus === k.focus && !q && !k.surf && !c.fly,
+        s0 = q && k.surf && q.i === k.surf.i ? { az: q.az, el: q.el, fov: q.fov } : null,
+        t0 = performance.now();
+      if (k.nit && S.nitro.uvnitr()) S.nitro.mir(k.nit.yaw, k.nit.pitch); /* uvnitř Slunce se kamera dotočí sama */
+      if (vesmir) c.altT = k.cam.alt; /* výšku vyhlazuje engine sám */
+      const krok = () => {
+        const u = Math.min(1, (performance.now() - t0) / ms),
+          e = u * u * (3 - 2 * u);
+        if (vesmir && !c.fly) {
+          c.yaw = a0.yaw + uhel(k.cam.yaw - a0.yaw) * e;
+          c.pitch = a0.pitch + uhel(k.cam.pitch - a0.pitch) * e;
+          c.ly = a0.ly + (k.cam.ly - a0.ly) * e;
+          c.lp = a0.lp + (k.cam.lp - a0.lp) * e;
+        }
+        if (s0 && S.surf === q) {
+          q.az = s0.az + uhel(k.surf.az - s0.az) * e;
+          q.el = s0.el + (k.surf.el - s0.el) * e;
+          q.fov = s0.fov + (k.surf.fov - s0.fov) * e;
+        }
+        S.wake();
+        if (u < 1) return requestAnimationFrame(krok);
+        /* rozhlížení zrušilo sledování tělesa (Slunce v hledáčku): vrátit i to */
+        if (s0 && S.surf === q && k.surf.track >= 0 && q.track !== k.surf.track) {
+          Object.assign(q, { track: k.surf.track, ox: k.surf.ox || 0, oy: k.surf.oy || 0 });
+          S.bus.emit('surf', q);
+        }
+        done();
+      };
+      requestAnimationFrame(krok);
+    });
+  }
+  function zkKonec() {
+    zk = null;
+    clearInterval(zkT);
+    zkT = 0;
+  }
+  function zkus() {
+    const now = performance.now();
+    if (zk) return void (zk.last = now);
+    zk = { last: now, kam: kamera(), auto: stav === 'hraje' };
+    clearInterval(zkT);
+    zkT = setInterval(() => {
+      if (!zk || stav !== 'pauza') return zkKonec();
+      const lim = CEK[cekIdx] * 1000,
+        u = zk.auto && lim ? Math.min(1, (performance.now() - zk.last) / lim) : 0;
+      pill.style.setProperty('--zk', u.toFixed(3));
+      if (u >= 1) pokracuj();
+    }, 200);
+    pill.style.setProperty('--zk', '0');
+    if (zk.auto) pauza('zkousi');
+    else kreslPill();
+  }
   function zasahPribeh(e) {
     const v = e.target && e.target.closest && e.target.closest('.vy-ui, .pb button, #pb-watt');
+    if (zk) zk.last = performance.now(); /* kdo něco dělá, na toho se čeká dál */
     if (e.type === 'keydown') {
       if (MOD.test(e.key) || /^F\d+$/.test(e.key)) return;
       if (v && /^(Enter|Space|Tab|Arrow)/.test(e.code)) return;
@@ -715,15 +856,33 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     if (v) return;
     e.stopImmediatePropagation();
     if (e.cancelable && e.type === 'wheel') e.preventDefault();
+    if (e.type === 'wheel') {
+      if (!mozeZkouset()) return;
+      zkus();
+      return S.zoom(e.deltaY > 0 ? 1.12 : 1 / 1.12);
+    }
     if (e.type !== 'pointerdown') return;
     ukazOvladani();
-    if (pb.klik(e)) return;
-    if (S.nitro.uvnitr()) tah = [e.clientX, e.clientY];
+    /* cizi: tah si vede přístroj příběhu sám (rozhlížení hledáčkem v P02); tady se jen pozná, že posluchač zkouší */
+    const cizi = !!pb.klik(e);
+    tah = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, jede: false, cizi };
   }
   window.addEventListener('pointermove', (e) => {
     if (!tah) return;
-    S.nitro.toc(e.clientX - tah[0], e.clientY - tah[1]);
-    tah = [e.clientX, e.clientY];
+    if (!tah.jede) {
+      if (Math.hypot(e.clientX - tah.x0, e.clientY - tah.y0) < 8) return;
+      tah.jede = true;
+      if (mozeZkouset()) zkus();
+    }
+    if (tah.cizi) return void (zk && (zk.last = performance.now()));
+    const dx = e.clientX - tah.x,
+      dy = e.clientY - tah.y;
+    tah.x = e.clientX;
+    tah.y = e.clientY;
+    if (zk) {
+      zk.last = performance.now();
+      S.rotate(dx, dy); /* vesmír, povrch i nitro Slunce (engine rozhodne sám) */
+    } else if (S.nitro.uvnitr()) S.nitro.toc(dx, dy);
   });
   window.addEventListener('pointerup', () => (tah = null));
   document.addEventListener(
@@ -877,5 +1036,13 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   V.pribeh = pb;
   V.delky = (c) => dil(c).bloky.map((b) => b.r.map((r) => H.info(r.t, r.s).ms)); /* zkoušky: délky replik */
   V.kapitola = naKapitolu;
+  V.zkousi = () => ({
+    zk: !!zk,
+    auto: !!(zk && zk.auto),
+    last: zk ? zk.last : 0,
+    cekam: !!cekam,
+    cekej: CEK[cekIdx],
+    muze: mozeZkouset(),
+  }); /* zkoušky F-PRU-01 */
   return V;
 }

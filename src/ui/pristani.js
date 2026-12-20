@@ -355,6 +355,7 @@ export function createPristani(S, A, ui, P0) {
   /* 2.3: kolečkem dál blíž při nejmenší výšce = přistání: pod kurzorem, je-li nad tělesem, jinak uprostřed */
   S.bus.on('zoomIn', (i) => {
     if (S.surf || i === SUN || !B[i]) return;
+    if (document.body.classList.contains('pribeh')) return; /* 3.1: v příběhu kolečko nepřistává (F-PRU-01) */
     if (st && st.phase !== 'vyber') return;
     const m = S.mouse;
     if (m && landAt(i, m[0], m[1])) return;
