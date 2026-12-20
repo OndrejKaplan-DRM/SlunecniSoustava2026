@@ -6,7 +6,7 @@
 // Průsečíky s koulemi se počítají přes kolmou vzdálenost od středu, aby vyšly i z kamery u Slunce (float32 do 1,5e8 km).
 export const ZEME_FS = /* glsl */ `
 uniform vec3 uCam; uniform mat3 uM; uniform vec2 uTan;
-uniform float uMix, uKos, uCesta, uMista, uSl, uSlR, uFoto, uTy, uMap, uBliz, uLh, uLv, uSunD, uDel;
+uniform float uMix, uKos, uCesta, uMista, uSl, uSlR, uFoto, uTy, uMap, uBliz, uLh, uLv, uSunD, uDel, uPov;
 uniform vec3 uS, uL1, uL2, uE, uN, uU;
 uniform sampler2D tMap;
 varying vec2 vUv;
@@ -53,22 +53,24 @@ void main() {
   bool zasah = tz.y > 0.0 && tz.x < tz.y;
   if (zasah) {
     float Lz = uvnitr(tz), Lj = uvnitr(koule(o, d, RJ)), Lv = uvnitr(koule(o, d, RV));
-    vec3 v = vec3(0.50, 0.13, 0.040) * (Lz - Lj) / 9000.0 + vec3(1.25, 0.58, 0.14) * (Lj - Lv) / 4200.0 + vec3(2.3, 1.9, 1.25) * Lv / 2400.0;
+    /* z oka pozorovatele (u povrchu) svítí plášť slaběji, ať je pod nohama vidět jádro jako koule a ne oranžová mlha */
+    vec3 v = vec3(0.50, 0.13, 0.040) * (Lz - Lj) / 9000.0 * mix(0.12, 1.0, uBliz) + vec3(1.25, 0.58, 0.14) * (Lj - Lv) / 4200.0 + vec3(2.3, 1.9, 1.25) * Lv / 2400.0;
     /* hranice jádra: paprsek tečný ke kouli svítí víc (obrys skleněné koule) */
     float tb = -dot(o, d), b = length(o + d * tb);
     if (tb > 0.0) v += vec3(1.3, 0.72, 0.30) * exp(-pow((b - RJ) / 55.0, 2.0)) * 0.8 + vec3(1.6, 1.3, 0.85) * exp(-pow((b - RV) / 40.0, 2.0)) * 0.7;
     /* dvě tmavá místa u dna pláště */
     float tm = elip(o, d, uL1, uLh, uLv) + elip(o, d, uL2, uLh, uLv);
-    v *= exp(-tm / (1100.0 - 500.0 * uMista));
+    v *= mix(1.0, exp(-tm / 600.0), uMista);
     v += vec3(0.55, 0.10, 0.16) * uMista * smoothstep(0.0, 900.0, tm) * exp(-tm / 2600.0) * 0.55;
     /* druhá strana planety zevnitř: mapa slabě */
     v += mapa(o + d * tz.y) * 0.20;
-    col = v;
+    col = v * (1.0 - 0.85 * uPov);
     /* přivrácená strana zvenku: průsvitný povrch s mapou a modrým okrajem */
     if (tz.x > 0.0) {
       vec3 p = o + d * tz.x, n = p / R;
-      float fr = pow(1.0 - abs(dot(n, d)), 3.0), pa = uBliz * (0.16 + 0.55 * fr);
-      col = col * (1.0 - pa * 0.65) + (mapa(p) * 0.85 + vec3(0.25, 0.48, 0.95) * fr * 0.9) * pa;
+      /* uPov: povrch zase neprůhledný (přelet nad Japonsko) */
+      float fr = pow(1.0 - abs(dot(n, d)), 3.0), pa = uBliz * mix(0.16 + 0.55 * fr, 0.93, uPov);
+      col = col * (1.0 - pa * mix(0.65, 1.0, uPov)) + (mapa(p) * 0.85 + vec3(0.25, 0.48, 0.95) * fr * 0.9) * pa;
     }
     a = 1.0;
   } else {
@@ -127,10 +129,11 @@ export function bodEnu(os, lat, lon, r) {
     dot = (a) => a[0] * p[0] + a[1] * p[1] + a[2] * p[2];
   return [dot(os.e), dot(os.n), dot(os.u)];
 }
-/* dvě rozlehlé oblasti u dna pláště (LLSVP): střed pod jižní Afrikou a pod jižním Pacifikem, výška asi 1 000 km nad jádrem;
-   poloha podle tomografie (Garnero a McNamara 2008), tvar je zjednodušený na zploštělý elipsoid */
+/* dvě rozlehlé oblasti u dna pláště (LLSVP): střed pod jižní Afrikou a pod jižním Pacifikem; africká sahá asi 1 000 km nad
+   jádro, tichomořská nejméně 400–500 km, dohromady pokrývají skoro polovinu povrchu jádra (Garnero a McNamara 2008, Science 320,
+   626). Tvar je zjednodušený na zploštělý elipsoid 6 000 × 1 000 km, spodek mírně zapuštěný do záře jádra */
 export const MISTA = [
   [-15, 20],
   [-10, -165],
 ];
-export const MISTA_R = { h: 2400, v: 650, r: 3480 + 420 };
+export const MISTA_R = { h: 3000, v: 500, r: 3480 + 380 };

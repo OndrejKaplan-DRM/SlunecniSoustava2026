@@ -2,7 +2,7 @@
 // jen to, co příběh povoluje; na konci musí být aplikace ve stejném stavu jako před ním.
 // Na každé replice také: název kapitoly v ovládání sedí, texty a přístroje se nepřekrývají; u „rozhrani:1“ je rozhraní opravdu vidět.
 // node tools/test/t_pribeh.mjs <složka> [p01] · KAP=0,3 jen vybrané kapitoly · RYCHLE=1 věty zkrátit na 0,9 s · BEZ=1 bez snímků
-// · OKNO=390x844 velikost · MOB=1 dotykový telefon
+// · OKNO=390x844 velikost · MOB=1 dotykový telefon · HLAS=1 hlídat, že každá replika hrála z nahrávky celá (namluvený díl)
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import http from 'http';
 import fs from 'fs';
@@ -148,6 +148,16 @@ const prekryvy = () =>
         '#pb-watt .uk',
         '#pb-watt .tl button',
         '#pb-vys',
+        '#ne-sn canvas',
+        '#ne-sn .pop',
+        '#ne-dr .od',
+        '#ne-dr .po',
+        '#ne-od .od',
+        '#ne-od .vy',
+        '#ne-dn',
+        '#ne-foto',
+        '#ne-mi',
+        '#ne-hled .sip',
       ]
         .flatMap((q) => [...document.querySelectorAll(q)].map((e) => [q, e]))
         .filter(([, e]) => {
@@ -157,7 +167,7 @@ const prekryvy = () =>
           }
           return (
             e.getBoundingClientRect().width > 2 &&
-            (e.tagName === 'svg' || e.className === 'uk' || e.textContent.trim() !== '')
+            (e.tagName === 'svg' || e.tagName === 'CANVAS' || e.className === 'uk' || e.textContent.trim() !== '')
           );
         })
         .map(([q, e]) => [q, e.getBoundingClientRect()]),
@@ -165,6 +175,7 @@ const prekryvy = () =>
     for (let a = 0; a < V.length; a++)
       for (let b = a + 1; b < V.length; b++) {
         if (/watt/.test(V[a][0]) && /watt/.test(V[b][0])) continue; /* posuvník smí jet přes obrázky na ose */
+        if (/#ne-sn/.test(V[a][0]) && /#ne-sn/.test(V[b][0])) continue; /* popisek snímku patří ke snímku */
         const [r, s] = [V[a][1], V[b][1]],
           x = Math.min(r.right, s.right) - Math.max(r.left, s.left),
           y = Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top);
@@ -200,6 +211,19 @@ const rozhrani = () =>
     return chybi;
   });
 const st = () => p.evaluate(() => window.S200.vyprava.stav());
+/* hlas: u každé repliky odkud hrála (nahrávka, hlas prohlížeče, jen titulky) a jak dlouho skutečně trvala proti délce v indexu */
+await p.evaluate(() => {
+  const H = window.S200.vyprava.H,
+    f = H.rekni;
+  window.__hl = [];
+  H.rekni = (t, s, on) => {
+    const o = f(t, s, on),
+      z = { t0: performance.now(), ms: o.ms, n: !!(o.info && o.info.nahrano) };
+    window.__hl.push(z);
+    o.hotovo.then((d) => Object.assign(z, { t1: performance.now(), d, zdroj: o.zdroj, dohrano: o.dohrano }));
+    return o;
+  };
+});
 const pocet = await p.evaluate((id) => window.S200.vyprava.delky(id), id);
 let snimky = [],
   videl = false;
@@ -244,11 +268,41 @@ for (const k of KAP || [0]) {
         await p.waitForTimeout(700);
         const co = await p.evaluate(() => {
           const s = document.querySelector('#pb-stari.on button[data-k="2"]'),
-            w = document.querySelector('#pb-watt.on.hra button');
+            w = document.querySelector('#pb-watt.on.hra button'),
+            o = document.querySelector('#ne-od.on:not(.vybrano) button:last-child'),
+            d = document.querySelector('#ne-dr.on button.chci');
           if (s) return (s.click(), 'stáří');
           if (w) return (w.click(), 'watty');
+          if (o) return (o.click(), 'odhad');
+          if (d) return (d.click(), 'druh');
+          if (window.S200.S.surf && document.querySelector('#ne-hled.on')) return 'rozhled';
           return 'hra';
         });
+        if (co === 'rozhled') {
+          /* P02: rozhlédnout se a namířit dolů tahem myší jako člověk; směr svislého tahu se zjistí z prvního pokusu */
+          let smer = 1;
+          for (let i = 0; i < 7 && (await p.evaluate(() => window.S200.vyprava.pribeh.ceka())); i++) {
+            const el0 = await p.evaluate(() => window.S200.S.surf.el),
+              [x0, y0, x1, y1] =
+                i < 2
+                  ? [W * 0.3, H * 0.5, W * 0.7, H * 0.5]
+                  : [W * 0.5, H * (0.55 - 0.25 * smer), W * 0.5, H * (0.55 + 0.25 * smer)];
+            await p.mouse.move(x0, y0);
+            await p.mouse.down();
+            await p.mouse.move(x1, y1, { steps: 6 });
+            await p.mouse.up();
+            await p.waitForTimeout(500);
+            if (i >= 2 && (await p.evaluate(() => window.S200.S.surf.el)) > el0 + 0.01) smer = -smer;
+          }
+          console.log(
+            '  ' +
+              kl +
+              ' pohled: ' +
+              JSON.stringify(
+                await p.evaluate(() => [window.S200.S.surf.az, window.S200.S.surf.el].map((x) => +x.toFixed(2)))
+              )
+          );
+        }
         if (co === 'hra') {
           for (let i = 0; i < 9; i++) {
             await p.mouse.click(W * (0.3 + 0.05 * i), H * 0.3);
@@ -291,6 +345,36 @@ const zb = await p.evaluate(() => ({
 ok(!zb.pb.length && !zb.uv && !zb.rez, 'přístroje příběhu sklizené, řez zavřený ' + JSON.stringify(zb));
 console.log([...new Set(er)].slice(0, 12).join('\n') || 'konzole bez chyb');
 ok(!er.length, 'žádná chyba v konzoli');
+const hl = await p.evaluate(() => window.__hl);
+{
+  const hot = hl.filter((z) => z.t1 && z.d === 'konec'),
+    zd = {};
+  for (const z of hl) zd[z.zdroj || 'nedohrála'] = (zd[z.zdroj || 'nedohrála'] || 0) + 1;
+  const pom = hot
+      .filter((z) => z.zdroj === 'nahravka')
+      .map((z) => (z.t1 - z.t0) / z.ms)
+      .sort((a, b) => a - b),
+    med = pom.length ? pom[Math.floor(pom.length / 2)] : 0;
+  console.log(
+    `  hlas: ${JSON.stringify(zd)}; skutečná délka / index: medián ${med.toFixed(3)}, ${pom.length ? pom[0].toFixed(3) + '–' + pom[pom.length - 1].toFixed(3) : '–'}`
+  );
+  fs.writeFileSync(out + '/hlas.json', JSON.stringify(hl));
+  if (process.env.HLAS) {
+    ok(
+      hl.length > 0 && hl.every((z) => z.n),
+      `všechny repliky mají nahrávku (${hl.filter((z) => z.n).length}/${hl.length})`
+    );
+    ok(!hl.some((z) => z.zdroj && z.zdroj !== 'nahravka'), 'žádná replika nespadla na hlas prohlížeče ani na titulky');
+    ok(
+      hot.every((z) => z.zdroj !== 'nahravka' || z.dohrano >= 0.98),
+      `každá nahrávka dohrála do konce (nejméně ${Math.min(...hot.map((z) => z.dohrano || 0)).toFixed(3)})`
+    );
+    ok(
+      pom.length && pom[0] > 0.9,
+      'žádná nahrávka neskončila dřív, než měla (nejkratší ' + (pom[0] || 0).toFixed(3) + ' × délky)'
+    );
+  }
+}
 console.log(`${n} kontrol, ${bad} chyb`);
 fs.writeFileSync(out + '/snimky.json', JSON.stringify(snimky));
 await b.close();

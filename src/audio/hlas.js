@@ -81,6 +81,8 @@ export function createHlas(A) {
     const hotovo = new Promise((res) => (konec = res));
     const dokonci = (d) => {
       if (stav === 'konec') return;
+      /* kolik nahrávky opravdu dohrálo (zkoušky): 1 = celá */
+      if (ovl.zdroj === 'nahravka' && el && el.duration) ovl.dohrano = el.ended ? 1 : el.currentTime / el.duration;
       stav = 'konec';
       clearTimeout(casovac);
       vetaT.forEach(clearTimeout);
@@ -111,8 +113,10 @@ export function createHlas(A) {
         stav = 'hraje';
         t0 = performance.now();
         A.duck(true);
-        if (ovl.zdroj === 'nahravka' && el) el.play().catch(() => {});
-        else if (ovl.zdroj === 'prohlizec') speechSynthesis.resume();
+        if (ovl.zdroj === 'nahravka' && el) {
+          el.play().catch(() => {});
+          casovac = setTimeout(pojistka, Math.max(0, i.ms - uplynulo) + 4000);
+        } else if (ovl.zdroj === 'prohlizec') speechSynthesis.resume();
         else {
           casovac = setTimeout(() => dokonci('konec'), Math.max(200, i.ms - uplynulo));
           titulky(i.ms, null, uplynulo);
@@ -132,6 +136,26 @@ export function createHlas(A) {
         acc += v.length;
         if (onVeta && zac >= -50) vetaT.push(setTimeout(() => stav === 'hraje' && onVeta(k, n), Math.max(0, zac)));
       });
+    };
+    /* pojistka konce nahrávky: když přehrávač pořád hraje a posouvá se (pomalý stroj začal hrát pozdě), počká na zbytek;
+       když stojí, replika skončí, ať příběh nezamrzne */
+    let poloha = -1;
+    const pojistka = () => {
+      if (stav !== 'hraje') return;
+      const e = el;
+      if (
+        e &&
+        !e.ended &&
+        !e.paused &&
+        e.duration &&
+        e.currentTime < e.duration - 0.05 &&
+        e.currentTime > poloha + 0.01
+      ) {
+        poloha = e.currentTime;
+        casovac = setTimeout(pojistka, Math.max(500, (e.duration - e.currentTime) * 1000 + 1500));
+        return;
+      }
+      dokonci('konec');
     };
     A.duck(true);
     const zkusProhlizec = () => {
@@ -186,8 +210,8 @@ export function createHlas(A) {
             vk = 0;
             onVeta(0, n);
           }
-          /* pojistka: kdyby přehrávač nedal vědět o konci */
-          casovac = setTimeout(() => dokonci('konec'), i.ms + 4000);
+          /* pojistka: kdyby přehrávač nedal vědět o konci (viz pojistka níže – hrající nahrávku nikdy neutne) */
+          casovac = setTimeout(pojistka, i.ms + 4000);
         })
         .catch(() => (stav !== 'konec' ? zkusProhlizec() : 0));
     } else zkusProhlizec();

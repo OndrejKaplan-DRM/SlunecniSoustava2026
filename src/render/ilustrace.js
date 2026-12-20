@@ -53,7 +53,23 @@ export function createIlustrace(S) {
       uV: v3(),
       uD: v3(0, 1, 0),
     };
-  for (const k of ['uMix', 'uKos', 'uCesta', 'uMista', 'uSl', 'uSlR', 'uFoto', 'uTy', 'uMap', 'uBliz', 'uLh', 'uLv', 'uSunD', 'uDel'])
+  for (const k of [
+    'uMix',
+    'uKos',
+    'uCesta',
+    'uMista',
+    'uSl',
+    'uSlR',
+    'uFoto',
+    'uTy',
+    'uMap',
+    'uBliz',
+    'uLh',
+    'uLv',
+    'uSunD',
+    'uDel',
+    'uPov',
+  ])
     ZU[k] = { value: 0 };
   for (const k of ['uDruh', 'uSv', 'uBl', 'uKr', 'uT', 'uMix']) DU[k] = { value: 0 };
   const scena = (fs, u) => {
@@ -87,6 +103,7 @@ export function createIlustrace(S) {
     slr: anim(0.1),
     foto: anim(0),
     ty: anim(0),
+    pov: anim(0),
     sv: anim(1),
     blesk: -1e9 /* čas záblesku (ms) */,
     kam: null /* { a: {p, q, fov}, b: 'oko' | {p, q, fov}, t0, za, log } */,
@@ -174,7 +191,13 @@ export function createIlustrace(S) {
       now = performance.now(),
       a = kameraNyni(now),
       b = kam === 'oko' ? 'oko' : kam === 'vyrez' ? vyrez(g) : uSlunce(g);
-    I.kam = { a, b, t0: now, za: Math.max(1, za), log: kam === 'slunce' ? [g.s[0] * g.D, g.s[1] * g.D, R + g.s[2] * g.D] : null };
+    I.kam = {
+      a,
+      b,
+      t0: now,
+      za: Math.max(1, za),
+      log: kam === 'slunce' ? [g.s[0] * g.D, g.s[1] * g.D, R + g.s[2] * g.D] : null,
+    };
   };
   /* ---- veřejné ovládání ---- */
   I.zeme = (rychle) => {
@@ -182,7 +205,7 @@ export function createIlustrace(S) {
       I.druh = 'zeme';
       I.geo = geometrie();
       I.kam = null;
-      for (const k of ['kos', 'cesta', 'mista', 'sl', 'foto', 'ty']) I[k].na(0);
+      for (const k of ['kos', 'cesta', 'mista', 'sl', 'foto', 'ty', 'pov']) I[k].na(0);
       I.slr.na(0.1);
     }
     I.mix.na(1, rychle ? 0 : 2600);
@@ -218,7 +241,7 @@ export function createIlustrace(S) {
   I.nadMistem = (lat, lon, vys, za = 0) => {
     const g = I.geo || (I.geo = geometrie()),
       c = bodEnu(g.os, lat, lon, R),
-      p = bodEnu(g.os, lat - 14, lon, R + vys),
+      p = bodEnu(g.os, lat - 9, lon, R + vys),
       nh = bodEnu(g.os, 90, 0, 1),
       now = performance.now();
     I.kam = { a: kameraNyni(now), b: pohled(p, c, nh, 44), t0: now, za: Math.max(1, za), log: c };
@@ -284,6 +307,7 @@ export function createIlustrace(S) {
         ['uSlR', 'slr'],
         ['uFoto', 'foto'],
         ['uTy', 'ty'],
+        ['uPov', 'pov'],
       ])
         ZU[u].value = I[x].v(now);
       const v = Math.hypot(k.p[0], k.p[1], k.p[2]) - R;
@@ -324,7 +348,7 @@ export function createIlustrace(S) {
       : pohled([0, -11, -9], [0, 10, 3], [0, 0, 1], 70);
   }
   /* záblesk: místo srážky před kamerou, elektron letí ke vzdálené stěně (kroužek je vidět celý) */
-  DU.uV.value.set(0.5, 1.5, -4.5);
-  DU.uD.value.set(0.12, 1, 0.2).normalize();
+  DU.uV.value.set(0.5, 6.0, -3.0);
+  DU.uD.value.set(0.1, 1, 0.35).normalize();
   return I;
 }

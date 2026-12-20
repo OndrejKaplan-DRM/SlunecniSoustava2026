@@ -11,11 +11,13 @@ const R = 6371;
 const MISTA_JM = ['pod Afrikou', 'pod Tichým oceánem'];
 const hladce = (u) => u * u * (3 - 2 * u);
 
-export function createNeutrinaAkce(S, A) {
+export function createNeutrinaAkce(S, A, veta = () => 0) {
   let I = null;
   const ilu = () => I || (I = S.ilustrace = createIlustrace(S)),
     H = createNeutrinaHud(S, () => I);
-  const V = { hl: null, dl: null, mir: null };
+  const V = { mir: null, cek: null };
+  /* koule SNO svítí podle podílu zachycených neutrin (ilustrace) */
+  H.onDruhy = (n, p) => I && I.druh === 'sno' && I.sv.na(0.2 + 0.8 * p, 900);
   const zvuk = (jm) => {
     try {
       A.play(jm);
@@ -41,10 +43,10 @@ export function createNeutrinaAkce(S, A) {
     }
     S.wake();
   }
-  /* čekání na posluchače: hotovo, až splní podmínku, nebo po limitu */
+  /* čekání na posluchače: hotovo, až splní podmínku, nebo po limitu (počítaném od konce věty) */
   function cekej(podm, limit, potom) {
     return new Promise((ok) => {
-      const t0 = performance.now(),
+      const t0 = performance.now() + (veta() || 0),
         w = {
           podm,
           konec() {
@@ -78,12 +80,16 @@ export function createNeutrinaAkce(S, A) {
           st.sum += Math.abs(da) + Math.abs(q.el - st.el);
           st.az = q.az;
           st.el = q.el;
-          return st.sum > 1.1;
-        }, 14000);
+          return st.sum > 0.7;
+        }, 10000);
       }
       if (k === 'dolu') {
         if (rychle) return mirNaSlunce(true);
-        return cekej(() => !S.surf || S.surf.el < -0.5, 11000, () => mirNaSlunce(false));
+        return cekej(
+          () => !S.surf || S.surf.el < -0.5,
+          9000,
+          () => mirNaSlunce(false)
+        );
       }
       if (k === 'cvak') {
         H.cvak(rychle);
@@ -97,6 +103,13 @@ export function createNeutrinaAkce(S, A) {
         if (I) I.vypni(rychle);
         H.stitkyPryc();
         H.ilustrace(false);
+        if (V.snimek) {
+          /* hotový snímek, který ilustrace na chvíli schovala, se vrací k oknu */
+          H.snimek(true);
+          H.tisk(true);
+          H.popisek(true);
+          V.snimek = false;
+        }
         return;
       }
       if (!S.surf) return;
@@ -104,6 +117,13 @@ export function createNeutrinaAkce(S, A) {
         jeZeme = I2.druh === 'zeme';
       I2.zeme(rychle);
       H.ilustrace(true);
+      H.foto(null);
+      if (H.snimekVidet()) V.snimek = true;
+      H.snimek(false);
+      H.nocDen(false);
+      H.misto(null);
+      /* kamera opouští oko pozorovatele: rámeček fotoaparátu pryč */
+      if (k !== 'pruhledna') H.hledacek(false);
       const B = I2.body();
       if (k === 'pruhledna') {
         H.stitkyPryc();
@@ -138,7 +158,10 @@ export function createNeutrinaAkce(S, A) {
         I2.cesta.na(0, rychle ? 0 : 1200);
         I2.ty.na(0, rychle ? 0 : 1200);
         I2.kos.na(1);
-        I2.nadMistem(36.43, 137.31, 5200, rychle ? 0 : 4200);
+        /* blíž k povrchu: vnitřek zhasne a povrch zase zneprůhlední, pod mapou je Japonsko */
+        I2.mista.na(0, rychle ? 0 : 1500);
+        I2.pov.na(1, rychle ? 0 : 3600);
+        I2.nadMistem(36.43, 137.31, 3800, rychle ? 0 : 4200);
         H.stitkyPryc();
         const g = I2.geo;
         H.stitek('Kamioka', () => bodEnu(g.os, 36.43, 137.31, R));
@@ -153,7 +176,7 @@ export function createNeutrinaAkce(S, A) {
       H.ilustrace(true);
       if (k === 'sk' || (k !== 'sno' && I2.druh !== 'sk')) {
         I2.detektor('sk', rychle);
-        if (!rychle) H.misto('Japonsko · Kamioka', 'Super-Kamiokande, kilometr pod horou Ikeno');
+        if (k === 'sk' && !rychle) H.misto('Japonsko · Kamioka', 'Super-Kamiokande, kilometr pod horou Ikeno');
       }
       if (k === 'uvnitr') I2.sv.na(0.06, rychle ? 0 : 2600);
       if (k === 'zablesk') {
@@ -162,30 +185,41 @@ export function createNeutrinaAkce(S, A) {
       }
       if (k === 'sno') {
         I2.detektor('sno', rychle);
-        I2.sv.na(0.5);
+        I2.sv.na(0.45);
+        /* koule v Kanadě směr neutrina nepozná: snímek z teček tu není, jen podíl zachycených */
+        H.snimek(false);
+        H.hledacek(false);
+        H.odhadZavri();
         if (!rychle) H.misto('Kanada · Sudbury', 'SNO, dva kilometry pod zemí');
       }
     },
-    /* snímek z teček: start, noci=N, falesne, meritko, ocekavani, jeden, slabne, 0, hotovy, popisek, noc_den */
+    /* snímek z teček: start, noci=N, falesne, meritko, ocekavani, slabne, 0, hotovy, popisek, noc_den */
     snimek(x, rychle) {
-      const k = x.a[0];
+      const k = x.a[0] || (x.o.noci !== undefined ? 'noci' : '');
       if (k === 'start') {
+        H.odhadZavri();
+        H.hledacek(true);
         H.snimek(true);
         H.noci(0);
         return;
       }
       if (k === 'noci') {
-        const n = +x.o.noci || +x.a[1] || 1;
+        const n = +x.o.noci || 1;
+        H.hledacek(true);
         H.snimek(true);
         return H.noci(n, rychle ? 0 : n <= 1 ? 1700 : n <= 30 ? 2800 : 6400);
       }
       if (k === 'falesne') return H.falesne();
       if (k === 'meritko') return H.meritkoSlunce(true);
-      if (k === 'ocekavani') return H.ocekavani(true);
-      if (k === 'jeden') return (H.ocekavani(false), H.meritkoSlunce(false));
-      if (k === 'slabne') return H.slabne(0.22, rychle);
-      if (k === '0') return (H.slabne(1, rychle), H.ocekavani(false));
+      if (k === 'ocekavani') return (H.meritkoSlunce(false), H.ocekavani(true));
+      /* podezřelý Slunce: kdyby jádro hřálo méně, očekávaný snímek by vypadal jako změřený */
+      if (k === 'slabne') return H.slabne(1 / H.OCEK, rychle);
+      if (k === '0') return H.slabne(1, rychle);
       if (k === 'hotovy') {
+        if (I) I.vypni(rychle);
+        H.ilustrace(false);
+        H.misto(null);
+        H.odhadZavri();
         H.hledacek(true);
         H.snimek(true);
         H.noci(500);
@@ -238,6 +272,7 @@ export function createNeutrinaAkce(S, A) {
   }
   function cisto() {
     V.mir = null;
+    V.snimek = false;
     if (V.cek) V.cek.konec();
     if (I) I.vypni(true);
     H.cisto();

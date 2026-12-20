@@ -1,7 +1,8 @@
 // Příběh P02 – Slunce o půlnoci (detektivka s neutriny). Stav: SCÉNÁŘ SCHVÁLENÝ 20. 12. 2026 i k namluvení (Ondřej ve 20:05:
-// „Schvaluji scenar P02 namluvit taky dik“), namluvený týž večer (63/63). Repliky jsou zatím v poli `scenar`, ne `bloky`: díl se v Průvodci ukáže jen
-// mezi chystanými, dokud nejsou hotové funkce F-NEU-01 až 06 (akce v poli `a` jsou jejich návrh). Namlouvá se výslovně
-// (tools/vo/vypis.mjs --pribeh p02). Text replik už neměnit – změna = nový klíč a nové kredity. Čitelně: npm run scenar.
+// „Schvaluji scenar P02 namluvit taky dik“), namluvený týž večer (63/63). Akce: hledáček, průhledná Země, detektory,
+// snímek z teček, druhy a odhad jsou v src/ui/pribeh_neutrina.js (přístroje v neutrina_hud.js, ilustrace v src/render/ilustrace.js).
+// Text replik už neměnit – změna = nový klíč a nové kredity; akce v poli `a` a výchozí stavy kapitol (`od`) se měnit smí.
+// Čitelně: npm run scenar.
 // Slovník dílu (pravidla v docs/NARATIVNI_DILY.md §2): neutrino (žádné „bratr“, „posel“), druh neutrina (ne „chuť“),
 // detektor = nádrž v Japonsku a koule v Kanadě, snímek = fotka složená z teček. Čísla hlídá tools/test/t_pribehy.mjs.
 const R = (t, a, x) => Object.assign({ t }, a ? { a } : {}, x || {});
@@ -16,7 +17,6 @@ export default {
   otazka: 'Dá se vyfotit Slunce o půlnoci?',
   pro: 'vsichni',
   namluveno: '20. 12. 2026, ElevenLabs Katy v4, 63 replik, 1 992 kreditů (GitHub Actions, běh 50667936201)',
-  navrh: 'scénář schválený 20. 12. 2026 (i k namluvení), funkce F-NEU se staví – díl zatím nejde pustit',
   nastroje: ['hledacek', 'zeme', 'neutrina', 'detektor', 'snimek', 'druhy'],
   profil: { telesa: ['earth', 'sun'], ukaz: ['hledacek', 'snimek', 'druhy'] },
   zaver: 'Neutrinový pohled na Slunce najdeš mezi filtry Slunce, průhlednou Zemi na kartě Země.',
@@ -29,10 +29,11 @@ export default {
       '(4) Fotíme silná neutrina z bóru 8 (jedno z dvanácti tisíc), ne to z P01 – na ta slabá žádný směrový detektor nestačí.',
     '**Pro znalce:** Super-K měří rozptyl na elektronech: na elektronová neutrina je asi šestkrát citlivější než na ostatní, proto „vidí hlavně ten jeden druh“. ' +
       'Necelá polovina: 2,34 proti 5,05 (model BP2000, tehdejší očekávání) nebo proti 5,25 × 10⁶ cm⁻² s⁻¹ (všechny druhy, SNO). ' +
-      'SNO měřil elektronová zvlášť (0,317 celku) a všechny tři dohromady; mionová a tauonová od sebe nerozliší, dělení přepínače na třetiny je výpočet z parametrů směšování. ' +
+      'SNO měřil elektronová zvlášť (0,317 celku) a všechny tři dohromady; mionová a tauonová od sebe nerozliší. Přepínač dělí zbytek napůl: ' +
+      'úhel směšování θ23 je blízko 45° a přesně se zatím měří (sin²θ23 asi 0,47 až 0,57). ' +
       'Noc × den: −3,2 ± 1,1 ± 0,5 % (SK I–IV, 2014), samotná fáze SK-IV −2,6 ± 1,1 ± 0,3 % (2024) – „asi o tři procenta“, zatím ale pod hranicí objevu (2014: 2,7σ).',
   ],
-  scenar: [
+  bloky: [
     {
       id: 'p02.pulnoc',
       od: OKNO + '|hodiny:0,skryt',
@@ -62,10 +63,10 @@ export default {
     },
     {
       id: 'p02.zeme',
-      od: OKNO + '|hledacek:1|hledacek:dolu',
+      od: OKNO + '|hledacek:1|hledacek:dolu|hledacek:cvak',
       nazev: 'Skrz Zemi',
       cil: 'Ukázat, kudy neutrino letí, a vysvětlit, proč nebudeme fotit to slabé z P01, ale silná z bóru 8. Nabít Čechovovu pušku: dvě tmavá místa.',
-      z: ['prem1981', 'yuan2023', 'giunti2003', 'neutrina_tok', 'b16_ssm'],
+      z: ['prem1981', 'garnero2008', 'yuan2023', 'giunti2003', 'neutrina_tok', 'b16_ssm'],
       fn: ['F-NEU-02', 'F-NEU-03'],
       r: [
         R('Neutrino skoro s ničím nereaguje. Celou Zemí proletí, jako by tu nebyla.'),
@@ -92,13 +93,14 @@ export default {
     },
     {
       id: 'p02.detektor',
-      od: 'detektor:sk',
+      /* konec minulé kapitoly: průhledná Země, kamera u Slunce v neutrinech */
+      od: OKNO + '|zeme:pruhledna|zeme:cesta|zeme:mista|neutrina:pohled|neutrina:silna',
       nazev: 'Nádrž pod horou',
       cil: 'Velký detektor a jeho poměr: miliarda miliard neutrin za vteřinu, dvacet dva zachycená za den. Posluchač tipuje.',
-      z: ['icrr_sk', 'superk_detektor', 'superk_sk4', 'neutrina_tok'],
+      z: ['icrr_sk', 'superk_detektor', 'superk_nim2003', 'superk_sk4', 'neutrina_tok'],
       fn: ['F-NEU-04', 'F-SLU-06'],
       r: [
-        R('Jenže neutrino proletí i fotoaparátem. Potřebujeme větší.', 'zeme:0|let:kamioka', {
+        R('Jenže neutrino proletí i fotoaparátem. Potřebujeme větší.', 'zeme:japonsko', {
           o: 'Let nad zimním Japonskem k zasněžené hoře.',
         }),
         R('Japonsko, kilometr pod horou. V dole tu stojí nádrž s padesáti tisíci tunami čisté vody.', 'detektor:sk', {
@@ -108,7 +110,7 @@ export default {
           o: 'Pohled dovnitř: stěny posázené kopulemi čidel, tma.',
         }),
         R('Každou vteřinu nádrží proletí asi miliarda miliard neutrin ze Slunce.'),
-        R('Kolik z nich nádrž za den zachytí? Zkus to odhadnout.', 'tip:den', {
+        R('Kolik z nich nádrž za den zachytí? Zkus to odhadnout.', 'odhad:den', {
           ceka: 1,
           o: 'Čtyři možnosti: milion, tisíc, sto, dvacet.',
         }),
@@ -117,12 +119,12 @@ export default {
           o: 'Krátký modrý kužel, na stěně se rozsvítí kroužek čidel.',
         }),
         R('Na stěně se z něj rozsvítí kroužek. Podle něj se dá poznat, odkud neutrino zhruba přiletělo.'),
-        R('Takových záblesků od Slunce zachytí asi dvacet dva. Za celý den.', 'tip:vysledek'),
+        R('Takových záblesků od Slunce zachytí asi dvacet dva. Za celý den.', 'odhad:vysledek'),
       ],
     },
     {
       id: 'p02.expozice',
-      od: 'detektor:uvnitr|hledacek:1',
+      od: 'detektor:uvnitr',
       nazev: 'Pět set nocí',
       cil: 'Snímek vzniká před očima z jednotlivých neutrin. Poctivě: falešné tečky a rozmazání.',
       z: ['superk_sk4', 'superk_detektor', 'apod_neutrina'],
@@ -149,7 +151,7 @@ export default {
     },
     {
       id: 'p02.nesedi',
-      od: 'detektor:uvnitr|hledacek:1|snimek:noci=500',
+      od: 'detektor:uvnitr|snimek:start|snimek:noci=500|snimek:meritko',
       nazev: 'Něco nesedí',
       cil: 'Zvrat: neutrin je necelá polovina, a to od prvního měření.',
       z: ['b16_ssm', 'superk_sk4', 'davis1968'],
@@ -165,7 +167,7 @@ export default {
     },
     {
       id: 'p02.podezreli',
-      od: 'detektor:uvnitr|hledacek:1|snimek:noci=500',
+      od: 'detektor:uvnitr|snimek:start|snimek:noci=500|snimek:ocekavani',
       nazev: 'Dva podezřelí',
       cil: 'Detektivka: nesprávný podezřelý (Slunce) a ten pravý (neutrina), oba se jménem a rokem.',
       z: ['fowler1972', 'fowler1978', 'dilke_gough1972', 'stix2003', 'pontecorvo1967'],
@@ -187,10 +189,10 @@ export default {
       od: 'detektor:sno',
       nazev: 'Koule v Kanadě',
       cil: 'Vyvrcholení: posluchač sám přepíná druhy neutrin a Slunce se rozsvítí naplno.',
-      z: ['mcdonald2015', 'sno2002', 'sno2013', 'nobel2015', 'superk_detektor'],
+      z: ['mcdonald2015', 'sno_nim2000', 'sno2002', 'sno2013', 'nobel2015', 'superk_detektor'],
       fn: ['F-NEU-04', 'F-NEU-06'],
       r: [
-        R('Rozhodne Kanada. Dva kilometry pod zemí, v dole na nikl, stojí koule s tisícem tun těžké vody.', 'let:sudbury|detektor:sno', {
+        R('Rozhodne Kanada. Dva kilometry pod zemí, v dole na nikl, stojí koule s tisícem tun těžké vody.', 'detektor:sno', {
           o: 'Podzemní sál, průhledná koule obklopená čidly.',
         }),
         R('Neutrina jsou totiž tří druhů. Slunce vyrábí jen jeden z nich, elektronová neutrina.'),

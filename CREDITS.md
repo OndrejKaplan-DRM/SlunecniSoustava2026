@@ -17,6 +17,17 @@ Stav k 17. 12. 2026, verze 3.1 (zkušební; dřívější stav popisu 1.2 dopln�
   v aplikaci není.
 - Prameny tvrzení v příběhu má každá kapitola pod 📚, přehled a seznam ilustrací je v `zdroje/SLUNCE_NITRO.md`.
 
+## Verze 3.1: příběh Slunce o půlnoci (neutrina)
+- **Hlas průvodkyně** v příbězích P01 a P02: ElevenLabs Eleven v4, hlas Katy z knihovny ElevenLabs (namluveno 20. 12. 2026,
+  `dist/vo/`), stejně jako ve Výpravách.
+- **Průhledná Země:** stavba podle modelu PREM (Dziewonski a Anderson 1981, PEPI 25, 297); dvě oblasti u dna pláště podle
+  Garnero a McNamara 2008 (Science 320, 626); mapa povrchu je mapa Země aplikace. Kresba vlastní (shader `src/render/ilu_zeme.js`).
+- **Detektory:** rozměry a počty čidel Super-Kamiokande (Fukuda a kol. 2003, NIM A 501, 418) a SNO (Boger a kol. 2000, NIM A 449,
+  172); kresba vlastní (`src/render/ilu_detektor.js`), žádná cizí fotografie.
+- **Snímek Slunce z neutrin:** spočítaný z měření Super-Kamiokande IV (2024, Phys. Rev. D 109, 092001) – počet za den a noc,
+  rozmazání směru; skutečný snímek z 500 dní (NASA APOD 5. 6. 1998) aplikace neukazuje.
+- Prameny tvrzení v příběhu má každá kapitola pod 📚, přehled a seznam ilustrací je v `zdroje/NEUTRINA.md`.
+
 ## Verze 3.0b: stromy v krajině Země
 - **Půda Marsu zblízka:** NASA/JPL-Caltech/MSSS, PIA25175 „Curiosity Finds Gator-Back Rocks on Greenheugh“ (images.nasa.gov,
   volné užití s uvedením autora) – popředí snímku převedené na dlaždici jasu `dist/krajina/mars_det.webp` (`tools/maps/mars_detail.py`,

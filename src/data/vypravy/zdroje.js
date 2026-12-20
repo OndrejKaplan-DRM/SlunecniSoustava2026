@@ -246,6 +246,18 @@ export const ZDROJE = {
     n: 'Dziewonski a Anderson (1981), PEPI 25, 297: model Země PREM – vnější jádro z tekutého železa do 3 480 km od středu, vnitřní pevné do 1 221 km',
     u: 'https://doi.org/10.1016/0031-9201(81)90046-7',
   },
+  superk_nim2003: {
+    n: 'Fukuda a kol. (2003), Nucl. Instrum. Meth. A 501, 418: The Super-Kamiokande detector – nádrž 39,3 × 41,4 m, vnitřní část 33,8 m v průměru a 36,2 m vysoká, 11 146 čidel o průměru 50 cm',
+    u: 'https://doi.org/10.1016/S0168-9002(03)00425-X',
+  },
+  sno_nim2000: {
+    n: 'Boger a kol. (2000), Nucl. Instrum. Meth. A 449, 172: The Sudbury Neutrino Observatory – akrylová koule 12 m s 1 000 t těžké vody, 9 456 čidel o průměru 20 cm na kostře o průměru 17,8 m',
+    u: 'https://arxiv.org/abs/nucl-ex/9910016',
+  },
+  garnero2008: {
+    n: 'Garnero a McNamara (2008), Science 320, 626: dvě rozlehlé oblasti u dna pláště pod Afrikou a Tichým oceánem, africká sahá asi 1 000 km nad jádro',
+    u: 'https://doi.org/10.1126/science.1148028',
+  },
   yuan2023: {
     n: 'Yuan a kol. (2023), Nature 623, 95: dvě rozlehlé oblasti u dna pláště (pod Afrikou a Tichým oceánem) jako možné zbytky planety Theia – hypotéza',
     u: 'https://www.usgs.gov/publications/moon-forming-impactor-a-source-earths-basal-mantle-anomalies',

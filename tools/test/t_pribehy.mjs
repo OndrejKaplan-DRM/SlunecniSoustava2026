@@ -32,7 +32,7 @@ const { PRIBEHY } = await nacti('src/data/pribehy/index.js'),
   { SCENY } = await nacti('src/ui/stinohra.js'),
   FN = JSON.parse(fs.readFileSync('tools/pribehy/funkce.json', 'utf8'));
 const akce = new Set();
-for (const f of ['src/ui/vyprava_akce.js', 'src/ui/pribeh_akce.js'])
+for (const f of ['src/ui/vyprava_akce.js', 'src/ui/pribeh_akce.js', 'src/ui/pribeh_neutrina.js'])
   for (const m of fs.readFileSync(f, 'utf8').matchAll(/^    ([a-z]+)\((?:x[^)]*)?\) \{/gm)) akce.add(m[1]);
 const rozeber = (s) =>
   String(s || '')
@@ -66,7 +66,16 @@ const V = {
   hodiny: (x) => x.a[0] === 'slunce' || /^-?[\d.]+[rdhms]?$/.test(x.a[0]),
   rozhrani: (x) => ['1', 'vypar'].includes(x.a[0]),
   foton: (x) => x.a[0] === 'dopad',
-  neutrina: (x) => ['0', '1', 'zespodu'].includes(x.a[0]),
+  neutrina: (x) => ['0', '1', 'zespodu', 'pohled', 'silna'].includes(x.a[0]),
+  hledacek: (x) => ['1', '0', 'hledej', 'sipka', 'dolu', 'cvak'].includes(x.a[0]),
+  zeme: (x) => ['pruhledna', 'cesta', 'mista', 'japonsko', '0'].includes(x.a[0]),
+  detektor: (x) => ['sk', 'uvnitr', 'zablesk', 'sno', '0'].includes(x.a[0]),
+  snimek: (x) =>
+    x.o.noci !== undefined
+      ? +x.o.noci >= 1 && +x.o.noci <= 500
+      : ['start', 'falesne', 'meritko', 'ocekavani', 'slabne', '0', 'hotovy', 'popisek', 'noc_den'].includes(x.a[0]),
+  druhy: (x) => ['0', '1', '2', '3'].includes(x.a[0]),
+  odhad: (x) => ['den', 'vysledek', '0'].includes(x.a[0]),
   let: (x) => x.a[0] === 'sun' || x.a[0] === 'earth',
   pristat: (x) => Math.abs(+x.a[1]) <= 90 && Math.abs(+x.a[2]) <= 180,
   chvile: (x) => Math.abs(+x.a[0]) <= 90 && !!x.o.slunce && !!x.o.od,
@@ -83,7 +92,7 @@ const NEPSAT = [
   /přehoupl/i,
 ];
 /* hotový díl má `bloky`; scénář ke schválení má `scenar` – u něj se hlídá text, zdroje a čísla, akce zatím ne (jsou návrh) */
-const CEKA_RE = /(^|\|)(tip:(stari|watt|den)|nit:hra|hledacek:(hledej|dolu)|druhy:\d)/;
+const CEKA_RE = /(^|\|)(tip:(stari|watt)|odhad:den|nit:hra|hledacek:(hledej|dolu)|druhy:[1-3])/;
 for (const p of PRIBEHY.filter((x) => x.bloky || x.scenar)) {
   const navrh = !p.bloky;
   console.log(`== ${p.id} ${p.nazev}${navrh ? ' (scénář ke schválení)' : ''}`);
@@ -125,6 +134,8 @@ for (const f of [
   'src/ui/nitro.js',
   'src/ui/pribeh_hud.js',
   'src/ui/pribeh_akce.js',
+  'src/ui/pribeh_neutrina.js',
+  'src/ui/neutrina_hud.js',
   'src/ui/superkarta.js',
   'src/ui/vyprava.js',
   'src/core/slunce_nitro.js',
@@ -186,7 +197,7 @@ const st = Math.PI / 180,
   plocha = (Math.PI * 19.65 ** 2 * Math.sin(hk) + 2 * 19.65 * 41.4 * Math.cos(hk)) * 1e4,
   vstup =
     180 - (50.52 + 2 * hl) /* zeměpisná šířka, kde paprsek od Slunce vstoupí do Země (za pólem, na 164,8° z. d.) */,
-  txt2 = (PRIBEHY.find((p) => p.id === 'p02').scenar || []).flatMap((b) => b.r.map((r) => r.t)).join(' ');
+  txt2 = (PRIBEHY.find((p) => p.id === 'p02').bloky || []).flatMap((b) => b.r.map((r) => r.t)).join(' ');
 const CISLA2 = [
   ['šedesát tři stupňů pod obzorem', hl, 62.5, 63.4, '°'],
   ['jedenáct tisíc kilometrů', 2 * RZ * Math.sin(hl * st), 10500, 11500, 'km (tětiva Zemí)'],

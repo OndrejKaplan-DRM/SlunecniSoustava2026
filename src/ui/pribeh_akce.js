@@ -6,6 +6,7 @@ import { vzorek, CLOVEK } from '../core/slunce_nitro.js';
 import { createHud, ROK, DEN } from './pribeh_hud.js';
 import { createStinohra } from './stinohra.js';
 import { createZvon } from '../audio/zvon.js';
+import { createNeutrinaAkce } from './pribeh_neutrina.js';
 
 const C_KM = 299792.458;
 /* '-170000r', '-20d', '0' → sekundy před dopadem */
@@ -22,6 +23,8 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     Z = createZvon(A),
     AK = ak.AK;
   const V = { on: false, let: null, hra: null, poc: null, sway: null, svet: 0, skoku: 0 };
+  /* P02: hledáček, průhledná Země, detektory, snímek z teček, tři druhy neutrin (pribeh_neutrina.js) */
+  const NE = createNeutrinaAkce(S, A, () => V.veta || 0);
   const ms = (x, v) => (x.o.za !== undefined ? +x.o.za : v);
   const ease = (u) => u * u * (3 - 2 * u),
     hladce = (u) => u * u * u * (u * (6 * u - 15) + 10);
@@ -336,6 +339,8 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     /* proud neutrin jako čáry: 1 = od Slunce, zespodu = skrz Zemi pod nohama, 0 = konec */
     neutrina(x, rychle) {
       const k = x.a[0];
+      /* P02: Slunce v neutrinech uvnitř ilustrace průhledné Země (pohled, silna) */
+      if (k === 'pohled' || k === 'silna') return NE.slunce(k, rychle);
       H.pocitadlo(
         x.a.includes('pocet') ? 'asi 65 miliard za vteřinu' : null,
         'na každý čtvereční centimetr · čáry jsou jen ilustrace'
@@ -465,6 +470,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       Z.hukot(m ? 0 : Math.max(0, Math.min(1, (r - 0.712) / 0.06)));
     }
     H.krok(now);
+    NE.krok(now);
     if (V.on || V.trvale) requestAnimationFrame(V.krok);
     else V.bezi = false;
   };
@@ -488,7 +494,9 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     N.rez(false, true);
     N.zvon(false, true);
     N.vrstva(0);
+    NE.cisto();
   }
+  Object.assign(X, NE.X);
   Object.assign(AK, X);
   Object.assign(V, {
     H,
@@ -511,9 +519,11 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     },
     preskoc() {
       H.preskoc();
+      NE.preskoc();
       if (V.hra) V.hra.hotovo();
     },
-    ceka: () => H.ceka() || !!V.hra,
+    ceka: () => H.ceka() || !!V.hra || NE.ceka(),
+    NE,
     klik,
     start,
     cloveka: CLOVEK,

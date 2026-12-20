@@ -59,10 +59,11 @@ vec3 superk(vec3 o, vec3 d) {
   col = mix(col, vec3(0.005, 0.016, 0.022) * (uSv + 0.05), 1.0 - exp(-tt / 70.0));
   /* Čerenkovův kužel ve vodě (ilustrace: ve skutečnosti je na oko příliš slabý) */
   if (uBl > 0.001) {
-    float g = 0.0, k = min(tt, 46.0) / 40.0;
+    /* posun začátku podle pixelu: bez něj kroky pochodu kreslí soustředné kroužky */
+    float g = 0.0, k = min(tt, 46.0) / 40.0, j = h2(floor(gl_FragCoord.xy));
     for (int i = 0; i < 40; i++) {
-      vec3 w = o + d * (float(i) + 0.5) * k - uV; float l = length(w), c = dot(w, uD) / max(l, 1e-3);
-      g += (c > 0.0 ? exp(-pow((acos(clamp(c, -1.0, 1.0)) - 0.733) / 0.03, 2.0)) * exp(-l / 9.0) : 0.0) + exp(-l * l / 0.08) * 0.6;
+      vec3 w = o + d * (float(i) + j) * k - uV; float l = length(w), c = dot(w, uD) / max(l, 1e-3);
+      g += (c > 0.0 ? exp(-pow((acos(clamp(c, -1.0, 1.0)) - 0.733) / 0.045, 2.0)) * exp(-l / 9.0) : 0.0) + exp(-l * l / 0.08) * 0.6;
     }
     col += vec3(0.22, 0.48, 1.0) * g * k * 0.16 * uBl;
   }

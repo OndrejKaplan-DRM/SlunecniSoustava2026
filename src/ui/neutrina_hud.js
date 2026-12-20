@@ -17,7 +17,7 @@ const CSS = `
 #ne-hled .sip.on { opacity: 1; animation: neSip 1.3s ease-in-out infinite; } #ne-hled .sip b { display: block; font-size: 30px; line-height: 1; }
 @keyframes neSip { 50% { transform: translate(-50%, 8px); } }
 #ne-cvak { inset: 0; background: #fff; z-index: 61; transition: opacity 0.55s; }
-#ne-foto { right: calc(6vw + 18px); bottom: calc(9vh + 92px); width: 168px; padding: 6px 6px 22px; background: #f4efe4; border-radius: 3px; box-shadow: 0 6px 22px rgba(0,0,0,0.55); transform: rotate(-3deg); color: #2c2418; text-shadow: none; font-size: 11.5px; text-align: center; }
+#ne-foto { right: calc(6vw + 62px); bottom: calc(9vh + 132px); width: 168px; padding: 6px 6px 22px; background: #f4efe4; border-radius: 3px; box-shadow: 0 6px 22px rgba(0,0,0,0.55); transform: rotate(-3deg); color: #2c2418; text-shadow: none; font-size: 11.5px; text-align: center; }
 #ne-foto canvas { display: block; width: 100%; height: auto; background: #000; }
 #ne-sn { left: 50%; top: calc(7vh + 18px); transform: translateX(-50%); display: flex; gap: 22px; align-items: flex-start; }
 #ne-sn .k { text-align: center; } #ne-sn canvas { display: block; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255,240,210,0.25); background: #000; }
@@ -44,7 +44,7 @@ const CSS = `
 #ne-ilu { right: calc(6vw + 12px); top: calc(7vh + 10px); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; }
 #ne-ilu.on { opacity: 0.7; }
 #ne-mi { left: max(26px, 2.4vw); top: calc(9vh + 14px); } #ne-mi b { display: block; font-size: clamp(20px, 2.1vw, 30px); font-weight: 650; } #ne-mi small { font-size: 14px; opacity: 0.85; }
-.ne-st { position: fixed; z-index: 57; font-size: 13.5px; white-space: nowrap; transform: translate(-50%, -140%); color: #f2f6ff; text-shadow: 0 1px 3px #000, 0 0 10px #000; transition: opacity 0.5s; opacity: 0; pointer-events: none; }
+.ne-st { position: fixed; left: 0; top: 0; z-index: 57; font-size: 13.5px; white-space: nowrap; transform: translate(-50%, -140%); color: #f2f6ff; text-shadow: 0 1px 3px #000, 0 0 10px #000; transition: opacity 0.5s; opacity: 0; pointer-events: none; }
 .ne-st.on { opacity: 0.95; }
 `;
 const ZA_DEN = 65443 / 2970 /* SK-IV: neutrin ze Slunce za den */,
@@ -54,7 +54,9 @@ const ZA_DEN = 65443 / 2970 /* SK-IV: neutrin ze Slunce za den */,
   POLE = 60 /* snímek ±60° kolem Slunce */,
   FAL = 0.5 /* falešných teček na jednu pravou v poli snímku (odhad) */,
   OCEK = 5.25 / 2.336 /* kolikrát víc teček mělo být (SNO: všechny druhy / Super-K) */,
-  DRUHY = [0.317, 0.31, 0.373] /* podíl elektronových (SNO 2013) a výpočet pro mionová a tauonová (sin²θ23 ≈ 0,57) */,
+  /* podíl elektronových změřil SNO (2013); zbytek je napůl mionových a tauonových – zjednodušení: úhel směšování θ23 je
+     blízko 45° a přesně se zatím měří (sin²θ23 asi 0,47 až 0,57, T2K, NOvA, globální fity) */
+  DRUHY = [0.317, 0.3415, 0.3415],
   MAX_NOCI = 500;
 
 function rng(seed) {
@@ -142,7 +144,7 @@ export function createNeutrinaHud(S, ilu) {
     b: 0,
     t0: 0,
     za: 0,
-    sila: 1 /* jas pravých teček (slábnutí) */,
+    sila: 1 /* kolik teček očekávaného snímku (slábnutí: 1 → 1/OCEK) */,
     silaA: 1,
     silaB: 1,
     silaT: 0,
@@ -209,7 +211,12 @@ export function createNeutrinaHud(S, ilu) {
   N.krok = (now) => {
     const nc = N.za > 0 ? N.a + (N.b - N.a) * hladce(Math.min(1, (now - N.t0) / N.za)) : N.b,
       /* noci rostou logaritmicky (první noc je vidět, pět set nocí proletí) */
-      noci = N.za > 0 ? Math.exp(Math.log(N.a + 1) + (Math.log(N.b + 1) - Math.log(N.a + 1)) * hladce(Math.min(1, (now - N.t0) / N.za))) - 1 : nc,
+      noci =
+        N.za > 0
+          ? Math.exp(
+              Math.log(N.a + 1) + (Math.log(N.b + 1) - Math.log(N.a + 1)) * hladce(Math.min(1, (now - N.t0) / N.za))
+            ) - 1
+          : nc,
       sila = N.silaT > 0 ? N.silaA + (N.silaB - N.silaA) * hladce(Math.min(1, (now - N.silaT) / 2600)) : N.silaB,
       fal = now < N.falDo;
     if (sn.classList.contains('on')) {
@@ -220,9 +227,9 @@ export function createNeutrinaHud(S, ilu) {
         N.fal = fal;
         N.zmena = false;
         const zl = N.nDruhu ? DRUHY.slice(0, N.nDruhu).reduce((a, b) => a + b, 0) * OCEK : 1;
-        const n = kresli(c1, noci, zl, sila, fal);
+        const n = kresli(c1, noci, zl, 1, fal);
         if (N.meritkoOn) meritko(c1);
-        if (sn.classList.contains('dva')) kresli(c2, noci, OCEK, 1, false);
+        if (sn.classList.contains('dva')) kresli(c2, noci, OCEK * sila, 1, false);
         cit.textContent = '';
         mk(cit, 'span', '', 'noci ');
         mk(cit, 'b', '', tis(noci));
@@ -310,9 +317,12 @@ export function createNeutrinaHud(S, ilu) {
     N.silaA = N.sila;
     N.silaB = na;
     N.silaT = rychle ? 0 : performance.now();
+    l2.textContent = na < 1 ? 'kdyby jádro hřálo méně' : 'jak měl vypadat';
     N.zmena = true;
   };
+  N.OCEK = OCEK;
   N.popisek = (on) => sn.classList.toggle('popisek', !!on);
+  N.snimekVidet = () => sn.classList.contains('on');
   N.tisk = (on) => sn.classList.toggle('tisk', !!on);
   N.nocDen = (on) => {
     dn.textContent = '';
@@ -346,7 +356,13 @@ export function createNeutrinaHud(S, ilu) {
       [...o.children].forEach((b, i) => b.classList.toggle('ma', i < n));
       const p = DRUHY.slice(0, n).reduce((a, b) => a + b, 0);
       ba.style.width = (p * 100).toFixed(1) + '%';
-      po.textContent = n === 3 ? 'všechny tři druhy: 100 % (SNO, 2002)' : n === 1 ? `jen elektronová: ${Math.round(p * 100)} % (SNO)` : `${Math.round(p * 100)} % (dělení mionových a tauonových je výpočet)`;
+      if (N.onDruhy) N.onDruhy(n, p);
+      po.textContent =
+        n === 3
+          ? 'všechny tři druhy: 100 % (SNO, 2002)'
+          : n === 1
+            ? `jen elektronová: ${Math.round(p * 100)} % (SNO)`
+            : `${Math.round(p * 100)} % (mionová a tauonová napůl – přesné dělení se zatím měří)`;
     };
     JM.forEach((t, i) => {
       const b = mk(o, 'button', '', t);
@@ -420,7 +436,7 @@ export function createNeutrinaHud(S, ilu) {
   const stitky = [];
   N.stitek = (txt, bod) => {
     const e = document.createElement('div');
-    e.className = 'ne-st';
+    e.className = 'pb ne-st';
     e.textContent = txt;
     document.body.appendChild(e);
     const s = { e, bod, on: true };
