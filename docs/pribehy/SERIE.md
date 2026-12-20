@@ -14,6 +14,7 @@ a v příběhu půjčí posluchači jeden nebo dva nástroje aplikace. Nástroj 
 - **Aplikace hraje také.** Rozhraní se účastní děje (vypaří se, zhasne, převrátí barvy), ale vždy z důvodu, který je v příběhu.
 - **Pravda napřed.** Čísla z pramenů, výpočty ze zveřejněných modelů, ilustrace je přiznaná nahlas nebo v titulku.
 - **Konec vrací na začátek.** Poslední obraz je stejný jako první, jen mu teď posluchač rozumí jinak.
+- **Jedna bible.** Pojmy, obsazení, metafory, obrazový jazyk a stavba dílu celé série jsou v `docs/pribehy/BIBLE.md` (návrh 20. 12. 2026).
 
 ## Díly
 Stav: ✍ scénář hotový · 🦴 kostra · 💡 námět · ✔ schválil Ondřej · 🎙 namluveno. Pořadí není závazné, každý díl jde pustit samostatně.
@@ -32,9 +33,17 @@ Stav: ✍ scénář hotový · 🦴 kostra · 💡 námět · ✔ schválil Ond�
 | P10 | **Dopis, který nikdo nečeká** | zvídaví | Kam letí Voyager? | Nikam. A přesto má adresu | pohled zpět na bledou tečku, čas spojení 24 hodin | 💡 |
 | P11 | **Jak zvážit planetu** | znalci | Jak víme, kolik váží Jupiter, když tam nikdo nebyl? | Stačí měsíc a hodinky | vlastní měření: posluchač si hmotnost spočítá ze záběru | 💡 |
 | P12 | **Barva, kterou nemá nikdo** | znalci | Jakou barvu má Slunce doopravdy? | Bílou. A hvězdy zelené nejsou, i když by měly | rozklad světla, spektrum, čáry prvků | 💡 |
+| P13 | **Vítr ze Slunce** | zvídaví | Fouká ze Slunce? | Vítr je z protonů a jader helia, stejných přísad, jaké uvařil Velký třesk | sluneční vítr na kartě Slunce, polární záře | 💡 |
 
 Námět s nejistým faktem se před psaním kostry ověří v pramenech (P05 délka provozu Veněry 13, P06 dráha Apophisu podle
 JPL Horizons, P03 izotopová podobnost měsíčních hornin).
+
+## Velká série (návrh 20. 12. 2026, čeká na schválení)
+Ondřejovo zadání 20. 12. 2026 ve 21:47 rozšířilo sérii o pět oblouků: Největší příběh (Velký třesk, V1–V8), Uvnitř atomu (A1–A7),
+Hvězdy a prvky (H1–H7), Galaxie a jiné světy (G1–G3) a Země a život (Z0–Z8; Z1 = P03). Pojmy, obsazení, metafory, obrazový jazyk,
+stavbu dílu, přerušení kdykoli („Počkám na tebe“) a celou mozaiku drží `docs/pribehy/BIBLE.md`. První kostry: `V1_kostra.md`
+(Slza stará 13,8 miliardy let) a `Z4_kostra.md` (Buňka, která nikdy neumřela). Kódy oblouků jsou pracovní, číslo P dostane díl,
+až se začne psát scénář.
 
 ## P02 – Slunce o půlnoci (kostra 18. 12. a scénář 20. 12. schválené, namluvený a hratelný 20. 12., `docs/pribehy/P02_scenar.md`)
 Celá kostra s prameny a seznamem funkcí: `docs/pribehy/P02_kostra.md` (přepracovaná 17. 12. večer). Posluchač chce vyfotit Slunce
