@@ -339,6 +339,21 @@ neztratí.
     se po odletu jinam, po přistání a na začátku příběhu.
   - **Hlas:** pojistka konce nahrávky (délka + 4 s) dřív utnula nahrávku, která na pomalém stroji začala hrát pozdě (zkouška
     t_pribeh HLAS=1: 26 z 69 replik P01 trvalo déle, než ukazuje index, nejvíc 3,7×). Teď počká, dokud přehrávač hraje a posouvá se.
+- **20. 12. 2026 (Q)** – Bible série (`docs/pribehy/BIBLE.md`) schválená Ondřejem ve 22:30, kostry V1 a Z4 ve 22:32, volby ve 22:39:
+  představení Kristíny C; čekání po zásahu 12 s; pořadí Počkám na tebe → V1 → Z4 → A1; rozpočet hlasu: všechny měsíční kredity;
+  slza ve V1 ze skutečné situace, i smutné (*„Nesnaž se být násilně pozitivní. Pláč, smrt, bolest i války patří k životu a lidské
+  historii.“*) → V1 začíná dnem po pohřbu a má kapitolu Cizí slzy (odhad asi bilionu atomů ze slz jiných lidí, s předpoklady
+  v kostře); poslední věta Z4 „Ta buňka vlastně nikdy neumřela.“ (háček na Z5 proto zazní před ní).
+- **20. 12. 2026 (R)** – F-PRU-01 Počkám na tebe (moje rozhodnutí při stavbě):
+  - **Spouští ho tah a kolečko, ne ťuknutí.** Ťuknutí dál jen ukáže ovládání; jinak by každý pokus zastavit titulek zastavil i příběh.
+  - **Nezkouší se**, když příběh čeká na odpověď posluchače (tip, hra, rozhlížení – tah je tam odpověď), u repliky s čekáním,
+    v ilustraci s vlastní kamerou (tah by nic neudělal) a při letu kamery.
+  - **Hlas se ztlumí za 0,6 s**, ne utne; další replika začne až po dotlumení (sdílený přehrávač by jinak zastavila stará replika).
+  - **Návrat:** kamera (výška, směr, rozhlížení z povrchu, zorné pole, nitro Slunce) se vrátí za 1,2 s a vrátí se i sledování
+    tělesa, které rozhlížení zrušilo; věta zazní od začátku i s akcemi.
+  - **Kolečko v příběhu nepřistává a nevzlétá** (posluchače `zoomIn`, `surfLeave` z kolečka a rady `surfEdge` v příběhu mlčí).
+  - **Ruční pauza (⏸, mezerník) sama nepokračuje,** i když posluchač mezitím hýbe scénou; po ▶ se kamera vrátí stejně.
+
 - **20. 12. 2026 (O)** – Scénář P02 schválen i k namluvení dřív, než jsou hotové funkce („Scvaluji scenar P02 namluvit taky
   dik“, 20:05). Namlouvá se výslovně (`vypis.mjs --pribeh p02` bere i pole `scenar`); text replik se při stavbě funkcí už
   nemění (jinak nový klíč a nové kredity). P01 namluven týž večer: 69 replik, 2 095 kreditů (odhad byl 2 615).

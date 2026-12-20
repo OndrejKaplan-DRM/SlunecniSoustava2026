@@ -1,6 +1,7 @@
 # Z4 – Buňka, která nikdy neumřela (kostra)
 
-Stav: **návrh ke schválení** (Kristína, 20. 12. 2026). Vlajkový díl oblouku Země a život. Ondřejovo zadání 20. 12.: evoluce života
+Stav: **schválená** Ondřejem 20. 12. 2026 ve 22:32 („Schvaluji V1 a Z4“); poslední věta podle jeho volby ve 22:39:
+*„Ta buňka vlastně nikdy neumřela.“* Napsala Kristína 20. 12. 2026. Vlajkový díl oblouku Země a život. Ondřejovo zadání 20. 12.: evoluce života
 od vzniku Země po současnost, vědecká korekce bez mýtů, *„super vypointovat“*, vznik Měsíce, chladnoucí povrch a oceány, prodlužování
 dne, 7–12 minut. Téma zpracované tisíckrát: předlohy (Saganův kalendář, Dawkinsova pouť k předkům, Shubinova ryba v nás) beru jen
 jako stavbu, nic se nepřebírá doslova a čísla jsou z dnešních pramenů.
@@ -35,12 +36,13 @@ let), povrch, který chladne z lávy, a na začátku srážka, po které vznikl 
 žebříku, ale na konci jedné větvičky: bakterie ve tvém střevě i smrk za oknem jsou konce jiných větviček a mají za sebou úplně stejně
 dlouhý rodokmen jako ty.
 
-**Pointa.** *Ta buňka nikdy neumřela. Jen se dělila. Čtyři miliardy let bez přestávky, až k buňce, která se v tvém prstu dělí právě teď.*
-Odpověď na tip: buňce v prstu je pár týdnů – a zároveň čtyři miliardy let.
-
 **Návrat a háček.** Okno a Měsíc na obloze. Od doby, kdy žila LUCA, se vzdálil a den se prodloužil z méně než deseti hodin na
-čtyřiadvacet. Prodlužuje se pořád, Měsíc se vzdaluje o 3,8 cm za rok, zhruba tak rychle, jak ti rostou nehty. *Jak se to dá změřit
-na korálu starém 400 milionů let? To je příběh Den se prodlužuje.* (Z5)
+čtyřiadvacet. Prodlužuje se pořád, Měsíc se vzdaluje o 3,8 cm za rok, zhruba tak rychle, jak ti rostou nehty. *Jak se to dá vyčíst
+z korálu starého 400 milionů let? To je jiný příběh.* (Z5 Den se prodlužuje; Průvodce ho po dílu nabídne.)
+
+**Pointa – poslední slova dílu.** Mikroskop se vrátí k prstu a buňka se právě rozdělí. Odpověď na tip: buňce v prstu je pár týdnů –
+a zároveň čtyři miliardy let. Dělila se bez přestávky celou tu dobu, až k buňce, která se v tvém prstu dělí právě teď.
+Poslední věta: **„Ta buňka vlastně nikdy neumřela.“** (Ondřej 20. 12. 2026)
 
 ## Co si posluchač odnese
 - Život se od svého počátku ani jednou nepřerušil; všechno živé je jedna rodina.
@@ -59,8 +61,8 @@ LUCA nebyla první buňka · evoluce není žebřík · kambrium nebylo náhlé 
 | 4 | Kořen | LUCA, pak Země bez života, Měsíc blízko | – | F-ZEM-02 (sdílená s P03) |
 | 5 | Nit se nepřetrhla | kalendář dopředu, tři kritická místa | – | F-ZEM-01 |
 | 6 | Strom života | strom, „ty“ na konci větvičky | najde smrk a bakterii | F-SER-08 |
-| 7 | Pointa | buňka v prstu se rozdělí | – | mikroskop |
-| 8 | Domov | okno, Měsíc, hodiny 10 h → 24 h | – | hodiny F-SLU-01 |
+| 7 | Domov | okno, Měsíc, hodiny 10 h → 24 h, háček na Z5 | – | hodiny F-SLU-01 |
+| 8 | Pointa | buňka v prstu se rozdělí; poslední věta | – | mikroskop |
 
 ## Funkce, které díl potřebuje
 | Kód | Funkce | Proč (scéna) | Zůstane po dílu |
@@ -89,7 +91,5 @@ LUCA nebyla první buňka · evoluce není žebřík · kambrium nebylo náhlé 
 Okno, mikroskop, hodiny, kalendář, strom života, ilustrace hluboké minulosti s nápisem „ilustrace“. Bez drah, úkazů, souhvězdí
 a efemerid (hluboký čas je mimo rozsah modelu −1000 až 3000). Po dílu se vrátí stav celý.
 
-## Otevřené otázky pro Ondřeje
-1. Pointa „Ta buňka nikdy neumřela“ (a) – souhlasíš, nebo víc stojíš o (b) „nikdo z tvých předků nezemřel dřív, než měl potomka“
-   jako poslední větu? Teď je (b) ve zvratu a (a) na konci.
-2. Zastávek v kapitole 3 je deset. Mám jich pár ubrat ve prospěch delší chvíle u Měsíce a oceánů?
+## Otevřené otázky pro Ondřeje (k přečtení ve scénáři)
+1. Zastávek v kapitole 3 je deset. Ve scénáři je zkusím zkrátit na osm ve prospěch delší chvíle u Měsíce a oceánů; rozhodne časování.

@@ -1,6 +1,6 @@
 # Bible série Příběhů – od kvarku po okraj vesmíru
 
-Stav: **návrh ke schválení** (Kristína, 20. 12. 2026). Vznikl z Ondřejova zadání 20. 12. 2026 ve 21:47: Velký třesk na 4–8 dílů,
+Stav: **schválená** Ondřejem 20. 12. 2026 ve 22:30 („Bible schválena“), volby ve 22:39 (oddíl 15). Napsala Kristína 20. 12. 2026. Vznikl z Ondřejova zadání 20. 12. 2026 ve 21:47: Velký třesk na 4–8 dílů,
 mikrokosmos na 5–8 dílů, vznik Galaxie, Země a života, evoluce života „super vypointovaná“, prvky, hvězdy, temná hmota a energie,
 reliktní záření, Webbův dalekohled, osud Slunce, černé díry, exoplanety a galaxie. Zadání: *„jen si to předem promysli a sjednoť
 si scénáře, terminologii, osoby a obsazení, metafory a podobenství a grafické elementy a struktury, aby byly vzájemně koherentní“*.
@@ -24,17 +24,18 @@ vesmíru, hvězd, Země a života a místo, které v nich má posluchač.
 ## 2. Vypravěčka Kristína
 - **Kdo je:** průvodkyně po Sluneční soustavě, která umí odbočit do atomu i na okraj vesmíru. Hlas Katy (ElevenLabs v4),
   rychlost 0,95, jako v P01 a P02.
-- **Jak mluví:** tyká, v ženském rodě („ukázala jsem ti“). Krátké věty, nejvýš 30 slov. Bez vykřičníků, kromě skutečné senzace.
+- **Jak mluví:** tyká, v ženském rodě („ukázala jsem ti“). Nesnaží se být násilně pozitivní: pláč, smrt, bolest i války patří
+  k životu a k dějinám (Ondřej 20. 12. 2026) a smějí do příběhu, když k němu patří. Krátké věty, nejvýš 30 slov. Bez vykřičníků, kromě skutečné senzace.
   Neříká, co je „úžasné“, nechá to posluchače vidět. Když se něco neví, řekne „zatím nevíme“ a proč. Nelichotí a nevtírá se.
   Smí mít lehký humor (viz P02: „Cvak.“).
 - **O sobě mluví málo.** Představí se jednou, na začátku Průvodce. V dílech se nepředstavuje, mluví o věci.
 
-**Představení – tři návrhy k výběru (před namluvením je schválíš):**
+**Představení – Ondřej vybral 20. 12. 2026 variantu C (text je tím schválený i k namluvení):**
 - **A:** „Jsem Kristína a budu tě provázet. Začneme tady, u nás ve Sluneční soustavě. Pak se podíváme dovnitř atomu, kde je skoro
   všechno prázdno, a ven, až tam, kam vůbec dohlédneme. Kdykoli mě přerušíš a budeš si chtít něco zkusit, počkám na tebe.“
 - **B:** „Ahoj, jsem Kristína, tvoje průvodkyně po Sluneční soustavě. Ale nezůstaneme jen u planet. Vezmu tě k částečkám menším,
   než si dokážeš představit, i k nejvzdálenějšímu světlu, jaké kdy lidé zachytili. Zastavit mě můžeš kdykoli. Počkám.“
-- **C (kratší):** „Jsem Kristína. Provedu tě vesmírem od nejmenších částeček až po jeho okraj. Kdykoli si něco zkus, já počkám.“
+- **C (vybraná):** „Jsem Kristína. Provedu tě vesmírem od nejmenších částeček až po jeho okraj. Kdykoli si něco zkus, já počkám.“
 
 Hraje: poprvé při otevření Průvodce a pak na požádání (tlačítko „Kdo jsem“). Nikdy ne před každým dílem.
 
@@ -141,11 +142,11 @@ a novotvary (pravidla P01 po Ondřejově připomínce 17. 12.).
   vyvrcholení → pointa → návrat k začátku → háček na konkrétní další díl.
 - **Společný prolog „Všechno začíná“** ve třech délkách: 90 s (V1, V8), 30 s (V4, Z0), 10 s (Z4 a další). Text se napíše jednou
   a namluví jednou; posluchač ho pozná jako znělku a díly se společným začátkem pak vedou jinam (Galaxie, Země, život).
-- **Háček:** poslední věta odkáže na konkrétní díl („Kde se vzal kyslík v té slze? To je příběh kovárny železa.“). Průvodce u dílu
+- **Háček:** odkaz na konkrétní díl. Když poslední věta patří pointě (Z4), zazní háček před ní a zbytek ukáže Průvodce. Jinak poslední věta odkáže na konkrétní díl („Kde se vzal kyslík v té slze? To je příběh kovárny železa.“). Průvodce u dílu
   ukáže „navazuje“ a v kalendáři se rozsvítí, kam díl patří.
 - **Tři úrovně:** stejná kostra může mít dětskou a znaleckou verzi (jako P01 a P04). Dospělá je výchozí.
 
-## 9. „Počkám na tebe“ – přerušení kdykoli (F-PRU-01, návrh)
+## 9. „Počkám na tebe“ – přerušení kdykoli (F-PRU-01; postaveno 20. 12. 2026, zkouška `t_cekam.mjs`)
 Cíl podle Ondřeje: *„interaktivní, ale ne vlezlý… nadchnout a uhranout, ale nevnucovat se“*.
 - **Spouštěč:** dotyk scény (tah, kolečko, ťuknutí na těleso nebo na nástroj kapitoly). Ovládání příběhu (lišta) se nepočítá.
 - **Co se stane:** Kristína se ztiší (hlas se během 0,6 s ztlumí), titulek zůstane, lišta ukáže „Zkoušíš si – počkám · ▶ Pokračovat“.
@@ -154,7 +155,9 @@ Cíl podle Ondřeje: *„interaktivní, ale ne vlezlý… nadchnout a uhranout, 
   se zopakuje **od začátku přerušené věty** – časy vět už nahrávky mají. Odpočet se ukáže jen jako tenký oblouk u tlačítka.
 - **Nikdy:** „Jsi tam?“, opakované výzvy, přeskočení obsahu bez posluchače. Výzvy k tipu mají vlastní časový limit a pak se
   pokračuje.
-- **Nastavení:** čekat 12 s / 30 s / dokud neklepnu; pamatuje se.
+- **Nastavení:** čekat 12 s (výchozí, Ondřej 20. 12.) / 30 s / dokud neklepnu; tlačítko ⏱ v ovládání, pamatuje se.
+- **Postaveno 20. 12. 2026:** tah a kolečko; ťuknutí jen ukáže ovládání. Nabídka nástrojů kapitoly zatím není (až s prvním
+  dílem, který ji potřebuje).
 - **Řekni mi víc (F-PRU-03):** u každé kapitoly 📚 s čísly, zdroji a odkazy „ověř si“ (prameny, data, snímky); nic se nenačítá samo,
   odkaz otevře posluchač.
 
@@ -251,10 +254,10 @@ předlohy použijeme jen jako stavbu a fakta opravíme podle současného pozná
 - **Milníky k výběru (vybere se 8–10):** Měsíc a den kratší než 10 h → oceány → LUCA 4,2 Ga (Moody a kol. 2024) → sinice a Velká
   oxidační událost (asi 2,4 Ga) → miliarda let s dnem asi 19 h (Mitchell a Kirscher 2023) → první eukaryota a mitochondrie →
   sněhová koule → kambrium (539 Ma) → život na souši → velká vymírání → dinosauři a ptáci → Chicxulub (66 Ma) → savci → člověk.
-- **Pointa (návrh, vybereš):** (a) „Ta buňka nikdy neumřela. Jen se dělila. Čtyři miliardy let bez přestávky, až k buňce,
-  která se v tvém prstu dělí právě teď.“ („Ta buňka“ = LUCA, nejstarší, kterou umíme vystopovat – ne první.) (b) Každý z tvých předků přežil dost dlouho, aby měl potomka – čtyři miliardy let ani
-  jednou nikdo nevypadl. (c) Návrat k oknu: Měsíc se mezitím vzdálil a den prodloužil z méně než deseti na 24 hodin – a pořád se
-  prodlužuje, zhruba tak rychle, jak ti rostou nehty. Doporučuji (a) jako pointu a (c) jako poslední obraz.
+- **Pointa (Ondřej 20. 12. 2026):** poslední věta dílu je „Ta buňka vlastně nikdy neumřela.“ Před ní zazní, že se dělila čtyři
+  miliardy let bez přestávky až k buňce, která se v tvém prstu dělí právě teď. („Ta buňka“ = LUCA, nejstarší, kterou umíme
+  vystopovat – ne první.) Návrat k oknu (Měsíc se vzdálil, den se prodloužil z méně než deseti na 24 hodin, nehty) je těsně
+  před pointou.
 
 ## 13. Společné nástroje série
 | Kód | Nástroj | Poprvé v | Kde zůstane |
@@ -281,11 +284,11 @@ z cizích serverů (pravidlo 5).
 4. **A1 Kulička na Václaváku** – otevírá mikrokosmos a zavádí měřítko 10ⁿ.
 5. Dál po obloucích střídavě (V2, H1, Z1, A2…), každý díl přes kostru a schválení.
 
-Hlas: asi 2 000–2 600 kreditů na díl; 36 nových dílů asi 80 000 kreditů. Kolik kreditů měsíčně můžeme utratit, rozhodne Ondřej.
+Hlas: asi 2 000–2 600 kreditů na díl; 36 nových dílů asi 80 000 kreditů. Rozpočet (Ondřej 20. 12. 2026): smíme utratit všechny
+měsíční kredity předplatného („kvůli tomu jsme ji koupili“). Pořadí podle oddílu 14 schválil 20. 12. (volba a).
 
-## 15. Otázky pro Ondřeje
-1. Schvaluješ bibli (obsazení, slovník, metafory, obrazový jazyk, stavbu, mozaiku)?
-2. Které představení Kristíny: A, B, nebo C?
-3. „Počkám na tebe“: čekat 12 s, nebo jinak?
-4. Pořadí výroby podle oddílu 14?
-5. Měsíční rozpočet kreditů ElevenLabs?
+## 15. Rozhodnutí Ondřeje 20. 12. 2026
+- 22:30 bible schválena; 22:32 schváleny kostry V1 a Z4.
+- 22:39: představení C · čekání 12 s · pořadí: Počkám na tebe → V1 → Z4 → A1 · kredity: všechny měsíční · slza ve V1 ani od
+  větru, ani od smíchu – skutečná situace, klidně smutná („Pláč, smrt, bolest i války patří k životu a lidské historii“) ·
+  poslední věta Z4: „Ta buňka vlastně nikdy neumřela.“

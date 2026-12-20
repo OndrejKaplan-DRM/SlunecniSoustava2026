@@ -18,10 +18,12 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [x] **Scénář P02** schválen 20. 12. 2026 ve 20:05 i k namluvení („Scvaluji scenar P02 namluvit taky dik“).
 - [x] **Klíč ElevenLabs** přesunut do Secrets (20. 12.; krok „Najít klíč“: tajemství ano, proměnná ne).
 - [ ] Zkouška 3.1 na T460: plynulost řezu, ponoru a louky s trávou na začátku (asi 350 tisíc vrcholů v záběru); zvuk zvonu a hukotu (v sandboxu ho neslyším).
-- [ ] **Bible série** (`docs/pribehy/BIBLE.md`, 20. 12. 2026): schválení; představení Kristíny A / B / C; jak dlouho čekat u „Počkám
+- [x] **Bible série** schválena 20. 12. 2026 ve 22:30; volby ve 22:39 (představení C, 12 s, pořadí a, všechny kredity, slza ze
+      skutečné situace, poslední věta Z4) – `BIBLE.md` oddíl 15. Původní otázky: představení Kristíny A / B / C; jak dlouho čekat u „Počkám
       na tebe“ (návrh 12 s); pořadí výroby (návrh: F-PRU-01, V1, Z4, A1, pak P03 a P04); měsíční rozpočet kreditů ElevenLabs
       (díl asi 2 000–2 600 kreditů).
-- [ ] **Kostry V1 a Z4** (`docs/pribehy/V1_kostra.md`, `Z4_kostra.md`): schválení a otázky na konci každé kostry.
+- [x] **Kostry V1 a Z4** schváleny 20. 12. 2026 ve 22:32; V1 přepsaná podle volby slzy (den po pohřbu, Cizí slzy).
+- [ ] **Scénář V1** – další krok podle pořadí.
 
 ### Hotovo
 - [x] Příběh P01 Slunce nespěchá (text přepsaný po Ondřejově připomínce 17. 12. 19:39: foton a štafeta místo zrnka): 9 kapitol; běží s titulky (a s hlasem prohlížeče, když nějaký je).
@@ -54,8 +56,9 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] Ondřej: poslech P01 a P02 v aplikaci (zvuk v sandboxu neslyším), hlavně „Teď.“ v P01; vzhled ilustrací na T460
       (plný obraz shaderu: průhledná Země, nádrž, koule) – výkon swiftshader neukáže.
 - [ ] Dětská verze textu P01, nebo rovnou P04 Jiskřička?
-- [ ] Po schválení bible: F-PRU-01 Počkám na tebe (vyzkoušet na P01 a P02), F-PRU-02 představení Kristíny (namluvit až po schválení
-      textu), F-PRU-03 Řekni mi víc.
+- [x] F-PRU-01 Počkám na tebe (20. 12.): tah nebo kolečko pozastaví, hlas se ztiší, po 12 s nebo ▶ návrat kamery a věta znovu;
+      ⏱ 12 s / 30 s / až klepneš. Zkouška `t_cekam.mjs` 24/24; `test:pribehy`, `t_vypravy` 11/11 bez chyb.
+- [ ] F-PRU-02 představení Kristíny (text C schválený, namluvit s další dávkou), F-PRU-03 Řekni mi víc.
 - [ ] Po schválení koster: scénáře V1 a Z4 a společné nástroje F-SER-01 kalendář vesmíru, F-SER-02 tabulka původu prvků,
       F-SER-08 strom života.
 

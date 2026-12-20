@@ -38,12 +38,17 @@ Stav: ✍ scénář hotový · 🦴 kostra · 💡 námět · ✔ schválil Ond�
 Námět s nejistým faktem se před psaním kostry ověří v pramenech (P05 délka provozu Veněry 13, P06 dráha Apophisu podle
 JPL Horizons, P03 izotopová podobnost měsíčních hornin).
 
-## Velká série (návrh 20. 12. 2026, čeká na schválení)
+## Velká série (bible schválená 20. 12. 2026 ve 22:30)
 Ondřejovo zadání 20. 12. 2026 ve 21:47 rozšířilo sérii o pět oblouků: Největší příběh (Velký třesk, V1–V8), Uvnitř atomu (A1–A7),
 Hvězdy a prvky (H1–H7), Galaxie a jiné světy (G1–G3) a Země a život (Z0–Z8; Z1 = P03). Pojmy, obsazení, metafory, obrazový jazyk,
 stavbu dílu, přerušení kdykoli („Počkám na tebe“) a celou mozaiku drží `docs/pribehy/BIBLE.md`. První kostry: `V1_kostra.md`
 (Slza stará 13,8 miliardy let) a `Z4_kostra.md` (Buňka, která nikdy neumřela). Kódy oblouků jsou pracovní, číslo P dostane díl,
 až se začne psát scénář.
+
+| Kód | Název | Stav |
+|---|---|---|
+| V1 | Slza stará 13,8 miliardy let | 🦴 ✔ 20. 12. (začátek: den po pohřbu) |
+| Z4 | Buňka, která nikdy neumřela | 🦴 ✔ 20. 12. (poslední věta „Ta buňka vlastně nikdy neumřela.“) |
 
 ## P02 – Slunce o půlnoci (kostra 18. 12. a scénář 20. 12. schválené, namluvený a hratelný 20. 12., `docs/pribehy/P02_scenar.md`)
 Celá kostra s prameny a seznamem funkcí: `docs/pribehy/P02_kostra.md` (přepracovaná 17. 12. večer). Posluchač chce vyfotit Slunce
