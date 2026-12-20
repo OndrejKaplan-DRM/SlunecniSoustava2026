@@ -1,9 +1,8 @@
 {
-  "pribeh": "p01",
-  "schvaleno": "Ondřej Kaplan 18. 12. 2026 v 1:45 v chatu: „Schvaluju - můžeš s tím do Elevenlabs“ (text docs/pribehy/P01_scenar.md, commit 986d910)",
-  "repliky": 69,
-  "znaku": 4755,
-  "otisk": "8934312da70545fc",
-  "limitKreditu": 3000,
-  "spusteni": "20. 12. 2026 20:06 – klíč přesunut do Secrets (Ondřej: „hotovo, klic tam mas, namluv to“)"
+  "pribeh": "p02",
+  "schvaleno": "Ondřej Kaplan 20. 12. 2026 ve 20:05 v chatu: „Scvaluji scenar P02 namluvit taky dik“ (text docs/pribehy/P02_scenar.md, commit 3b7ee68)",
+  "repliky": 63,
+  "znaku": 4524,
+  "otisk": "cd8d515225e0c15e",
+  "limitKreditu": 3000
 }

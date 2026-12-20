@@ -2,7 +2,7 @@
 # P02 – Slunce o půlnoci
 *Detektivka o neutrinech, která chyběla*
 
-**Stav:** scénář ke schválení (18. 12. 2026), díl zatím nejde pustit. Sloupec Akce je návrh funkcí, aplikace je zatím nezná.
+**Stav:** scénář schválený 20. 12. 2026 (i k namluvení), funkce F-NEU se staví – díl zatím nejde pustit. Sloupec Akce je návrh funkcí, aplikace je zatím nezná.
 
 **Otázka dílu:** Dá se vyfotit Slunce o půlnoci?  
 **Délka:** 7:15 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 63 · **znaků k namluvení:** 4524

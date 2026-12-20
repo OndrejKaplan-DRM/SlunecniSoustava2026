@@ -1,6 +1,6 @@
 # P02 – Slunce o půlnoci (kostra)
 
-Stav: schválená Ondřejem 18. 12. 2026 v 1:47 („Schvaluju i kostru P02. Super“). Scénář: `docs/pribehy/P02_scenar.md` (ke schválení 18. 12.), kód zatím žádný. Scénář opravuje větu o Fowlerovi (viz jeho poznámky). Fakta ověřená v pramenech (seznam dole).
+Stav: schválená Ondřejem 18. 12. 2026 v 1:47 („Schvaluju i kostru P02. Super“). Scénář: `docs/pribehy/P02_scenar.md` (schválený 20. 12. i k namluvení), funkce se staví. Scénář opravuje větu o Fowlerovi (viz jeho poznámky). Fakta ověřená v pramenech (seznam dole).
 
 | | |
 |---|---|

@@ -208,6 +208,26 @@ const CISLA2 = [
   ['asi o tři procenta', 3.2, 2.5, 3.5, '% (SK I–IV, 2014)'],
   ['asi o tři procenta', 2.62, 2.5, 3.5, '% (SK-IV, 2024)'],
 ];
+/* 3.1: namluvený díl (pole namluveno) musí mít nahrávku každé repliky – změna textu po namluvení = nový klíč bez nahrávky */
+{
+  const { klic, mluvene } = await nacti('src/core/rec.js'),
+    VO = JSON.parse(fs.readFileSync('dist/vo/index.json', 'utf8'));
+  for (const p of PRIBEHY.filter((x) => x.namluveno)) {
+    let m = 0,
+      ch = 0;
+    for (const b of p.bloky || p.scenar)
+      for (const r of b.r) {
+        const h = klic(mluvene(r.s || r.t));
+        m++;
+        if (!VO[h] || !fs.existsSync(`dist/vo/${h}.mp3`)) {
+          ch++;
+          ok(false, `${b.id}: replika bez nahrávky (text se po namluvení změnil?): „${r.t.slice(0, 50)}“`);
+        }
+      }
+    ok(m > 0, p.id + ': namluvený díl bez replik');
+    console.log(`  ${ch ? '!!' : 'ok'}  ${p.id}: nahrávky ${m - ch}/${m}`);
+  }
+}
 for (const [t, v, a, b, j, tx] of [...CISLA.map((x) => [...x, txt]), ...CISLA2.map((x) => [...x, txt2])]) {
   ok(tx.includes(t), `číslo „${t}“ už v textu není – oprav zkoušku`);
   ok(v >= a && v <= b, `„${t}“: model dává ${v.toPrecision(4)} ${j}, čekáno ${a}–${b}`);

@@ -15,10 +15,8 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [x] **Text P01** schválen 18. 12. 2026 v 1:45 („Schvaluju - můžeš s tím do Elevenlabs“).
 - [x] **Kostra P02** schválena 18. 12. 2026 v 1:47 („Schvaluju i kostru P02. Super“).
 - [x] **Tajemství `ELEVEN_API_KEY`** vloženo do GitHubu (Ondřej 18. 12. 2026 v 1:11, „Hotovo“).
-- [ ] **Scénář P02** (`docs/pribehy/P02_scenar.md`, 63 replik, asi 7 minut): přečíst a říct ano, nebo co změnit. Funkce F-NEU
-      stavím až potom. Oprava proti kostře: věta o Fowlerovi (viz poznámky scénáře).
-- [ ] **Klíč ElevenLabs přesunout z Variables do Secrets** (Settings → Secrets and variables → Actions): workflow proměnnou
-      nepoužije, v logu veřejného repa by se nezakryla. Pak spustím namluvení P01 znovu.
+- [x] **Scénář P02** schválen 20. 12. 2026 ve 20:05 i k namluvení („Scvaluji scenar P02 namluvit taky dik“).
+- [x] **Klíč ElevenLabs** přesunut do Secrets (20. 12.; krok „Najít klíč“: tajemství ano, proměnná ne).
 - [ ] Zkouška 3.1 na T460: plynulost řezu, ponoru a louky s trávou na začátku (asi 350 tisíc vrcholů v záběru); zvuk zvonu a hukotu (v sandboxu ho neslyším).
 - [ ] Pořadí dalších dílů (`docs/pribehy/SERIE.md`): P02 Slunce o půlnoci / P03 Noc, kdy přibyl Měsíc / P04 Jiskřička.
 
@@ -39,10 +37,10 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
       `test:fakta` 201, `t_povrch` 203, `t_l2` 12, `t_obloha`, `t_scena` 125, `t_hi` 11/11, `t_nahravani` 33/33, `tut` 10/10 – bez chyb.
 
 ### Zbývá
-- [ ] Namluvení P01 (dávka `tools/vo/davka.json` odeslaná 18. 12.), pak kontrola časování a poslech u Ondřeje (pauzy u zvonu,
-      mikroskopu a „Čtvrt wattu“).
-- [ ] P02: scénář ke schválení, potom funkce F-NEU-01 až 06 (hledáček, průhledná Země, neutrinový pohled, detektor, snímek z teček,
-      přepínač druhů).
+- [x] Namluvení P01: 20. 12. 2026, 69/69 replik, 2 095 kreditů, řeč 6:51 (běh GitHub Actions 50667345934).
+- [ ] Kontrola časování P01 s nahrávkami (t_pribeh) a poslech u Ondřeje (pauzy u zvonu, mikroskopu a „Čtvrt wattu“).
+- [ ] Namluvení P02 (dávka 20. 12.), potom funkce F-NEU-01 až 06 (hledáček, průhledná Země, neutrinový pohled, detektor,
+      snímek z teček, přepínač druhů) a přejmenování `scenar` → `bloky`.
 - [ ] Dětská verze textu P01, nebo rovnou P04 Jiskřička?
 
 ## Chyby a připomínky (nezapomenout; nejvýš 20–30 % sešny, každá se zkouškou)

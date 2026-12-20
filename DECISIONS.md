@@ -327,6 +327,9 @@ Zadání Ondřeje: namluvený průvodce s mnoha díly, příběh a scénář prv
 co ještě neviděl – nejen ve vesmíru, ale i v rámci softwarové aplikace“; rozhraní čisté, okna se zasouvají, nic důležitého se
 neztratí.
 
+- **20. 12. 2026 (O)** – Scénář P02 schválen i k namluvení dřív, než jsou hotové funkce („Scvaluji scenar P02 namluvit taky
+  dik“, 20:05). Namlouvá se výslovně (`vypis.mjs --pribeh p02` bere i pole `scenar`); text replik se při stavbě funkcí už
+  nemění (jinak nový klíč a nové kredity). P01 namluven týž večer: 69 replik, 2 095 kreditů (odhad byl 2 615).
 - **18. 12. 2026 (K)** – Scénář P02 je v datech jako pole `scenar` (ne `bloky`): v Průvodci zůstává mezi chystanými, nic se
   z něj nenamluví a zkouška hlídá text, zdroje a čísla, ne akce (ty jsou jen návrh funkcí F-NEU). Po schválení a stavbě funkcí
   se pole přejmenuje. Proti schválené kostře: Fowler v roce 1972 nenapsal „buď neutrina, nebo zhasíná Slunce“, ale navrhl

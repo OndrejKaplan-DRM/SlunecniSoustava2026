@@ -68,8 +68,8 @@ Stav dílů a plán série: `docs/pribehy/SERIE.md`.
 
 | Díl | Text | Funkce | Zkouška | Hlas |
 |---|---|---|---|---|
-| P01 Slunce nespěchá | přepsaný 17. 12. večer po připomínce Ondřeje, **schválený 18. 12.** | F-SLU-01 až 12 hotové | `test:pribehy`, `t_pribeh.mjs`, `t_dosah.mjs` | nenamluvený |
-| P02 Slunce o půlnoci | kostra schválená 18. 12., **scénář ke schválení** (`docs/pribehy/P02_scenar.md`, v datech pole `scenar`) | návrh F-NEU-01 až 06 | – | – |
+| P01 Slunce nespěchá | schválený 18. 12., **namluvený 20. 12.** (69 replik) | F-SLU-01 až 12 hotové | `test:pribehy`, `t_pribeh.mjs`, `t_dosah.mjs` | nenamluvený |
+| P02 Slunce o půlnoci | scénář **schválený 20. 12.** i k namluvení; funkce F-NEU se staví (v datech zatím pole `scenar`) | návrh F-NEU-01 až 06 | – | – |
 | P03 Noc, kdy přibyl Měsíc | kostra | – | – | – |
 | P04 Jiskřička (děti) | kostra | – | – | – |
 

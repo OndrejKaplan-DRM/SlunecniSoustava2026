@@ -21,8 +21,11 @@ const pridej = (t, p, n) => {
 };
 for (const c of dily) {
   const e = typeof c === 'string' ? pribeh(c) : epizoda(c);
-  if (!e || !e.bloky) continue;
-  for (const b of e.bloky) {
+  /* příběh jmenovaný v --pribeh se smí namluvit i jako schválený scénář (pole `scenar`, funkce ještě nehotové) –
+     výchozí výpis bez --pribeh bere jen hotové díly */
+  const kap = e && (e.bloky || (typeof c === 'string' ? e.scenar : null));
+  if (!kap) continue;
+  for (const b of kap) {
     b.r.forEach((q, k) =>
       pridej(q.s || q.t, k ? b.r[k - 1].s || b.r[k - 1].t : '', k + 1 < b.r.length ? b.r[k + 1].s || b.r[k + 1].t : '')
     );

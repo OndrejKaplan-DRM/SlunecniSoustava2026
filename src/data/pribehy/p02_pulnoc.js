@@ -1,7 +1,7 @@
-// Příběh P02 – Slunce o půlnoci (detektivka s neutriny). Stav: SCÉNÁŘ KE SCHVÁLENÍ (kostra schválená 18. 12. 2026).
-// Repliky jsou v poli `scenar`, ne `bloky`: díl se v Průvodci ukáže jen mezi chystanými a nic z něj se nenamlouvá
-// (tools/vo/vypis.mjs bere jen `bloky`). Akce v poli `a` jsou NÁVRH funkcí F-NEU-01 až 06 – aplikace je zatím nezná.
-// Až Ondřej scénář schválí a funkce budou hotové, pole se přejmenuje na `bloky`. Čitelný scénář: npm run scenar.
+// Příběh P02 – Slunce o půlnoci (detektivka s neutriny). Stav: SCÉNÁŘ SCHVÁLENÝ 20. 12. 2026 i k namluvení (Ondřej ve 20:05:
+// „Schvaluji scenar P02 namluvit taky dik“). Repliky jsou zatím v poli `scenar`, ne `bloky`: díl se v Průvodci ukáže jen
+// mezi chystanými, dokud nejsou hotové funkce F-NEU-01 až 06 (akce v poli `a` jsou jejich návrh). Namlouvá se výslovně
+// (tools/vo/vypis.mjs --pribeh p02). Text replik už neměnit – změna = nový klíč a nové kredity. Čitelně: npm run scenar.
 // Slovník dílu (pravidla v docs/NARATIVNI_DILY.md §2): neutrino (žádné „bratr“, „posel“), druh neutrina (ne „chuť“),
 // detektor = nádrž v Japonsku a koule v Kanadě, snímek = fotka složená z teček. Čísla hlídá tools/test/t_pribehy.mjs.
 const R = (t, a, x) => Object.assign({ t }, a ? { a } : {}, x || {});
@@ -15,7 +15,7 @@ export default {
   podtitul: 'Detektivka o neutrinech, která chyběla',
   otazka: 'Dá se vyfotit Slunce o půlnoci?',
   pro: 'vsichni',
-  navrh: 'scénář ke schválení (18. 12. 2026), díl zatím nejde pustit',
+  navrh: 'scénář schválený 20. 12. 2026 (i k namluvení), funkce F-NEU se staví – díl zatím nejde pustit',
   nastroje: ['hledacek', 'zeme', 'neutrina', 'detektor', 'snimek', 'druhy'],
   profil: { telesa: ['earth', 'sun'], ukaz: ['hledacek', 'snimek', 'druhy'] },
   zaver: 'Neutrinový pohled na Slunce najdeš mezi filtry Slunce, průhlednou Zemi na kartě Země.',

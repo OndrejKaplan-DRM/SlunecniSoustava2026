@@ -17,6 +17,7 @@ export default {
   podtitul: 'Cesta do středu Slunce a zpátky',
   otazka: 'Jak dlouho k tobě putovalo světlo, které ti právě dopadlo na tvář?',
   pro: 'vsichni',
+  namluveno: '20. 12. 2026, ElevenLabs Katy v4, 69 replik, 2 095 kreditů (GitHub Actions, běh 50667345934)',
   nastroje: ['rez', 'ponor', 'sklenice', 'mikroskop', 'zvon'],
   profil: { telesa: ['sun', 'earth', 'moon', 'venus', 'mercury'], ukaz: ['hodiny', 'hloubka', 'sklenice'] },
   zaver: 'Řez, sklenice i mikroskop tu zůstávají. Najdeš je na kartě Slunce.',
