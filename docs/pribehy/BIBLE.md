@@ -104,7 +104,7 @@ Nejvýš dvě metafory na díl a vždy z této sady, ať se posluchači skládaj
 1. **Kalendář vesmíru.** Celé dějiny vesmíru jako jeden rok (nápad Carla Sagana, přepočteno na 13,8 miliardy let): 1 den =
    37,8 milionu let, 1 sekunda = 437 let. Velký třesk 1. ledna o půlnoci, reliktní záření ve 0:14, Slunce a Země 1.–2. září,
    poslední společný předek živého asi 11. září, kambrium 17. prosince, vymření dinosaurů 30. prosince, člověk moudrý 31. prosince
-   asi ve 23:49, celé psané dějiny posledních 11 sekund. (Výpočet; data milníků z pramenů dílů.)
+   asi ve 23:49, celé psané dějiny (asi 5 200 let) posledních 12 sekund. (Výpočet; data milníků z pramenů dílů.)
 2. **Kulička na Václavském náměstí.** Kdyby byl atom vodíku velký jako Václavské náměstí (750 m), jádro by byla kulička asi
    centimetrová uprostřed. Všude kolem jen elektronový obal. (Výpočet: atom vodíku asi 0,1 nm, proton asi 1,7 fm.)
 3. **Kostka cukru.** Kdyby z atomů všech lidí na Zemi zmizelo prázdno, celé lidstvo by se vešlo do kostky cukru (výpočet:
