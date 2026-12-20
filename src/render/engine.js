@@ -2363,9 +2363,15 @@ export function createEngine(canvas, overlay) {
     /* fotka Mléčné dráhy má 0,18° na bod: v dalekohledu (úzké zorné pole) by byla jen rozmazaná skvrna, proto slábne */
     skyMat.uniforms.uGain.value =
       (0.5 + S.gamma * 1.2) * (1 - S.skyDim) * (S.surf ? sstep(2.5, 14, fovNow) : 1) * (1 + 0.4 * noc);
-    if (nitro.uvnitr()) nitro.render(W, H, dt, now);
-    else if (kraj) krajina.render(scene, camera);
-    else renderer.render(scene, camera);
+    /* 3.1 (P02): ilustrace přes celý obraz (průhledná Země, detektory) – když zakrývá vše, svět se nekreslí */
+    const ilu = S.ilustrace && S.ilustrace.on() ? S.ilustrace : null;
+    if (ilu && ilu.kryje()) ilu.render(W, H, dt, now, true);
+    else {
+      if (nitro.uvnitr()) nitro.render(W, H, dt, now);
+      else if (kraj) krajina.render(scene, camera);
+      else renderer.render(scene, camera);
+      if (ilu) ilu.render(W, H, dt, now, false);
+    }
     drawOverlay(big);
     // návštěva, HUD, výkon
     if (!cam.fly && cam.alt < shape[fi].rmax * 14) S.on.visit(fi);
@@ -2417,6 +2423,7 @@ export function createEngine(canvas, overlay) {
     const tk = S.txtK || 1; /* měřítko písma ve 2D vrstvě (režim velké obrazovky) */
     ctx.clearRect(0, 0, W, H);
     if (nitro.uvnitr()) return; /* 3.1: uvnitř Slunce nejsou žádné popisky těles ani hvězd */
+    if (S.ilustrace && S.ilustrace.on() && S.ilustrace.bezPopisku()) return; /* ani v ilustraci P02 */
     if (S.conMode === 3 || S.starNames) {
       ctx.textBaseline = 'middle';
       const placed = (S.skyRects =
