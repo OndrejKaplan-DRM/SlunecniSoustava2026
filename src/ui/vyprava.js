@@ -669,11 +669,12 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       pamet.rozehrano = null;
       uloz();
       if (pribehu) {
+        /* 3.1: „Otevřít nitro Slunce“ jen po příběhu, který nástroje nitra půjčil (P01) – po slze nebo neutrinech nedává smysl */
+        const nitro = (ep.nastroje || []).some((n) => ['rez', 'ponor', 'sklenice'].includes(n));
         kon.replaceChildren(
           prv('h4', 'Konec příběhu'),
           prv('p', zaver),
-          prv('button', 'Otevřít nitro Slunce', 'nitro'),
-          ' ',
+          ...(nitro ? [prv('button', 'Otevřít nitro Slunce', 'nitro'), ' '] : []),
           prv('button', '🎧 Průvodce', 'vyber'),
           ' ',
           prv('button', 'Zavřít', 'x')

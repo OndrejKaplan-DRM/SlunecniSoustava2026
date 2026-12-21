@@ -34,3 +34,9 @@ Formát: `- [rozsah] pravidlo. (důkaz, datum)`. Nejvýš 40 řádků.
 - [zkoušky scén a dílů] Hlídat i to, co má být vidět, ne jen co je navíc: 14 kontrol ze 14 prošlo a nejsilnější efekt dílu
   (odpaření celého rozhraní) přitom chyběl. Po zeleném testu vždy prohlédnout mřížku všech snímků. (`t_pribeh`, 17. 12.)
 - [kresba skutečného předmětu] Nejdřív fotografie originálu a skutečný rozměr, potom kreslit; popis nestačí. (Věstonická venuše, 17. 12.)
+- [sondy příběhů] Akci v sondě spouštět bez čekání na její slib: `proved('tip:slza')` vrací slib, který se splní až odpovědí
+  nebo po 22 s; sonda na něj čekala a tip byl na snímku pokaždé zavřený, i když v aplikaci fungoval. (`sonda_pribeh`, 21. 12.)
+- [krajina podle příběhu] Podnebí z mapy (Köppen) nemusí dát to, co scénář slibuje: u okna P01/P02 koncem ledna jen skvrny
+  sněhu, v obraze žádný sníh. Příběh si stav zadá sám (`snih=1`) a mřížka snímků to musí ukázat. (P14, 21. 12.)
+- [bílé pozadí] Bílé titulky na sněhu pod nízkým Sluncem nejsou čitelné ani se stínem; pomohl měkký tmavý ovál za textem.
+  Sníh pod Sluncem 3–6° se v obraze slil do oranžova jako písek, při 12° vypadá jako sníh. (P14, snímky 21. 12.)
