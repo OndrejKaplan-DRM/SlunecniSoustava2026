@@ -27,8 +27,14 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
       2 036 kreditů, řeč 6:39 (běh 50690966870). Výslovnost Cleevesová → Klívsová (`rec.js`). Čísla hlídá `test:pribehy` (CISLA3).
       Whisper (medium, 69 replik + představení): průměrná shoda 0,968; dvě sporná místa (krátké „Po tváři ti steče slza.“
       a „sto sedmnáct miliard … litry slz“) large-v3 slyší správně. Rozdíly jsou jen čísla číslicemi a hranice slov.
-- [ ] **Funkce P14:** F-SER-01 kalendář vesmíru, F-SER-02 tabulka původu, F-VES-01 pec, F-VES-02 mračno a misky,
-      F-VES-03 koloběh a cizí slzy, F-VES-04 mikroskop na slzu; obálka `dist/pribehy/p14.webp`; pak `scenar` → `bloky`.
+- [x] **Funkce P14** (21. 12.): kalendář vesmíru v pruhu kina (F-SER-01), tabulka původu (F-SER-02), pec prvních minut
+      (F-VES-01), mračno s ledem a misky deuteria (F-VES-02), koloběh a počítadlo cizích slz (F-VES-03), lupa na slzu
+      (F-VES-04), hvězda v řezu a výbuch, tip s odpovědí na konci; obálka `dist/pribehy/p14.webp`; `scenar` → `bloky`,
+      díl jde pustit v Průvodci. Rozhodnutí (T) v `DECISIONS.md`.
+- [ ] P14 na skutečném počítači: poslech (sandbox neslyší), plynulost přechodů ilustrací, čitelnost kalendáře v pruhu kina,
+      zimní ráno se sněhem (Slunce 12°) – líbí se Ondřejovi?
+- [ ] F-SER-01 kalendář vesmíru v Průvodci a F-SER-02 tabulka původu v ☰ („potom“ z `tools/pribehy/funkce.json`) – až na zadání.
+- [ ] Sníh podle podnebí: v Dfb (Česko) koncem ledna skvrny 0,35, v obraze nebyly vidět – zjistit proč (tráva? práh masky?).
 
 ### Hotovo
 - [x] Příběh P01 Slunce nespěchá (text přepsaný po Ondřejově připomínce 17. 12. 19:39: foton a štafeta místo zrnka): 9 kapitol; běží s titulky (a s hlasem prohlížeče, když nějaký je).

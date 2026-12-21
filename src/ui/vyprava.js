@@ -276,6 +276,9 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     document.body.classList.toggle('cine', on);
     document.body.classList.toggle('vy', on);
     document.body.classList.toggle('pribeh', !!(on && ep && ep.pribeh));
+    /* 3.1: id příběhu pro styly jednoho dílu (P14: titulky na sněhu) */
+    if (on && ep && ep.pribeh) document.body.dataset.pribeh = ep.id;
+    else delete document.body.dataset.pribeh;
     if (!on) document.body.classList.remove('vy-karta', 'vy-ov', 'vy-cmp');
   }
   function ulozUI() {

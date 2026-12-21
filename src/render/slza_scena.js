@@ -311,7 +311,7 @@ export function createSlzaScena(S) {
         text('od začátku', x0, y0 + 56, 14, 'rgba(255,240,220,0.8)');
         text(casText(st.t), x0, y0 + 80, 22, '#fff4dc', 'left', 650);
         /* legenda */
-        const ly = H * 0.91 - 30;
+        const ly = y0 + 114; /* legenda pod teploměrem – dole jsou titulky */
         koule(x0 + 6, ly, rp, '#ffd2a0', '#d6651c');
         text('proton', x0 + 18, ly, 14);
         koule(x0 + 90, ly, rp, '#eef1f6', '#7d8796');
@@ -371,6 +371,13 @@ export function createSlzaScena(S) {
         [0.08, '#8a8f97', '#52565d', 'železo'],
       ],
       r = rng(13),
+      /* vlákna skořápky jako u pozůstatků supernov (Cassiopeia A): krátké paprsky na okraji, část z nich kyslík */
+      vlakna = Array.from({ length: 170 }, () => ({
+        a: r() * TAU,
+        r0: 0.84 + 0.14 * r(),
+        l: 0.05 + 0.1 * r(),
+        o: r() < 0.35,
+      })),
       tros = Array.from({ length: 760 }, () => {
         const v = VR[Math.min(5, Math.floor(Math.pow(r(), 1.6) * 6))];
         const sk = r() < 0.78; /* většina trosek letí ve skořápce, zbytek vyplní vnitřek */
@@ -420,16 +427,33 @@ export function createSlzaScena(S) {
           VR.forEach(([rr, c1, c2], i) => koule(cx, cy, R * rr * (i > 2 ? s : 1), c1, c2));
           return;
         }
-        const dosah = R * (0.3 + 2.4 * (1 - Math.exp(-a / 1.6)));
+        const dosah = R * (0.3 + 1.25 * (1 - Math.exp(-a / 1.7))); /* skořápka zůstane v obraze */
         g.globalCompositeOperation = 'lighter';
         for (const q of tros) {
           const rr = dosah * q.v,
             x = cx + Math.cos(q.a) * rr,
             y = cy + Math.sin(q.a) * rr * 0.92,
-            al = Math.max(0.12, 1 - a / 7) * (q.o ? 1 : 0.7);
+            al = Math.max(0.18, 1 - a / 9) * (q.o ? 1 : 0.7);
           g.globalAlpha = al;
-          kruh(x, y, (q.o ? 2.6 : 1.8) * q.s * (1 + a * 0.25), q.o ? '#ff9a3c' : q.c);
+          kruh(x, y, (q.o ? 2.1 : 1.4) * q.s, q.o ? '#ff9a3c' : q.c);
         }
+        g.lineWidth = 2;
+        for (const f of vlakna) {
+          const r0 = dosah * f.r0,
+            r1 = r0 + dosah * f.l,
+            c = Math.cos(f.a),
+            s = Math.sin(f.a) * 0.92;
+          g.globalAlpha = Math.max(0.2, 0.9 - a / 10);
+          g.strokeStyle = f.o ? '#ff9442' : '#9fb8ff';
+          g.beginPath();
+          g.moveTo(cx + c * r0, cy + s * r0);
+          g.lineTo(cx + c * r1, cy + s * r1);
+          g.stroke();
+        }
+        /* co zbylo z jádra: malá žhavá neutronová hvězda */
+        g.globalAlpha = 1;
+        kruh(cx, cy, 7, 'rgba(170, 210, 255, 0.35)');
+        kruh(cx, cy, 2.6, '#e8f2ff');
         g.globalAlpha = Math.max(0, 0.5 - a / 10);
         const mlh = g.createRadialGradient(cx, cy, 0, cx, cy, dosah * 1.05);
         mlh.addColorStop(0, 'rgba(255, 150, 70, 0.0)');
@@ -568,7 +592,7 @@ export function createSlzaScena(S) {
           x0 = W * 0.06 + 16;
         text('teplota v mračnu', x0, y0, 14, 'rgba(230,240,255,0.8)');
         text('−260 °C', x0, y0 + 24, 22, '#eaf6ff', 'left', 650);
-        text('zrnka prachu s ledovou slupkou', x0, H * 0.91 - 30, 14, 'rgba(225,240,255,0.85)');
+        text('zrnka prachu s ledovou slupkou', x0, y0 + 56, 14, 'rgba(225,240,255,0.85)'); /* dole jsou titulky */
       },
     };
   }

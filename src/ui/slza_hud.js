@@ -53,7 +53,8 @@ const CSS = `
 #sl-tip button { min-width: 140px; padding: 12px 16px 13px; border-radius: 16px; border: 1px solid rgba(225, 236, 255, 0.55); background: rgba(8, 14, 26, 0.66); color: #f2f6ff; font-size: 18px; font-weight: 600; }
 #sl-tip button:hover, #sl-tip button:focus-visible { background: rgba(80, 130, 200, 0.85); outline: none; }
 #sl-tip.vybrano button { opacity: 0.25; pointer-events: none; } #sl-tip.vybrano button.ja { opacity: 1; background: rgba(90, 140, 210, 0.95); }
-#sl-tt { left: calc(6vw + 18px); bottom: calc(9vh + 96px); font-size: 15px; opacity: 0; } #sl-tt.on { opacity: 0.85; }
+#sl-tt { left: calc(6vw + 18px); bottom: calc(9vh + 96px); font-size: 15px; opacity: 0; padding: 3px 11px 4px; border-radius: 11px; background: rgba(4, 8, 18, 0.5); } #sl-tt.on { opacity: 0.9; }
+body[data-pribeh="p14"] #vy-tit { text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 10px rgba(0,8,24,0.9), 0 0 24px rgba(0,8,24,0.6); } /* titulky na bílém sněhu */
 #sl-vys { left: 50%; top: calc(9vh + 70px); transform: translateX(-50%); width: min(560px, 92vw); padding: 14px 18px; border-radius: 16px; background: rgba(6, 10, 20, 0.62); }
 #sl-vys .r { display: flex; justify-content: space-between; gap: 18px; padding: 6px 0; font-size: 17px; border-bottom: 1px solid rgba(255,255,255,0.1); }
 #sl-vys .r:last-child { border: 0; } #sl-vys .r b { font-weight: 650; text-align: right; } #sl-vys .r.sk b { color: #ffd98a; }

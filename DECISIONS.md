@@ -353,6 +353,27 @@ neztratí.
     tělesa, které rozhlížení zrušilo; věta zazní od začátku i s akcemi.
   - **Kolečko v příběhu nepřistává a nevzlétá** (posluchače `zoomIn`, `surfLeave` z kolečka a rady `surfEdge` v příběhu mlčí).
   - **Ruční pauza (⏸, mezerník) sama nepokračuje,** i když posluchač mezitím hýbe scénou; po ▶ se kamera vrátí stejně.
+- **21. 12. 2026 (T)** – Stavba funkcí P14 (moje rozhodnutí, Ondřej: „Diky, Kristino. Pokracuj“):
+  - **Celoobrazové ilustrace jako 2D plátno** (`src/render/slza_scena.js`: lupa, pec, hvězda, mračno, koloběh) se štítkem
+    ILUSTRACE, ne 3D scény: jsou to obrázky k vyprávění a pod nimi engine svět nekreslí (`S.zakryto`) – na slabém PC ušetří
+    celý snímek krajiny, ve swiftshaderu snímek 3–5 s místo 20–40 s. Přístroje (kalendář, tabulka původu, misky, počítadlo,
+    tip) jsou DOM s třídou `.pb` v `src/ui/slza_hud.js`, akce v `src/ui/pribeh_slza.js`.
+  - **Kalendář vesmíru v horním černém pruhu kina:** je vidět celý díl a nic nezakrývá. Popisky blízkých značek se nepřekrývají,
+    vyhraje novější (mračno 1. září, Slunce a Země 2. září leží pár bodů od sebe; Velký třesk a kyslík v galaxii 1. a 8. ledna).
+    Lidé jako my jen v lupě posledního dne – v pásu splývají s dneškem. Na oknech nižších než 560 bodů bez měsíců a data.
+  - **Kyslík v galaxii JADES-GS-z14-0 = 8. ledna** (vidíme ji asi 300 milionů let po Velkém třesku, ESO 2025). V prvním
+    návrhu přístroje stála značka chybně na „295 milionů let před dneškem“ (konec prosince); text repliky byl správně.
+  - **Tip „jak stará je slza“ platí pro celé přehrání** i při skoku na kapitolu (úklid kapitoly ho dřív mazal); nový
+    příběh = nový tip. Bez odpovědi se po 22 s zavře jako tip v P01.
+  - **Zimní ráno se sněhem:** u okna z P01 a P02 (Český ráj, Köppen Dfb) dává podnebí koncem ledna jen řídké skvrny sněhu
+    a v obraze žádný sníh nebyl (proč skvrny nejsou vidět, neověřeno). Scénář říká „venku leží sníh“, proto má přistání
+    volbu `snih=0–1` (sníh zadaný příběhem, platí jen pro to přistání). Slunce 12° místo 6°: při 3–6° byl sníh pod zlatým
+    světlem do oranžova a vypadal jako písek. Pod souvislým sněhem jsou drobné kameny zasypané (`kameny.js`), sníh je
+    lehce do modra se závějemi (`teren.js`) – platí pro sníh v celé aplikaci.
+  - **Závěr dílu neslibuje nástroje, které nejsou:** kalendář v Průvodci a tabulka původu v ☰ (F-SER-01, 02 „potom“)
+    zatím nejsou, závěr odkazuje jen na prameny pod 📚.
+  - **Obálka** = první obraz dílu (zimní ráno u okna), ne kapka na modrém pozadí – Průvodce ukazuje příběh, ne přístroj.
+
 - **20. 12. 2026 (S)** – P14 Slza stará 13,8 miliardy let schválená a namluvená (Ondřej 23:48: „Schvaluji V1 a P14. Nech to
   namluvit“). Výslovnost **Cleevesová → Klívsová** ve vrstvě mluveného znění (`rec.js`; `\b` za „á“ v JS nefunguje, proto bez
   koncové hranice). **Představení Kristíny jako pseudo-díl `p00`** (`src/data/pribehy/p00_pruvodce.js`): není v seznamu

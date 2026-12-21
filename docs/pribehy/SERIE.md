@@ -17,7 +17,7 @@ a v příběhu půjčí posluchači jeden nebo dva nástroje aplikace. Nástroj 
 - **Jedna bible.** Pojmy, obsazení, metafory, obrazový jazyk a stavba dílu celé série jsou v `docs/pribehy/BIBLE.md` (návrh 20. 12. 2026).
 
 ## Díly
-Stav: ✍ scénář hotový · 🦴 kostra · 💡 námět · ✔ schválil Ondřej · 🎙 namluveno. Pořadí není závazné, každý díl jde pustit samostatně.
+Stav: ✍ scénář hotový · 🦴 kostra · 💡 námět · ✔ schválil Ondřej · 🎙 namluveno · 🔧 funkce hotové, díl jde pustit. Pořadí není závazné, každý díl jde pustit samostatně.
 
 | Č. | Název | Pro koho | Otázka | Zvrat | Co aplikace ukáže poprvé | Stav |
 |---|---|---|---|---|---|---|
@@ -47,7 +47,7 @@ až se začne psát scénář.
 
 | Kód | Název | Stav |
 |---|---|---|
-| V1 = P14 | Slza stará 13,8 miliardy let | 🦴 ✔ 20. 12. (začátek: den po pohřbu) · ✍ ✔ 20. 12. 23:48 · 🎙 20. 12. (69 replik, řeč 6:39; `P14_scenar.md`) |
+| V1 = P14 | Slza stará 13,8 miliardy let | 🦴 ✔ 20. 12. (začátek: den po pohřbu) · ✍ ✔ 20. 12. 23:48 · 🎙 20. 12. (69 replik, řeč 6:39; `P14_scenar.md`) · 🔧 21. 12. hratelný |
 | Z4 | Buňka, která nikdy neumřela | 🦴 ✔ 20. 12. (poslední věta „Ta buňka vlastně nikdy neumřela.“) |
 
 ## P02 – Slunce o půlnoci (kostra 18. 12. a scénář 20. 12. schválené, namluvený a hratelný 20. 12., `docs/pribehy/P02_scenar.md`)
