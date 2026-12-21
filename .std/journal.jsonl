@@ -84,3 +84,4 @@
 {"t":"2026-12-20T23:58:05","p":"soustava200","s":"2026-12-20-3-1-namluven-p14-a-p-eds","k":"win","x":"P14 namluvený v jednom běhu","why":"69/69 replik, 2 036 kreditů (0,44 kreditu na znak jako P01 a P02), řeč 6:39; představení 48 kreditů","tags":["hlas","pribehy"],"min":0}
 {"t":"2026-12-21T00:09:10","p":"soustava200","s":"2026-12-20-3-1-namluven-p14-a-p-eds","k":"win","x":"Whisper kontrola nahrávek P14","why":"medium průměr 0,968 na 70 nahrávkách, dvě sporná místa large-v3 potvrdil jako správná","tags":["hlas","kontrola"],"min":11}
 {"t":"2026-12-21T00:09:10","p":"soustava200","s":"2026-12-20-3-1-namluven-p14-a-p-eds","k":"sess","x":"konec: 3.1: P14 a představení Kristíny namluvené (2 084 kreditů), Whisper bez nálezu","min":0,"why":"trvání 11 min"}
+{"t":"2026-12-21T16:25:46","p":"soustava200","s":"2026-12-21-3-1-funkce-d-lu-p14-slza","k":"sess","x":"start: 3.1: funkce dílu P14 Slza","min":0}

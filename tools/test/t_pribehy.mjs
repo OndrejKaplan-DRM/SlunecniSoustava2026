@@ -32,7 +32,7 @@ const { PRIBEHY } = await nacti('src/data/pribehy/index.js'),
   { SCENY } = await nacti('src/ui/stinohra.js'),
   FN = JSON.parse(fs.readFileSync('tools/pribehy/funkce.json', 'utf8'));
 const akce = new Set();
-for (const f of ['src/ui/vyprava_akce.js', 'src/ui/pribeh_akce.js', 'src/ui/pribeh_neutrina.js'])
+for (const f of ['src/ui/vyprava_akce.js', 'src/ui/pribeh_akce.js', 'src/ui/pribeh_neutrina.js', 'src/ui/pribeh_slza.js'])
   for (const m of fs.readFileSync(f, 'utf8').matchAll(/^    ([a-z]+)\((?:x[^)]*)?\) \{/gm)) akce.add(m[1]);
 const rozeber = (s) =>
   String(s || '')
@@ -58,7 +58,7 @@ const V = {
   ponor: (x) => +x.a[0] >= 0 && +x.a[0] <= 1,
   cesta: (x) => x.a[0] === 'ven' || (+x.a[0] >= 0 && +x.a[0] <= 1),
   stin: (x) => x.a[0] === '0' || !!SCENY[x.a[0]],
-  tip: (x) => ['stari', 'watt', 'vysledek', '0'].includes(x.a[0]),
+  tip: (x) => ['stari', 'watt', 'vysledek', 'slza', 'odpoved', '0'].includes(x.a[0]),
   sklenice: (x) => ['vezmi', 'vytahni', 'napln', 'teplota', 'vaha', 'watt', 'srovnani', '0'].includes(x.a[0]),
   mikro: (x) => ['1', 'dvojice', 'cekej', 'fuze', 'foton', '0'].includes(x.a[0]),
   nit: (x) => ['1', 'hra', 'rychle', '0'].includes(x.a[0]),
@@ -79,6 +79,18 @@ const V = {
   let: (x) => x.a[0] === 'sun' || x.a[0] === 'earth',
   pristat: (x) => Math.abs(+x.a[1]) <= 90 && Math.abs(+x.a[2]) <= 180,
   chvile: (x) => Math.abs(+x.a[0]) <= 90 && !!x.o.slunce && !!x.o.od,
+  /* 3.1: P14 Slza (pribeh_slza.js) */
+  slza: (x) => ['1', '0'].includes(x.a[0]),
+  lupa: (x) => ['slza', 'molekuly', 'deuterium', '0'].includes(x.a[0]),
+  pec: (x) => ['1', 'rozpinani', 'castice', 'rozbiti', 'deuterium', 'helium', 'konec', 'vysledek', '0'].includes(x.a[0]),
+  hvezda: (x) => ['1', 'vybuch', '0'].includes(x.a[0]),
+  mracno: (x) => ['1', 'deuterium', '0'].includes(x.a[0]),
+  kolobeh: (x) => ['1', '0'].includes(x.a[0]),
+  puvod: (x) => ['vodik', 'kyslik', 'kyslik_hotovo', '0'].includes(x.a[0]),
+  misky: (x) => ['1', '0'].includes(x.a[0]),
+  slzy: (x) => ['pocitadlo', '0'].includes(x.a[0]),
+  kalendar: (x) =>
+    ['1', 'dnes', 'dejiny', 'zeme', 'zpet', 'zacatek', 'kyslik', 'mracno', 'slunce', 'hvezdy', '0'].includes(x.a[0]),
 };
 /* obraty, které Ondřej odmítl (17. 12. 2026): novotvary, nepřesná nebo neobvyklá spojení – docs/NARATIVNI_DILY.md §2 */
 const NEPSAT = [
@@ -228,7 +240,7 @@ const VEK = 13.787e9,
   slzyKg = (117e9 * 25 * 365 * 2) / 1000 /* lidí × let × ml slz za den (obě oči) */,
   vodaKg = 1.386e21 /* USGS */,
   den0 = (t) => ((VEK - t) / VEK) * 365 /* kolik dní kalendáře uplynulo v době před t lety */,
-  txt3 = (PRIBEHY.find((p) => p.id === 'p14').scenar || []).flatMap((b) => b.r.map((r) => r.t)).join(' ');
+  txt3 = (PRIBEHY.find((p) => p.id === 'p14').bloky || []).flatMap((b) => b.r.map((r) => r.t)).join(' ');
 const CISLA3 = [
   ['asi tisíc miliard miliard atomů', kapka, 0.6e21, 1.6e21, 'atomů v kapce 10 µl'],
   ['asi jeden vodík z šesti tisíc čtyř set', 1 / D_OCEAN, 6300, 6500, '(VSMOW)'],

@@ -756,7 +756,8 @@ export function createVyprava(S, A, ui, povrch, obloha) {
      od začátku. Nevyrušuje: během čekání na tip, hru nebo rozhlížení je zásah odpovědí; v ilustraci s vlastní kamerou
      a během letu kamery se nezkouší. */
   const replika = () => ep && ep.bloky[bi] && ep.bloky[bi].r[ri];
-  const ilustraceKryje = () => !!(S.ilustrace && S.ilustrace.on() && !S.ilustrace.volna);
+  const ilustraceKryje = () =>
+    !!((S.ilustrace && S.ilustrace.on() && !S.ilustrace.volna) || (S.zakryto && S.zakryto())); /* i 2D scény P14 */
   function mozeZkouset() {
     if (!ep || !ep.pribeh || S.trans || (S.cam && S.cam.fly) || ilustraceKryje()) return false;
     if (stav === 'pauza') return true;
