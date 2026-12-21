@@ -9,7 +9,7 @@
 | **F-SLU-03** Řez | výseč Sluncem se třemi vrstvami, popisky vrstev | P01 Zvon | karta Slunce → Nitro → Řez | `src/render/nitro_rez.js, src/render/nitro_proud.js` |
 | **F-SLU-04** Ponor a hloubkoměr | pohled zevnitř v libovolné hloubce, teplota, hustota a tlak z Modelu S | P01 Dolů, P01 Sklenice, P01 Cesta ven | karta Slunce → Nitro → Ponor | `src/render/nitro_objem.js, src/render/nitro_proud.js, src/ui/nitro.js` |
 | **F-SLU-05** Bludná cesta světla | náhodná procházka světla jako zlatá nit, hra „doveď foton ven“ | P01 Dolů | součást ponoru v zářivé zóně | `src/render/nitro_nit.js, src/ui/pribeh_akce.js` |
-| **F-SLU-06** Tip | posluchač tipne dřív, než se měří; výsledek se s tipem porovná | P01 Ráno u okna, P01 Sklenice, P01 Odpověď, P02 Nádrž pod horou, P14 Den po pohřbu (návrh), P14 Odpověď (návrh) | ve všech dílech | `src/ui/pribeh_hud.js` |
+| **F-SLU-06** Tip | posluchač tipne dřív, než se měří; výsledek se s tipem porovná | P01 Ráno u okna, P01 Sklenice, P01 Odpověď, P02 Nádrž pod horou, P14 Den po pohřbu, P14 Odpověď | ve všech dílech | `src/ui/pribeh_hud.js` |
 | **F-SLU-07** Sklenice na váze | litr plynu z dané hloubky: teplota, hmotnost, výkon | P01 Sklenice | karta Slunce → Nitro → Sklenice (z libovolné hloubky) | `src/render/sklenice.js, src/ui/nitro.js` |
 | **F-SLU-08** Vypařené rozhraní | tlačítka a okna se odpaří, na konci dílu se vrátí | P01 Dolů | jen v příbězích | `src/ui/pribeh_hud.js` |
 | **F-SLU-09** Mikroskop | protony, které se odpuzují, a jedna fúze | P01 Mikroskop | karta Slunce → Nitro → Mikroskop | `src/render/mikroskop.js` |
@@ -25,9 +25,9 @@
 | **F-PRU-01** Počkám na tebe | tah nebo kolečko ve scéně příběh pozastaví, hlas se ztiší; po 12 s klidu nebo po ▶ návrat kamery a věta znovu | ⚠ nikde | ve všech příbězích | `src/ui/vyprava.js, src/audio/hlas.js` |
 | **F-PRU-02** Představení Kristíny | jedna věta průvodkyně při prvním otevření Průvodce (text C schválený 20. 12. 2026) | ⚠ nikde | Průvodce | `` |
 | **F-PRU-03** Řekni mi víc | u kapitoly čísla, zdroje a odkazy k ověření; nic se nenačítá samo | ⚠ nikde | 📚 kapitoly | `` |
-| **F-SER-01** Kalendář vesmíru | dějiny vesmíru jako jeden rok (1 den = 37,8 milionu let); pás pod obrazem se značkami dílů | P14 Kalendář (návrh), P14 Pec (návrh), P14 Odpověď (návrh) | Průvodce: kam díly patří | `` |
-| **F-SER-02** Tabulka původu prvků | barvy původu (Velký třesk, hvězdy, výbuchy, srážky) a atomy tvého těla | P14 Smrt hvězdy (návrh) | ☰ Nástroje | `` |
-| **F-VES-01** Pec prvních minut | ilustrace podle výpočtu: teplota, hodiny minut, deuterium, helium, výsledek po 20 minutách | P14 Pec (návrh) | prolog série Všechno začíná | `` |
-| **F-VES-02** Mračno s ledem a dvě misky deuteria | led na zrnkách prachu při −260 °C; deuterium v peci × ve slze (šestkrát víc) | P14 Otisk prstu (návrh) | jen v příbězích | `` |
-| **F-VES-03** Koloběh vody a cizí slzy | koloběh vody nad Zemí a počítadlo atomů ze slz jiných lidí (odhad s předpoklady) | P14 Cizí slzy (návrh) | jen v příbězích | `` |
-| **F-VES-04** Mikroskop na slzu | kapka → molekuly vody → atomy, deuterium jinou barvou (mikroskop z P01 v novém režimu) | P14 Lupa (návrh) | jen v příbězích | `` |
+| **F-SER-01** Kalendář vesmíru | dějiny vesmíru jako jeden rok (1 den = 37,8 milionu let); pás v horním pruhu kina se značkami a kurzorem s datem, lupa posledního dne | P14 Kalendář, P14 Pec, P14 Odpověď | Průvodce: kam díly patří | `src/ui/slza_hud.js, src/ui/pribeh_slza.js` |
+| **F-SER-02** Tabulka původu prvků | barvy původu (Velký třesk, hvězdy, výbuchy, srážky) a atomy tvého těla | P14 Smrt hvězdy | ☰ Nástroje | `src/ui/slza_hud.js` |
+| **F-VES-01** Pec prvních minut | ilustrace podle výpočtu: teplota, hodiny minut, deuterium, helium, výsledek po 20 minutách | P14 Pec | prolog série Všechno začíná | `src/render/slza_scena.js` |
+| **F-VES-02** Mračno s ledem a dvě misky deuteria | led na zrnkách prachu při −260 °C; deuterium v peci × ve slze (šestkrát víc) | P14 Otisk prstu | jen v příbězích | `src/render/slza_scena.js, src/ui/slza_hud.js` |
+| **F-VES-03** Koloběh vody a cizí slzy | koloběh vody nad Zemí a počítadlo atomů ze slz jiných lidí (odhad s předpoklady) | P14 Cizí slzy | jen v příbězích | `src/render/slza_scena.js, src/ui/slza_hud.js` |
+| **F-VES-04** Mikroskop na slzu | kapka → molekuly vody → deuterium jinou barvou (celoobrazová 2D ilustrace, ne mikroskop z P01) | P14 Lupa | jen v příbězích | `src/render/slza_scena.js` |

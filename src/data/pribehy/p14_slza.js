@@ -8,8 +8,10 @@
 // tabulka původu, mračno mezi hvězdami. Posluchač bez rodu v minulém čase (žádné „zapamatoval“), Kristína v ženském rodě.
 const R = (t, a, x) => Object.assign({ t }, a ? { a } : {}, x || {});
 
-/* zimní ráno u téhož okna v Českém ráji jako v P01 a P02; Slunce nízko nad obzorem na jihovýchodě, leží sníh */
-const OKNO = 'pristat:earth,50.52,15.22,hned,slunce=6,rano,od=2027-01-21,az=140,el=8,fov=62';
+/* zimní ráno u téhož okna v Českém ráji jako v P01 a P02; Slunce nízko nad obzorem na jihovýchodě (12°: při 3–6° byl sníh
+   do oranžova a vypadal jako písek), leží sníh (snih=1: podnebí
+   Dfb dává koncem ledna jen skvrny, scénář chce souvislý sníh; jak často tam v lednu leží, neověřeno) */
+const OKNO = 'pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-01-21,az=140,el=8,fov=62,snih=1';
 
 export default {
   id: 'p14',
@@ -20,7 +22,8 @@ export default {
   namluveno: '20. 12. 2026, ElevenLabs Katy v4, 69 replik, 2 036 kreditů, řeč 6:39 (GitHub Actions, běh 50690966870)',
   nastroje: ['mikroskop', 'kalendar', 'puvod', 'pec', 'mracno', 'kolobeh'],
   profil: { telesa: ['earth'], ukaz: ['mikroskop', 'kalendar', 'puvod'] },
-  zaver: 'Kalendář vesmíru najdeš v Průvodci, tabulku původu prvků v nabídce ☰ mezi nástroji.',
+  /* kalendář vesmíru v Průvodci a tabulka původu v ☰ (F-SER-01, 02 „potom“) zatím nejsou – závěr nesmí slibovat, co aplikace neumí */
+  zaver: 'Prameny ke každé kapitole najdeš pod 📚.',
   poznamky: [
     '**Co je ilustrace (řekne se nahlas nebo ukáže nápisem):** kapka na skle, molekuly v mikroskopu, pec prvních minut, hvězda, ' +
       'která se rozletí, mračno s ledem, koloběh vody. **Spočítané:** kalendář vesmíru, teplota pece, poměry deuteria v miskách. ' +

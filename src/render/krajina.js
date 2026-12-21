@@ -1010,7 +1010,7 @@ export function createKrajina(S, renderer) {
   function build(q) {
     const b = B[q.i],
       md = modeOf(b, q),
-      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}${b.id === 'earth' ? '|' + obdobi(q.lat, S.jd) + (kgAt(0, 0) >= 0 ? 'k' : '') + (zastavenost(0, 0) >= 0 ? 'z' : '') : ''}`;
+      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}${b.id === 'earth' ? '|' + obdobi(q.lat, S.jd) + (kgAt(0, 0) >= 0 ? 'k' : '') + (zastavenost(0, 0) >= 0 ? 'z' : '') : ''}${q.snih !== undefined ? '|s' + q.snih : ''}`;
     if (k === key && terScene) return;
     key = k;
     dispose();
@@ -1090,7 +1090,12 @@ export function createKrajina(S, renderer) {
       dem,
       lite: document.body.classList.contains('mob') || S.quality < 1,
       /* 3.0b: sníh v zimě podle podnebí (Köppen) */
-      snih: b.id === 'earth' ? snih(kgAt(q.lat, q.lon), q.lat, S.jd) : 0,
+      snih:
+        b.id !== 'earth'
+          ? 0
+          : q.snih !== undefined
+            ? q.snih
+            : snih(kgAt(q.lat, q.lon), q.lat, S.jd) /* 3.1: i zadaný příběhem */,
     };
     /* 3.0b: podnebí místa (Köppen) už pro terén: duny jen v pravé poušti (BWh, BWk), barva trávy podle podnebí a období */
     if (b.id === 'earth') {

@@ -54,7 +54,13 @@ await p.waitForFunction(() => !document.querySelector('#vy-titul.on'), null, { t
 await p.evaluate(() => window.S200.vyprava.pauza());
 for (const [jm, akce, cekej = 1200, rychle = 1] of kroky) {
   const t0 = Date.now();
-  await p.evaluate(([a, r]) => window.S200.vyprava.akce.proved(a, !!r), [akce, rychle]);
+  /* bez čekání na slib akce: tip čeká na odpověď až 22 s a po vypršení se zavře dřív, než vznikne snímek */
+  await p.evaluate(
+    ([a, r]) => {
+      window.S200.vyprava.akce.proved(a, !!r);
+    },
+    [akce, rychle]
+  );
   await p.waitForTimeout(cekej);
   await p.screenshot({ path: `${out}/${jm}.jpg`, type: 'jpeg', quality: 82, timeout: 180000 });
   const st = await p.evaluate(() => {

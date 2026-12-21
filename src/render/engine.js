@@ -1654,6 +1654,7 @@ export function createEngine(canvas, overlay) {
       air: o.air !== false,
       quiet: !!o.quiet,
       lt: o.lt !== false,
+      snih: o.snih /* 3.1: sníh zadaný příběhem (0–1); jinak podle podnebí a data */,
     };
     surfFrame(S.surf);
     S.on.focus(o.i);

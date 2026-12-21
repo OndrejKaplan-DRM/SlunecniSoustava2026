@@ -1,5 +1,6 @@
 // Obálka příběhu do Průvodce (3.1): pustí příběh, pozastaví ho, provede zadané akce, schová rozhraní a uloží obraz
 // 720 × 405 jako dist/pribehy/<id>.webp. node tools/pribehy/obalka.mjs <příběh> '<akce>' [čekání ms] [posun x px]
+// VIDET='#sl-sc' = prvky příběhu, které na obálce zůstanou (jinak se schová vše s třídou .pb).
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import http from 'http';
 import fs from 'fs';
@@ -41,7 +42,8 @@ await p.evaluate(() => window.S200.vyprava.pauza());
 await p.evaluate((a) => window.S200.vyprava.akce.proved(a, true), akce);
 await p.addStyleTag({
   content:
-    '.vy-ui, .pb, .ne-st, #vy-tit { visibility: hidden !important; } body::before, body::after { height: 0 !important; }',
+    '.vy-ui, .pb, .ne-st, #vy-tit { visibility: hidden !important; } body::before, body::after { height: 0 !important; }' +
+    (process.env.VIDET ? `${process.env.VIDET} { visibility: visible !important; }` : ''),
 });
 await p.waitForTimeout(+cek);
 const png = await p.screenshot({ type: 'png', timeout: 180000 });

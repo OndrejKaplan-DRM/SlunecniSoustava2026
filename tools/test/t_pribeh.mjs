@@ -158,6 +158,18 @@ const prekryvy = () =>
         '#ne-foto',
         '#ne-mi',
         '#ne-hled .sip',
+        /* P14 Slza */
+        '#sl-ilu',
+        '#sl-kap',
+        '#sl-tip',
+        '#sl-tt',
+        '#sl-vys',
+        '#sl-kal .kd',
+        '#sl-kal .z span',
+        '#sl-lupa',
+        '#sl-puv',
+        '#sl-mis',
+        '#sl-poc',
       ]
         .flatMap((q) => [...document.querySelectorAll(q)].map((e) => [q, e]))
         .filter(([, e]) => {
@@ -176,6 +188,8 @@ const prekryvy = () =>
       for (let b = a + 1; b < V.length; b++) {
         if (/watt/.test(V[a][0]) && /watt/.test(V[b][0])) continue; /* posuvník smí jet přes obrázky na ose */
         if (/#ne-sn/.test(V[a][0]) && /#ne-sn/.test(V[b][0])) continue; /* popisek snímku patří ke snímku */
+        if (/#sl-kal/.test(V[a][0]) && /#sl-kal/.test(V[b][0]) && V[a][0] !== V[b][0])
+          continue; /* datum kurzoru × popisek značky v jiném řádku */
         const [r, s] = [V[a][1], V[b][1]],
           x = Math.min(r.right, s.right) - Math.max(r.left, s.left),
           y = Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top);
@@ -184,7 +198,10 @@ const prekryvy = () =>
     /* nic z přístrojů nesmí zmizet pod černým pruhem kina */
     const ph = parseFloat(getComputedStyle(document.body, '::before').height) || 0;
     for (const [q, r] of V)
-      if (r.top < ph - 2 || r.bottom > innerHeight - ph + 2 || r.left < -2 || r.right > innerWidth + 2)
+      if (/#sl-kal/.test(q)) {
+        if (r.top < -2 || r.bottom > ph + 2)
+          o.push(`${q} vyčnívá z horního pruhu kina`); /* kalendář vesmíru patří do pruhu */
+      } else if (r.top < ph - 2 || r.bottom > innerHeight - ph + 2 || r.left < -2 || r.right > innerWidth + 2)
         o.push(`${q} je pod černým pruhem nebo mimo obraz`);
     if (N.ma().sklenice && N.sklenice().viditelna()) {
       const q = N.sklenice(),
@@ -271,8 +288,10 @@ for (const k of KAP || [0]) {
           const s = document.querySelector('#pb-stari.on button[data-k="2"]'),
             w = document.querySelector('#pb-watt.on.hra button'),
             o = document.querySelector('#ne-od.on:not(.vybrano) button:last-child'),
-            d = document.querySelector('#ne-dr.on button.chci');
+            d = document.querySelector('#ne-dr.on button.chci'),
+            sl = document.querySelector('#sl-tip.on:not(.vybrano) button[data-k="3"]');
           if (s) return (s.click(), 'stáří');
+          if (sl) return (sl.click(), 'slza');
           if (w) return (w.click(), 'watty');
           if (o) return (o.click(), 'odhad');
           if (d) return (d.click(), 'druh');

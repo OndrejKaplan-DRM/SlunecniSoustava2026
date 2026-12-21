@@ -201,6 +201,7 @@ export function createPovrch(S, A, ui) {
         opt.air === undefined ? true : opt.air /* 2.2: i Venuše a Titan napřed skutečný povrch pod oblaky (Ondřej) */,
       quiet: !!opt.quiet,
       lt: opt.lt,
+      snih: opt.snih,
     });
     const q = S.surf,
       order = [SUN, par[i] !== SUN ? par[i] : -1, i === EARTH ? MOON : EARTH].filter((j) => j >= 0 && j !== i);

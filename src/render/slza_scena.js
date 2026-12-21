@@ -219,7 +219,7 @@ export function createSlzaScena(S) {
         gr.addColorStop(1, `rgb(${c1})`);
         g.fillStyle = gr;
         g.fillRect(0, 0, W, H);
-        g.fillStyle = 'rgba(0,0,0,0.35)';
+        g.fillStyle = 'rgba(0,0,0,0.5)';
         g.fillRect(0, 0, W, H);
         /* rozpínání: mřížka prostoru se natahuje všude stejně (měřítko roste s logaritmem stáří, jen pro oko) */
         const sk = 1 + 0.26 * Math.log10(st.t),
@@ -234,7 +234,7 @@ export function createSlzaScena(S) {
         g.stroke();
         const rych = Math.max(5, 70 * Math.sqrt(T / 1e10)) * (fi >= 6 ? 0.4 : 1),
           sc = m() / 760,
-          rp = 4.6 * sc;
+          rp = 6.4 * sc;
         for (const c of cast) {
           c.vx += (Math.random() - 0.5) * rych * 0.9 * dt * 8;
           c.vy += (Math.random() - 0.5) * rych * 0.9 * dt * 8;
@@ -266,29 +266,43 @@ export function createSlzaScena(S) {
           pripni(d1[0], d2[0], 0, 1.6);
           pripni(d1[0], d2[1], 1.6, 1.6);
         }
-        /* rozbíjení: dvojice proton–neutron se spojí a světlo ji hned rozbije (záblesk a zlatá vlnka) */
+        /* rozbíjení: proton s neutronem se spojí, přiletí foton (zlatá vlnka) a dvojici rozbije (záblesk) */
         if (fi === 3) {
-          if (Math.random() < dt * 3) st.svit.push({ c: neu[(Math.random() * neu.length) | 0], t: t });
-          st.svit = st.svit.filter((s) => t - s.t < 0.9);
+          if (Math.random() < dt * 5 && st.svit.length < 6)
+            st.svit.push({ c: neu[(Math.random() * neu.length) | 0], t, s: Math.random() < 0.5 ? -1 : 1 });
+          st.svit = st.svit.filter((s) => t - s.t < 1.1);
           for (const s of st.svit) {
             const a = t - s.t,
               x = s.c.x,
-              y = s.c.y;
-            if (a < 0.45) koule(x + rp * 1.6, y, rp, '#ffd7a8', '#dc6a1e', 0.9);
-            g.strokeStyle = `rgba(255, 220, 120, ${1 - a})`;
-            g.lineWidth = 2;
-            g.beginPath();
-            for (let j = 0; j <= 16; j++) {
-              const px = x - 60 + (j / 16) * 60 * Math.min(1, a * 2.2),
-                py = y - 40 + (j / 16) * 40 * Math.min(1, a * 2.2) + Math.sin(j * 1.3) * 4;
-              j ? g.lineTo(px, py) : g.moveTo(px, py);
+              y = s.c.y,
+              L = 120 * sc;
+            if (a < 0.5) koule(x + rp * 1.6, y, rp, '#ffe2b8', '#e0701e'); /* chvilková dvojice */
+            if (a < 0.5) {
+              /* foton míří k dvojici */
+              const u = a / 0.5;
+              g.strokeStyle = 'rgba(255, 224, 120, 0.95)';
+              g.lineWidth = 3;
+              g.beginPath();
+              for (let j = 0; j <= 24; j++) {
+                const q = j / 24,
+                  d = L * (1 - u) + L * 0.6 * (1 - q),
+                  px = x + s.s * d * 0.8,
+                  py = y - d * 0.6 + Math.sin(q * 14 + a * 30) * 4;
+                j ? g.lineTo(px, py) : g.moveTo(px, py);
+              }
+              g.stroke();
+            } else {
+              const u = (a - 0.5) / 0.6;
+              g.globalAlpha = 1 - u;
+              kruh(x + rp * 0.8, y, (10 + 26 * u) * sc, 'rgba(255, 252, 235, 0.85)');
+              g.globalAlpha = 1;
             }
-            g.stroke();
-            if (a > 0.42 && a < 0.6) kruh(x, y, 14 * sc, 'rgba(255, 250, 230, 0.7)');
           }
         }
-        for (const c of cast)
-          c.n ? koule(c.x, c.y, rp, '#eef1f6', '#7d8796') : koule(c.x, c.y, rp, '#ffd2a0', '#d6651c');
+        for (const c of cast) {
+          kruh(c.x, c.y + rp * 0.25, rp * 1.12, 'rgba(0, 0, 0, 0.32)'); /* tmavý lem, ať částice nesplynou se září */
+          c.n ? koule(c.x, c.y, rp, '#ffffff', '#8a95a6') : koule(c.x, c.y, rp, '#ffe2b8', '#e0701e');
+        }
         /* teploměr a hodiny */
         const y0 = horniOkraj(),
           x0 = W * 0.06 + 16;
@@ -359,7 +373,15 @@ export function createSlzaScena(S) {
       r = rng(13),
       tros = Array.from({ length: 760 }, () => {
         const v = VR[Math.min(5, Math.floor(Math.pow(r(), 1.6) * 6))];
-        return { a: r() * TAU, v: 0.25 + r() * 0.95, s: 0.6 + r() * 1.6, c: v[1], o: v[3] === 'kyslík', d: r() };
+        const sk = r() < 0.78; /* většina trosek letí ve skořápce, zbytek vyplní vnitřek */
+        return {
+          a: r() * TAU,
+          v: sk ? 0.78 + 0.26 * Math.sqrt(r()) : 0.15 + 0.6 * r(),
+          s: 0.6 + r() * 1.6,
+          c: v[1],
+          o: v[3] === 'kyslík',
+          d: r(),
+        };
       });
     return {
       draw(t, f, tf) {
@@ -429,7 +451,10 @@ export function createSlzaScena(S) {
         g.stroke();
         if (a > 2.2) {
           g.globalAlpha = sat((a - 2.2) / 1);
-          text('kyslík', cx + dosah * 0.72, cy - dosah * 0.62, 20, '#ffcf8a', 'left', 700);
+          const lx = Math.min(W * 0.62, cx + dosah * 0.45),
+            ly = Math.max(horniOkraj() + 20, cy - dosah * 0.42);
+          kruh(lx - 14, ly, 5, '#ff9a3c');
+          text('kyslík do vesmíru', lx, ly, 20, '#ffcf8a', 'left', 700);
           g.globalAlpha = 1;
         }
       },
@@ -476,14 +501,19 @@ export function createSlzaScena(S) {
       }
     tg.putImageData(img, 0, 0);
     const hvezdy = Array.from({ length: 140 }, () => ({ x: r(), y: r(), b: 0.3 + r() * 0.7 })),
-      zrn = Array.from({ length: 24 }, (_, i) => ({
-        x: 0.08 + r() * 0.84,
-        y: 0.16 + r() * 0.72,
-        rr: 12 + r() * 20,
-        tv: Array.from({ length: 11 }, () => 0.75 + r() * 0.45),
-        a: r() * TAU,
-        i,
-      })),
+      zrn = Array.from({ length: 24 }, (_, i) => {
+        let x = 0.08 + r() * 0.84,
+          y = 0.16 + r() * 0.72;
+        if (x < 0.36 && (y < 0.36 || y > 0.8)) x += 0.3; /* vlevo nahoře teploměr, vlevo dole popisek */
+        return {
+          x,
+          y,
+          rr: 12 + r() * 20,
+          tv: Array.from({ length: 11 }, () => 0.75 + r() * 0.45),
+          a: r() * TAU,
+          i,
+        };
+      }),
       deu = Array.from({ length: 90 }, () => ({
         z: (r() * zrn.length) | 0,
         a: r() * TAU,
@@ -663,6 +693,7 @@ export function createSlzaScena(S) {
       Z.on = true;
       Z.tOn = rychle ? now - 2000 : now;
       cv.classList.add('on');
+      document.body.classList.add('sl-scena'); /* kapka na okně patří do krajiny, ne do ilustrace */
     }
   };
   Z.faze = (f, rychle) => {
@@ -678,6 +709,7 @@ export function createSlzaScena(S) {
     Z.pred = null;
     Z.dobeh = rychle ? 0 : performance.now() + 750;
     cv.classList.remove('on');
+    document.body.classList.remove('sl-scena');
     if (rychle) Z.cur = null;
   };
   Z.kryje = () => Z.on && performance.now() - Z.tOn > 700;
@@ -719,6 +751,7 @@ export function createSlzaScena(S) {
     Z.cur = Z.pred = null;
     Z.dobeh = 0;
     cv.classList.remove('on');
+    document.body.classList.remove('sl-scena');
   };
   return Z;
 }

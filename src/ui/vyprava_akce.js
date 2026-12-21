@@ -252,6 +252,7 @@ export function createAkce(S, A, ui, povrch, obloha, okno) {
       if (x.o.az !== undefined) o.az = +x.o.az;
       if (x.o.el !== undefined) o.el = +x.o.el;
       if (x.o.fov !== undefined) o.fov = +x.o.fov;
+      if (x.o.snih !== undefined) o.snih = +x.o.snih; /* 3.1 (P14): „venku leží sníh“ – sníh zadaný příběhem */
       if (S.surf) povrch.exit({ now: true });
       povrch.enter(i, lat, lon, o);
       if (x.o.cas !== undefined) {

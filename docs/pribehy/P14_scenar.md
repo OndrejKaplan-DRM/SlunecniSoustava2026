@@ -2,8 +2,6 @@
 # P14 – Slza stará 13,8 miliardy let
 *Příběh o slze, Velkém třesku a hvězdách, které umřely*
 
-**Stav:** scénář schválený 20. 12. 2026 ve 23:48, namluvený; funkce se staví. Sloupec Akce je návrh funkcí, aplikace je zatím nezná.
-
 **Otázka dílu:** Jak stará je slza, která ti právě stekla po tváři?  
 **Délka:** 7:03 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 69 · **znaků k namluvení:** 4620
 (asi 2541 kreditů)
@@ -20,7 +18,7 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 0:00 | Je den po pohřbu. Zimní ráno, venku leží sníh a je ticho. | Stejné okno a stromy jako v P01 a P02, zimní ráno, sníh. Žádné přístroje. | `pristat:earth,50.52,15.22,hned,slunce=6,rano,od=2027-01-21,az=140,el=8,fov=62` |
+| 0:00 | Je den po pohřbu. Zimní ráno, venku leží sníh a je ticho. | Stejné okno a stromy jako v P01 a P02, zimní ráno, sníh. Žádné přístroje. | `pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-01-21,az=140,el=8,fov=62,snih=1` |
 | 0:05 | Nebudu říkat, kdo umřel. Ty to víš. |  |  |
 | 0:10 | Po tváři ti steče slza. | Dole na obrazu se objeví kapka, jako by stekla po skle (ilustrace). | `slza:1` |
 | 0:13 | Mám na tebe jednu otázku. Jak stará je ta slza? |  |  |
@@ -35,11 +33,11 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 0:31 | Slza je skoro samá voda. Trocha soli, pár bílkovin, ale hlavně voda. | Mikroskop zvětšuje kapku: lesklá kapka, pak průzračná tekutina. | `mikro:slza` |
-| 0:37 | Zvětšíme ji milionkrát. A pak ještě tisíckrát. | Molekuly vody: velká kulička kyslíku a dvě malé vodíku, pomalu se natřásají. | `mikro:molekuly` |
+| 0:31 | Slza je skoro samá voda. Trocha soli, pár bílkovin, ale hlavně voda. | Mikroskop zvětšuje kapku: lesklá kapka, pak průzračná tekutina. | `lupa:slza` |
+| 0:37 | Zvětšíme ji milionkrát. A pak ještě tisíckrát. | Molekuly vody: velká kulička kyslíku a dvě malé vodíku, pomalu se natřásají. | `lupa:molekuly` |
 | 0:41 | Každá molekula vody má tři atomy. Dva malé vodíky a jeden kyslík. |  |  |
 | 0:47 | V jedné kapce je asi tisíc miliard miliard atomů. |  |  |
-| 0:52 | Mezi vodíky je občas jeden těžší. Má v jádru navíc neutron. | Jeden vodík zazáří jinou barvou: v jádru proton a neutron. | `mikro:deuterium` |
+| 0:52 | Mezi vodíky je občas jeden těžší. Má v jádru navíc neutron. | Jeden vodík zazáří jinou barvou: v jádru proton a neutron. | `lupa:deuterium` |
 | 0:57 | Jmenuje se deuterium. Ve tvé slze je to asi jeden vodík z šesti tisíc čtyř set. |  |  |
 | 1:04 | Zapamatuj si ho. Ještě se nám bude hodit. |  |  |
 
@@ -51,7 +49,7 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 1:08 | Abychom zjistili, jak je slza stará, potřebujeme hodně dlouhé měřítko. | Pod obrazem tenký pás kalendáře: dvanáct měsíců. Vpravo na konci bliká dnešek. | `kalendar:1` |
+| 1:08 | Abychom zjistili, jak je slza stará, potřebujeme hodně dlouhé měřítko. | Pod obrazem tenký pás kalendáře: dvanáct měsíců. Vpravo na konci bliká dnešek. | `lupa:0` `kalendar:1` |
 | 1:14 | Představ si, že celé dějiny vesmíru trvají jeden rok. Velký třesk je prvního ledna o půlnoci. |  |  |
 | 1:22 | Dnešek je poslední vteřina roku, těsně před půlnocí na Silvestra. |  | `kalendar:dnes` |
 | 1:28 | Jeden den toho kalendáře trvá skoro osmatřicet milionů let. Jedna vteřina čtyři sta třicet sedm let. |  |  |
@@ -67,7 +65,7 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 1:53 | První leden, první vteřina. Vesmír je horký a hustý, asi šestsetkrát žhavější než střed Slunce. | Ilustrace: oranžová záře bez okrajů, teploměr v miliardách stupňů a hodiny minut od začátku. | `pec:1` |
+| 1:53 | První leden, první vteřina. Vesmír je horký a hustý, asi šestsetkrát žhavější než střed Slunce. | Ilustrace: oranžová záře bez okrajů, teploměr v miliardách stupňů a hodiny minut od začátku. | `kalendar:zacatek` `pec:1` |
 | 2:01 | Není to výbuch do prázdna. Rozpíná se celý prostor a všechno v něm. | Mřížka prostoru se rovnoměrně natahuje, kuličky se od sebe vzdalují všude stejně. | `pec:rozpinani` |
 | 2:07 | Jádra vodíku už tu jsou. Jsou to obyčejné protony a mezi nimi létají neutrony. | Protony oranžové, neutrony šedé – stejné znaky jako v mikroskopu P01. | `pec:castice` |
 | 2:14 | Je pořád moc horko. Když se proton s neutronem spojí, světlo je hned zase rozbije. |  | `pec:rozbiti` |
@@ -106,11 +104,11 @@
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
 | 4:07 | Teď víme, odkud jsou atomy. Ale kdy se poskládaly do vody? |  |  |
-| 4:13 | Tady se vrací deuterium. To, které jsem ti říkala, ať si zapamatuješ. |  | `mikro:deuterium` |
+| 4:13 | Tady se vrací deuterium. To, které jsem ti říkala, ať si zapamatuješ. |  | `puvod:0` `lupa:deuterium` |
 | 4:19 | Hvězdy deuterium nevyrábějí. Umějí ho jen spálit. |  |  |
 | 4:24 | Každý atom deuteria ve tvé slze je tedy z té dvacetiminutové pece. |  |  |
 | 4:29 | Jenže ve tvé slze je ho šestkrát víc, než kolik ho z pece vyšlo. | Dvě misky: vlevo vodík po peci, vpravo tvoje slza; těžkých vodíků je vpravo šestkrát víc. | `misky:1` |
-| 4:35 | Kde se ho tolik nahromadilo? V obrovské zimě. | Ilustrace: temné mračno mezi hvězdami, zrnka prachu s ledovou slupkou. | `mracno:1` |
+| 4:35 | Kde se ho tolik nahromadilo? V obrovské zimě. | Ilustrace: temné mračno mezi hvězdami, zrnka prachu s ledovou slupkou. | `misky:0` `mracno:1` |
 | 4:39 | V mračnech mezi hvězdami je kolem minus dvou set šedesáti stupňů. Zrnka prachu tam obalí led. |  |  |
 | 4:47 | V takové zimě se deuterium do ledu chytá mnohem snáz než obyčejný vodík. |  | `mracno:deuterium` |
 | 4:53 | Kolem mladého Slunce na to bylo moc teplo. Tolik těžké vody by tam nevzniklo. |  |  |
@@ -142,11 +140,11 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 6:03 | Tak jak stará je ta slza? | Tip posluchače z první kapitoly vedle odpovědi. | `tip:vysledek` |
+| 6:03 | Tak jak stará je ta slza? | Tip posluchače z první kapitoly vedle odpovědi. | `slzy:0` `kolobeh:0` `tip:odpoved` |
 | 6:05 | Slza sama je stará pár minut. Před chvílí ti stekla po tváři. |  | `kalendar:dnes` |
 | 6:11 | Voda v ní může být starší než Slunce, víc než čtyři a půl miliardy let. |  | `kalendar:slunce` |
 | 6:17 | Kyslík v ní je ještě starší. Vznikl ve hvězdách, které umřely dřív. |  | `kalendar:hvezdy` |
-| 6:23 | A jádrům vodíku je třináct miliard osm set milionů let. Jsou starší než všechny hvězdy. | Kalendář: 1. ledna (jádra vodíku), mezi lednem a zářím (hvězdy, které uvařily kyslík), 1. září (Slunce, voda), dnešek. | `kalendar:zacatek` |
+| 6:23 | A jádrům vodíku je třináct miliard osm set milionů let. Jsou starší než všechny hvězdy. | Kalendář: 1. ledna (jádra vodíku), mezi lednem a zářím (hvězdy, které uvařily kyslík), 2. září (Slunce, voda), dnešek. | `kalendar:zacatek` |
 | 6:30 | Nejmladší věc dnešního dne je zároveň to nejstarší, co máš. *(ticho)* |  |  |
 
 **Zdroje:** [Planck Collaboration (2020), A&A 641, A6: Planck 2018 – kosmologické parametry, stáří vesmíru 13,787 ± 0,020 miliardy let](https://doi.org/10.1051/0004-6361/201833910) · [Cleeves a kol. (2014), Science 345, 1590: 30–50 % vody v oceánech pochází z ledu mezihvězdného mračna, je starší než Slunce](https://doi.org/10.1126/science.1258055)
@@ -157,7 +155,7 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 6:37 | Slza na tváři uschne. Ve vzduchu pobude asi devět dní, pak spadne jako sníh nebo déšť. | Kapka zmizí; venku se pohne pár vloček. | `slza:0` |
+| 6:37 | Slza na tváři uschne. Ve vzduchu pobude asi devět dní, pak spadne jako sníh nebo déšť. | Kapka zmizí; venku se pohne pár vloček. | `tip:0` `kalendar:0` `slza:0` |
 | 6:45 | Jednou z ní bude kousek slzy někoho, koho nikdy nepoznáš. *(ticho)* |  |  |
 | 6:51 | A jak víme, co se dělo v prvních minutách vesmíru? Zbylo po nich světlo. |  |  |
 | 6:57 | Je pořád všude kolem nás, i teď za tvým oknem. To je další příběh. |  |  |

@@ -496,9 +496,11 @@ export function* buildTerenGen(o) {
       /* 3.0b: sezónní sníh (o.snih z podnebí a data): souvisle, nebo ve skvrnách podle šumu */
       if (o.snih > 0 && bk !== 'more' && bk !== 'led') {
         const sm = o.snih >= 1 ? 1 : Math.max(0, Math.min(1, (fbm(x / 70, y / 70, seed + 91, 3) + o.snih - 0.5) * 4));
-        c0 += (0.72 - c0) * sm;
-        c1 += (0.73 - c1) * sm;
-        c2 += (0.78 - c2) * sm;
+        /* 3.1: sníh lehce do modra (odráží oblohu) a s jemnými závějemi – čistě bílý pod nízkým Sluncem vypadal jako písek */
+        const sv = 1 + 0.06 * fbm(x / 11, y / 11, seed + 92, 2);
+        c0 += (0.66 * sv - c0) * sm;
+        c1 += (0.71 * sv - c1) * sm;
+        c2 += (0.8 * sv - c2) * sm;
       }
     }
     pos[v * 3] = x - cx;
