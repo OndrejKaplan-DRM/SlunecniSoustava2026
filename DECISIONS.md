@@ -373,6 +373,11 @@ neztratí.
   - **Závěr dílu neslibuje nástroje, které nejsou:** kalendář v Průvodci a tabulka původu v ☰ (F-SER-01, 02 „potom“)
     zatím nejsou, závěr odkazuje jen na prameny pod 📚.
   - **Obálka** = první obraz dílu (zimní ráno u okna), ne kapka na modrém pozadí – Průvodce ukazuje příběh, ne přístroj.
+  - **Titulky na sněhu:** bílé titulky nebyly čitelné ani se stínem; v P14 (podle `body[data-pribeh]`) mají měkký tmavý
+    ovál na šířku textu, otázka tipu a „tvůj tip“ tmavý podklad.
+  - **Konec příběhu:** tlačítko „Otevřít nitro Slunce“ jen po příběhu, který nástroje nitra půjčil (P01); dřív bylo po
+    každém příběhu, i po P02 a P14, kde nedává smysl.
+  - Prameny a seznam ilustrací: `zdroje/SLZA.md`; přidán zdroj Hublin a kol. 2017 (lidé jako my asi 300 tisíc let).
 
 - **20. 12. 2026 (S)** – P14 Slza stará 13,8 miliardy let schválená a namluvená (Ondřej 23:48: „Schvaluji V1 a P14. Nech to
   namluvit“). Výslovnost **Cleevesová → Klívsová** ve vrstvě mluveného znění (`rec.js`; `\b` za „á“ v JS nefunguje, proto bez

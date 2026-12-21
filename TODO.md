@@ -31,6 +31,9 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
       (F-VES-01), mračno s ledem a misky deuteria (F-VES-02), koloběh a počítadlo cizích slz (F-VES-03), lupa na slzu
       (F-VES-04), hvězda v řezu a výbuch, tip s odpovědí na konci; obálka `dist/pribehy/p14.webp`; `scenar` → `bloky`,
       díl jde pustit v Průvodci. Rozhodnutí (T) v `DECISIONS.md`.
+- [x] Zkoušky P14 21. 12.: celý díl s hlasem (69/69 nahrávek dohrálo, stav po konci stejný), rychlý průběh všech kapitol,
+      telefon na výšku (kapitoly 1, 3, 8), `test:pribehy` 3 568 kontrol; regrese `t_cekam` 24/24, `t_vypravy`, `t_krajina` 50,
+      `t_23` 17, `t_pribeh p01` (KAP 0, 3), složka `t_slozka` 19/19 (399,5 MB).
 - [ ] P14 na skutečném počítači: poslech (sandbox neslyší), plynulost přechodů ilustrací, čitelnost kalendáře v pruhu kina,
       zimní ráno se sněhem (Slunce 12°) – líbí se Ondřejovi?
 - [ ] F-SER-01 kalendář vesmíru v Průvodci a F-SER-02 tabulka původu v ☰ („potom“ z `tools/pribehy/funkce.json`) – až na zadání.
