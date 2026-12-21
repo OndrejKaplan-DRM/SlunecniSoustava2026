@@ -262,7 +262,7 @@ export const ZDROJE = {
     n: 'Yuan a kol. (2023), Nature 623, 95: dvě rozlehlé oblasti u dna pláště (pod Afrikou a Tichým oceánem) jako možné zbytky planety Theia – hypotéza',
     u: 'https://www.usgs.gov/publications/moon-forming-impactor-a-source-earths-basal-mantle-anomalies',
   },
-  /* 3.1: P14 Slza stará 13,8 miliardy let (scénář ke schválení 20. 12. 2026) */
+  /* 3.1: P14 Slza stará 13,8 miliardy let (schválená a namluvená 20. 12., hratelná 21. 12. 2026) */
   planck2018: {
     n: 'Planck Collaboration (2020), A&A 641, A6: Planck 2018 – kosmologické parametry, stáří vesmíru 13,787 ± 0,020 miliardy let',
     u: 'https://doi.org/10.1051/0004-6361/201833910',
@@ -307,6 +307,10 @@ export const ZDROJE = {
   eso2025_kyslik: {
     n: 'ESO (20. 3. 2025, eso2507): ALMA našla kyslík v galaxii JADES-GS-z14-0, kterou vidíme asi 300 milionů let po Velkém třesku',
     u: 'https://www.eso.org/public/news/eso2507/',
+  },
+  hublin2017: {
+    n: 'Hublin a kol. (2017), Nature 546, 289: nálezy z Džebel Irhúd (Maroko) – lidé jako my asi 300 tisíc let',
+    u: 'https://doi.org/10.1038/nature22336',
   },
   mishima1966: { n: 'Mishima a kol. (1966), Invest. Ophthalmol. 5, 264: objem slz v oku asi 6 µl, bazální tvorba řádově 1 µl za minutu' },
 };

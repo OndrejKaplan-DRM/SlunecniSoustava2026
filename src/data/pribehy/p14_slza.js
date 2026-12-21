@@ -90,7 +90,7 @@ export default {
       od: OKNO + '|slza:1',
       nazev: 'Kalendář',
       cil: 'Dát posluchači do ruky měřítko celého dílu: dějiny vesmíru jako jeden rok.',
-      z: ['planck2018', 'sagan1977'],
+      z: ['planck2018', 'sagan1977', 'hublin2017'],
       fn: ['F-SER-01'],
       r: [
         R('Abychom zjistili, jak je slza stará, potřebujeme hodně dlouhé měřítko.', 'lupa:0|kalendar:1', {

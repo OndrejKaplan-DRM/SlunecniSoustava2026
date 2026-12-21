@@ -32,7 +32,12 @@ const { PRIBEHY } = await nacti('src/data/pribehy/index.js'),
   { SCENY } = await nacti('src/ui/stinohra.js'),
   FN = JSON.parse(fs.readFileSync('tools/pribehy/funkce.json', 'utf8'));
 const akce = new Set();
-for (const f of ['src/ui/vyprava_akce.js', 'src/ui/pribeh_akce.js', 'src/ui/pribeh_neutrina.js', 'src/ui/pribeh_slza.js'])
+for (const f of [
+  'src/ui/vyprava_akce.js',
+  'src/ui/pribeh_akce.js',
+  'src/ui/pribeh_neutrina.js',
+  'src/ui/pribeh_slza.js',
+])
   for (const m of fs.readFileSync(f, 'utf8').matchAll(/^    ([a-z]+)\((?:x[^)]*)?\) \{/gm)) akce.add(m[1]);
 const rozeber = (s) =>
   String(s || '')
@@ -82,7 +87,8 @@ const V = {
   /* 3.1: P14 Slza (pribeh_slza.js) */
   slza: (x) => ['1', '0'].includes(x.a[0]),
   lupa: (x) => ['slza', 'molekuly', 'deuterium', '0'].includes(x.a[0]),
-  pec: (x) => ['1', 'rozpinani', 'castice', 'rozbiti', 'deuterium', 'helium', 'konec', 'vysledek', '0'].includes(x.a[0]),
+  pec: (x) =>
+    ['1', 'rozpinani', 'castice', 'rozbiti', 'deuterium', 'helium', 'konec', 'vysledek', '0'].includes(x.a[0]),
   hvezda: (x) => ['1', 'vybuch', '0'].includes(x.a[0]),
   mracno: (x) => ['1', 'deuterium', '0'].includes(x.a[0]),
   kolobeh: (x) => ['1', '0'].includes(x.a[0]),
@@ -273,7 +279,7 @@ const CISLA3 = [
   ['asi bilion atomů', (kapka * slzyKg) / vodaKg, 0.3e12, 3.5e12, 'atomů z cizích slz (odhad)'],
   ['víc než čtyři a půl miliardy let', 4.567, 4.5, 5, 'mld. let (Slunce)'],
   ['třináct miliard osm set milionů let', VEK / 1e9, 13.75, 13.85, 'mld. let'],
-  ['asi devět dní', 8.9, 8, 10, 'dní (Trenberth 1998)'],
+  ['asi devět dní', 8.9, 8, 10, 'dní (van der Ent a Tuinenburg 2017: 8–10)'],
 ];
 /* 3.1: namluvený díl (pole namluveno) musí mít nahrávku každé repliky – změna textu po namluvení = nový klíč bez nahrávky */
 {

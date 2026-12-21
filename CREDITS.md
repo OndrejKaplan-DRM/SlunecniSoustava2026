@@ -17,6 +17,13 @@ Stav k 20. 12. 2026, verze 3.1 (zkušební; dřívější stav popisu 1.2 dopln�
   v aplikaci není.
 - Prameny tvrzení v příběhu má každá kapitola pod 📚, přehled a seznam ilustrací je v `zdroje/SLUNCE_NITRO.md`.
 
+## Verze 3.1: příběh Slza stará 13,8 miliardy let (P14)
+- **Hlas průvodkyně:** ElevenLabs Eleven v4, hlas Katy (namluveno 20. 12. 2026, `dist/vo/`), stejně jako P01 a P02;
+  představení Kristíny (`p00`) týž večer.
+- **Kalendář vesmíru, tabulka původu, misky, počítadlo, lupa, pec, hvězda, mračno, koloběh:** vlastní kód a vlastní kresba
+  (`src/ui/slza_hud.js`, `src/render/slza_scena.js`), žádný cizí podklad ani fotografie. Čísla z pramenů, přehled
+  a seznam ilustrací je v `zdroje/SLZA.md`, prameny každé kapitoly pod 📚.
+
 ## Verze 3.1: příběh Slunce o půlnoci (neutrina)
 - **Hlas průvodkyně** v příbězích P01 a P02: ElevenLabs Eleven v4, hlas Katy z knihovny ElevenLabs (namluveno 20. 12. 2026,
   `dist/vo/`), stejně jako ve Výpravách.
