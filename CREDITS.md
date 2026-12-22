@@ -17,6 +17,14 @@ Stav k 22. 12. 2026, verze 3.1 (zkušební; dřívější stav popisu 1.2 dopln�
   v aplikaci není.
 - Prameny tvrzení v příběhu má každá kapitola pod 📚, přehled a seznam ilustrací je v `zdroje/SLUNCE_NITRO.md`.
 
+## Verze 3.1: příběh Kulička na Václaváku (P16)
+- **Hlas průvodkyně:** ElevenLabs Eleven v4, hlas Katy (namluveno 22. 12. 2026, `dist/vo/`), stejně jako P01, P02, P14 a P15.
+- **Dlaň na skle, měřítko 10ⁿ, buňky, DNA, atom, laboratoř se zlatou fólií, plánek Václavského náměstí, kostka cukru, dotek
+  zblízka:** vlastní kód a vlastní kresba (`src/render/atom_scena.js`, `atom_mikro.js`, `atom_folie.js`, `atom_namesti.js`,
+  `atom_dotek.js`, `src/ui/atom_hud.js`), žádný cizí podklad, mapa ani fotografie. Plánek náměstí je ilustrace z rozměrů
+  podle Pražské informační služby (750 m, 63 a 48 m). Okno a Jupiter jsou z modelu aplikace (ověřeno proti JPL Horizons).
+  Čísla z pramenů, přehled a seznam ilustrací je v `zdroje/ATOM.md`, prameny každé kapitoly pod 📚.
+
 ## Verze 3.1: příběh Buňka, která nikdy neumřela (P15)
 - **Hlas průvodkyně:** ElevenLabs Eleven v4, hlas Katy (namluveno 22. 12. 2026, `dist/vo/`), stejně jako P01, P02 a P14.
 - **Mikroskop na kůži, nit buněk, obrázky zastávek, mladá Země, srážka, Měsíc, strom života, hodiny dne:** vlastní kód a vlastní

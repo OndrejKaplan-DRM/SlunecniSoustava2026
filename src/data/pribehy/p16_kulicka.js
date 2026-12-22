@@ -256,7 +256,7 @@ export default {
           pauza: 900,
           o: 'Ukazatel vyjede o čtrnáct dílků nahoru, přes dům, Zemi a Slunce až k 10¹³ m.',
         }),
-        R('Takhle vypadá Sluneční soustava ve skutečném měřítku.', 'let:sun,r=13000,pitch=-88|drahy:3|jupiter:bod', {
+        R('Takhle vypadá Sluneční soustava ve skutečném měřítku.', 'skok:sun,r=13000,pitch=-88|drahy:3|jupiter:bod', {
           pauza: 1500,
           o: 'Aplikace: Sluneční soustava shora až za dráhu Neptunu, dráhy planet tenkými čarami. Slunce je jen tečka.',
         }),

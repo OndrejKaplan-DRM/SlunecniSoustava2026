@@ -214,11 +214,10 @@ export function createNamesti(K) {
     g.beginPath();
     g.arc(cx, cy, r, 0, TAU);
     g.stroke();
-    const { T } = geo();
     K.textPill(
       st.z < 1.5 ? 'ťukni a přibliž se' : `přiblíženo ${Math.round(st.z).toLocaleString('cs-CZ')}×`,
-      K.W / 2,
-      T + 10,
+      cx,
+      cy + 40,
       14,
       '#fff2d0',
       'center',
@@ -231,8 +230,8 @@ export function createNamesti(K) {
       u = hl(sat((now - st.tf0) / 900)),
       r = Math.min(K.W, K.H) * 0.2 * (0.5 + 0.5 * u),
       vlevo = K.W > 760,
-      lx = vlevo ? Math.min(K.W - r - 40, pcx + K.W * 0.3) : K.W / 2,
-      ly = vlevo ? (T + B) / 2 : T + r + 10,
+      lx = vlevo ? Math.min(K.W - r - 40, pcx + K.W * 0.3) : K.W * 0.72,
+      ly = vlevo ? (T + B) / 2 : (T + B) / 2 - (DELKA / 2) * geo().s0 * 0.25,
       sl = 15 / (2 * R_JADRO); /* bodů na metr v lupě: kulička 15 bodů, kostky asi 125 bodů */
     const [jx, jy] = naObr(0, 0);
     g.globalAlpha = u;
@@ -240,7 +239,7 @@ export function createNamesti(K) {
     g.lineWidth = 1.2;
     g.beginPath();
     g.moveTo(jx, jy);
-    g.lineTo(lx - (vlevo ? r : 0), ly + (vlevo ? 0 : r));
+    g.lineTo(lx - r * 0.9, ly + r * 0.4);
     g.stroke();
     g.save();
     g.beginPath();
@@ -282,7 +281,7 @@ export function createNamesti(K) {
   function bok(now) {
     const { T } = geo(),
       u = hl(sat((now - st.tb) / 900)),
-      w = Math.min(K.W * 0.36, 360),
+      w = Math.max(250, Math.min(K.W * 0.36, 360)),
       h = w * 0.62,
       x0 = K.W - w - (K.W > 760 ? 24 : (K.W - w) / 2),
       y0 = K.W > 760 ? T + 40 : K.H * 0.91 - 120 - h,
@@ -329,7 +328,7 @@ export function createNamesti(K) {
   /* jádra ve stejném měřítku: vodík asi 1,2 cm, zlato asi 4 cm (pingpongový míček) */
   function zlato(now) {
     const u = hl(sat((now - st.tz) / 900)),
-      w = Math.min(K.W * 0.34, 330),
+      w = Math.max(240, Math.min(K.W * 0.34, 330)),
       h = 150,
       x0 = K.W > 760 ? K.W - w - 24 : (K.W - w) / 2,
       y0 = K.W > 760 ? K.H * 0.91 - 110 - h : geo().T + 6,

@@ -100,7 +100,7 @@ export function createFolie(K) {
     g.fillRect(cx - 1.5, cy - R * 0.31, 3, R * 0.62);
     K.zar(cx, cy, R * 0.18, 'rgba(255, 210, 120, 0.12)');
     /* popisky */
-    K.stitek('zdroj (radioaktivní látka)', zx - R * 0.16, cy - R * 0.2, zx - R * 0.16, cy - R * 0.6, 1, 14);
+    K.stitek('zdroj (radioaktivní látka)', zx - R * 0.16, cy + R * 0.2, zx - R * 0.06, cy + R * 0.62, 1, 14);
     K.stitek('zlatá fólie', cx, cy - R * 0.33, cx + R * 0.32, cy - R * 0.62, 1, 14);
     K.stitek('stínítko', cx + Rr * 0.71, cy + Rr * 0.71, cx + Rr * 0.95, cy + Rr * 0.98, 1, 14);
     /* svazek: slabá čára ke fólii, když se střílí */
@@ -157,7 +157,7 @@ export function createFolie(K) {
   function thomson() {
     const { T } = geo(),
       r = Math.min(K.W, K.H) * 0.085,
-      x = Math.max(r + 24, K.W * 0.14),
+      x = Math.max(r + 24, K.W * 0.14, 100) /* popisek pod ním musí zůstat v obraze i na telefonu */,
       y = T + r + 30,
       rr = rng(1904);
     K.koule(x, y, r, '#f5b8a8', '#b86a6a', 0.92);

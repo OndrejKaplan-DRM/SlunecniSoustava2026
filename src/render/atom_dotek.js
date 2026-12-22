@@ -15,13 +15,13 @@ export function createCukr(K) {
       st.f = f;
       if (f === 'neutron') st.tn = rychle ? performance.now() - 5000 : performance.now();
     },
-    draw(t, f, tf) {
+    draw(t, f) {
       const T = K.H * 0.09 + 16,
         B = K.H * 0.91 - 104,
         cx = K.W / 2,
         cy = (T + B) / 2 + 20,
         a = Math.min(K.W, B - T) * 0.27,
-        u = hl(sat(tf / 1.2));
+        u = hl(sat(t / 1.2)); /* od začátku scény: fáze neutron kostku znovu nerozsvěcuje */
       K.pozadi('#07090f', '#120d0a');
       /* stůl */
       const sg = g.createLinearGradient(0, cy, 0, K.H);
@@ -75,8 +75,9 @@ export function createCukr(K) {
       g.moveTo(...top[2]);
       g.lineTo(...lev[2]);
       g.stroke();
-      K.textPill('celé lidstvo bez prázdna', cx, T + 14, 17, '#fff8e8', 'center', 700);
-      K.text('asi 2 cm³ · asi 500 miliard kilogramů', cx, T + 40, 13.5, '#efe6d6', 'center', 500);
+      const ty = T + (K.W > 760 ? 14 : 44); /* na telefonu pod štítkem ilustrace */
+      K.textPill('celé lidstvo bez prázdna', cx, ty, 17, '#fff8e8', 'center', 700);
+      K.text('asi 2 cm³ · asi 500 miliard kilogramů', cx, ty + 26, 13.5, '#efe6d6', 'center', 500);
       g.globalAlpha = 1;
       if (f === 'neutron') {
         const v = hl(sat((performance.now() - st.tn) / 900)),
@@ -187,8 +188,9 @@ export function createDotek(K) {
         (oblak(x - ra * 0.2, y, ra * 1.25, sx, 'rgba(255, 180, 150, A)'), K.kruh(x - ra * 0.2, y, 1.8, '#ffd2b8'));
       for (const [x, y] of atomy(xs, T + ra * 0.6, B - ra, ra, () => 0, 1.3 + t * 0.4))
         (oblak(x + ra * 0.2, y, ra * 1.25, sx, 'rgba(150, 200, 255, A)'), K.kruh(x + ra * 0.2, y, 1.8, '#cfe4ff'));
-      K.textPill('tvoje kůže', K.W * 0.18, T + 14, 15, '#ffe2d6', 'center', 700);
-      K.textPill('sklo', Math.min(K.W - 50, xs + (K.W - xs) / 2), T + 14, 15, '#dcefff', 'center', 700);
+      const ty = T + (K.W > 760 ? 14 : 44);
+      K.textPill('tvoje kůže', K.W * 0.18, ty, 15, '#ffe2d6', 'center', 700);
+      K.textPill('sklo', Math.min(K.W - 50, xs + (K.W - xs) / 2), ty, 15, '#dcefff', 'center', 700);
       K.stitek('oblaka elektronů', xk + ra * 0.6, cy - ra * 3, xk - ra * 4, cy - ra * 6.5, 1, 14);
       if (tlak > 0.05) {
         /* odpuzování: šipky od mezery do obou stran */

@@ -187,8 +187,8 @@ function createVrstva(S) {
     const u = hl(sat((now - V.tZr) / 900)),
       r = Math.min(R.W, R.H) * 0.16 * (0.6 + 0.4 * u),
       siroky = R.W > 760,
-      cx = siroky ? R.W - 250 - r : R.W * 0.62,
-      cy = siroky ? R.H * 0.44 : R.H * 0.47,
+      cx = siroky ? R.W - 250 - r : R.W * 0.36,
+      cy = siroky ? R.H * 0.44 : R.H * 0.42,
       bx = x + 0.05 * s,
       by = y + 0.02 * s;
     g.globalAlpha = u;

@@ -62,6 +62,7 @@ const CSS = `
 #at-mer .uk span { position: absolute; right: 30px; top: -12px; font-size: 14px; font-weight: 700; white-space: nowrap; padding: 3px 10px 4px; border-radius: 11px; background: rgba(8, 12, 24, 0.94); box-shadow: 0 0 0 1px rgba(255, 226, 143, 0.35); color: #fff4d6; }
 body.mob #at-mer { width: 118px; right: 8px; top: calc(9vh + 50px); bottom: calc(9vh + 150px); }
 body.mob #at-mer .po { display: none; } body.mob #at-mer .uk span { font-size: 12px; right: 22px; }
+body.mob #at-mer { transition: opacity 0.6s, top 0.6s; } body.mob #at-tip.on ~ #at-mer { top: calc(9vh + 280px); } /* tip na telefonu nahoře: měřítko pod něj */
 body.mob #at-tip { top: calc(9vh + 44px); bottom: auto; width: 92vw; }
 body.mob #at-tip .ot { font-size: 16px; margin-bottom: 6px; } body.mob #at-tip .od { gap: 6px; }
 body.mob #at-tip button { min-width: 0; width: calc(50% - 6px); padding: 9px 8px 10px; font-size: 15px; border-radius: 13px; }
