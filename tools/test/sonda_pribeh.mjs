@@ -1,7 +1,7 @@
 // Sonda vzhledu příběhu (3.1): spustí příběh, hned ho pozastaví a pak provádí zadané akce (rychle nebo plynule) se snímkem
 // po každém kroku. Rychlejší než celý průchod t_pribeh – na ladění scén a přístrojů.
 // node tools/test/sonda_pribeh.mjs <složka> <příběh> '<JSON kroků>'   krok = ["jméno", "akce|akce", čekání ms, rychle (1/0)]
-// Akce „cisto“ uklidí scénu příběhu. OKNO=1280x720 velikost okna.
+// Akce „cisto“ uklidí scénu příběhu, krok „js:kód“ provede kód ve stránce. OKNO=1280x720 velikost okna.
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import http from 'http';
 import fs from 'fs';
@@ -57,7 +57,9 @@ for (const [jm, akce, cekej = 1200, rychle = 1] of kroky) {
   /* bez čekání na slib akce: tip čeká na odpověď až 22 s a po vypršení se zavře dřív, než vznikne snímek */
   await p.evaluate(
     ([a, r]) => {
-      window.S200.vyprava.akce.proved(a, !!r);
+      /* krok „js:kód“ provede kód ve stránce (klik na tlačítko, nastavení stavu) místo akce příběhu */
+      if (a.startsWith('js:')) (0, eval)(a.slice(3));
+      else window.S200.vyprava.akce.proved(a, !!r);
     },
     [akce, rychle]
   );

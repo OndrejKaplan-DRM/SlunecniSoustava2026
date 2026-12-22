@@ -3,6 +3,9 @@
 // Měsíce (Canup a Asphaug 2001), asi 19 h mezi 2 a 1 miliardou let (Mitchell a Kirscher 2023), dnes 24 h. Kalendář vesmíru,
 // nit rodokmenu a štítek „ilustrace“ jsou společné s V1 (slza_hud.js).
 const TIPY = ['pár týdnů', 'tolik co já', 'tolik co Země', 'tolik co život'];
+const OTAZKA = 'Jak stará je ta buňka?',
+  SPRAVNE = [0, 3] /* pár týdnů (buňka sama) a tolik co život (nit buněk) */,
+  POPIS = ['buňka sama', '', '', 'nit buněk'];
 const CSS = `
 #bk-tip { left: 50%; bottom: calc(9vh + 92px); transform: translateX(-50%); text-align: center; max-width: 94vw; }
 #bk-tip.on { pointer-events: auto; } #bk-tip .ot { display: inline-block; font-size: 19px; font-weight: 600; margin-bottom: 10px; padding: 4px 14px 5px; border-radius: 12px; background: rgba(4, 10, 18, 0.55); }
@@ -11,10 +14,11 @@ const CSS = `
 #bk-tip button:hover, #bk-tip button:focus-visible { background: rgba(50, 150, 110, 0.85); transform: translateY(-2px); outline: none; }
 #bk-tip.vybrano button { opacity: 0.25; pointer-events: none; } #bk-tip.vybrano button.ja { opacity: 1; background: rgba(60, 160, 120, 0.95); }
 #bk-tt { left: calc(6vw + 18px); bottom: calc(9vh + 96px); font-size: 15px; opacity: 0; padding: 3px 11px 4px; border-radius: 11px; background: rgba(4, 8, 18, 0.5); } #bk-tt.on { opacity: 0.9; }
-#bk-vys { left: 50%; top: calc(9vh + 70px); transform: translateX(-50%); width: min(560px, 92vw); padding: 14px 18px; border-radius: 16px; background: rgba(6, 10, 20, 0.66); }
-#bk-vys .r { display: flex; justify-content: space-between; gap: 18px; padding: 6px 0; font-size: 17px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-#bk-vys .r:last-child { border: 0; } #bk-vys .r b { font-weight: 650; text-align: right; } #bk-vys .r.sk b { color: #b8f5d2; }
-#bk-vys .r.ja span { opacity: 0.75; font-style: italic; }
+#bk-tip button small { display: none; font-size: 12.5px; font-weight: 500; opacity: 0.85; margin-top: 2px; }
+#bk-tip.vysledek button { opacity: 0.28; pointer-events: none; }
+#bk-tip.vysledek button.ok { opacity: 1; background: rgba(60, 160, 120, 0.95); box-shadow: 0 0 22px rgba(150, 255, 200, 0.5); }
+#bk-tip.vysledek button.ok small { display: block; }
+#bk-tip.vysledek button.ja { opacity: 1; outline: 2px dashed rgba(255, 255, 255, 0.85); outline-offset: 4px; }
 #bk-den { left: max(26px, 2.4vw); top: calc(9vh + 18px); display: flex; align-items: center; gap: 12px; padding: 8px 14px 9px 10px; border-radius: 14px; background: rgba(4, 10, 18, 0.5); }
 #bk-den i { width: 42px; height: 42px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,0.35) inset; }
 #bk-den .l { display: block; font-size: 12.5px; letter-spacing: 0.04em; opacity: 0.8; }
@@ -44,11 +48,15 @@ export function createBunkaHud() {
   }
   const tip = el(
       'bk-tip',
-      `<div class="ot">Jak stará je ta buňka?</div><div class="od">${TIPY.map((t, k) => `<button data-k="${k}">${t}</button>`).join('')}</div>`
+      `<div class="ot">${OTAZKA}</div><div class="od">${TIPY.map(
+        (t, k) => `<button data-k="${k}">${t}${POPIS[k] ? `<small>${POPIS[k]}</small>` : ''}</button>`
+      ).join('')}</div>`
     ),
     tt = el('bk-tt'),
-    vys = el('bk-vys'),
-    den = el('bk-den', '<i></i><span><span class="l">délka dne</span><span class="h"></span><span class="t">dnes 24 hodin</span></span>');
+    den = el(
+      'bk-den',
+      '<i></i><span><span class="l">délka dne</span><span class="h"></span><span class="t">dnes 24 hodin</span></span>'
+    );
   const H = { tip: -1, hodin: 24 };
   let ceka = null,
     jizda = null;
@@ -68,8 +76,9 @@ export function createBunkaHud() {
   H.preskoc = () => ceka && ceka.hotovo(-1);
   H.tipPtej = (ms = 22000) => {
     H.tip = -1;
-    tip.classList.remove('vybrano');
-    tip.querySelectorAll('button').forEach((b) => b.classList.remove('ja'));
+    tip.classList.remove('vybrano', 'vysledek');
+    tip.querySelector('.ot').textContent = OTAZKA;
+    tip.querySelectorAll('button').forEach((b) => b.classList.remove('ja', 'ok'));
     tip.classList.add('on');
     return slib(ms, (k) => {
       if (k >= 0) {
@@ -85,21 +94,22 @@ export function createBunkaHud() {
     const b = e.target.closest('button');
     if (b && ceka) ceka.hotovo(+b.dataset.k);
   });
-  /* odpověď: správně jsou dvě odpovědi naráz – pár týdnů a tolik co život */
+  /* odpověď (scénář: „tip posluchače zůstane vidět; rozsvítí se pár týdnů i tolik co život“) */
   H.tipVysledek = () => {
+    if (ceka) ceka.hotovo(-1);
     tt.classList.remove('on');
-    const k = H.tip,
-      r = (a, b, c) => `<div class="r${c}"><span>${a}</span><b>${b}</b></div>`;
-    vys.innerHTML =
-      (k >= 0 ? r('tvůj tip', TIPY[k], ' ja') : '') +
-      r('buňka sama', 'pár týdnů', ' sk') +
-      r('nit buněk, ze které je', 'přes 4 miliardy let', ' sk') +
-      r('Země', '4,5 miliardy let', '');
-    vys.classList.add('on');
+    const k = H.tip;
+    tip.classList.remove('vybrano');
+    tip.querySelector('.ot').textContent = 'Správně jsou dvě odpovědi naráz';
+    tip.querySelectorAll('button').forEach((b, i) => {
+      b.classList.toggle('ja', i === k);
+      b.classList.toggle('ok', SPRAVNE.includes(i));
+    });
+    tip.classList.add('vysledek', 'on');
   };
   H.tipZavri = () => {
     if (ceka) ceka.hotovo(-1);
-    [tip, tt, vys].forEach((x) => x.classList.remove('on'));
+    [tip, tt].forEach((x) => x.classList.remove('on'));
   };
   /* hodiny délky dne: kotouč ukazuje, jakou část dnešních 24 hodin den měl */
   const kresliDen = (h) => {

@@ -68,16 +68,18 @@ export function kit(g, R) {
     /* popisek na tmavém podkladu (čitelný i na světlé kůži) */
     textPill(t, x, y, vel = 16, barva = '#fff8e8', zarovn = 'left', tucne = 600) {
       g.font = `${tucne} ${vel}px system-ui, sans-serif`;
-      const w = g.measureText(t).width,
-        x0 = zarovn === 'center' ? x - w / 2 : zarovn === 'right' ? x - w : x;
+      const w = g.measureText(t).width;
+      /* popisek nesmí vyjet z obrazu (úzký telefon): posune se dovnitř */
+      let x0 = zarovn === 'center' ? x - w / 2 : zarovn === 'right' ? x - w : x;
+      x0 = Math.max(12, Math.min(R.W - 12 - w, x0));
       g.fillStyle = 'rgba(8, 12, 22, 0.62)';
       g.beginPath();
       g.roundRect(x0 - 8, y - vel * 0.72, w + 16, vel * 1.44, vel * 0.5);
       g.fill();
-      g.textAlign = zarovn;
+      g.textAlign = 'left';
       g.textBaseline = 'middle';
       g.fillStyle = barva;
-      g.fillText(t, x, y + 0.5);
+      g.fillText(t, x0, y + 0.5);
     },
     /* popisek s tenkou čárkou k místu v obrázku */
     stitek(t, x, y, tx, ty, a = 1, vel = 16) {

@@ -170,6 +170,11 @@ const prekryvy = () =>
         '#sl-puv',
         '#sl-mis',
         '#sl-poc',
+        /* P15 Buňka */
+        '#bk-tip .ot',
+        '#bk-tip button',
+        '#bk-tt',
+        '#bk-den',
       ]
         .flatMap((q) => [...document.querySelectorAll(q)].map((e) => [q, e]))
         .filter(([, e]) => {
@@ -289,9 +294,11 @@ for (const k of KAP || [0]) {
             w = document.querySelector('#pb-watt.on.hra button'),
             o = document.querySelector('#ne-od.on:not(.vybrano) button:last-child'),
             d = document.querySelector('#ne-dr.on button.chci'),
-            sl = document.querySelector('#sl-tip.on:not(.vybrano) button[data-k="3"]');
+            sl = document.querySelector('#sl-tip.on:not(.vybrano) button[data-k="3"]'),
+            bk = document.querySelector('#bk-tip.on:not(.vybrano):not(.vysledek) button[data-k="3"]');
           if (s) return (s.click(), 'stáří');
           if (sl) return (sl.click(), 'slza');
+          if (bk) return (bk.click(), 'buňka');
           if (w) return (w.click(), 'watty');
           if (o) return (o.click(), 'odhad');
           if (d) return (d.click(), 'druh');

@@ -209,7 +209,9 @@ export function createZastavky(K) {
     for (let i = 0; i <= 48; i++) {
       const q = (i / 48) * TAU,
         rr = r * (1 + 0.05 * Math.sin(q * 3 + t * 0.6) + 0.03 * Math.sin(q * 7));
-      i ? g.lineTo(x + Math.cos(q) * rr, y + Math.sin(q) * rr * 0.86) : g.moveTo(x + Math.cos(q) * rr, y + Math.sin(q) * rr * 0.86);
+      i
+        ? g.lineTo(x + Math.cos(q) * rr, y + Math.sin(q) * rr * 0.86)
+        : g.moveTo(x + Math.cos(q) * rr, y + Math.sin(q) * rr * 0.86);
     }
     g.closePath();
     const gr = g.createRadialGradient(x, y, r * 0.1, x, y, r);
@@ -299,7 +301,16 @@ export function createZastavky(K) {
             s = h / 250;
           g.globalAlpha = a;
           if (i === 0)
-            for (let k = 0; k < 7; k++) K.elipsa(xx + (k % 3) * 16 * s - 16 * s, yy - 40 * s - Math.floor(k / 3) * 14 * s, 9 * s, 7 * s, 0, '#e9b0bb', '#b3707f');
+            for (let k = 0; k < 7; k++)
+              K.elipsa(
+                xx + (k % 3) * 16 * s - 16 * s,
+                yy - 40 * s - Math.floor(k / 3) * 14 * s,
+                9 * s,
+                7 * s,
+                0,
+                '#e9b0bb',
+                '#b3707f'
+              );
           if (i === 1) clovek(xx, yy - 12 * s, 90 * s, '#e6c6b4', true);
           if (i === 2) {
             K.elipsa(xx, yy - 34 * s, 30 * s, 20 * s, 0.4, '#e9c3b0');
@@ -459,7 +470,12 @@ export function createZastavky(K) {
           g.lineWidth = 3;
           g.beginPath();
           g.moveTo(px, y + h);
-          g.quadraticCurveTo(px + Math.sin(t + i) * 12, y + h * 0.6, px + Math.sin(t * 0.8 + i) * 18, y + h * (0.35 + (i % 3) * 0.08));
+          g.quadraticCurveTo(
+            px + Math.sin(t + i) * 12,
+            y + h * 0.6,
+            px + Math.sin(t * 0.8 + i) * 18,
+            y + h * (0.35 + (i % 3) * 0.08)
+          );
           g.stroke();
         }
         const cx = x + w * 0.5,
@@ -515,7 +531,14 @@ export function createZastavky(K) {
           g.globalAlpha = a;
           K.elipsa(px, py, 16 * s, 11 * s, 0, 'rgba(25, 18, 10, 0.75)');
           for (let d = 0; d < 5; d++)
-            K.elipsa(px + 16 * s + Math.cos(d * 0.5 - 1) * 10 * s, py + Math.sin(d * 0.5 - 1) * 12 * s, 4 * s, 2.4 * s, d * 0.5 - 1, 'rgba(25, 18, 10, 0.75)');
+            K.elipsa(
+              px + 16 * s + Math.cos(d * 0.5 - 1) * 10 * s,
+              py + Math.sin(d * 0.5 - 1) * 12 * s,
+              4 * s,
+              2.4 * s,
+              d * 0.5 - 1,
+              'rgba(25, 18, 10, 0.75)'
+            );
           g.globalAlpha = 1;
         }
         K.text('asi 395 milionů let', x + w * 0.06, y + h * 0.88, 15, '#fff3dc', 'left', 600);
@@ -545,13 +568,19 @@ export function createZastavky(K) {
         }
         trilobit(x + w * 0.34, y + h * 0.86, s, 1.4);
         trilobit(x + w * 0.55, y + h * 0.88, s * 0.8, 1.9);
-        for (let i = 0; i < 3; i++) rybka(x + w * (0.3 + i * 0.22) + Math.sin(t * 0.7 + i) * 10, y + h * (0.3 + i * 0.12), s * 0.6);
+        for (let i = 0; i < 3; i++)
+          rybka(x + w * (0.3 + i * 0.22) + Math.sin(t * 0.7 + i) * 10, y + h * (0.3 + i * 0.12), s * 0.6);
         for (let i = 0; i < 4; i++) {
           g.strokeStyle = '#c96b8a';
           g.lineWidth = 3 * s;
           g.beginPath();
           g.moveTo(x + w * (0.44 + i * 0.03), y + h * 0.84);
-          g.quadraticCurveTo(x + w * (0.45 + i * 0.03) + Math.sin(t + i) * 6, y + h * 0.74, x + w * (0.44 + i * 0.03), y + h * 0.68);
+          g.quadraticCurveTo(
+            x + w * (0.45 + i * 0.03) + Math.sin(t + i) * 6,
+            y + h * 0.74,
+            x + w * (0.44 + i * 0.03),
+            y + h * 0.68
+          );
           g.stroke();
         }
       },
@@ -629,7 +658,12 @@ export function createZastavky(K) {
             d = r * (1.5 - 0.4 * u);
           g.beginPath();
           g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-          g.quadraticCurveTo(cx + Math.cos(a + 0.2) * d * 1.1, cy + Math.sin(a + 0.2) * d * 1.1, cx + Math.cos(a + 0.5 * u) * d, cy + Math.sin(a + 0.5 * u) * d);
+          g.quadraticCurveTo(
+            cx + Math.cos(a + 0.2) * d * 1.1,
+            cy + Math.sin(a + 0.2) * d * 1.1,
+            cx + Math.cos(a + 0.5 * u) * d,
+            cy + Math.sin(a + 0.5 * u) * d
+          );
           g.stroke();
         }
         K.koule(cx, cy, r, '#d6c8f0', '#8e7cc0');
@@ -679,7 +713,14 @@ export function createZastavky(K) {
         for (let i = 0; i < 9; i++) {
           const a = rr() * TAU,
             d = h * (0.24 + rr() * 0.18);
-          K.koule(cx + Math.cos(a) * d * 1.4, cy + Math.sin(a) * d, h * (0.035 + rr() * 0.03), '#c8d2d8', '#6c7a86', 0.7);
+          K.koule(
+            cx + Math.cos(a) * d * 1.4,
+            cy + Math.sin(a) * d,
+            h * (0.035 + rr() * 0.03),
+            '#c8d2d8',
+            '#6c7a86',
+            0.7
+          );
         }
       },
     },
@@ -695,7 +736,11 @@ export function createZastavky(K) {
         for (let i = 0; i < 22; i++) {
           const yy = y + h * (0.12 + (i / 21) * 0.76),
             hl_ = i === 4 || i === 11 || i === 17;
-          K.nit(K.bezier([x0, y0], [x0 + w * 0.3, y0], [x0 + w * 0.4, yy], [x + w * 0.84, yy], 30, u), hl_ ? 1 : 0.3, hl_ ? 1 : 0.5);
+          K.nit(
+            K.bezier([x0, y0], [x0 + w * 0.3, y0], [x0 + w * 0.4, yy], [x + w * 0.84, yy], 30, u),
+            hl_ ? 1 : 0.3,
+            hl_ ? 1 : 0.5
+          );
           rr();
         }
         K.koule(x0, y0, h * 0.05, '#e8fff2', '#7fcfae');
@@ -744,7 +789,18 @@ export function createZastavky(K) {
         K.pozadi('#03060c', '#03060c');
         K.hvezdy(636, 60);
         zeme(x + w * 0.5, y + h * 0.5, h * 0.34, 1);
-        K.nit(K.bezier([x, y + h * 0.56], [x + w * 0.4, y + h * 0.62], [x + w * 0.6, y + h * 0.4], [x + w, y + h * 0.46], 40, hl(sat(t / 2))), 0.9, 0.7);
+        K.nit(
+          K.bezier(
+            [x, y + h * 0.56],
+            [x + w * 0.4, y + h * 0.62],
+            [x + w * 0.6, y + h * 0.4],
+            [x + w, y + h * 0.46],
+            40,
+            hl(sat(t / 2))
+          ),
+          0.9,
+          0.7
+        );
       },
     },
     krize_perm: {
@@ -860,7 +916,13 @@ export function createZastavky(K) {
       cy = (K.horni() + K.dolni()) / 2,
       u = sat(t / 2.6);
     K.hvezdy(13787, 160, sat((t - 2) / 2));
-    K.zar(cx, cy, Math.min(W, H) * (0.05 + 0.6 * hl(u)), `rgba(255, ${mix(250, 150, u) | 0}, ${mix(230, 80, u) | 0}, 0.95)`, 1 - 0.75 * sat((t - 2.2) / 2.5));
+    K.zar(
+      cx,
+      cy,
+      Math.min(W, H) * (0.05 + 0.6 * hl(u)),
+      `rgba(255, ${mix(250, 150, u) | 0}, ${mix(230, 80, u) | 0}, 0.95)`,
+      1 - 0.75 * sat((t - 2.2) / 2.5)
+    );
     const rr = rng(9);
     for (let i = 0; i < 26; i++) {
       const a = sat((t - 3.2 - rr() * 3) / 0.8),

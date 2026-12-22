@@ -74,6 +74,7 @@ export function createBunkaAkce(S, SL) {
       Z.vypni(rychle);
       K.ilu(false);
     };
+  const DEN_ZUSTAVA = new Set(['nuda', 'jadro', 'mito']);
   const X = {
     kuze(x, rychle) {
       const f = x.a[0];
@@ -87,6 +88,7 @@ export function createBunkaAkce(S, SL) {
       const o = ROD[f];
       if (!o) return;
       pripravZnacky();
+      if (!DEN_ZUSTAVA.has(f)) H.denVypni(); /* 19 hodin platí jen pro nudnou miliardu (2–1 mld. let) */
       if (o.sc) scena('rod', o.sc, rychle);
       if (o.nit) K.nit(o.nit);
       if (o.k !== undefined || o.zn || o.us) K.kal(true);
@@ -99,6 +101,7 @@ export function createBunkaAkce(S, SL) {
       const f = x.a[0];
       if (f === '0') return zhasni(rychle);
       pripravZnacky();
+      H.denVypni(); /* hodiny dne ukáže až vznik Měsíce (den:5 za akcí) */
       scena('pocatek', f, rychle);
       K.kal(true);
       if (f === 'oceany') K.znacka('oceany');

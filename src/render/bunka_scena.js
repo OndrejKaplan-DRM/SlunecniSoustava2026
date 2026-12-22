@@ -34,16 +34,22 @@ function kuze(K) {
     const supinky = [];
     for (let rad = 0; rad < 9; rad++) {
       const y = yPov + ((yRoh - yPov) * (rad + 0.5)) / 9;
-      for (let x = -40 * s + r() * 30 * s; x < W + 40 * s; ) {
+      for (let x = -40 * s + r() * 30 * s; x < W + 40 * s;) {
         const d = (58 + r() * 40) * s;
-        supinky.push({ x: x + d / 2, y: y + (r() - 0.5) * 3 * s, rx: d / 2, ry: (3.2 + r() * 1.6) * s, rot: (r() - 0.5) * 0.08 });
+        supinky.push({
+          x: x + d / 2,
+          y: y + (r() - 0.5) * 3 * s,
+          rx: d / 2,
+          ry: (3.2 + r() * 1.6) * s,
+          rot: (r() - 0.5) * 0.08,
+        });
         x += d * (0.82 + r() * 0.12);
       }
     }
     const bunky = [];
     const rh = 30 * s;
     for (let y = yRoh + rh * 0.55, rad = 0; y < yBm0 - A - rh * 0.7; y += rh * 0.86, rad++) {
-      const u = (y - yRoh) / (yBm0 - yRoh) /* 0 nahoře (zrnitá vrstva), 1 dole */;
+      const u = (y - yRoh) / (yBm0 - yRoh); /* 0 nahoře (zrnitá vrstva), 1 dole */
       for (let x = (rad % 2) * 17 * s - 10 * s; x < W + 30 * s; x += (32 + r() * 6) * s)
         bunky.push({
           x: x + (r() - 0.5) * 5 * s,
@@ -256,7 +262,7 @@ function kuze(K) {
       tyc(b.x, b.y, 6, u * b.rx * 0.62);
     } else {
       const u = hl(sat((td - DEL.rozchod) / (DEL.zaskrceni - DEL.rozchod))),
-        d = b.ry * (0.35 + 0.45 * u) /* polovina vzdálenosti nových buněk podél membrány */;
+        d = b.ry * (0.35 + 0.45 * u); /* polovina vzdálenosti nových buněk podél membrány */
       for (const z of [-1, 1]) {
         const x = b.x + ux * d * z,
           y = b.y + uy * d * z,
@@ -276,7 +282,8 @@ function kuze(K) {
       if (td > DEL.zaskrceni) {
         const a = Math.sin(sat((td - DEL.zaskrceni) / (DEL.zar - DEL.zaskrceni)) * Math.PI);
         if (a > 0.01)
-          for (const z of [-1, 1]) K.zar(b.x + ux * d * z, b.y + uy * d * z, b.rx * 2.2, 'rgba(170, 255, 210, 0.75)', a);
+          for (const z of [-1, 1])
+            K.zar(b.x + ux * d * z, b.y + uy * d * z, b.rx * 2.2, 'rgba(170, 255, 210, 0.75)', a);
       }
     }
   }
@@ -381,7 +388,14 @@ function kuze(K) {
         for (let x = 0; x <= L.W; x += 8) x ? g.lineTo(x, L.yb(x) - 26 * s) : g.moveTo(x, L.yb(x) - 26 * s);
         g.stroke();
         g.globalAlpha = uvod;
-        K.stitek('spodní vrstva: buňky se tu dělí', L.W * 0.2, L.yb(L.W * 0.2) - 30 * s, L.W * 0.1, L.yRoh + 60 * s, a);
+        K.stitek(
+          'spodní vrstva: buňky se tu dělí',
+          L.W * 0.2,
+          L.yb(L.W * 0.2) - 30 * s,
+          L.W * 0.27,
+          L.yRoh + 60 * s,
+          a
+        );
       }
       if (st.delT0 >= 0 && f !== 'obnova' && f !== 'povrch') {
         /* buňka, která se dělí, zůstane označená, dokud se nezmění obraz */
@@ -404,7 +418,16 @@ function kuze(K) {
           rx = mix(15, 34, pl) * s,
           ry = mix(12, 3.5, pl) * s;
         K.zar(x, y, 60 * s, 'rgba(170, 255, 210, 0.5)', sat(tf / 0.6));
-        K.elipsa(x, y - (u > 0.92 ? (u - 0.92) * 300 * s : 0), rx, ry, 0, 'rgba(240, 206, 200, 1)', 'rgba(150, 90, 110, 0.9)', 1.4);
+        K.elipsa(
+          x,
+          y - (u > 0.92 ? (u - 0.92) * 300 * s : 0),
+          rx,
+          ry,
+          0,
+          'rgba(240, 206, 200, 1)',
+          'rgba(150, 90, 110, 0.9)',
+          1.4
+        );
         if (u < 0.72) K.elipsa(x, y, rx * 0.36, ry * 0.5, 0, `rgba(88, 52, 135, ${1 - sat((u - 0.4) / 0.32)})`);
         const xa = L.W * 0.84;
         g.strokeStyle = 'rgba(255, 248, 230, 0.8)';
@@ -425,7 +448,10 @@ function kuze(K) {
         const u = hl(sat((now - st.nitT0) / 1600)),
           x0 = b.x,
           y0 = b.y;
-        K.nit(K.bezier([x0, y0], [x0 + 60, y0 - L.h * 0.35], [L.W * 0.88, L.T + 80], [L.W * 0.97, L.T - 30], 48, u), uvod);
+        K.nit(
+          K.bezier([x0, y0], [x0 + 60, y0 - L.h * 0.35], [L.W * 0.88, L.T + 80], [L.W * 0.97, L.T - 30], 48, u),
+          uvod
+        );
       }
       g.globalAlpha = 1;
     },
@@ -440,7 +466,8 @@ export function createBunkaScena(S) {
   if (!document.getElementById('bk-sc-css')) {
     const st = document.createElement('style');
     st.id = 'bk-sc-css';
-    st.textContent = '#bk-sc { inset: 0; width: 100vw; height: 100vh; z-index: 8; background: #02060d; } #bk-sc.volna { pointer-events: auto; cursor: grab; }';
+    st.textContent =
+      '#bk-sc { inset: 0; width: 100vw; height: 100vh; z-index: 8; background: #02060d; } #bk-sc.volna { pointer-events: auto; cursor: grab; }';
     document.head.appendChild(st);
   }
   const g = cv.getContext('2d'),

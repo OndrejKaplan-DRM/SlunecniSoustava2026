@@ -11,7 +11,7 @@ const R = (t, a, x) => Object.assign({ t }, a ? { a } : {}, x || {});
 /* jarní ráno u téhož okna v Českém ráji jako v P01, P02 a P14; okno tentokrát k jihu. JPL Horizons pro 50,52° s. š.,
    15,22° v. d.: 28. 5. 2027 ve 4:30 UT je Slunce 12° nad východoseverovýchodem (azimut 71°) a Měsíc v poslední čtvrti
    (54 % osvětlený) asi 29° nad jihem (azimut 174°) – v záběru s el=12 a fov=62 je vidět nahoře */
-const OKNO = 'pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-05-28,az=175,el=12,fov=62';
+const OKNO = 'pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-05-27,az=175,el=12,fov=62'; /* hledá se od poledne 27. 5. → ráno 28. 5. */
 
 export default {
   id: 'p15',
@@ -344,7 +344,7 @@ export default {
         R('Celou tu dobu se buňky v té niti dělily, jedna z druhé, až k té, která se ve tvém prstu dělí právě teď.', 'kuze:nit', {
           o: 'Nit z kalendáře vede až do dělící se buňky.',
         }),
-        R('Ta buňka vlastně nikdy neumřela.', null, {
+        R('Ta buňka vlastně nikdy neumřela.', 'tip:0', {
           pauza: 3000,
           o: 'Dvě nové buňky vedle sebe. Ticho. Pak závěrečná karta dílu.',
         }),

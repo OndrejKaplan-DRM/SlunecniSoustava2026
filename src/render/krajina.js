@@ -111,8 +111,8 @@ out vec4 oC;
 uniform sampler2D tScene, tL, tT;
 uniform vec3 uRt, uUp, uFw, uMs, uNG;
 uniform vec2 uTan;
-uniform float uExp, uRefK, uMask, uOpq, uSat, uSunR, uFov;
-uniform vec3 uS;
+uniform float uExp, uRefK, uMask, uOpq, uSat, uSunR, uFov, uMoR, uMoA;
+uniform vec3 uS, uMo, uMoC;
 ${TONE}
 void main(){
   vec2 nd = vUv * 2.0 - 1.0;
@@ -160,6 +160,30 @@ void main(){
   float c = dot(st, vec3(0.2126, 0.7152, 0.0722));
   /* hvězda zmizí, když je slabší než jas oblohy kolem (práh kontrastu oka); Slunce ne */
   float m = mix(clamp(1.0 - uMask * lb / max(c, 1e-5), 0.0, 1.0), 1.0, sm);
+  /* 3.1 (P15): Měsíc za dne. Obraz scény je bez skutečného jasu (kotouč v něm má nejvýš 1) a práh kontrastu pro hvězdy ho
+     za dne schoval celý. Za světla proto kotouč nejjasnějšího tělesa jde do jasu oblohy fyzikálně: zář Lommelova–Seeligerova
+     povrchu s albedem tělesa, zeslabená vzduchem (Tt), kresba moří z obrazu scény. V noci (tmavá obloha) a u Slunce (zatmění)
+     zůstane dosavadní obraz beze změny. */
+  if (uMoR > 0.0) {
+    float am = acos(clamp(dot(dTrue, uMo), -1.0, 1.0)),
+      inM = 1.0 - smoothstep(uMoR * 0.94, uMoR * 1.06, am),
+      sepS = acos(clamp(dot(uMo, uS), -1.0, 1.0)) / max(uMoR + uSunR, 1e-5),
+      wM = inM * smoothstep(0.015, 0.06, lb) * smoothstep(1.5, 3.0, sepS);
+    if (wM > 0.0) {
+      vec3 e = (dTrue - uMo * dot(dTrue, uMo)) / max(sin(uMoR), 1e-6);
+      float r2 = min(dot(e, e), 1.0), mu = sqrt(1.0 - r2);
+      vec3 nM = e - uMo * mu;
+      float mu0 = dot(nM, uS), m0 = max(mu0, 0.0),
+        lsM = 2.0 * m0 / (m0 + mu + 1e-3),
+        litS = mix(m0, min(2.0 * m0 / (m0 + mu + 0.03), 1.5) * 0.62, 0.6),
+        pat = litS > 0.04 ? clamp(pow(max(dot(s, vec3(0.2126, 0.7152, 0.0722)), 0.0), 1.0 / 2.2) / max(uMoA * litS, 1e-3), 0.45, 1.8) : 1.0;
+      Lr += uMoC * (lsM * pat * wM) * Tt;
+      L = kTone(Lr * uExp);
+      lb = dot(L, vec3(0.2126, 0.7152, 0.0722));
+      L = max(vec3(0.0), mix(vec3(lb), L, uSat));
+      m *= 1.0 - wM;
+    }
+  }
   /* noční záře oblohy: u obzoru jasnější (van Rhijn); do prahu viditelnosti hvězd se nepočítá */
   vec3 ngl = uNG * (0.75 + 0.9 * pow(1.0 - clamp(d.z, 0.0, 1.0), 4.0));
   /* mírné oslnění kolem Slunce v plném rozlišení (obraz oblohy má jen čtvrtinové – zblízka byl kolem Slunce hranatý flek) */
@@ -669,6 +693,10 @@ export function createKrajina(S, renderer) {
       uSat: { value: 1 },
       uSunR: { value: 0.0047 },
       uFov: { value: 68 },
+      uMo: { value: new THREE.Vector3(0, 0, 1) },
+      uMoR: { value: 0 },
+      uMoC: { value: new THREE.Vector3() },
+      uMoA: { value: 0.7 },
       uNG: { value: new THREE.Vector3() },
       uS: skyMat.uniforms.uS,
     },
@@ -1515,7 +1543,12 @@ export function createKrajina(S, renderer) {
       const d = [P[bestJ * 3] - C[0], P[bestJ * 3 + 1] - C[1], P[bestJ * 3 + 2] - C[2]],
         dn = Math.hypot(...d);
       enu([d[0] / dn, d[1] / dn, d[2] / dn], f, pE);
-    }
+      /* 3.1: kotouč nejjasnějšího tělesa pro složení s oblohou (Měsíc za dne); malé kotouče (planety) zůstanou body */
+      const aM = Math.atan(B[bestJ].R / Math.max(1, dn));
+      compMat.uniforms.uMo.value.set(pE[0], pE[1], pE[2]);
+      compMat.uniforms.uMoR.value = aM > 0.0015 ? aM * (S.diskM ? S.diskM(aM) : 1) : 0;
+      compMat.uniforms.uMoA.value = Math.max(0.05, lum(B[bestJ].col || [0.6, 0.6, 0.6]));
+    } else compMat.uniforms.uMoR.value = 0;
     /* 2.4: světlo tělesa zeslabí vzduch ve směru k tělesu (dřív se násobilo propustností ke Slunci – v noci pak Měsíc
        nesvítil vůbec) */
     let Tpl = [1, 1, 1];
@@ -1678,6 +1711,16 @@ export function createKrajina(S, renderer) {
     }
     /* expozice se uplatní už v shaderu oblohy (uPre); složení a mlha krajiny pak násobí jen 1 */
     su.uPre.value = expS;
+    /* 3.1: zář kotouče nejjasnějšího tělesa v jednotkách obrazu oblohy: (albedo / π) · ozáření Sluncem u tělesa · expozice
+       oblohy (expS je na ozáření u pozorovatele, proto / toa); barva podle katalogu */
+    if (bestJ >= 0 && compMat.uniforms.uMoR.value > 0) {
+      const sx = P[SUN * 3] - P[bestJ * 3],
+        sy = P[SUN * 3 + 1] - P[bestJ * 3 + 1],
+        szz = P[SUN * 3 + 2] - P[bestJ * 3 + 2],
+        Es = (AU / Math.max(1, Math.hypot(sx, sy, szz))) ** 2,
+        Rm = (((B[bestJ].albedo || 0.3) / Math.PI) * Es * expS) / Math.max(1e-12, toa);
+      compMat.uniforms.uMoC.value.set((pc[0] / pcl) * Rm, (pc[1] / pcl) * Rm, (pc[2] / pcl) * Rm);
+    } else compMat.uniforms.uMoC.value.set(0, 0, 0);
     cu.uExp.value = 1;
     cu.uOpq.value = oc ? 1 : 0;
     {

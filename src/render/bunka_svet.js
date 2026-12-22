@@ -21,7 +21,14 @@ export function createPocatek(K) {
     for (let i = 0; i < (zhava ? 0 : 7); i++) {
       const a = rr() * TAU,
         d = rr() * r * 0.8;
-      K.elipsa(x + Math.cos(a) * d, y + Math.sin(a) * d, r * (0.04 + rr() * 0.06), r * (0.02 + rr() * 0.04), rr() * 3, 'rgba(110, 84, 60, 0.9)');
+      K.elipsa(
+        x + Math.cos(a) * d,
+        y + Math.sin(a) * d,
+        r * (0.04 + rr() * 0.06),
+        r * (0.02 + rr() * 0.04),
+        rr() * 3,
+        'rgba(110, 84, 60, 0.9)'
+      );
     }
     for (let i = 0; i < (zhava ? 0 : 9); i++) {
       const a = rr() * TAU,
@@ -61,7 +68,14 @@ export function createPocatek(K) {
     for (let i = 0; i < 14; i++) {
       const aa = rr() * TAU,
         d = rr() * r * 0.85;
-      K.elipsa(x + Math.cos(aa) * d, y + Math.sin(aa) * d, r * (0.04 + rr() * 0.08), r * (0.04 + rr() * 0.07), 0, 'rgba(70, 66, 64, 0.35)');
+      K.elipsa(
+        x + Math.cos(aa) * d,
+        y + Math.sin(aa) * d,
+        r * (0.04 + rr() * 0.08),
+        r * (0.04 + rr() * 0.07),
+        0,
+        'rgba(70, 66, 64, 0.35)'
+      );
     }
     const st = g.createLinearGradient(x - r, y, x + r, y);
     st.addColorStop(0.45, 'rgba(0,0,0,0)');
@@ -102,6 +116,79 @@ export function createPocatek(K) {
       g.stroke();
     }
   }
+  let lavaC = null,
+    lavaK = '';
+  function lavaKura(W, H, yh) {
+    const hh = Math.max(1, H - yh),
+      key = W + 'x' + H;
+    if (lavaC && lavaK === key) return lavaC;
+    lavaK = key;
+    const k = Math.min(window.devicePixelRatio || 1, 1.25);
+    lavaC = lavaC || document.createElement('canvas');
+    lavaC.width = Math.round(W * k);
+    lavaC.height = Math.round(hh * k);
+    const c = lavaC.getContext('2d');
+    c.setTransform(k, 0, 0, k, 0, 0);
+    const sp = c.createLinearGradient(0, 0, 0, hh);
+    sp.addColorStop(0, '#2a0c06');
+    sp.addColorStop(1, '#160805');
+    c.fillStyle = sp;
+    c.fillRect(0, 0, W, hh);
+    /* body sítě rovnoměrně v rovině země (x, z), promítnuté: z = 1 je dolní okraj obrazu, daleko obzor */
+    const rr = rng(4502),
+      NX = 38,
+      NZ = 26,
+      dx = 0.85,
+      dz = 0.52,
+      P = [];
+    for (let j = 0; j < NZ; j++)
+      for (let i = 0; i < NX; i++)
+        P.push([(i - NX / 2 + (rr() - 0.5) * 0.95) * dx, 0.92 + (j + (rr() - 0.5) * 0.9) * dz]);
+    const pr = (p) => [W / 2 + (p[0] / p[1]) * W * 0.5, hh / p[1]];
+    const cara = (a, b, sirka, barva, s) => {
+      const A = pr(a),
+        B = pr(b),
+        z = (a[1] + b[1]) / 2;
+      if ((A[0] < -40 && B[0] < -40) || (A[0] > W + 40 && B[0] > W + 40)) return;
+      const m = [(a[0] + b[0]) / 2 + (s[1] - 0.5) * 0.42, z + (s[2] - 0.5) * 0.26],
+        M = pr(m);
+      c.lineWidth = Math.max(0.6, (sirka * (0.45 + s[0])) / z);
+      c.strokeStyle = barva(z, s[0]);
+      c.beginPath();
+      c.moveTo(A[0], A[1]);
+      c.quadraticCurveTo(M[0], M[1], B[0], B[1]);
+      c.stroke();
+    };
+    const hrany = [];
+    for (let j = 0; j < NZ; j++)
+      for (let i = 0; i < NX; i++) {
+        const q = j * NX + i;
+        if (i + 1 < NX && rr() < 0.84) hrany.push([q, q + 1, rr() ** 1.6, rr(), rr()]);
+        if (j + 1 < NZ && rr() < 0.84) hrany.push([q, q + NX, rr() ** 1.6, rr(), rr()]);
+        if (i + 1 < NX && j + 1 < NZ && rr() < 0.22)
+          hrany.push([...(rr() < 0.5 ? [q, q + NX + 1] : [q + 1, q + NX]), rr() ** 1.6, rr(), rr()]);
+      }
+    c.lineCap = 'round';
+    /* každá prasklina žhne jinak: široká záře a úzké jádro, většina slabších, pár jasných */
+    for (const [a, b, ...s] of hrany)
+      cara(P[a], P[b], 14, (z, j) => `rgba(255, 90, 30, ${((0.08 + 0.26 * j) / Math.sqrt(z)).toFixed(3)})`, s);
+    for (const [a, b, ...s] of hrany)
+      cara(
+        P[a],
+        P[b],
+        3.2,
+        (z, j) =>
+          `rgba(255, ${(130 + 90 * j + 40 / z) | 0}, 60, ${Math.min(0.95, (0.2 + 0.75 * j) * (0.45 + 0.6 / z)).toFixed(3)})`,
+        s
+      );
+    /* opar u obzoru */
+    const op = c.createLinearGradient(0, 0, 0, hh * 0.35);
+    op.addColorStop(0, 'rgba(80, 22, 10, 0.85)');
+    op.addColorStop(1, 'rgba(80, 22, 10, 0)');
+    c.fillStyle = op;
+    c.fillRect(0, 0, W, hh * 0.35);
+    return lavaC;
+  }
   const st = { faze: 'zeme' };
   return {
     faze(f) {
@@ -125,19 +212,13 @@ export function createPocatek(K) {
           rr = rng(4500);
         g.fillStyle = '#1c0d08';
         g.fillRect(0, yh, W, H - yh);
-        /* praskliny kůry žhnou */
-        for (let i = 0; i < 70; i++) {
+        /* praskliny kůry žhnou: síť desek v perspektivě, nakreslená jednou, živá jen záře */
+        g.drawImage(lavaKura(W, H, yh), 0, yh, W, H - yh);
+        for (let i = 0; i < 14; i++) {
           const x = rr() * W,
-            y = yh + Math.pow(rr(), 0.7) * (H - yh),
-            d = (0.3 + (y - yh) / (H - yh)) * 120,
-            f2 = 0.55 + 0.45 * Math.sin(t * 3 + i * 1.7);
-          g.strokeStyle = `rgba(255, ${(120 + 80 * f2) | 0}, 40, ${0.5 + 0.4 * f2})`;
-          g.lineWidth = 1 + (y - yh) / 60;
-          g.beginPath();
-          g.moveTo(x, y);
-          g.lineTo(x + (rr() - 0.5) * d, y + (rr() - 0.5) * d * 0.25);
-          g.lineTo(x + (rr() - 0.5) * d, y + (rr() - 0.3) * d * 0.25);
-          g.stroke();
+            y = yh + Math.pow(rr(), 1.6) * (H - yh),
+            v = 0.5 + 0.5 * Math.sin(t * (1.3 + rr()) + i * 2.1);
+          K.zar(x, y, 18 + (y - yh) * 0.25, 'rgba(255, 150, 60, 0.5)', v * 0.8);
         }
         K.zar(W * 0.5, yh, W * 0.6, 'rgba(255, 110, 40, 0.35)');
         return;
@@ -181,14 +262,19 @@ export function createPocatek(K) {
           for (let i = 0; i < 160; i++) {
             const a = -0.4 + rr() * 1.6 + v * 1.5 * rr(),
               d = r * (1.05 + v * (0.6 + rr() * 1.4));
-            K.kruh(xe + Math.cos(a - 1.2) * d, ye + Math.sin(a - 1.2) * d * 0.7, 1.4 + rr() * 2.4, `rgba(255, ${(150 + rr() * 90) | 0}, 90, ${0.8 - v * 0.4})`);
+            K.kruh(
+              xe + Math.cos(a - 1.2) * d,
+              ye + Math.sin(a - 1.2) * d * 0.7,
+              1.4 + rr() * 2.4,
+              `rgba(255, ${(150 + rr() * 90) | 0}, 90, ${0.8 - v * 0.4})`
+            );
           }
         }
         return;
       }
       if (f === 'oceany') {
         planeta(W * 0.36, mid, m * 0.28, t);
-        mesic(W * 0.36 + m * 0.5, mid - m * 0.22, m * 0.07);
+        mesic(W * 0.36 + m * 0.36, mid - m * 0.3, m * 0.07); /* Měsíc mimo okénko se zirkonem */
         const a = sat(tf / 0.8);
         g.globalAlpha = a;
         g.fillStyle = 'rgba(6, 10, 20, 0.75)';
@@ -228,7 +314,16 @@ export function createStrom(K) {
   /* topologie skupin: bakterie | archea s buňkami s jádrem uvnitř (Eme a kol. 2023, Hug a kol. 2016) */
   const TOPO = [
     [[0, 1], 2],
-    [3, [4, [[5, 8], [6, 7]]]],
+    [
+      3,
+      [
+        4,
+        [
+          [5, 8],
+          [6, 7],
+        ],
+      ],
+    ],
   ];
   const poradi = [];
   (function pruchod(n) {
@@ -270,7 +365,7 @@ export function createStrom(K) {
     return a;
   }
   uzel(TOPO, 0);
-  const st = { faze: '1', rot: -0.35, vybrany: '', tah: null, tf0: 0 };
+  const st = { faze: '1', rot: -0.35, vybrany: '', tah: null, tf0: 0, stitky: [] };
   const ind = (jm) => konce.findIndex((k) => k.jm === jm);
   const stredSkupin = (gi0, gi1) => (konce[rozsah[gi0][0]].a + konce[rozsah[gi1][1] - 1].a) / 2;
   const geom = () => {
@@ -283,7 +378,12 @@ export function createStrom(K) {
     const { cx, cy, R } = geom();
     return [cx + Math.cos(a + st.rot) * r * R, cy + Math.sin(a + st.rot) * r * R];
   };
-  const BARVA = { b: 'rgba(140, 220, 160, 0.8)', a: 'rgba(190, 170, 240, 0.85)', e: 'rgba(255, 200, 150, 0.85)', '': 'rgba(220, 245, 232, 0.8)' };
+  const BARVA = {
+    b: 'rgba(140, 220, 160, 0.8)',
+    a: 'rgba(190, 170, 240, 0.85)',
+    e: 'rgba(255, 200, 150, 0.85)',
+    '': 'rgba(220, 245, 232, 0.8)',
+  };
   function kresliVetve(do_) {
     const { cx, cy, R } = geom();
     g.lineCap = 'round';
@@ -311,8 +411,13 @@ export function createStrom(K) {
     if (i < 0) return;
     const k = konce[i],
       [x, y] = bod(k.a, 1),
-      [tx, ty] = bod(k.a, 1.14),
-      vpravo = tx >= geom().cx;
+      { cx, cy } = geom();
+    let [tx, ty] = bod(k.a, 1.14);
+    const vpravo = tx >= cx;
+    /* sousední konce (ty a kos) mají jména pod sebou, ne přes sebe */
+    for (let n = 0; n < 6 && st.stitky.some((p) => Math.abs(p[1] - ty) < 19 && Math.abs(p[0] - tx) < 80); n++)
+      ty += ty >= cy ? 19 : -19;
+    st.stitky.push([tx, ty]);
     K.zar(x, y, 16, 'rgba(255, 250, 220, 0.9)', a);
     g.globalAlpha = a;
     K.text(JMENA[jm] || jm, tx + (vpravo ? 4 : -4), ty, 16, barva, vpravo ? 'left' : 'right', 700);
@@ -356,6 +461,7 @@ export function createStrom(K) {
     },
     draw(t, f, tf) {
       K.pozadi('#050a14', '#071220');
+      st.stitky = [];
       const { cx, cy, R } = geom(),
         rust = f === '1' ? hl(sat(tf / 2.6)) : 1;
       K.zar(cx, cy, R * 1.3, 'rgba(120, 200, 170, 0.08)');
@@ -388,7 +494,18 @@ export function createStrom(K) {
         const [x0, y0] = bod(konce[ind('sinice')].a, 0.92),
           [x1, y1] = bod(konce[ind('smrk')].a, 0.92),
           u = hl(sat((performance.now() - st.tf0) / 1800));
-        K.nit(K.bezier([x0, y0], [cx + (x0 - cx) * 0.2, cy + (y0 - cy) * 0.2], [cx + (x1 - cx) * 0.2, cy + (y1 - cy) * 0.2], [x1, y1], 40, f === 'sinice' ? u : 1), 0.8, 0.6);
+        K.nit(
+          K.bezier(
+            [x0, y0],
+            [cx + (x0 - cx) * 0.2, cy + (y0 - cy) * 0.2],
+            [cx + (x1 - cx) * 0.2, cy + (y1 - cy) * 0.2],
+            [x1, y1],
+            40,
+            f === 'sinice' ? u : 1
+          ),
+          0.8,
+          0.6
+        );
         popisekKonce('sinice', 1, '#c8f5d0');
       }
       if (fi >= 3) popisekKonce('kos', 1);
