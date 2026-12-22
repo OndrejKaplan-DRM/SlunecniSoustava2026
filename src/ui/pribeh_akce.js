@@ -9,6 +9,7 @@ import { createZvon } from '../audio/zvon.js';
 import { createNeutrinaAkce } from './pribeh_neutrina.js';
 import { createSlzaAkce } from './pribeh_slza.js';
 import { createBunkaAkce } from './pribeh_bunka.js';
+import { createAtomAkce } from './pribeh_atom.js';
 
 const C_KM = 299792.458;
 /* '-170000r', '-20d', '0' → sekundy před dopadem */
@@ -30,6 +31,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
   /* P14: kapka, kalendář vesmíru, tabulka původu, pec, hvězda, mračno, koloběh (pribeh_slza.js) */
   const SL = createSlzaAkce(S);
   const BK = createBunkaAkce(S, SL); /* P15 sdílí kalendář vesmíru z V1 */
+  const AT = createAtomAkce(S, SL); /* P16: dlaň, měřítko 10ⁿ, fólie, náměstí, cukr, dotek (štítek ilustrace z V1) */
   const ms = (x, v) => (x.o.za !== undefined ? +x.o.za : v);
   const ease = (u) => u * u * (3 - 2 * u),
     hladce = (u) => u * u * u * (u * (6 * u - 15) + 10);
@@ -145,13 +147,15 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     },
     tip(x, rychle) {
       const k = x.a[0];
-      if (k === '0') return (H.tipZavri(), SL.H.tipZavri(), BK.H.tipZavri());
+      if (k === '0') return (H.tipZavri(), SL.H.tipZavri(), BK.H.tipZavri(), AT.H.tipZavri());
       if (k === 'odpoved') return SL.H.tipVysledek(); /* P14: odpověď na tip „jak stará je slza“ */
       if (k === 'bunka_odpoved') return BK.H.tipVysledek(); /* P15: pár týdnů a zároveň přes 4 miliardy let */
+      if (k === 'prazdno_odpoved') return AT.H.tipVysledek(); /* P16: skoro všechno je prázdno */
       if (k === 'vysledek') return ((H.letMin = AU_T()), H.tipVysledek());
       if (rychle) return;
       if (k === 'slza') return SL.H.tipPtej();
       if (k === 'bunka') return BK.H.tipPtej();
+      if (k === 'prazdno') return AT.H.tipPtej();
       if (k === 'watt') N.sklenice().ram(0.1, dole());
       return k === 'stari' ? H.tipStari() : H.tipWatt();
     },
@@ -392,6 +396,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
   function klik(e) {
     if (NE.klik(e)) return true; /* P02: rozhlížení tahem s hledáčkem */
     if (BK.klik(e)) return true; /* P15: strom života se otáčí tahem */
+    if (AT.klik(e)) return true; /* P16: střelba na fólii, hledání kuličky, dotek */
     if (!V.hra || !N.uvnitr()) return false;
     const n = N.nit(),
       h = n.hlava().clone().project(N.kamera),
@@ -484,6 +489,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     NE.krok(now);
     SL.krok(now);
     BK.krok(now);
+    AT.krok(now);
     if (V.on || V.trvale) requestAnimationFrame(V.krok);
     else V.bezi = false;
   };
@@ -510,8 +516,9 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     NE.cisto();
     SL.cisto();
     BK.cisto();
+    AT.cisto();
   }
-  Object.assign(X, NE.X, SL.X, BK.X);
+  Object.assign(X, NE.X, SL.X, BK.X, AT.X);
   Object.assign(AK, X);
   Object.assign(V, {
     H,
@@ -523,6 +530,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       V.on = true;
       SL.novy();
       BK.novy();
+      AT.novy();
       start();
       N.priprav(1);
     },
@@ -539,12 +547,14 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       NE.preskoc();
       SL.preskoc();
       BK.preskoc();
+      AT.preskoc();
       if (V.hra) V.hra.hotovo();
     },
-    ceka: () => H.ceka() || !!V.hra || NE.ceka() || SL.ceka() || BK.ceka(),
+    ceka: () => H.ceka() || !!V.hra || NE.ceka() || SL.ceka() || BK.ceka() || AT.ceka(),
     NE,
     SL,
     BK,
+    AT,
     klik,
     start,
     cloveka: CLOVEK,

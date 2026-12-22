@@ -1,0 +1,114 @@
+// Soustava 200 – akce příběhu P16 Kulička na Václaváku (3.1). Přístroje v atom_hud.js (tip prázdna, měřítko 10ⁿ), ilustrace
+// v render/atom_scena.js (dlaň na skle a Jupiter přes skutečný pohled z okna; řády k atomu, zlatá fólie, náměstí, kostka
+// cukru, dotek). Jména akcí: dlan, meritko, atom, folie, namesti, cukr, dotek, jupiter; tip:prazdno a tip:prazdno_odpoved
+// obsluhuje pribeh_akce.js. Každá akce má rychlou podobu (skok na kapitolu) a úklid v cisto().
+import { createAtomHud } from './atom_hud.js';
+import { createAtomScena } from '../render/atom_scena.js';
+
+export const AKCE_P16 = {
+  DLAN: ['1', '0'],
+  MERITKO: ['1', 'dlan', 'bunka', 'molekula', 'atom', 'zrnko', 'dolu14', 'nahoru', '0'],
+  ATOM: ['1', 'obal', 'jadro', '0'],
+  FOLIE: ['1', 'thomson', 'strelba', 'hra', 'pocitadlo', 'citat', '0'],
+  NAMESTI: ['1', 'kulicka', 'hledej', 'mrak', 'bok', 'zlato', '0'],
+  CUKR: ['1', 'neutron', '0'],
+  DOTEK: ['1', 'odpor', '0'],
+  JUPITER: ['1', 'bod', '0'],
+};
+
+export function createAtomAkce(S, SL) {
+  const H = createAtomHud(),
+    Z = createAtomScena(S),
+    O = Z.vrstva;
+  const pred = S.zakryto,
+    predV = S.zakrytoVolne;
+  S.zakryto = () => !!((pred && pred()) || Z.kryje()); /* engine pod celoobrazovou ilustrací svět nekreslí */
+  S.zakrytoVolne = () => !!((predV && predV()) || Z.volna()); /* hledání kuličky, dotek: posluchač si zkouší */
+  let hra = null;
+  const ilu = () => SL.H.ilu(Z.on || O.dlan);
+  const scena = (rez, f, rychle) => {
+      Z.zapni(rez, f, rychle);
+      ilu();
+    },
+    zhasni = (rychle) => {
+      Z.vypni(rychle);
+      ilu();
+    };
+  const obraz = (rez) => (x, rychle) => (x.a[0] === '0' ? zhasni(rychle) : scena(rez, x.a[0], rychle));
+  const X = {
+    dlan(x, rychle) {
+      O.zapni(x.a[0] !== '0', rychle);
+      ilu();
+    },
+    meritko(x, rychle) {
+      const k = x.a[0];
+      if (k !== 'zrnko') O.zrnkoNa(false, true); /* lupa se zrnkem patří jen ke kapitole Kolik je prázdna */
+      if (k === '0') return H.meritko(false);
+      if (k === '1') return H.ukaz('dlan', rychle);
+      if (k === 'dolu14') return (H.ukaz('dlan', rychle), H.usek('dolu', true));
+      if (k === 'nahoru') return (H.usek('dolu', true), H.usek('nahoru', true), H.ukaz('nahoru', rychle));
+      H.ukaz(k, rychle);
+      if (k === 'bunka' || k === 'molekula' || k === 'atom') scena('rady', k, rychle);
+      else if (Z.on && Z.rezim().startsWith('rady')) zhasni(rychle);
+      if (k === 'zrnko') O.zrnkoNa(true, rychle);
+    },
+    atom(x, rychle) {
+      const k = x.a[0];
+      if (k === '0') return zhasni(rychle);
+      scena('rady', k === '1' ? 'atom' : k, rychle);
+    },
+    folie(x, rychle) {
+      const k = x.a[0];
+      if (k === '0') return zhasni(rychle);
+      scena('folie', k, rychle);
+      if (k !== 'hra' || rychle) return;
+      /* posluchač střílí sám: po šesti klepnutích (nebo po 15 s) se jde dál */
+      document.body.classList.add('pb-hra');
+      return new Promise((ok) => {
+        const t = setTimeout(() => hra && hra.hotovo(), 15000);
+        hra = {
+          hotovo() {
+            clearTimeout(t);
+            hra = null;
+            document.body.classList.remove('pb-hra');
+            const s = Z.s();
+            if (s && s.naTap) s.naTap(null);
+            ok();
+          },
+        };
+        const s = Z.s();
+        if (s && s.naTap) s.naTap((n) => n >= 6 && setTimeout(() => hra && hra.hotovo(), 1500));
+      });
+    },
+    namesti(x, rychle) {
+      obraz('namesti')(x, rychle);
+    },
+    cukr(x, rychle) {
+      obraz('cukr')(x, rychle);
+    },
+    dotek(x, rychle) {
+      obraz('dotek')(x, rychle);
+    },
+    jupiter(x, rychle) {
+      O.jupiter(x.a[0], rychle);
+    },
+  };
+  return {
+    X,
+    H,
+    Z,
+    krok(now) {
+      Z.krok(now);
+    },
+    cisto() {
+      if (hra) hra.hotovo();
+      H.cisto();
+      Z.cisto();
+      document.body.classList.remove('pb-hra');
+    },
+    ceka: () => H.ceka() || !!hra,
+    novy: () => H.novy(),
+    preskoc: () => (H.preskoc(), hra && hra.hotovo()),
+    klik: (e) => Z.klik(e),
+  };
+}

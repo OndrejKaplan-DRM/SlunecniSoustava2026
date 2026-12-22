@@ -1,8 +1,9 @@
-// Příběh P16 (oblouk A1 bible série) – Kulička na Václaváku. Stav: SCÉNÁŘ KE SCHVÁLENÍ (napsala Kristína 22. 12. 2026).
-// Kostra schválená Ondřejem 22. 12. 2026 ve 20:54 („Schvaluji“) s volbami a, a, a, a: večer s Jupiterem 15. 2. 2027,
-// posluchač střílí částice alfa sám, konec ve Sluneční soustavě ve skutečném měřítku, Rutherfordův výrok jako doložený citát.
-// Kostra: docs/pribehy/A1_kostra.md. Čitelně: npm run scenar → docs/pribehy/P16_scenar.md.
-// Akce v poli `a` jsou návrh funkcí (F-SER-03, F-ATO-01 až 06 v tools/pribehy/funkce.json), aplikace je zatím nezná.
+// Příběh P16 (oblouk A1 bible série) – Kulička na Václaváku. Napsala Kristína 22. 12. 2026. Scénář SCHVÁLENÝ Ondřejem
+// 22. 12. 2026 ve 21:52 („Ano, schvaluji, pokracuj dal a namlouvej“) i k namluvení. Kostra schválená ve 20:54 („Schvaluji“)
+// s volbami a, a, a, a: večer s Jupiterem 15. 2. 2027, posluchač střílí částice alfa sám, konec ve Sluneční soustavě ve
+// skutečném měřítku, Rutherfordův výrok jako doložený citát. Kostra: docs/pribehy/A1_kostra.md. Čitelně: npm run scenar.
+// Akce: src/ui/pribeh_atom.js (dlan, meritko, atom, folie, namesti, cukr, dotek, jupiter), přístroje src/ui/atom_hud.js,
+// ilustrace src/render/atom_*.js (F-SER-03, F-ATO-01 až 06 v tools/pribehy/funkce.json).
 // Čísla hlídá tools/test/t_pribehy.mjs (CISLA5). Slovník (bible, oddíl 5): atom, jádro, elektronový obal (oblak, ne dráha),
 // proton, neutron, elektron, částice alfa; elektromagnetická interakce; Pauliho princip. Posluchač bez rodu, Kristína v ženském
 // rodě. Metafory dílu (bible, oddíl 6): kulička na Václavském náměstí a kostka cukru.
@@ -11,8 +12,10 @@ const R = (t, a, x) => Object.assign({ t }, a ? { a } : {}, x || {});
 /* zimní večer u téhož okna v Českém ráji jako v P01, P02, P14 a P15; okno k jihovýchodu. JPL Horizons pro 50,52° s. š.,
    15,22° v. d.: 15. 2. 2027 ve 21:00 UT je Slunce 43° pod obzorem, Jupiter 48° nad jihovýchodem (azimut 137°, jasnost −2,6)
    a Měsíc (67 % osvětlený) 51° nad západojihozápadem (azimut 248°) mimo záběr – krajinu osvětluje. Hledání výšky Slunce
-   začíná v poledne 15. 2. (JD_ISO), příznak zapad = večer. V záběru s el=22 a fov=62 je Jupiter v horní třetině. */
-const OKNO = 'pristat:earth,50.52,15.22,hned,zapad,slunce=-43.3,od=2027-02-15,az=137,el=22,fov=62';
+   začíná v poledne 15. 2. (JD_ISO), příznak zapad = večer. Svislé zorné pole 70° a pohled 25° nad obzor k azimutu 128°:
+   Jupiter je v pětině výšky obrazu kousek vpravo od středu, dole stromy pod sněhem (sonda 22. 12. 2026). V kině planety
+   nekreslí nic, bod Jupiteru proto kreslí akce jupiter ze stejné polohy (S.R). */
+const OKNO = 'pristat:earth,50.52,15.22,hned,zapad,slunce=-43.3,od=2027-02-15,az=128,el=25,fov=70';
 
 export default {
   id: 'p16',
@@ -20,7 +23,6 @@ export default {
   podtitul: 'Příběh o prázdnu ve tvé ruce, o zlaté fólii a o tom, proč neprojdeš sklem',
   otazka: 'Kolik prázdna je v tvé ruce?',
   pro: 'vsichni',
-  navrh: 'scénář ke schválení (22. 12. 2026), kostra schválená 22. 12. 2026 ve 20:54',
   nastroje: ['dlan', 'meritko', 'atom', 'folie', 'namesti', 'cukr', 'dotek'],
   profil: {
     telesa: ['earth', 'sun', 'jupiter'],
@@ -47,7 +49,7 @@ export default {
     '**Výslovnost pro hlas (vrstva mluvené znění, před namluvením ověřit):** Geiger → „Gajgr“, Rutherford → „Radrford“, ' +
       'J. J. Thomson → „Džej Džej Tomson“, Marsden a Pauli beze změny.',
   ],
-  scenar: [
+  bloky: [
     {
       id: 'p16.dlan',
       od: OKNO,
@@ -56,7 +58,7 @@ export default {
       z: ['horizons_p16'],
       fn: ['F-ATO-06', 'F-SLU-06'],
       r: [
-        R('Je zimní večer. Nad jihovýchodem svítí Jupiter.', OKNO, {
+        R('Je zimní večer. Nad jihovýchodem svítí Jupiter.', OKNO + '|jupiter:1', {
           o: 'Stejné okno jako v P01, P02, P14 a P15, polovina února, noc; krajinu osvětluje Měsíc mimo záběr. Jupiter v horní třetině obrazu.',
         }),
         R('Je odsud asi šest set padesát milionů kilometrů.', null, { pauza: 900 }),
@@ -76,7 +78,7 @@ export default {
     },
     {
       id: 'p16.rady',
-      od: OKNO + '|dlan:1',
+      od: OKNO + '|jupiter:1|dlan:1',
       nazev: 'Dolů po řádech',
       cil: 'Zavést měřítko 10ⁿ (F-SER-03) a po řádech dojít od dlaně k atomu. Atom ukázat jako mlhavý oblak, ne jako dráhy.',
       z: ['watson1953', 'codata2018', 'freitas1999', 'esa_hvezdy'],
@@ -103,7 +105,7 @@ export default {
     },
     {
       id: 'p16.folie',
-      od: OKNO + '|folie:1',
+      od: OKNO + '|jupiter:1|dlan:1|folie:1',
       nazev: 'Zlatá fólie',
       cil:
         'Detektivka: tehdejší představa atomu, pokus Geigera a Marsdena, posluchač si vystřelí sám, pak dvacet tisíc zrychleně a jedna ' +
@@ -111,10 +113,10 @@ export default {
       z: ['thomson1904', 'geiger1909', 'rutherford1911', 'rutherford1938', 'teara_marsden', 'nrc_geiger', 'codata2018'],
       fn: ['F-ATO-02', 'F-ATO-01'],
       r: [
-        R('Manchester, rok devatenáct set devět. Laboratoř Ernesta Rutherforda.', 'folie:1', {
+        R('Manchester, rok devatenáct set devět. Laboratoř Ernesta Rutherforda.', 'folie:1|meritko:0', {
           o: 'Ilustrace: tmavá laboratoř, olověný zdroj, zlatá fólie, kruhové stínítko s mikroskopem. Nápis „ilustrace“.',
         }),
-        R('Tehdy se většinou myslelo, že atom je kladně nabitá hmota a v ní jsou rozptýlené elektrony. Tak to navrhl J. J. Thomson.', null, {
+        R('Tehdy se většinou myslelo, že atom je kladně nabitá hmota a v ní jsou rozptýlené elektrony. Tak to navrhl J. J. Thomson.', 'folie:thomson', {
           o: 'Vedle aparatury malý obrázek Thomsonova atomu: kladná koule a v ní elektrony.',
         }),
         R('Hans Geiger a student Ernest Marsden střílejí na zlatou fólii drobné částice alfa.', 'folie:strelba', {
@@ -140,7 +142,7 @@ export default {
         R('Rutherford na to vzpomínal ještě po víc než pětadvaceti letech.', null, { pauza: 600 }),
         R(
           '„Bylo to skoro tak neuvěřitelné, jako kdybyste vystřelili patnáctipalcový granát na hedvábný papír a on se vrátil a zasáhl vás.“',
-          null,
+          'folie:citat',
           { pauza: 1200, o: 'Titulek s citátem a pod ním „E. Rutherford, přednáška 1936“.' }
         ),
         R('V roce devatenáct set jedenáct to vysvětlil.', 'atom:jadro', { pauza: 600 }),
@@ -152,7 +154,7 @@ export default {
     },
     {
       id: 'p16.namesti',
-      od: OKNO + '|namesti:1',
+      od: OKNO + '|jupiter:1|dlan:1|namesti:1',
       nazev: 'Kulička na Václaváku',
       cil: 'Velikost jádra proti atomu na místě, které posluchač zná: atom vodíku jako Václavské náměstí, jádro jako kulička.',
       z: ['vaclavak', 'codata2018', 'hyperphysics_atom'],
@@ -169,8 +171,8 @@ export default {
         R('Zkus ji najít.', 'namesti:hledej', {
           o: 'Plánek jde posouvat a přibližovat; kulička je vidět až z blízka. Bez zásahu příběh po chvíli pokračuje.',
         }),
-        R('Celý zbytek náměstí vyplňuje jediný elektron. Není to kulička na dráze, ale řídký oblak.', null, { pauza: 900 }),
-        R('Ten oblak by přesahoval i domy kolem náměstí, vysoko nad střechy. Atom je koule, ne placka.', null, { pauza: 600 }),
+        R('Celý zbytek náměstí vyplňuje jediný elektron. Není to kulička na dráze, ale řídký oblak.', 'namesti:mrak', { pauza: 900 }),
+        R('Ten oblak by přesahoval i domy kolem náměstí, vysoko nad střechy. Atom je koule, ne placka.', 'namesti:bok', { pauza: 600 }),
         R('Atom zlata, který Rutherford ostřeloval, má jádro větší. Kdyby byl velký jako náměstí, jeho jádro by bylo asi jako pingpongový míček.', 'namesti:zlato', {
           o: 'Vedle kuličky vodíku se ukáže větší kulička jádra zlata.',
         }),
@@ -178,13 +180,13 @@ export default {
     },
     {
       id: 'p16.prazdno',
-      od: OKNO + '|dlan:1|meritko:1',
+      od: OKNO + '|jupiter:1|dlan:1|meritko:dlan',
       nazev: 'Kolik je prázdna',
       cil: 'Odpověď na tip s čísly: prázdno, zrnko z jader, hmota v jádrech.',
       z: ['openstax_jadro', 'winter2009', 'codata2018'],
       fn: ['F-SLU-06', 'F-SER-03'],
       r: [
-        R('Tak kolik prázdna je v tvé ruce?', 'meritko:dlan', { pauza: 900 }),
+        R('Tak kolik prázdna je v tvé ruce?', 'namesti:0|dlan:1|meritko:dlan', { pauza: 900 }),
         R('Skoro všechno.', 'tip:prazdno_odpoved', {
           pauza: 1200,
           o: 'Rozsvítí se „skoro všechno“; tip posluchače zůstane orámovaný.',
@@ -199,31 +201,31 @@ export default {
     },
     {
       id: 'p16.cukr',
-      od: OKNO + '|cukr:1',
+      od: OKNO + '|jupiter:1|dlan:1|cukr:1',
       nazev: 'Kostka cukru',
       cil: 'Vyvrcholení: celé lidstvo bez prázdna v kostce cukru. Háček na neutronové hvězdy.',
       z: ['walpole2012', 'un_wpp2024', 'openstax_jadro', 'nasa_neutron'],
       fn: ['F-ATO-04'],
       r: [
-        R('A teď všichni lidé na Zemi.', null, { pauza: 600 }),
+        R('A teď všichni lidé na Zemi.', 'tip:0|meritko:0', { pauza: 600 }),
         R('Je jich víc než osm miliard a dohromady váží asi pět set miliard kilogramů.', null),
         R('Kdyby z jejich atomů zmizelo všechno prázdno, celé lidstvo by se vešlo do kostky cukru.', 'cukr:1', {
           pauza: 1500,
           o: 'Ilustrace: jedna kostka cukru na stole, štítek „celé lidstvo bez prázdna“.',
         }),
         R('Zvednout by ji nešlo. Vážila by jako celé lidstvo.', null, { pauza: 900 }),
-        R('Taková hmota ve vesmíru opravdu je. Najdeš ji v neutronových hvězdách.', null, { pauza: 900 }),
+        R('Taková hmota ve vesmíru opravdu je. Najdeš ji v neutronových hvězdách.', 'cukr:neutron', { pauza: 900 }),
       ],
     },
     {
       id: 'p16.dotek',
-      od: OKNO + '|dlan:1|dotek:1',
+      od: OKNO + '|jupiter:1|dlan:1',
       nazev: 'Prázdno tě drží',
       cil: 'Zvrat a pointa: proč ruka neprojde sklem. Odpor elektronových oblaků a Pauliho princip; „prázdno tě drží“.',
       z: ['pauli1925', 'dyson1967'],
       fn: ['F-ATO-05', 'F-ATO-06'],
       r: [
-        R('Proč tedy ruka neprojde sklem, když je skoro celá prázdná?', 'dlan:1', { pauza: 1200 }),
+        R('Proč tedy ruka neprojde sklem, když je skoro celá prázdná?', 'cukr:0|dlan:1', { pauza: 1200 }),
         R('Protože to prázdno není nic. Vyplňují ho elektrony.', null, { pauza: 600 }),
         R('Přitlač dlaň ke sklu.', 'dotek:1', {
           o: 'Ilustrace zblízka: kůže dlaně a povrch skla, každý s vlastním oblakem elektronů. Tahem jde dlaň přitlačit.',
@@ -240,7 +242,7 @@ export default {
     },
     {
       id: 'p16.nahoru',
-      od: OKNO + '|meritko:1',
+      od: OKNO + '|jupiter:1|meritko:dlan',
       nazev: 'Nahoru a háček',
       cil:
         'Měřítko nahoru: od dlaně za dráhu Neptunu je stejně řádů jako dolů k jádru. Sluneční soustava ve skutečném měřítku je taky ' +
@@ -248,13 +250,13 @@ export default {
       z: ['nssdc_fs', 'nssdc_slunce', 'codata2018'],
       fn: ['F-SER-03'],
       r: [
-        R('Podívej se zase z okna.', 'dlan:0|' + OKNO, { pauza: 900 }),
-        R('Od tvé dlaně k jádru atomu je to na měřítku čtrnáct řádů dolů.', 'meritko:dlan', { pauza: 600 }),
+        R('Podívej se zase z okna.', 'dlan:0|jupiter:1', { pauza: 900 }),
+        R('Od tvé dlaně k jádru atomu je to na měřítku čtrnáct řádů dolů.', 'meritko:dolu14', { pauza: 600 }),
         R('Stejně daleko nahoru je to až za dráhu Neptunu.', 'meritko:nahoru', {
           pauza: 900,
           o: 'Ukazatel vyjede o čtrnáct dílků nahoru, přes dům, Zemi a Slunce až k 10¹³ m.',
         }),
-        R('Takhle vypadá Sluneční soustava ve skutečném měřítku.', 'let:sun,r=13000,pitch=-88|drahy:3', {
+        R('Takhle vypadá Sluneční soustava ve skutečném měřítku.', 'let:sun,r=13000,pitch=-88|drahy:3|jupiter:bod', {
           pauza: 1500,
           o: 'Aplikace: Sluneční soustava shora až za dráhu Neptunu, dráhy planet tenkými čarami. Slunce je jen tečka.',
         }),
@@ -265,7 +267,7 @@ export default {
         R('Atom je tedy prázdnější než Sluneční soustava.', null, { pauza: 1200 }),
         R('Jenže elektron v atomu neobíhá jako planeta kolem Slunce.', null, { pauza: 900 }),
         R('Kde tedy je?', null, { pauza: 1500 }),
-        R('To je příběh dílu Elektron není kulička.', null, { pauza: 2500, o: 'Závěrečná karta dílu; Průvodce nabídne A2.' }),
+        R('To je příběh dílu Elektron není kulička.', 'meritko:0', { pauza: 2500, o: 'Závěrečná karta dílu; Průvodce nabídne A2.' }),
       ],
     },
   ],

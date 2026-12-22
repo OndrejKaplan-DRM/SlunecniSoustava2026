@@ -32,6 +32,7 @@ const { PRIBEHY } = await nacti('src/data/pribehy/index.js'),
   { SCENY } = await nacti('src/ui/stinohra.js'),
   FN = JSON.parse(fs.readFileSync('tools/pribehy/funkce.json', 'utf8'));
 const { AKCE_P15 } = await nacti('src/ui/pribeh_bunka.js');
+const { AKCE_P16 } = await nacti('src/ui/pribeh_atom.js');
 const akce = new Set();
 for (const f of [
   'src/ui/vyprava_akce.js',
@@ -39,6 +40,7 @@ for (const f of [
   'src/ui/pribeh_neutrina.js',
   'src/ui/pribeh_slza.js',
   'src/ui/pribeh_bunka.js',
+  'src/ui/pribeh_atom.js',
 ])
   for (const m of fs.readFileSync(f, 'utf8').matchAll(/^    ([a-z]+)\((?:x[^)]*)?\) \{/gm)) akce.add(m[1]);
 const rozeber = (s) =>
@@ -65,7 +67,19 @@ const V = {
   ponor: (x) => +x.a[0] >= 0 && +x.a[0] <= 1,
   cesta: (x) => x.a[0] === 'ven' || (+x.a[0] >= 0 && +x.a[0] <= 1),
   stin: (x) => x.a[0] === '0' || !!SCENY[x.a[0]],
-  tip: (x) => ['stari', 'watt', 'vysledek', 'slza', 'odpoved', 'bunka', 'bunka_odpoved', '0'].includes(x.a[0]),
+  tip: (x) =>
+    [
+      'stari',
+      'watt',
+      'vysledek',
+      'slza',
+      'odpoved',
+      'bunka',
+      'bunka_odpoved',
+      'prazdno',
+      'prazdno_odpoved',
+      '0',
+    ].includes(x.a[0]),
   sklenice: (x) => ['vezmi', 'vytahni', 'napln', 'teplota', 'vaha', 'watt', 'srovnani', '0'].includes(x.a[0]),
   mikro: (x) => ['1', 'dvojice', 'cekej', 'fuze', 'foton', '0'].includes(x.a[0]),
   nit: (x) => ['1', 'hra', 'rychle', '0'].includes(x.a[0]),
@@ -104,6 +118,15 @@ const V = {
   den: (x) => ['19', '5', '5-24', '0'].includes(x.a[0]),
   strom: (x) => ['1', 'ty', 'smrk', 'bakterie', 'sinice', 'kos', '0'].includes(x.a[0]),
   prolog: (x) => x.a[0] === '10',
+  /* 3.1: P16 Kulička na Václaváku (pribeh_atom.js) */
+  dlan: (x) => AKCE_P16.DLAN.includes(x.a[0]),
+  meritko: (x) => AKCE_P16.MERITKO.includes(x.a[0]),
+  atom: (x) => AKCE_P16.ATOM.includes(x.a[0]),
+  folie: (x) => AKCE_P16.FOLIE.includes(x.a[0]),
+  namesti: (x) => AKCE_P16.NAMESTI.includes(x.a[0]),
+  cukr: (x) => AKCE_P16.CUKR.includes(x.a[0]),
+  dotek: (x) => AKCE_P16.DOTEK.includes(x.a[0]),
+  jupiter: (x) => AKCE_P16.JUPITER.includes(x.a[0]),
   kalendar: (x) =>
     ['1', 'dnes', 'dejiny', 'zeme', 'zpet', 'zacatek', 'kyslik', 'mracno', 'slunce', 'hvezdy', '0'].includes(x.a[0]),
 };

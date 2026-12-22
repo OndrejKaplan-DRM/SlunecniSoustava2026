@@ -72,6 +72,8 @@ for (const [jm, akce, cekej = 1200, rychle = 1] of kroky) {
       surf: S.surf ? [+S.surf.az.toFixed(2), +S.surf.el.toFixed(2)] : null,
       ilu: I ? I.druh : null,
       pb: [...document.querySelectorAll('.pb.on')].map((e) => e.id || e.className),
+      /* krok „js:“ může vrátit ladicí údaj přes window.__sonda */
+      ...(window.__sonda !== undefined ? { sonda: window.__sonda } : {}),
     };
   });
   console.log(`${jm} (${((Date.now() - t0) / 1000).toFixed(1)} s): ${JSON.stringify(st)}`);
