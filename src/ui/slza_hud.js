@@ -66,6 +66,8 @@ body[data-pribeh="p14"].pribeh #vy-tit { text-shadow: 0 1px 2px rgba(0,0,0,0.95)
 #sl-kal .pas i:nth-child(odd) { background: rgba(255,255,255,0.09); }
 #sl-kal .pas u { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(255,170,70,0.65), rgba(255,200,110,0.65)); opacity: 0; transition: opacity 0.8s; }
 #sl-kal .pas u.on { opacity: 1; }
+#sl-kal .pas b { position: absolute; top: 4px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, rgba(150,235,195,0.45), #dcffee); box-shadow: 0 0 6px rgba(140,240,200,0.85); opacity: 0; transition: opacity 0.6s; }
+#sl-kal .pas b.on { opacity: 1; }
 #sl-kal .m { position: absolute; top: 18px; height: 13px; line-height: 13px; font-size: 9.5px; opacity: 0.7; transform: translateX(-50%); letter-spacing: 0.04em; }
 #sl-kal .z { position: absolute; top: 15px; width: 2px; height: 19px; margin-left: -1px; background: #ffe3a6; opacity: 0; transition: opacity 0.6s; }
 #sl-kal .z.on { opacity: 1; } #sl-kal .z span { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 11.5px; line-height: 13px; white-space: nowrap; color: #ffe9bd; }
@@ -160,7 +162,7 @@ export function createSlzaHud() {
   pruh.style.width = proc(den(4.567e9) - den(13.587e9)) + '%';
   pas.appendChild(pruh);
   const zn = {};
-  for (const [id, st, t] of ZN) {
+  const pridejZnacku = (id, st, t) => {
     const z = document.createElement('div'),
       d = den(st);
     z.className = 'z' + (d > 300 ? ' vpravo' : d < 20 ? ' vlevo' : '');
@@ -168,7 +170,13 @@ export function createSlzaHud() {
     z.innerHTML = `<span>${t}</span>`;
     kal.appendChild(z);
     zn[id] = z;
-  }
+  };
+  for (const [id, st, t] of ZN) pridejZnacku(id, st, t);
+  /* P15: nit rodokmenu v pásu – od kurzoru k dnešku (cesta zpátky), nebo celá od LUCA (cesta dopředu) */
+  const nitEl = document.createElement('b');
+  pas.appendChild(nitEl);
+  let nitMod = '';
+  const useky = {};
   const kur = document.createElement('div'),
     kd = document.createElement('div');
   kur.className = 'k';
@@ -176,6 +184,11 @@ export function createSlzaHud() {
   kal.append(kur, kd);
   const pozice = (d) => {
     H.poloha = d;
+    if (nitMod) {
+      const a = nitMod === 'cela' ? den(4.2e9) : d;
+      nitEl.style.left = proc(a) + '%';
+      nitEl.style.width = proc(365 - a) + '%';
+    }
     kur.style.left = proc(d) + '%';
     kd.style.left = proc(d) + '%';
     kd.className = 'kd' + (d > 330 ? ' vpravo' : d < 25 ? ' vlevo' : '');
@@ -216,6 +229,29 @@ export function createSlzaHud() {
       .filter(([, z]) => z.classList.contains('on') && z.firstChild.style.visibility !== 'hidden')
       .map(([id]) => id); /* zkoušky */
   H.pruhHvezd = (on) => pruh.classList.toggle('on', !!on);
+  /* P15: další značky (LUCA, kyslík ve vzduchu…), úseky (druhohory, sněhová koule…) a nit rodokmenu */
+  H.znackaNova = (id, st, t) => {
+    if (zn[id]) return;
+    ZN.push([id, st, t]);
+    pridejZnacku(id, st, t);
+  };
+  H.usek = (id, stA, stB, on = true, barva = '') => {
+    let u = useky[id];
+    if (!u) {
+      u = useky[id] = document.createElement('u');
+      u.style.left = proc(den(stA)) + '%';
+      u.style.width = proc(den(stB) - den(stA)) + '%';
+      if (barva) u.style.background = barva;
+      pas.appendChild(u);
+    }
+    u.classList.toggle('on', !!on);
+  };
+  H.nit = (rezim) => {
+    nitMod = rezim || '';
+    nitEl.classList.toggle('on', !!nitMod);
+    pozice(H.poloha);
+  };
+  H.nitRezim = () => nitMod; /* zkoušky */
   /* lupa posledního dne: 23:00–24:00 31. prosince (lidé ve 23:48:34, písmo ve 23:59:48) */
   const lp = (st) => 100 - ((st / DEN) * 24 * 60 * 100) / 60;
   lupa.innerHTML = `<div class="t">31. prosince, poslední hodina</div><div class="p"><i data-z="lide" style="left:${lp(3e5)}%"><span>lidé jako my</span></i><i data-z="pismo" class="d" style="left:${lp(
@@ -402,6 +438,9 @@ export function createSlzaHud() {
     [ilu, kap, kal, lupa, puv, mis, poc].forEach((x) => x.classList.remove('on'));
     Object.values(zn).forEach((z) => (z.classList.remove('on'), (z._t = 0), (z.firstChild.style.visibility = '')));
     pruh.classList.remove('on');
+    Object.values(useky).forEach((u) => u.classList.remove('on'));
+    nitMod = '';
+    nitEl.classList.remove('on');
     puv.querySelectorAll('.e').forEach((e) => e.classList.remove('vt', 'hv', 'tvuj', 'blik'));
     prvek('H').querySelector('small').textContent = 'vodík';
     pozice(365);
