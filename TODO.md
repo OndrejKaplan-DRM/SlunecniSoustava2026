@@ -40,6 +40,9 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] Sníh podle podnebí: v Dfb (Česko) koncem ledna skvrny 0,35, v obraze nebyly vidět – zjistit proč (tráva? práh masky?).
 - [x] **Scénář Z4 = P15** „Buňka, která nikdy neumřela“ schválen 22. 12. 2026 (17:59 volby „a,a,a,a“, výslovné „Ano“ k namluvení
       18:21) a namluven 18:01: 82 replik, 2 479 kreditů, řeč 8:05 (běh 51117295523). Odchylky od kostry – `DECISIONS.md` (U), (V).
+- [ ] **Kostra A1 = P16** „Kulička na Václaváku“ ke schválení (22. 12. 2026): `docs/pribehy/A1_kostra.md`. Otevřené volby:
+      večer u okna (Jupiter 15. 2. 2027 / Saturn 5. 11. 2027 / bez planety), zlatá fólie jako hra, konec ve Sluneční soustavě
+      ve skutečném měřítku, Rutherfordův výrok o granátu a hedvábném papíru.
 - [ ] **P15 na skutečném počítači:** poslech (sandbox neslyší) – hlavně „osmatřicet milionů“ (Whisper ho v P14 i P15 píše jako
       8,3 nebo 830) a „Měsíc nad jihem“ (oba modely Whisperu slyší „na během“); bledý Měsíc v okně; otáčení stromu života myší
       a prstem; čitelnost kalendáře a obrázků zastávek na telefonu. Líbí se?

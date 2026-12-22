@@ -49,6 +49,7 @@ až se začne psát scénář.
 |---|---|---|
 | V1 = P14 | Slza stará 13,8 miliardy let | 🦴 ✔ 20. 12. (začátek: den po pohřbu) · ✍ ✔ 20. 12. 23:48 · 🎙 20. 12. (69 replik, řeč 6:39; `P14_scenar.md`) · 🔧 21. 12. hratelný |
 | Z4 = P15 | Buňka, která nikdy neumřela | 🦴 ✔ 20. 12. (poslední věta „Ta buňka vlastně nikdy neumřela.“) · ✍ ✔ 22. 12. 17:59 a 18:21 · 🎙 22. 12. (82 replik, řeč 8:05; `P15_scenar.md`) · 🔧 22. 12. hratelný |
+| A1 = P16 | Kulička na Václaváku | 🦴 22. 12. ke schválení (`A1_kostra.md`: otázka „Kolik prázdna je v tvé ruce?“, měřítko 10ⁿ, zlatá fólie, kostka cukru, háček na A2) |
 
 ## P02 – Slunce o půlnoci (kostra 18. 12. a scénář 20. 12. schválené, namluvený a hratelný 20. 12., `docs/pribehy/P02_scenar.md`)
 Celá kostra s prameny a seznamem funkcí: `docs/pribehy/P02_kostra.md` (přepracovaná 17. 12. večer). Posluchač chce vyfotit Slunce
