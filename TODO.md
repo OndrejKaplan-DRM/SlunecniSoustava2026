@@ -42,8 +42,11 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
       18:21) a namluven 18:01: 82 replik, 2 479 kreditů, řeč 8:05 (běh 51117295523). Odchylky od kostry – `DECISIONS.md` (U), (V).
 - [x] **Kostra A1 = P16** „Kulička na Václaváku“ schválena 22. 12. 2026 ve 20:54 („a,a,a,a Schvaluji“): Jupiter 15. 2. 2027,
       posluchač střílí sám, konec ve Sluneční soustavě ve skutečném měřítku, Rutherfordův výrok jako doložený citát.
-- [ ] **Scénář P16** ke schválení – napsaný 22. 12. 2026 (`docs/pribehy/P16_scenar.md`: 7:24, 74 replik, asi 2 459 kreditů,
-  `test:pribehy` 0 chyb). Čeká na Ondřejovo „ano“; namlouvat až po zvláštním souhlasu s kredity.
+- [x] **Scénář P16** schválen 22. 12. 2026 ve 21:52 („Ano, schvaluji, pokracuj dal a namlouvej“ – výslovně i k namluvení)
+      a namluven: 74 replik, 1 962 kreditů (běh 51167406342). Funkce P16 hotové (F-SER-03, F-ATO-01 až 06, tip prázdna,
+      bod Jupiteru) – `DECISIONS.md` (W), (X).
+- [ ] **P16 na skutečném počítači:** poslech (sandbox neslyší) – jména Gajgr, Radrford, Tomson, Džej Džej, Mančestr; plánek
+      náměstí a hledání kuličky ťukáním (10× blíž) a tahem; dotek tahem; lupa se zrnkem; telefon. Líbí se?
 - [ ] **P15 na skutečném počítači:** poslech (sandbox neslyší) – hlavně „osmatřicet milionů“ (Whisper ho v P14 i P15 píše jako
       8,3 nebo 830) a „Měsíc nad jihem“ (oba modely Whisperu slyší „na během“); bledý Měsíc v okně; otáčení stromu života myší
       a prstem; čitelnost kalendáře a obrázků zastávek na telefonu. Líbí se?

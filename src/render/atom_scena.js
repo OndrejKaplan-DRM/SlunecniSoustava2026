@@ -253,7 +253,8 @@ function createVrstva(S) {
     K.text('z jader ruky', zx, cy - r * 0.64 + 14, 12, '#ffe7c0', 'center', 500);
     K.text('bakterie', tx, cy - r * 0.64, 12.5, '#d8ffe2', 'center', 700);
     /* zvětšení proti dlani v obraze (dlaň asi 8,5 cm široká), zaokrouhlené na jednu platnou číslici */
-    const zv = (m * 1e6) / (s / 0.085),
+    const zv =
+        (((Math.min(R.W, R.H) * 0.16) / 2.9) * 1e6) / (s / 0.085) /* z konečné velikosti lupy, ať číslo neskáče */,
       rad = Math.pow(10, Math.floor(Math.log10(zv)));
     K.textPill(
       `zvětšeno asi ${(Math.round(zv / rad) * rad).toLocaleString('cs-CZ')}×`,

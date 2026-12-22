@@ -23,6 +23,7 @@ export default {
   podtitul: 'Příběh o prázdnu ve tvé ruce, o zlaté fólii a o tom, proč neprojdeš sklem',
   otazka: 'Kolik prázdna je v tvé ruce?',
   pro: 'vsichni',
+  namluveno: '22. 12. 2026, ElevenLabs Katy v4, 74 replik, 1 962 kreditů, řeč 6:16 (GitHub Actions, běh 51167406342)',
   nastroje: ['dlan', 'meritko', 'atom', 'folie', 'namesti', 'cukr', 'dotek'],
   profil: {
     telesa: ['earth', 'sun', 'jupiter'],

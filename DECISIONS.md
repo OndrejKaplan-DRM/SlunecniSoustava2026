@@ -420,6 +420,34 @@ neztratí.
   - **Chyba nástroje:** `npm run scenar` zaokrouhloval sekundy nahoru a minuty dolů, takže 6:59,6 psal jako 6:00 (v P14 dvě repliky
     o minutu dřív, v P16 poslední kapitola „6:00–6:00“). Opraveno, pojistka přímo v `tools/pribehy/scenar.mjs`. Odhad délky teď
     počítá i s tipem `prazdno` (9 s) a hrou `folie:hra` (12 s).
+- **22. 12. 2026 (X)** – Namluvení a funkce P16. Ondřej 21:52 „Ano, schvaluji, pokracuj dal a namlouvej“ – schválení scénáře
+  i výslovný souhlas s kredity; rychlé volby (délka 7:24, doplňky, výslovnost) nechal bez odpovědi, vzala jsem je jako „a, a, a“
+  (nechat). Text replik se po schválení nezměnil (otisk af83de2d12996062), akce a `od` kapitol ano.
+  - **Hlas:** 74 replik, 1 962 kreditů, řeč 6:16 (GitHub Actions, běh 51167406342). Výslovnost v `src/core/rec.js`: Geiger →
+    Gajgr (i Gajgrovi, Gajgrův), Rutherford → Radrford, J. J. Thomson → Džej Džej Tomson, Thomson → Tomson a navíc Manchester →
+    Mančestr (můj výklad, česky jako v hodinách fyziky). Klíče všech dřív namluvených replik zkouška potvrdila beze změny.
+  - **Okno:** svislé zorné pole (`camera.fov`) – při el=22 a fov=62 ze scénáře ležel Jupiter přesně pod horním pruhem kina.
+    Teď az=128, el=25, fov=70: Jupiter v pětině výšky kousek vpravo od středu, dole zasněžený les (sonda).
+  - **Jupiter v kině kreslí příběh:** v kině je 2D vrstva aplikace (#ov) skrytá a popisky vypnuté, planety tedy nebyly vidět
+    vůbec. Akce `jupiter` kreslí bod a jméno (9 s, pak zhasne) z polohy, kterou spočítala aplikace (S.R), takže sedí i při
+    rozhlížení; `jupiter:bod` i v pohledu na Sluneční soustavu.
+  - **Měřítko 10ⁿ** (`src/ui/atom_hud.js`): pás 10⁻¹⁸–10²⁷ m s deseti popisky, ukazatelem a závorkami „14 řádů“; v laboratoři
+    a na náměstí schované (`meritko:0`), aby obraz nepřeplácalo; na telefonu se při tipu posune pod něj.
+  - **Atom** jako oblak hustoty stavu 1s s mrkajícími body (žádné dráhy); atom zlata se stopami částic alfa jako hyperboly
+    coulombovského odpuzování, jádro zvětšené a popisek to řekne.
+  - **Laboratoř:** kruhové stínítko kolem fólie jako v učebnici; počítadlo 20 000 částic ukáže **jednu** velkou odchylku (128°),
+    ne dvě jako v kostře – jedna z 20 000 podle Rutherforda 1911. Hra: šest klepnutí nebo 15 s, bez klepnutí střílí samo.
+  - **Náměstí:** plánek z rozměrů (750 m, 63 a 48 m), domy jen nepravidelné bloky – nejde o mapu. Lupa: kostky 10 cm a kulička
+    1,19 cm (asi 2 000× proti plánku). Hledání: ťuknutí 10× blíž k místu ťuknutí (až 3 000×), tah posouvá (a podle „Počkám na
+    tebe“ příběh pozastaví), na největším přiblížení ťuknutí vrátí plánek. Další replika (`namesti:mrak`) plánek plynule oddálí.
+    Přidané vložky: pohled z boku (domy 25 m proti oblaku 375 m nad zemí) a jádro zlata ve stejném měřítku (4 cm).
+  - **Zrnko z jader ruky** v lupě ve správném poměru k bakterii; zvětšení se počítá proti dlani v obraze (na počítači asi
+    10 000×, na telefonu 20 000×), ne odhadem (první verze psala 100 000×).
+  - **Sluneční soustava:** `skok` místo `let`. Let z povrchu přepsal sklon pohledu (dráhy vyšly jako elipsy) a cestou se mihl
+    ohon komety; skok dá rovnou pohled shora z 60 AU.
+  - **Obálka** `dist/pribehy/p16.webp`: plánek náměstí s lupou na kuličku (8,5 kB).
+  - **Nástroje:** `sonda_pribeh.mjs` vypíše i ladicí údaj z `window.__sonda`; `npm run scenar` počítá s čekáním na tip prázdna
+    a na hru se střelbou.
 - **21. 12. 2026 (T)** – Stavba funkcí P14 (moje rozhodnutí, Ondřej: „Diky, Kristino. Pokracuj“):
   - **Celoobrazové ilustrace jako 2D plátno** (`src/render/slza_scena.js`: lupa, pec, hvězda, mračno, koloběh) se štítkem
     ILUSTRACE, ne 3D scény: jsou to obrázky k vyprávění a pod nimi engine svět nekreslí (`S.zakryto`) – na slabém PC ušetří
