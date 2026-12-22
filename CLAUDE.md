@@ -38,9 +38,10 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   „ano“. Klíč ElevenLabs jen v `~/.eleven_key`. Krajina po připomínkách 17. 12. 14:26: kameny `src/render/kameny.js` (tvary, Golombek),
   půda Marsu z fotky, duny a štěrk v poušti, hloubka ostrosti krajiny, skalisko uprostřed oceánu, okna na povrchu uklizená.
 - `iterace-33` – verze 3.1 (zkušební, od 17. 12. 2026, z `iterace-32`): vyprávěné příběhy P01 Slunce nespěchá, P02 Slunce
-  o půlnoci, P14 Slza stará 13,8 miliardy let a P15 Buňka, která nikdy neumřela (všechny namluvené, Katy v4), Počkám na tebe,
+  o půlnoci, P14 Slza stará 13,8 miliardy let, P15 Buňka, která nikdy neumřela a P16 Kulička na Václaváku (všechny namluvené,
+  Katy v4), Počkám na tebe,
   nitro Slunce podle Modelu S a panel Nitro Slunce, Průvodce místo 100 dlaždic, ☰ po oddílech, zlatá hodina a zlatá cesta,
-  bledý Měsíc na denní obloze (22. 12.); scénář P16 Kulička na Václaváku ke schválení (22. 12.). Zkoušky `test:pribehy`, `t_pribeh`, `t_cekam`, `t_mesic_den`, `t_nitro`, `t_trava`,
+  bledý Měsíc na denní obloze (22. 12.); P16 namluven a hratelný 22. 12. (74 replik, 1 962 kreditů). Zkoušky `test:pribehy`, `t_pribeh`, `t_cekam`, `t_mesic_den`, `t_nitro`, `t_trava`,
   `t_dosah`. Do `main` jen s Ondřejovým „ano“. Text příběhu se mění jen v `src/data/pribehy/`, potom `npm run scenar`;
   namluvený text neměnit (nový klíč = nové kredity), akce a `od` kapitol ano.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
@@ -155,3 +156,10 @@ Repo je připojené ke skillu sw-standardy (github.com/OndrejKaplan-DRM/STANDARD
 - Krajina (2.2): `S.krajina.prep(i)` načte mapu a výškovou mapu (bez ní posun z moře nefunguje); v testech přistání přes
   `povrch.pick(i)` → počkat na `pickState().phase === 'vyber'` → `povrch.land()`. Obraz oblohy ukládá jas už vynásobený expozicí
   (`uPre`) – jinak v noci proužky z poloviční přesnosti. Kotouč Slunce se v obraze zesiluje (`uSunR`), jinak u obzoru zmizí v záři.
+- Kino (`body.cine`) skrývá 2D vrstvu `#ov` a vypíná popisky: planety v příběhu nejsou vidět. Co má díl ukázat, kreslí sám
+  (P16: Jupiter z `S.R`). Zorné pole pohledu z povrchu je svislé (`camera.fov`) – okno dílu ověř sondou, ne odhadem.
+- Akce `let` se sklonem pohledu: let sklon přepíše (z povrchu vyjdou dráhy jako elipsy); `skok:` je let rychle a sklon drží.
+- Přístroje příběhů (`src/ui/*_hud.js`) staví prvky funkcí `h()` z `src/ui/dom.js`, ne `innerHTML` (standard I4, ráčna).
+  Přepis ověř výpisem `outerHTML` před a po (22. 12.: P14–P16 znak po znaku stejné). Písmo rozhraní nejméně 11 px (E5).
+- Text kreslený na plátno ilustrací `t_pribeh` nekontroluje (překryvy hlídá jen u prvků DOM): mřížku snímků projdi
+  i na telefonu 390 × 844.
