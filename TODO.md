@@ -46,7 +46,7 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
       a namluven: 74 replik, 1 962 kreditů (běh 51167406342). Funkce P16 hotové (F-SER-03, F-ATO-01 až 06, tip prázdna,
       bod Jupiteru) – `DECISIONS.md` (W), (X). Zkoušky 22.–23. 12.: `test:pribehy` 6 211/0; `t_pribeh p16` počítač 15/0,
       telefon 390 × 844 15/0, se skutečným hlasem (`BEZ=1 HLAS=1`) 19/0 – 74/74 nahrávek, každá dohrála (nejkratší 1,004×).
-      Regrese po zarovnání se standardy (I4 `h()`, E5 písmo, 23. 12. 00:30): `tut` bez chyb (14/14, 10/10, 14/14), `t_cekam`
+      Regrese po zarovnání se standardy (I4 `h()`, E5 písmo, 22. 12. 23:20 → 23. 12. 00:20): `tut` bez chyb (14/14, 10/10, 14/14), `t_cekam`
       24/24, `t_pribeh` P14 15/0 a P15 15/0, `t_dosah` 28/0; HTML přístrojů P14–P16 a lišty Počkám po přepisu znak po znaku stejné.
 - [ ] **P16 na telefonu – vložka zlata přes popisky (najdeno 23. 12.):** při `namesti:zlato` (kapitola 4, replika 7) na úzkém
       displeji píše nadpis vložky „jádro na náměstí velkém jako atom“ přes popisky „Národní muzeum“ a „ILUSTRACE“ a „zlato: asi
