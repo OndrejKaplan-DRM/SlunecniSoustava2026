@@ -110,7 +110,7 @@ const NEPSAT = [
   /přehoupl/i,
 ];
 /* hotový díl má `bloky`; scénář ke schválení má `scenar` – u něj se hlídá text, zdroje a čísla, akce zatím ne (jsou návrh) */
-const CEKA_RE = /(^|\|)(tip:(stari|watt|slza)|odhad:den|nit:hra|hledacek:(hledej|dolu)|druhy:[1-3])/;
+const CEKA_RE = /(^|\|)(tip:(stari|watt|slza|bunka)|odhad:den|nit:hra|hledacek:(hledej|dolu)|druhy:[1-3])/;
 for (const p of PRIBEHY.filter((x) => x.bloky || x.scenar)) {
   const navrh = !p.bloky;
   console.log(`== ${p.id} ${p.nazev}${navrh ? ' (scénář ke schválení)' : ''}`);
@@ -281,6 +281,73 @@ const CISLA3 = [
   ['třináct miliard osm set milionů let', VEK / 1e9, 13.75, 13.85, 'mld. let'],
   ['asi devět dní', 8.9, 8, 10, 'dní (van der Ent a Tuinenburg 2017: 8–10)'],
 ];
+/* 3.1: P15 Buňka, která nikdy neumřela (scénář ke schválení 22. 12. 2026) – data na kalendáři (1. leden = den 0, 2. září = 244,
+   21. prosinec = 354) a čísla z pramenů dílu (src/data/vypravy/zdroje.js) */
+const p15 = PRIBEHY.find((p) => p.id === 'p15'),
+  txt4 = ((p15 && (p15.bloky || p15.scenar)) || []).flatMap((b) => b.r.map((r) => r.t)).join(' ');
+const CISLA4 = [
+  ['asi za měsíc', 26.5, 25, 45, 'dní obnovy pokožky (Weinstein a Van Scott 1965: 26–27)'],
+  ['asi za měsíc', 39, 25, 45, 'dní obnovy pokožky (Weinstein a kol. 1984: průměr 39)'],
+  ['asi před dvěma týdny', 311 / 24, 10, 18, 'dní (cyklus dělících se buněk 311 h, Weinstein a kol. 1984)'],
+  ['o tři roky dřív', 1855 - 1852, 3, 3, 'roky (Remak 1852, Virchow 1855)'],
+  ['V prvních dvaceti minutách', 20, 15, 25, 'min (pec z V1)'],
+  ['skoro osmatřicet milionů let', VEK / 365 / 1e6, 37, 37.99, 'mil. let na den'],
+  ['Země vznikne druhého září', den0(4.54e9), 244, 244.999, 'den roku (Země 4,54 mld.)'],
+  ['asi jedenáct minut před půlnocí', 300000 / SEK / 60, 10.5, 11.99, 'min (Homo sapiens 300 tisíc let)'],
+  ['Mezi Vánoci a Silvestrem jsou druhohory', den0(251.902e6), 357, 359.999, 'den roku (začátek druhohor, ICS)'],
+  ['Mezi Vánoci a Silvestrem jsou druhohory', den0(66.04e6), 363, 364.999, 'den roku (konec druhohor, ICS)'],
+  ['Dvacátého prvního prosince: ryba s nohama', den0(395e6), 354, 354.999, 'den roku (stopy 395 mil. let)'],
+  ['asi tři sta devadesát pět milionů let', 395, 390, 400, 'mil. let (Niedźwiedzki a kol. 2010)'],
+  ['Sedmnáctého prosince: kambrium', den0(538.8e6), 350, 350.999, 'den roku (ICS: 538,8 mil. let)'],
+  ['velká jako článek tvého prstu', 2.8, 2, 4, 'cm (Shu a kol. 1999: 25–28 mm)'],
+  ['Kolem čtrnáctého prosince', den0(717e6), 346, 348.999, 'den roku (začátek prvního zalednění, Hoffman 2017)'],
+  ['Kolem čtrnáctého prosince', den0(635e6), 346, 348.999, 'den roku (konec druhého zalednění, Hoffman 2017)'],
+  ['asi devatenáct hodin', 19, 18.5, 19.5, 'h (Mitchell a Kirscher 2023)'],
+  ['skoro celý měsíc', (2e9 - 1e9) / (VEK / 365), 24, 30, 'dní kalendáře (2 až 1 miliarda let)'],
+  ['miliardou šesti sty miliony let', 1.64, 1.6, 1.7, 'mld. let (Brocks a kol. 2023: nejméně 1,64)'],
+  ['Kyslík, který právě vdechuješ, spotřebují hlavně mitochondrie', 90, 75, 100, '% kyslíku (Rolfe a Brown 1997)'],
+  [
+    'Dvacátého osmého října: Velká oxidační událost',
+    den0(2.43e9),
+    300,
+    300.999,
+    'den roku (Poulton a kol. 2021: 2,43 mld.)',
+  ],
+  ['Kolem jedenáctého září dojde nit', den0(4.2e9), 252, 254.999, 'den roku (LUCA 4,2 mld.)'],
+  ['čtyřmi miliardami dvěma sty miliony let', 4.2, 4.09, 4.33, 'mld. let (Moody a kol. 2024)'],
+  ['asi dva a půl tisíce genů', 2600, 2300, 2800, 'genů (Moody a kol. 2024: asi 2 600 bílkovin)'],
+  ['Šestého září už na ní jsou oceány', den0(4.404e9), 248, 248.999, 'den roku (zirkon 4,404 mld., Wilde a kol. 2001)'],
+  ['den trval jen asi pět hodin', 5, 4, 6, 'h (Canup a Asphaug 2001)'],
+  [
+    'jen asi čtyři dny po jejím vzniku',
+    den0(4.404e9) - den0(4.54e9),
+    3,
+    4.5,
+    'dní kalendáře (zirkon 4,404 × Země 4,54 mld.)',
+  ],
+  [
+    'skoro čtyři sta tisíc kilometrů',
+    (0.00265873 * 1.495978707e8) / 1e3,
+    380,
+    399.9,
+    'tisíc km (JPL Horizons, 28. 5. 2027 4:30 UT, z okna)',
+  ],
+  ['poprvé na víc než padesát milionů let', 717 - 659, 50, 70, 'mil. let (Hoffman a kol. 2017)'],
+  ['Na Vánoce přijde největší vymírání', den0(251.902e6), 357, 359.999, 'den roku (24.–26. prosinec)'],
+  ['asi čtyři druhy z pěti', 81, 75, 85, '% mořských druhů (Stanley 2016)'],
+  ['Třicátého prosince dopadne planetka', den0(66.04e6), 363, 363.999, 'den roku (Renne a kol. 2013)'],
+  ['za víc než čtyři miliardy let', 4.2, 4.0, 4.5, 'mld. let (LUCA, Moody a kol. 2024)'],
+  ['o necelé čtyři centimetry za rok', 3.83, 3.5, 3.99, 'cm za rok (laserová měření)'],
+  [
+    'Zhruba tak rychle, jak ti rostou nehty',
+    (3.47 * 12) / 10 / 3.83,
+    0.8,
+    1.25,
+    '× (nehty 4,16 cm za rok, Yaemsiri a kol. 2010)',
+  ],
+  ['před skoro čtyřmi sty miliony let', 388, 370, 399.9, 'mil. let (střední devon, Wells 1963)'],
+  ['kolik dní měl tehdy rok. Asi čtyři sta', 400, 395, 410, 'dní (Wells 1963)'],
+];
 /* 3.1: namluvený díl (pole namluveno) musí mít nahrávku každé repliky – změna textu po namluvení = nový klíč bez nahrávky */
 {
   const { klic, mluvene } = await nacti('src/core/rec.js'),
@@ -308,6 +375,7 @@ for (const [t, v, a, b, j, tx] of [
   ...CISLA.map((x) => [...x, txt]),
   ...CISLA2.map((x) => [...x, txt2]),
   ...CISLA3.map((x) => [...x, txt3]),
+  ...CISLA4.map((x) => [...x, txt4]),
 ]) {
   ok(tx.includes(t), `číslo „${t}“ už v textu není – oprav zkoušku`);
   ok(v >= a && v <= b, `„${t}“: model dává ${v.toPrecision(4)} ${j}, čekáno ${a}–${b}`);

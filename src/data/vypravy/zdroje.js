@@ -313,4 +313,95 @@ export const ZDROJE = {
     u: 'https://doi.org/10.1038/nature22336',
   },
   mishima1966: { n: 'Mishima a kol. (1966), Invest. Ophthalmol. 5, 264: objem slz v oku asi 6 µl, bazální tvorba řádově 1 µl za minutu' },
+  /* P15 Buňka, která nikdy neumřela (scénář ke schválení 22. 12. 2026); každý záznam ověřen v prameni nebo v jeho souhrnu */
+  weinstein1965: {
+    n: 'Weinstein a Van Scott (1965), J. Invest. Dermatol. 45, 257: celá pokožka se obnoví asi za 26–27 dní',
+    u: 'https://doi.org/10.1038/jid.1965.126',
+  },
+  weinstein1984: {
+    n: 'Weinstein, McCullough a Ross (1984), J. Invest. Dermatol. 82, 623: buněčný cyklus dělících se buněk pokožky asi 311 hodin, obnova celé pokožky průměrně 39 dní',
+    u: 'https://doi.org/10.1111/1523-1747.ep12261462',
+  },
+  virchow1855: {
+    n: 'Rudolf Virchow (1855): „omnis cellula e cellula“ – každá buňka pochází z buňky; dělení buněk popsal už Robert Remak (1852), Arch. Anat. Physiol. wiss. Med. 1852, 47–57',
+  },
+  moody2024: {
+    n: 'Moody a kol. (2024), Nature Ecology & Evolution 8, 1654: poslední společný předek všeho živého (LUCA) asi před 4,2 miliardy let (4,09–4,33), asi 2 600 bílkovin, raný imunitní systém proti virům, součást ekosystému',
+    u: 'https://doi.org/10.1038/s41559-024-02461-1',
+  },
+  wilde2001: {
+    n: 'Wilde a kol. (2001), Nature 409, 175: zirkon z Jack Hills (Austrálie) starý 4,404 miliardy let – pevninská kůra a oceány',
+    u: 'https://doi.org/10.1038/35051550',
+  },
+  canup2001: {
+    n: 'Canup a Asphaug (2001), Nature 412, 708: Měsíc ze srážky s tělesem velikosti Marsu; den hned po vzniku Měsíce asi 5 hodin',
+    u: 'https://doi.org/10.1038/35089010',
+  },
+  mitchell2023: {
+    n: 'Mitchell a Kirscher (2023), Nature Geoscience 16, 567: mezi 2 a 1 miliardou let se délka dne držela kolem 19 hodin',
+    u: 'https://doi.org/10.1038/s41561-023-01202-6',
+  },
+  brocks2023: {
+    n: 'Brocks a kol. (2023), Nature 618, 767: stopy buněk s jádrem (protosteroly) staré nejméně 1,64 miliardy let',
+    u: 'https://doi.org/10.1038/s41586-023-06170-w',
+  },
+  eme2023: {
+    n: 'Eme a kol. (2023), Nature 618, 992: buňky s jádrem vznikly uvnitř archeí skupiny Asgard',
+    u: 'https://doi.org/10.1038/s41586-023-06186-2',
+  },
+  sagan1967: {
+    n: 'Lynn Sagan (později Margulisová) (1967), J. Theor. Biol. 14, 225: mitochondrie a chloroplasty byly kdysi volně žijící bakterie (chloroplasty z předků sinic)',
+  },
+  rolfe1997: {
+    n: 'Rolfe a Brown (1997), Physiol. Rev. 77, 731: asi 90 % kyslíku, který savec spotřebuje, spotřebují mitochondrie',
+    u: 'https://doi.org/10.1152/physrev.1997.77.3.731',
+  },
+  poulton2021: {
+    n: 'Poulton a kol. (2021), Nature 592, 232: kyslík ve vzduchu poprvé asi před 2,43 miliardy let, natrvalo asi před 2,22 miliardy let',
+    u: 'https://doi.org/10.1038/s41586-021-03393-7',
+  },
+  hoffman2017: {
+    n: 'Hoffman a kol. (2017), Science Advances 3, e1600983: sněhová koule – led až k rovníku ve dvou zaledněních (první 717–659 milionů let, druhé trvalo nejméně 5 milionů let a skončilo před 635 miliony let)',
+    u: 'https://doi.org/10.1126/sciadv.1600983',
+  },
+  ics2024: {
+    n: 'Mezinárodní stratigrafická komise: Mezinárodní chronostratigrafická tabulka (12/2024) – začátek kambria 538,8 ± 0,2 milionu let, druhohory 251,9–66,0 milionu let',
+    u: 'https://stratigraphy.org/ICSchart/ChronostratChart2024-12.pdf',
+  },
+  shu1999: {
+    n: 'Shu a kol. (1999), Nature 402, 42: nejstarší obratlovci bez čelistí z Čcheng-ťiangu (Čína, asi 518 milionů let), dlouzí asi 2,5–2,8 cm',
+    u: 'https://doi.org/10.1038/46965',
+  },
+  coates1990: {
+    n: 'Coates a Clack (1990), Nature 347, 66 a (1991), Nature 352, 234: první čtyřnožci měli prsty i žábry – nohy s prsty vznikly ve vodě',
+    u: 'https://doi.org/10.1038/347066a0 https://doi.org/10.1038/352234a0',
+  },
+  niedzwiedzki2010: {
+    n: 'Niedźwiedzki a kol. (2010), Nature 463, 43: stopy čtyřnožců ze Zachełmie (Polsko) staré asi 395 milionů let',
+    u: 'https://doi.org/10.1038/nature08623',
+  },
+  brusatte2015: {
+    n: 'Brusatte, O’Connor a Jarvis (2015), Current Biology 25, R888: ptáci se vyvinuli z dinosaurů, a jsou to tedy dinosauři',
+    u: 'https://doi.org/10.1016/j.cub.2015.08.003',
+  },
+  renne2013: {
+    n: 'Renne a kol. (2013), Science 339, 684: dopad v Chicxulubu a vymírání na konci křídy před 66,04 milionu let',
+    u: 'https://doi.org/10.1126/science.1230492',
+  },
+  stanley2016: {
+    n: 'Stanley (2016), PNAS 113, E6325: na konci permu vymřelo asi 81 % mořských druhů (ne 90–96 %, jak se dřív uvádělo)',
+    u: 'https://doi.org/10.1073/pnas.1613094113',
+  },
+  hug2016: {
+    n: 'Hug a kol. (2016), Nature Microbiology 1, 16048: nový strom života z genomů – bakterie, archea a eukaryota',
+    u: 'https://doi.org/10.1038/nmicrobiol.2016.48',
+  },
+  yaemsiri2010: {
+    n: 'Yaemsiri a kol. (2010), J. Eur. Acad. Dermatol. Venereol. 24, 420: nehty na rukou rostou asi 3,47 mm za měsíc',
+    u: 'https://doi.org/10.1111/j.1468-3083.2009.03426.x',
+  },
+  wells1963: {
+    n: 'Wells (1963), Nature 197, 948: denní přírůstky korálů ze středního devonu – asi 400 dní v roce',
+    u: 'https://doi.org/10.1038/197948a0',
+  },
 };

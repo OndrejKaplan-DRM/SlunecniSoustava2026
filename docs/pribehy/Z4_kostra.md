@@ -1,7 +1,7 @@
 # Z4 – Buňka, která nikdy neumřela (kostra)
 
 Stav: **schválená** Ondřejem 20. 12. 2026 ve 22:32 („Schvaluji V1 a Z4“); poslední věta podle jeho volby ve 22:39:
-*„Ta buňka vlastně nikdy neumřela.“* Napsala Kristína 20. 12. 2026. Vlajkový díl oblouku Země a život. Ondřejovo zadání 20. 12.: evoluce života
+*„Ta buňka vlastně nikdy neumřela.“* Napsala Kristína 20. 12. 2026. **Scénář:** P15 (`src/data/pribehy/p15_bunka.js`, čitelně `P15_scenar.md`), napsaný 22. 12. 2026, ke schválení. Vlajkový díl oblouku Země a život. Ondřejovo zadání 20. 12.: evoluce života
 od vzniku Země po současnost, vědecká korekce bez mýtů, *„super vypointovat“*, vznik Měsíce, chladnoucí povrch a oceány, prodlužování
 dne, 7–12 minut. Téma zpracované tisíckrát: předlohy (Saganův kalendář, Dawkinsova pouť k předkům, Shubinova ryba v nás) beru jen
 jako stavbu, nic se nepřebírá doslova a čísla jsou z dnešních pramenů.

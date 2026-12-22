@@ -353,6 +353,23 @@ neztratí.
     tělesa, které rozhlížení zrušilo; věta zazní od začátku i s akcemi.
   - **Kolečko v příběhu nepřistává a nevzlétá** (posluchače `zoomIn`, `surfLeave` z kolečka a rady `surfEdge` v příběhu mlčí).
   - **Ruční pauza (⏸, mezerník) sama nepokračuje,** i když posluchač mezitím hýbe scénou; po ▶ se kamera vrátí stejně.
+- **22. 12. 2026 (U)** – Scénář Z4 = P15 „Buňka, která nikdy neumřela“ (návrh ke schválení; Ondřej 13:41 „Ano mas, pokracuj“
+  na otázku, zda psát scénář Z4):
+  - **Číslo P15:** P03–P13 jsou rozdané v `docs/pribehy/SERIE.md`, P14 = V1.
+  - **Odchylky od kostry podle pramenů** (díl by jinak opakoval mýty, které sám opravuje): nohy s prsty vznikly ještě ve vodě
+    (Coates a Clack 1990, 1991) a nejstarší stopy čtyřnožců jsou z Polska, asi 395 milionů let (Niedźwiedzki a kol. 2010) –
+    Tiktaalik (375) je pozdější příbuzný, ne předek; mitochondrie bez „spolkla a nestrávila“ – jak se bakterie dostala do
+    buňky z archeí (Eme a kol. 2023), zatím nevíme; perm asi 81 % mořských druhů (Stanley 2016), ne „osm až devět z deseti“;
+    den hned po vzniku Měsíce asi 5 h (Canup a Asphaug 2001) a prodloužení na 24 h se počítá od vzniku Měsíce – pro dobu
+    LUCA délku dne přesně neznáme; pokožka se obnoví asi za měsíc (26–39 dní), dělící se buňka vznikla asi před dvěma týdny.
+  - **Jaro místo zimy:** 28. 5. 2027 ráno, okno k jihu (azimut 175°); Měsíc v poslední čtvrti asi 29° nad jihem a skoro
+    400 tisíc km daleko (JPL Horizons z okna, 4:30 UT). Ve V1 byla zima, k dílu o životě patří jarní zeleň. Vlastní výklad.
+  - **Prolog „Všechno začíná“ (10 s, bible oddíl 8)** v kapitole 2 u kalendáře, ne na začátku: otázka dílu musí padnout
+    v první minutě. Text je napsaný poprvé a bude znělkou dalších dílů; po schválení se namluví jednou.
+  - **Funkce do registru:** F-ZEM-01 nit rodokmenu, F-ZEM-02 mladá Země a blízký Měsíc (sdílí P03), F-ZEM-03 mikroskop na
+    kůži (2D ilustrace jako lupa ve V1, ne mikroskop částic z P01), F-ZEM-04 hodiny délky dne, F-SER-08 strom života.
+    Jména akcí `rod`, `kuze`, `den`, `pocatek`, `strom` nekolidují s akcemi P01, P02 a P14 (`nit`, `hodiny`, `zeme`).
+  - **Zkoušky:** `test:pribehy` přepočítá 37 čísel a dat P15 na kalendáři (CISLA4); `npm run scenar` dává odhad 8:51.
 - **21. 12. 2026 (T)** – Stavba funkcí P14 (moje rozhodnutí, Ondřej: „Diky, Kristino. Pokracuj“):
   - **Celoobrazové ilustrace jako 2D plátno** (`src/render/slza_scena.js`: lupa, pec, hvězda, mračno, koloběh) se štítkem
     ILUSTRACE, ne 3D scény: jsou to obrázky k vyprávění a pod nimi engine svět nekreslí (`S.zakryto`) – na slabém PC ušetří

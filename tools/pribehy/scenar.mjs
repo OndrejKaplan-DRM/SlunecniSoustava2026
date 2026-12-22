@@ -14,6 +14,8 @@ const mmss = (ms) => `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) %
 const CEKA = {
   'tip:stari': 9000,
   'tip:watt': 12000,
+  'tip:slza': 9000,
+  'tip:bunka': 9000,
   'nit:hra': 14000,
   'tip:den': 9000,
   'hledacek:hledej': 8000,

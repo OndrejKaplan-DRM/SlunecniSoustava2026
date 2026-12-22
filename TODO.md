@@ -38,6 +38,9 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
       zimní ráno se sněhem (Slunce 12°) – líbí se Ondřejovi?
 - [ ] F-SER-01 kalendář vesmíru v Průvodci a F-SER-02 tabulka původu v ☰ („potom“ z `tools/pribehy/funkce.json`) – až na zadání.
 - [ ] Sníh podle podnebí: v Dfb (Česko) koncem ledna skvrny 0,35, v obraze nebyly vidět – zjistit proč (tráva? práh masky?).
+- [ ] **Scénář Z4 = P15** „Buňka, která nikdy neumřela“ ke schválení (22. 12. 2026): `docs/pribehy/P15_scenar.md`, 82 replik,
+      5 623 znaků, odhad 8:51, asi 2 500 kreditů (podle P14 0,44 kreditu na znak). Odchylky od kostry z pramenů a vlastní výklady
+      (jaro 28. 5. 2027 s Měsícem nad jihem, prolog „Všechno začíná“ 10 s v kapitole 2, Remak vedle Virchowa) – `DECISIONS.md` (U).
 
 ### Hotovo
 - [x] Příběh P01 Slunce nespěchá (text přepsaný po Ondřejově připomínce 17. 12. 19:39: foton a štafeta místo zrnka): 9 kapitol; běží s titulky (a s hlasem prohlížeče, když nějaký je).
@@ -74,8 +77,10 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
       ⏱ 12 s / 30 s / až klepneš. Zkouška `t_cekam.mjs` 24/24; `test:pribehy`, `t_vypravy` 11/11 bez chyb.
 - [ ] F-PRU-02 představení Kristíny: text C namluvený 20. 12. (8,6 s, 48 kreditů, `src/data/pribehy/p00_pruvodce.js`),
       zbývá zapojit do Průvodce; F-PRU-03 Řekni mi víc.
-- [ ] Po schválení koster: scénáře V1 a Z4 a společné nástroje F-SER-01 kalendář vesmíru, F-SER-02 tabulka původu prvků,
-      F-SER-08 strom života.
+- [x] Po schválení koster: scénáře V1 (P14, hotový díl) a Z4 (P15, ke schválení 22. 12.).
+- [ ] P15 po schválení: výslovnost LUCA → Lúka a Virchow → Virchov v `src/core/rec.js` (`mluvene`), namluvení (Katy v4), pak
+      funkce F-ZEM-01 nit rodokmenu, F-ZEM-02 mladá Země a blízký Měsíc, F-ZEM-03 mikroskop na kůži, F-ZEM-04 hodiny délky dne,
+      F-SER-08 strom života; kalendář (F-SER-01) a tip (F-SLU-06) z P14 a P01.
 
 ## Chyby a připomínky (nezapomenout; nejvýš 20–30 % sešny, každá se zkouškou)
 - [x] Cesta po hladině u nízkého Slunce bělavá, ne zlatá – opraveno 17. 12. (3.1), sonda `sonda_povrch.mjs`.
