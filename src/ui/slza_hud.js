@@ -3,6 +3,7 @@
 // a počítadlo atomů z cizích slz (F-VES-03). Prvky mají třídu .pb (v příběhu jsou vidět jen ony). Čísla: kalendář
 // z věku vesmíru 13,787 miliardy let (Planck 2018); deuterium z pece 2,527 · 10⁻⁵ (Cooke 2018), v oceánu 155,76 · 10⁻⁶
 // (Hagemann 1970); cizí slzy = vlastní odhad (předpoklady v src/data/pribehy/p14_slza.js, poznámky).
+import { h } from './dom.js';
 const VEK = 13.787e9,
   DEN = VEK / 365 /* let na den kalendáře */,
   MES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
@@ -68,7 +69,7 @@ body[data-pribeh="p14"].pribeh #vy-tit { text-shadow: 0 1px 2px rgba(0,0,0,0.95)
 #sl-kal .pas u.on { opacity: 1; }
 #sl-kal .pas b { position: absolute; top: 4px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, rgba(150,235,195,0.45), #dcffee); box-shadow: 0 0 6px rgba(140,240,200,0.85); opacity: 0; transition: opacity 0.6s; }
 #sl-kal .pas b.on { opacity: 1; }
-#sl-kal .m { position: absolute; top: 18px; height: 13px; line-height: 13px; font-size: 9.5px; opacity: 0.7; transform: translateX(-50%); letter-spacing: 0.04em; }
+#sl-kal .m { position: absolute; top: 18px; height: 13px; line-height: 13px; font-size: 11px; opacity: 0.7; transform: translateX(-50%); letter-spacing: 0.04em; }
 #sl-kal .z { position: absolute; top: 15px; width: 2px; height: 19px; margin-left: -1px; background: #ffe3a6; opacity: 0; transition: opacity 0.6s; }
 #sl-kal .z.on { opacity: 1; } #sl-kal .z span { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 11.5px; line-height: 13px; white-space: nowrap; color: #ffe9bd; }
 #sl-kal .z.vpravo span { left: auto; right: 0; transform: none; } #sl-kal .z.vlevo span { left: 0; transform: none; }
@@ -83,10 +84,10 @@ body[data-pribeh="p14"].pribeh #vy-tit { text-shadow: 0 1px 2px rgba(0,0,0,0.95)
 #sl-puv { right: calc(6vw + 4px); top: calc(9vh + 58px); padding: 12px 14px 10px; border-radius: 16px; background: rgba(6, 10, 20, 0.64); }
 #sl-puv .g { display: grid; grid-template-columns: repeat(3, 64px); gap: 7px; }
 #sl-puv .e { position: relative; height: 64px; border-radius: 10px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); text-align: center; transition: background 0.9s, box-shadow 0.9s; }
-#sl-puv .e b { display: block; margin-top: 8px; font-size: 24px; font-weight: 700; } #sl-puv .e small { display: block; font-size: 10.5px; opacity: 0.85; }
+#sl-puv .e b { display: block; margin-top: 7px; font-size: 24px; line-height: 1.15; font-weight: 700; } #sl-puv .e small { display: block; font-size: 11px; line-height: 1.15; opacity: 0.85; } /* dva řádky (vodík, deuterium) se vejdou do 64 px */
 #sl-puv .e.vt { background: rgba(70, 130, 230, 0.75); } #sl-puv .e.hv { background: rgba(232, 132, 40, 0.85); }
 #sl-puv .e.blik { animation: slBlik 1.1s ease-in-out infinite; } @keyframes slBlik { 50% { box-shadow: 0 0 0 3px rgba(255, 214, 140, 0.9); } }
-#sl-puv .e .ty { position: absolute; right: -6px; top: -7px; padding: 1px 6px 2px; border-radius: 8px; background: #fff3d6; color: #3a2408; font-size: 10.5px; font-weight: 700; text-shadow: none; opacity: 0; transition: opacity 0.6s; }
+#sl-puv .e .ty { position: absolute; right: -6px; top: -7px; padding: 1px 6px 2px; border-radius: 8px; background: #fff3d6; color: #3a2408; font-size: 11px; font-weight: 700; text-shadow: none; opacity: 0; transition: opacity 0.6s; }
 #sl-puv .e.tvuj .ty { opacity: 1; }
 #sl-puv .l { margin-top: 10px; font-size: 11.5px; line-height: 1.55; opacity: 0.9; } #sl-puv .l i { display: inline-block; width: 10px; height: 10px; margin: 0 5px -1px 0; border-radius: 3px; }
 #sl-mis { left: 50%; top: 50%; transform: translate(-50%, -54%); display: flex; gap: 38px; padding: 18px 26px 16px; border-radius: 18px; background: rgba(4, 8, 16, 0.9); }
@@ -100,11 +101,8 @@ body.mob #sl-mis { gap: 16px; padding: 12px; } body.mob #sl-mis canvas { width: 
 body.mob #sl-kal .m { display: none; } body.mob #sl-lupa { width: 240px; }
 `;
 
-const el = (id, html, cls) => {
-  const e = document.createElement('div');
-  e.id = id;
-  e.className = 'pb' + (cls ? ' ' + cls : '');
-  if (html) e.innerHTML = html;
+const el = (id, obsah, cls) => {
+  const e = h('div', { id, class: 'pb' + (cls ? ' ' + cls : '') }, obsah);
   document.body.appendChild(e);
   return e;
 };
@@ -129,13 +127,17 @@ export function createSlzaHud() {
   }
   const ilu = el('sl-ilu', 'ilustrace'),
     kap = el('sl-kap'),
-    tip = el(
-      'sl-tip',
-      `<div class="ot">Jak stará je ta slza?</div><div class="od">${TIPY.map((t, k) => `<button data-k="${k}">${t}</button>`).join('')}</div>`
-    ),
+    tip = el('sl-tip', [
+      h('div', { class: 'ot' }, 'Jak stará je ta slza?'),
+      h(
+        'div',
+        { class: 'od' },
+        TIPY.map((t, k) => h('button', { 'data-k': k }, t))
+      ),
+    ]),
     tt = el('sl-tt'),
     vys = el('sl-vys'),
-    kal = el('sl-kal', '<div class="pas"></div>'),
+    kal = el('sl-kal', h('div', { class: 'pas' })),
     lupa = el('sl-lupa'),
     puv = el('sl-puv'),
     mis = el('sl-mis'),
@@ -167,7 +169,7 @@ export function createSlzaHud() {
       d = den(st);
     z.className = 'z' + (d > 300 ? ' vpravo' : d < 20 ? ' vlevo' : '');
     z.style.left = proc(d) + '%';
-    z.innerHTML = `<span>${t}</span>`;
+    z.append(h('span', null, t));
     kal.appendChild(z);
     zn[id] = z;
   };
@@ -254,9 +256,16 @@ export function createSlzaHud() {
   H.nitRezim = () => nitMod; /* zkoušky */
   /* lupa posledního dne: 23:00–24:00 31. prosince (lidé ve 23:48:34, písmo ve 23:59:48) */
   const lp = (st) => 100 - ((st / DEN) * 24 * 60 * 100) / 60;
-  lupa.innerHTML = `<div class="t">31. prosince, poslední hodina</div><div class="p"><i data-z="lide" style="left:${lp(3e5)}%"><span>lidé jako my</span></i><i data-z="pismo" class="d" style="left:${lp(
-    5200
-  )}%"><span>písmo</span></i></div><div class="h"><span>23:00</span><span>23:30</span><span>půlnoc</span></div>`;
+  lupa.append(
+    h('div', { class: 't' }, '31. prosince, poslední hodina'),
+    h(
+      'div',
+      { class: 'p' },
+      h('i', { 'data-z': 'lide', style: `left:${lp(3e5)}%` }, h('span', null, 'lidé jako my')),
+      h('i', { 'data-z': 'pismo', class: 'd', style: `left:${lp(5200)}%` }, h('span', null, 'písmo'))
+    ),
+    h('div', { class: 'h' }, h('span', null, '23:00'), h('span', null, '23:30'), h('span', null, 'půlnoc'))
+  );
   H.lupa = (on, znacky = []) => {
     lupa.classList.toggle('on', !!on);
     lupa.querySelectorAll('i').forEach((i) => (i.style.opacity = znacky.includes(i.dataset.z) ? 1 : 0));
@@ -303,13 +312,16 @@ export function createSlzaHud() {
   H.tipVysledek = () => {
     tt.classList.remove('on');
     const k = H.tip,
-      r = (a, b, c) => `<div class="r${c}"><span>${a}</span><b>${b}</b></div>`;
-    vys.innerHTML =
-      (k >= 0 ? r('tvůj tip', TIPY[k], ' ja') : '') +
-      r('slza sama', 'pár minut', k === 0 ? ' sk' : '') +
-      r('voda v ní', 'možná starší než Slunce', k === 3 ? ' sk' : '') +
-      r('kyslík v ní', 'ze hvězd, které umřely dřív', '') +
-      r('jádra vodíku', '13,8 miliardy let', ' sk');
+      r = (a, b, c) => h('div', { class: 'r' + c }, h('span', null, a), h('b', null, b));
+    vys.replaceChildren(
+      ...[
+        k >= 0 ? r('tvůj tip', TIPY[k], ' ja') : null,
+        r('slza sama', 'pár minut', k === 0 ? ' sk' : ''),
+        r('voda v ní', 'možná starší než Slunce', k === 3 ? ' sk' : ''),
+        r('kyslík v ní', 'ze hvězd, které umřely dřív', ''),
+        r('jádra vodíku', '13,8 miliardy let', ' sk'),
+      ].filter(Boolean)
+    );
     vys.classList.add('on');
   };
   H.tipZavri = () => {
@@ -325,9 +337,24 @@ export function createSlzaHud() {
     ['N', 'dusík', ''],
     ['O', 'kyslík', 'hv'],
   ];
-  puv.innerHTML =
-    `<div class="g">${PRV.map(([z, n]) => `<div class="e" data-z="${z}"><b>${z}</b><small>${n}</small><span class="ty">tvůj</span></div>`).join('')}</div>` +
-    `<div class="l"><i style="background:rgba(70,130,230,0.9)"></i>Velký třesk<br><i style="background:rgba(232,132,40,0.95)"></i>výbuchy hmotných hvězd</div>`;
+  puv.append(
+    h(
+      'div',
+      { class: 'g' },
+      PRV.map(([z, n]) =>
+        h('div', { class: 'e', 'data-z': z }, h('b', null, z), h('small', null, n), h('span', { class: 'ty' }, 'tvůj'))
+      )
+    ),
+    h(
+      'div',
+      { class: 'l' },
+      h('i', { style: 'background:rgba(70,130,230,0.9)' }),
+      'Velký třesk',
+      h('br'),
+      h('i', { style: 'background:rgba(232,132,40,0.95)' }),
+      'výbuchy hmotných hvězd'
+    )
+  );
   const prvek = (z) => puv.querySelector(`.e[data-z="${z}"]`);
   H.puvod = (k) => {
     if (k === '0') return puv.classList.remove('on');
@@ -344,7 +371,12 @@ export function createSlzaHud() {
     }
   };
   /* ---- dvě misky: na 40 000 vodíků 1 těžký (pec) × 6 těžkých (slza) ---- */
-  mis.innerHTML = `<div class="k"><canvas width="420" height="420"></canvas><b>z pece prvních minut</b><small>1 těžký vodík na 40${MEZ}000</small></div><div class="k"><canvas width="420" height="420"></canvas><b>v tvé slze</b><small>6 těžkých vodíků na 40${MEZ}000</small></div>`;
+  const misKa = (nadpis, text) =>
+    h('div', { class: 'k' }, h('canvas', { width: 420, height: 420 }), h('b', null, nadpis), h('small', null, text));
+  mis.append(
+    misKa('z pece prvních minut', `1 těžký vodík na 40${MEZ}000`),
+    misKa('v tvé slze', `6 těžkých vodíků na 40${MEZ}000`)
+  );
   function miska(cv, tezkych, seed) {
     const g = cv.getContext('2d'),
       R = 200;
@@ -402,7 +434,11 @@ export function createSlzaHud() {
   };
   /* ---- počítadlo atomů z cizích slz (odhad) ---- */
   const CIL = 1e12;
-  poc.innerHTML = `<div class="r">v jedné kapce slzy asi 10²¹ atomů, z toho už byly ve slze někoho jiného</div><div class="n">0</div><div class="o"><b>odhad</b> asi bilion (podle předpokladů 0,35–3,2 bilionu)</div>`;
+  poc.append(
+    h('div', { class: 'r' }, 'v jedné kapce slzy asi 10²¹ atomů, z toho už byly ve slze někoho jiného'),
+    h('div', { class: 'n' }, '0'),
+    h('div', { class: 'o' }, h('b', null, 'odhad'), ' asi bilion (podle předpokladů 0,35–3,2 bilionu)')
+  );
   const pn = poc.querySelector('.n');
   let pocet = null;
   H.pocitadlo = (on, rychle) => {

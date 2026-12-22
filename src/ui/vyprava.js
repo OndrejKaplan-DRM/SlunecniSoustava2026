@@ -11,6 +11,7 @@ import { seznam, epizoda, ZDROJE } from './vyprava_sklad.js';
 import { FOTO as FOTKY } from '../data/vypravy/foto.js';
 import { PRIBEHY, pribeh } from '../data/pribehy/index.js';
 import { createPribehAkce } from './pribeh_akce.js';
+import { h } from './dom.js';
 
 const CSS = `
 .vy-ui { position: fixed; z-index: 60; font-family: inherit; }
@@ -220,9 +221,17 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     pill.classList.toggle('pauza', stav === 'pauza' && !ep.pribeh);
     if (ep.pribeh && stav === 'pauza' && zk) {
       const c = CEK[cekIdx];
-      pill.innerHTML = `<button class="hl" data-v="dal" title="Pokračovat (mezerník)">▶ Pokračovat</button><span class="zk">Zkoušíš si – počkám${
-        zk.auto && c ? '<i class="cd"></i>' : ''
-      }</span><button data-v="cekej" title="Jak dlouho počkat, než budu pokračovat sama">⏱ ${c ? c + ' s' : 'až klepneš'}</button><button data-v="zdroje" title="Zdroje této kapitoly">📚</button><button data-v="konec" title="Ukončit příběh">✕</button>`;
+      pill.replaceChildren(
+        h('button', { class: 'hl', 'data-v': 'dal', title: 'Pokračovat (mezerník)' }, '▶ Pokračovat'),
+        h('span', { class: 'zk' }, 'Zkoušíš si – počkám', zk.auto && c ? h('i', { class: 'cd' }) : null),
+        h(
+          'button',
+          { 'data-v': 'cekej', title: 'Jak dlouho počkat, než budu pokračovat sama' },
+          '⏱ ' + (c ? c + ' s' : 'až klepneš')
+        ),
+        h('button', { 'data-v': 'zdroje', title: 'Zdroje této kapitoly' }, '📚'),
+        h('button', { 'data-v': 'konec', title: 'Ukončit příběh' }, '✕')
+      );
       return;
     }
     if (ep.pribeh) {

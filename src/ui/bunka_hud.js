@@ -2,6 +2,7 @@
 // (F-SLU-06) a hodiny délky dne (F-ZEM-04) ve stylu hodin z P01: kolik hodin měl den v dané době – asi 5 h hned po vzniku
 // Měsíce (Canup a Asphaug 2001), asi 19 h mezi 2 a 1 miliardou let (Mitchell a Kirscher 2023), dnes 24 h. Kalendář vesmíru,
 // nit rodokmenu a štítek „ilustrace“ jsou společné s V1 (slza_hud.js).
+import { h } from './dom.js';
 const TIPY = ['pár týdnů', 'tolik co já', 'tolik co Země', 'tolik co život'];
 const OTAZKA = 'Jak stará je ta buňka?',
   SPRAVNE = [0, 3] /* pár týdnů (buňka sama) a tolik co život (nit buněk) */,
@@ -33,11 +34,8 @@ body[data-pribeh="p15"].pribeh #vy-tit { left: 0; right: 0; margin: 0 auto; tran
   width: fit-content; max-width: min(880px, 86vw); padding: 7px 26px 8px; border-radius: 18px;
   background: rgba(6, 10, 20, 0.52); text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 10px rgba(0,8,24,0.9); } /* titulky na světlé kůži */
 `;
-const el = (id, html) => {
-  const e = document.createElement('div');
-  e.id = id;
-  e.className = 'pb';
-  if (html) e.innerHTML = html;
+const el = (id, obsah) => {
+  const e = h('div', { id, class: 'pb' }, obsah);
   document.body.appendChild(e);
   return e;
 };
@@ -53,17 +51,25 @@ export function createBunkaHud() {
     st.textContent = CSS;
     document.head.appendChild(st);
   }
-  const tip = el(
-      'bk-tip',
-      `<div class="ot">${OTAZKA}</div><div class="od">${TIPY.map(
-        (t, k) => `<button data-k="${k}">${t}${POPIS[k] ? `<small>${POPIS[k]}</small>` : ''}</button>`
-      ).join('')}</div>`
-    ),
+  const tip = el('bk-tip', [
+      h('div', { class: 'ot' }, OTAZKA),
+      h(
+        'div',
+        { class: 'od' },
+        TIPY.map((t, k) => h('button', { 'data-k': k }, t, POPIS[k] ? h('small', null, POPIS[k]) : null))
+      ),
+    ]),
     tt = el('bk-tt'),
-    den = el(
-      'bk-den',
-      '<i></i><span><span class="l">délka dne</span><span class="h"></span><span class="t">dnes 24 hodin</span></span>'
-    );
+    den = el('bk-den', [
+      h('i'),
+      h(
+        'span',
+        null,
+        h('span', { class: 'l' }, 'délka dne'),
+        h('span', { class: 'h' }),
+        h('span', { class: 't' }, 'dnes 24 hodin')
+      ),
+    ]);
   const H = { tip: -1, hodin: 24 };
   let ceka = null,
     jizda = null;

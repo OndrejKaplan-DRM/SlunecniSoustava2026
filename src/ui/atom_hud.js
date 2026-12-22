@@ -3,6 +3,7 @@
 // zrovna jsme, a se závorkou „14 řádů“ dolů k jádru a nahoru za dráhu Neptunu. Prvky mají třídu .pb (v příběhu jsou vidět
 // jen ony). Velikosti na měřítku: dlaň 10 cm, buňka kůže 0,01 mm, DNA 2 nm (Watson a Crick 1953), atom vodíku 2 a₀
 // = 0,106 nm a proton 1,68 fm (CODATA 2018), zrnko z jader ruky 1,2 µm (výpočet v t_pribehy, CISLA5), dráha Neptunu 9·10¹² m.
+import { h } from './dom.js';
 const TIPY = ['nic', 'polovina', 'devět desetin', 'skoro všechno'];
 const OTAZKA = 'Kolik prázdna je v tvé ruce?',
   SPRAVNE = 3,
@@ -68,11 +69,8 @@ body.mob #at-tip .ot { font-size: 16px; margin-bottom: 6px; } body.mob #at-tip .
 body.mob #at-tip button { min-width: 0; width: calc(50% - 6px); padding: 9px 8px 10px; font-size: 15px; border-radius: 13px; }
 body.mob #at-tt.on { animation: at-pryc 0.6s ease 7s forwards; } @keyframes at-pryc { to { opacity: 0; } }
 `;
-const el = (id, html) => {
-  const e = document.createElement('div');
-  e.id = id;
-  e.className = 'pb';
-  if (html) e.innerHTML = html;
+const el = (id, obsah) => {
+  const e = h('div', { id, class: 'pb' }, obsah);
   document.body.appendChild(e);
   return e;
 };
@@ -85,23 +83,27 @@ export function createAtomHud() {
     st.textContent = CSS;
     document.head.appendChild(st);
   }
-  const tip = el(
-      'at-tip',
-      `<div class="ot">${OTAZKA}</div><div class="od">${TIPY.map(
-        (t, k) => `<button data-k="${k}">${t}${POPIS[k] ? `<small>${POPIS[k]}</small>` : ''}</button>`
-      ).join('')}</div>`
-    ),
+  const tip = el('at-tip', [
+      h('div', { class: 'ot' }, OTAZKA),
+      h(
+        'div',
+        { class: 'od' },
+        TIPY.map((t, k) => h('button', { 'data-k': k }, t, POPIS[k] ? h('small', null, POPIS[k]) : null))
+      ),
+    ]),
     tt = el('at-tt');
-  let ticky = '';
-  for (let n = N0; n <= N1; n++) ticky += `<div class="tk${n % 6 === 0 ? ' v' : ''}" style="top:${proc(n)}"></div>`;
-  const mer = el(
-    'at-mer',
-    `<div class="osa"></div>${ticky}${EXP.map((n) => `<div class="ex" style="top:${proc(n)}">${mocnina(n)}</div>`).join(
-      ''
-    )}${POLOZKY.map(([n, t]) => `<div class="po" style="top:${proc(n)}">${t}</div>`).join(
-      ''
-    )}<div class="us d"><b>14 řádů</b></div><div class="us n"><b>14 řádů</b></div><div class="uk"><i></i><span></span></div>`
-  );
+  const ticky = [];
+  for (let n = N0; n <= N1; n++)
+    ticky.push(h('div', { class: 'tk' + (n % 6 === 0 ? ' v' : ''), style: `top:${proc(n)}` }));
+  const mer = el('at-mer', [
+    h('div', { class: 'osa' }),
+    ticky,
+    EXP.map((n) => h('div', { class: 'ex', style: `top:${proc(n)}` }, mocnina(n))),
+    POLOZKY.map(([n, t]) => h('div', { class: 'po', style: `top:${proc(n)}` }, t)),
+    h('div', { class: 'us d' }, h('b', null, '14 řádů')),
+    h('div', { class: 'us n' }, h('b', null, '14 řádů')),
+    h('div', { class: 'uk' }, h('i'), h('span')),
+  ]);
   const uk = mer.querySelector('.uk'),
     usD = mer.querySelector('.us.d'),
     usN = mer.querySelector('.us.n');
