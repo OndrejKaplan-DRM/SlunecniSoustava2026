@@ -25,7 +25,12 @@ const CSS = `
 #bk-den .h { display: block; font-size: clamp(22px, 2.4vw, 34px); line-height: 1.08; font-weight: 600; white-space: nowrap; }
 #bk-den .t { display: block; font-size: 12.5px; opacity: 0.7; }
 body.mob #bk-den { transform: scale(0.85); transform-origin: left top; }
-body[data-pribeh="p15"].pribeh #vy-tit { width: fit-content; max-width: min(880px, 86vw); padding: 7px 26px 8px; border-radius: 18px;
+body.mob #bk-tip { top: calc(9vh + 44px); bottom: auto; width: 92vw; } /* na telefonu nahoře: dole jsou dlouhé titulky */
+body.mob #bk-tip .ot { font-size: 16px; margin-bottom: 6px; } body.mob #bk-tip .od { gap: 6px; }
+body.mob #bk-tip button { min-width: 0; width: calc(50% - 6px); padding: 9px 8px 10px; font-size: 15px; border-radius: 13px; }
+body.mob #bk-tt.on { animation: bk-pryc 0.6s ease 7s forwards; } @keyframes bk-pryc { to { opacity: 0; } }
+body[data-pribeh="p15"].pribeh #vy-tit { left: 0; right: 0; margin: 0 auto; transform: none; /* fit-content bez left: 50 % – jinak jen půl šířky */
+  width: fit-content; max-width: min(880px, 86vw); padding: 7px 26px 8px; border-radius: 18px;
   background: rgba(6, 10, 20, 0.52); text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 10px rgba(0,8,24,0.9); } /* titulky na světlé kůži */
 `;
 const el = (id, html) => {

@@ -71,7 +71,10 @@ const m = await smer();
 const ut = new Date((m.jd - 2440587.5) * 864e5).toISOString();
 ok(ut.startsWith('2027-05-28T04:'), `ráno okna ${ut} (28. 5. 2027 kolem 4:30 UT)`);
 /* JPL Horizons 28. 5. 2027 4:30 UT z 50,52° s. š., 15,22° v. d.: azimut asi 174°, výška asi 29°, 54 % osvětleno */
-ok(Math.abs(m.az - 173.5) < 2 && Math.abs(m.el - 29.2) < 1.5, `Měsíc azimut ${m.az.toFixed(1)}°, výška ${m.el.toFixed(1)}°`);
+ok(
+  Math.abs(m.az - 173.5) < 2 && Math.abs(m.el - 29.2) < 1.5,
+  `Měsíc azimut ${m.az.toFixed(1)}°, výška ${m.el.toFixed(1)}°`
+);
 ok(Math.abs(m.lit - 0.54) < 0.03, `osvětleno ${(m.lit * 100).toFixed(1)} % (Horizons 54 %)`);
 ok(Math.abs(m.km - 397740) < 3000, `vzdálenost ${Math.round(m.km)} km (Horizons 397 740 km)`);
 /* snímek z okna (pohled z příběhu) a pohled přímo na Měsíc */
@@ -110,7 +113,10 @@ for (let dy = -3; dy <= 3; dy++)
     vychod = Math.max(vychod, px(cx - dx, cy + dy)[0]);
     zapad = Math.max(zapad, px(cx + dx, cy + dy)[0]);
   }
-ok(vychod - ob[0] > 35, `osvětlená východní strana o ${Math.round(vychod - ob[0])} jasnější než obloha (červená, nejméně 35)`);
+ok(
+  vychod - ob[0] > 35,
+  `osvětlená východní strana o ${Math.round(vychod - ob[0])} jasnější než obloha (červená, nejméně 35)`
+);
 ok(zapad - ob[0] < 12, `neosvětlená západní strana splývá s oblohou (rozdíl ${Math.round(zapad - ob[0])})`);
 ok(!er.length, `stránka bez chyb${er.length ? ': ' + er.slice(0, 3).join(' | ') : ''}`);
 console.log(chyb ? `${chyb} chyb` : 'bez chyb');
