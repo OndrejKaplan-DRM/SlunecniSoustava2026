@@ -1,4 +1,5 @@
-// Příběh P15 (oblouk Z4 bible série) – Buňka, která nikdy neumřela. Stav: SCÉNÁŘ KE SCHVÁLENÍ (napsala Kristína 22. 12. 2026).
+// Příběh P15 (oblouk Z4 bible série) – Buňka, která nikdy neumřela. Napsala Kristína 22. 12. 2026. Scénář SCHVÁLENÝ Ondřejem
+// 22. 12. 2026 v 17:59 („a,a,a,a Pokracuj“: jaro, prolog v kapitole 2, Remak, délka 9½ min) i k namluvení.
 // Kostra schválená Ondřejem 20. 12. 2026 ve 22:32 („Schvaluji V1 a Z4“), poslední věta podle jeho volby ve 22:39
 // („Ta bunka vlastne nikdy neumrela“). Kostra: docs/pribehy/Z4_kostra.md. Čitelně: npm run scenar → docs/pribehy/P15_scenar.md.
 // Akce v poli `a` jsou návrh funkcí (F-ZEM-01 až 04, F-SER-08 v tools/pribehy/funkce.json), aplikace je zatím nezná.
@@ -18,7 +19,7 @@ export default {
   podtitul: 'Příběh o buňce v tvém prstu, o Měsíci a o niti, která se nepřetrhla',
   otazka: 'Jak stará je buňka v tvém prstu?',
   pro: 'vsichni',
-  navrh: 'scénář ke schválení (22. 12. 2026), kostra schválená 20. 12. 2026',
+  navrh: 'scénář schválený 22. 12. 2026 v 17:59, funkce se staví',
   nastroje: ['kuze', 'kalendar', 'rod', 'den', 'pocatek', 'strom'],
   profil: { telesa: ['earth', 'moon'], ukaz: ['kuze', 'kalendar', 'rod', 'den', 'pocatek', 'strom'] },
   zaver: 'Prameny ke každé kapitole najdeš pod 📚.',

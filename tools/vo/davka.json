@@ -1,8 +1,8 @@
 {
-  "pribeh": "p00",
-  "schvaleno": "Ondřej Kaplan 20. 12. 2026: text C ve 22:39 („Představení Kristíny … --> C“), namluvení s P14 ve 23:48 („Schvaluji V1 a P14. Nech to namluvit“); src/data/pribehy/p00_pruvodce.js",
-  "repliky": 1,
-  "znaku": 108,
-  "otisk": "f03f1b150230413d",
-  "limitKreditu": 200
+  "pribeh": "p15",
+  "schvaleno": "Ondřej Kaplan 22. 12. 2026 v 17:59: „a,a,a,a Pokracuj“ – odpověď na volby (jaro, prolog v kapitole 2, Remak, délka) a na otázku „Schvaluješ scénář P15 … a mám ho poslat k namluvení do ElevenLabs hlasem Katy (asi 2 500 kreditů)?“; src/data/pribehy/p15_bunka.js",
+  "repliky": 82,
+  "znaku": 5623,
+  "otisk": "0467ec432129e0ce",
+  "limitKreditu": 3200
 }
