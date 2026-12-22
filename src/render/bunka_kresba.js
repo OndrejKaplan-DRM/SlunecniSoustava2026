@@ -65,8 +65,22 @@ export function kit(g, R) {
       g.fillStyle = barva;
       g.fillText(t, x, y);
     },
+    /* popisek na tmavém podkladu (čitelný i na světlé kůži) */
+    textPill(t, x, y, vel = 16, barva = '#fff8e8', zarovn = 'left', tucne = 600) {
+      g.font = `${tucne} ${vel}px system-ui, sans-serif`;
+      const w = g.measureText(t).width,
+        x0 = zarovn === 'center' ? x - w / 2 : zarovn === 'right' ? x - w : x;
+      g.fillStyle = 'rgba(8, 12, 22, 0.62)';
+      g.beginPath();
+      g.roundRect(x0 - 8, y - vel * 0.72, w + 16, vel * 1.44, vel * 0.5);
+      g.fill();
+      g.textAlign = zarovn;
+      g.textBaseline = 'middle';
+      g.fillStyle = barva;
+      g.fillText(t, x, y + 0.5);
+    },
     /* popisek s tenkou čárkou k místu v obrázku */
-    stitek(t, x, y, tx, ty, a = 1, vel = 15) {
+    stitek(t, x, y, tx, ty, a = 1, vel = 16) {
       g.globalAlpha = a;
       g.strokeStyle = 'rgba(255,250,235,0.75)';
       g.lineWidth = 1.2;
@@ -74,8 +88,8 @@ export function kit(g, R) {
       g.moveTo(x, y);
       g.lineTo(tx, ty);
       g.stroke();
-      K.kruh(x, y, 2.4, 'rgba(255,250,235,0.9)');
-      K.text(t, tx + (tx >= x ? 6 : -6), ty, vel, '#fff8e8', tx >= x ? 'left' : 'right', 600);
+      K.kruh(x, y, 2.6, 'rgba(255,250,235,0.95)');
+      K.textPill(t, tx + (tx >= x ? 10 : -10), ty, vel, '#fff8e8', tx >= x ? 'left' : 'right', 600);
       g.globalAlpha = 1;
     },
     pozadi(c1, c2) {

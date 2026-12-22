@@ -23,7 +23,7 @@ function kuze(K) {
       T = K.horni(),
       B = H * 0.92,
       h = B - T,
-      s = Math.max(0.6, Math.min(W, H) / 820),
+      s = Math.max(0.8, Math.min(W, H) / 520),
       r = rng(1855);
     const yPov = T + h * 0.05,
       yRoh = yPov + h * 0.15 /* spodek odumřelé vrstvy */,
@@ -353,8 +353,8 @@ function kuze(K) {
       g.globalAlpha = uvod;
       const b = L.baz[L.iDel];
       if (f === '1' && tf > 2.6) {
-        K.stitek('pokožka', L.W * 0.82, L.yRoh + 40 * s, L.W * 0.88, L.yRoh + 10 * s, sat((tf - 2.6) / 0.6));
-        K.stitek('škára', L.W * 0.82, L.yBm0 + 70 * s, L.W * 0.88, L.yBm0 + 46 * s, sat((tf - 3) / 0.6));
+        K.stitek('pokožka', L.W * 0.8, L.yRoh + 40 * s, L.W * 0.86, L.yRoh + 14 * s, sat((tf - 2.6) / 0.6));
+        K.stitek('škára', L.W * 0.8, L.yBm0 + 80 * s, L.W * 0.86, L.yBm0 + 56 * s, sat((tf - 3) / 0.6));
       }
       if (f === 'povrch') {
         const a = sat(tf / 0.8);
@@ -383,17 +383,16 @@ function kuze(K) {
         g.globalAlpha = uvod;
         K.stitek('spodní vrstva: buňky se tu dělí', L.W * 0.2, L.yb(L.W * 0.2) - 30 * s, L.W * 0.1, L.yRoh + 60 * s, a);
       }
-      if (f === 'deleni' || f === 'nit' || (f === '1' && st.delT0 >= 0)) {
-        const td = (now - st.delT0) / 1000;
-        if (td < DEL.zaskrceni + 0.5) {
-          g.strokeStyle = 'rgba(190, 255, 225, 0.9)';
-          g.lineWidth = 2;
-          g.setLineDash([5, 5]);
-          g.beginPath();
-          g.arc(b.x, b.y, b.rx * 2.6, 0, TAU);
-          g.stroke();
-          g.setLineDash([]);
-        }
+      if (st.delT0 >= 0 && f !== 'obnova' && f !== 'povrch') {
+        /* buňka, která se dělí, zůstane označená, dokud se nezmění obraz */
+        g.strokeStyle = 'rgba(190, 255, 225, 0.9)';
+        g.lineWidth = 2;
+        g.setLineDash([6, 6]);
+        g.beginPath();
+        g.arc(b.x, b.y, b.rx * 2.4, 0, TAU);
+        g.stroke();
+        g.setLineDash([]);
+        if ((now - st.delT0) / 1000 > DEL.zar) K.zar(b.x, b.y, b.rx * 2.2, 'rgba(170, 255, 210, 0.35)');
       }
       if (f === 'obnova') {
         /* jedna buňka putuje ze spodní vrstvy nahoru, ztratí jádro a nahoře se odloupne */
@@ -419,7 +418,7 @@ function kuze(K) {
         g.lineTo(xa, L.yPov + 8 * s);
         g.lineTo(xa + 7, L.yPov + 20 * s);
         g.stroke();
-        K.text('asi měsíc', xa + 12, (y0 + L.yPov) / 2, 16, '#fff8e8', 'left', 600);
+        K.textPill('asi měsíc', xa + 14, (y0 + L.yPov) / 2, 17, '#fff8e8', 'left', 700);
       }
       if (f === 'nit') {
         /* z nové buňky vede nit ven z obrazu, k dnešku na kalendáři */

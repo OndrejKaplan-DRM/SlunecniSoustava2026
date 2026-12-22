@@ -2,7 +2,7 @@
 // 22. 12. 2026 v 17:59 („a,a,a,a Pokracuj“: jaro, prolog v kapitole 2, Remak, délka 9½ min) i k namluvení.
 // Kostra schválená Ondřejem 20. 12. 2026 ve 22:32 („Schvaluji V1 a Z4“), poslední věta podle jeho volby ve 22:39
 // („Ta bunka vlastne nikdy neumrela“). Kostra: docs/pribehy/Z4_kostra.md. Čitelně: npm run scenar → docs/pribehy/P15_scenar.md.
-// Akce v poli `a` jsou návrh funkcí (F-ZEM-01 až 04, F-SER-08 v tools/pribehy/funkce.json), aplikace je zatím nezná.
+// Akce: src/ui/pribeh_bunka.js (kuze, rod, den, pocatek, strom, prolog), ilustrace src/render/bunka_*.js (F-ZEM-01 až 04, F-SER-08).
 // Čísla hlídá tools/test/t_pribehy.mjs (CISLA4). Slovník (bible, oddíl 5): buňka; poslední společný předek všeho živého (LUCA,
 // ne „první buňka“); sinice; Velká oxidační událost; sněhová koule; bakterie, archea, eukaryota (buňky s jádrem); strom života.
 // Posluchač bez rodu v minulém čase, Kristína v ženském rodě. Metafory dílu (bible, oddíl 6): kalendář vesmíru a nehty a Měsíc.
@@ -19,7 +19,7 @@ export default {
   podtitul: 'Příběh o buňce v tvém prstu, o Měsíci a o niti, která se nepřetrhla',
   otazka: 'Jak stará je buňka v tvém prstu?',
   pro: 'vsichni',
-  navrh: 'scénář schválený 22. 12. 2026 v 17:59, funkce se staví',
+  namluveno: '22. 12. 2026, ElevenLabs Katy v4, 82 replik, 2 479 kreditů, řeč 8:05 (GitHub Actions, běh 51117295523)',
   nastroje: ['kuze', 'kalendar', 'rod', 'den', 'pocatek', 'strom'],
   profil: { telesa: ['earth', 'moon'], ukaz: ['kuze', 'kalendar', 'rod', 'den', 'pocatek', 'strom'] },
   zaver: 'Prameny ke každé kapitole najdeš pod 📚.',
@@ -46,7 +46,7 @@ export default {
       'vznik života je otevřený · nohy vznikly ve vodě · na konci permu vymřelo asi 81 % mořských druhů, ne 96 %.',
     '**Výslovnost pro hlas (vrstva mluvené znění, před namluvením):** LUCA → „Lúka“, Virchow → „Virchov“.',
   ],
-  scenar: [
+  bloky: [
     {
       id: 'p15.prst',
       od: OKNO,
@@ -110,8 +110,8 @@ export default {
           o: 'Nit se u každé generace dotkne dvou buněk a běží dál do minulosti.',
         }),
         R('Od tvého prstu se tak do minulosti táhne nit. Kam až vede?', null, { pauza: 1000 }),
-        R('Změříme to na kalendáři vesmíru. Celé dějiny vesmíru jako jeden rok.', 'kalendar:1', {
-          o: 'Pás kalendáře v horním pruhu kina, jako ve V1: dvanáct měsíců.',
+        R('Změříme to na kalendáři vesmíru. Celé dějiny vesmíru jako jeden rok.', 'kalendar:1|rod:kalendar', {
+          o: 'Pás kalendáře v horním pruhu kina, jako ve V1: dvanáct měsíců; nit stoupá k jeho pravému konci.',
         }),
         R(
           'Všechno začíná Velkým třeskem. V prvních dvaceti minutách vznikne vodík a helium. Uhlík, kyslík a železo vzniknou až ve hvězdách.',
@@ -121,7 +121,7 @@ export default {
             o: 'Znělka série „Všechno začíná“ (desetivteřinová verze společného prologu): 1. leden se rozsvítí, na okamžik pec z V1, pak hvězdy.',
           }
         ),
-        R('Jeden den toho kalendáře trvá skoro osmatřicet milionů let. Země vznikne druhého září.', 'kalendar:zeme'),
+        R('Jeden den toho kalendáře trvá skoro osmatřicet milionů let. Země vznikne druhého září.', 'rod:zeme'),
         R('Dnešek je poslední vteřina roku. Tady začíná tvoje nit.', 'kalendar:dnes|rod:kalendar', {
           o: 'Nit z mikroskopu se napojí na pravý konec pásu, na 31. prosinec těsně před půlnocí.',
         }),
@@ -133,7 +133,7 @@ export default {
     },
     {
       id: 'p15.zpet',
-      od: OKNO + '|kalendar:1|rod:zpet',
+      od: OKNO + '|kalendar:1|rod:kalendar',
       nazev: 'Po niti zpátky',
       cil: 'Rychlý běh po niti do minulosti se zastávkami: kdo byl tvůj předek a co se kolem dělo. Dvě opravy mýtů (nohy, kambrium).',
       z: [
@@ -199,7 +199,7 @@ export default {
     },
     {
       id: 'p15.koren',
-      od: OKNO + '|kalendar:1|rod:kyslik',
+      od: OKNO + '|kalendar:1|rod:kalendar|rod:kyslik',
       nazev: 'Kořen',
       cil: 'Nit dojde k LUCA: poslední společný předek, ne první buňka. Za ní nevíme. Ještě dál Země bez života, oceány a vznik Měsíce.',
       z: ['moody2024', 'wilde2001', 'canup2001'],
@@ -237,7 +237,7 @@ export default {
     },
     {
       id: 'p15.vpred',
-      od: OKNO + '|kalendar:1|rod:luca',
+      od: OKNO + '|kalendar:1|rod:kalendar|rod:luca',
       nazev: 'Nit se nepřetrhla',
       cil: 'Zvrat: nit zpátky k prstu přes tři místa, kde se mohla přetrhnout. Ani jednou se nepřetrhla.',
       z: ['hoffman2017', 'stanley2016', 'ics2024', 'renne2013', 'brusatte2015'],
@@ -305,7 +305,7 @@ export default {
       z: ['canup2001', 'nasa_llr', 'yaemsiri2010', 'wells1963'],
       fn: ['F-ZEM-04'],
       r: [
-        R('Vraťme se k oknu.', OKNO, {
+        R('Vraťme se k oknu.', 'strom:0|' + OKNO, {
           pauza: 1200,
           o: 'Strom zmizí, je vidět okno a Měsíc nad jihem jako na začátku.',
         }),
@@ -337,11 +337,11 @@ export default {
           o: 'Stejný řez kůží jako na začátku; buňka ve spodní vrstvě se právě dělí.',
         }),
         R('Tak jak stará je ta buňka?', null, { pauza: 1200 }),
-        R('Správně jsou dvě odpovědi naráz.', 'tip:odpoved', {
+        R('Správně jsou dvě odpovědi naráz.', 'tip:bunka_odpoved', {
           o: 'Tip posluchače zůstane vidět; rozsvítí se „pár týdnů“ i „tolik co život“.',
         }),
         R('Pár týdnů. A zároveň přes čtyři miliardy let.', null, { pauza: 900 }),
-        R('Celou tu dobu se buňky v té niti dělily, jedna z druhé, až k té, která se ve tvém prstu dělí právě teď.', 'rod:prst', {
+        R('Celou tu dobu se buňky v té niti dělily, jedna z druhé, až k té, která se ve tvém prstu dělí právě teď.', 'kuze:nit', {
           o: 'Nit z kalendáře vede až do dělící se buňky.',
         }),
         R('Ta buňka vlastně nikdy neumřela.', null, {

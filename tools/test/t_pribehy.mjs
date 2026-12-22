@@ -31,12 +31,14 @@ const { PRIBEHY } = await nacti('src/data/pribehy/index.js'),
   { vzorek, CLOVEK, BAZEN_J, R_KM } = await nacti('src/core/slunce_nitro.js'),
   { SCENY } = await nacti('src/ui/stinohra.js'),
   FN = JSON.parse(fs.readFileSync('tools/pribehy/funkce.json', 'utf8'));
+const { AKCE_P15 } = await nacti('src/ui/pribeh_bunka.js');
 const akce = new Set();
 for (const f of [
   'src/ui/vyprava_akce.js',
   'src/ui/pribeh_akce.js',
   'src/ui/pribeh_neutrina.js',
   'src/ui/pribeh_slza.js',
+  'src/ui/pribeh_bunka.js',
 ])
   for (const m of fs.readFileSync(f, 'utf8').matchAll(/^    ([a-z]+)\((?:x[^)]*)?\) \{/gm)) akce.add(m[1]);
 const rozeber = (s) =>
@@ -63,7 +65,7 @@ const V = {
   ponor: (x) => +x.a[0] >= 0 && +x.a[0] <= 1,
   cesta: (x) => x.a[0] === 'ven' || (+x.a[0] >= 0 && +x.a[0] <= 1),
   stin: (x) => x.a[0] === '0' || !!SCENY[x.a[0]],
-  tip: (x) => ['stari', 'watt', 'vysledek', 'slza', 'odpoved', '0'].includes(x.a[0]),
+  tip: (x) => ['stari', 'watt', 'vysledek', 'slza', 'odpoved', 'bunka', 'bunka_odpoved', '0'].includes(x.a[0]),
   sklenice: (x) => ['vezmi', 'vytahni', 'napln', 'teplota', 'vaha', 'watt', 'srovnani', '0'].includes(x.a[0]),
   mikro: (x) => ['1', 'dvojice', 'cekej', 'fuze', 'foton', '0'].includes(x.a[0]),
   nit: (x) => ['1', 'hra', 'rychle', '0'].includes(x.a[0]),
@@ -95,6 +97,13 @@ const V = {
   puvod: (x) => ['vodik', 'kyslik', 'kyslik_hotovo', '0'].includes(x.a[0]),
   misky: (x) => ['1', '0'].includes(x.a[0]),
   slzy: (x) => ['pocitadlo', '0'].includes(x.a[0]),
+  /* 3.1: P15 Buňka (pribeh_bunka.js) */
+  kuze: (x) => AKCE_P15.KUZE.includes(x.a[0]),
+  rod: (x) => x.a[0] === '1' || x.a[0] === '0' || !!AKCE_P15.ROD[x.a[0]],
+  pocatek: (x) => x.a[0] === '0' || !!AKCE_P15.POCATEK[x.a[0]],
+  den: (x) => ['19', '5', '5-24', '0'].includes(x.a[0]),
+  strom: (x) => ['1', 'ty', 'smrk', 'bakterie', 'sinice', 'kos', '0'].includes(x.a[0]),
+  prolog: (x) => x.a[0] === '10',
   kalendar: (x) =>
     ['1', 'dnes', 'dejiny', 'zeme', 'zpet', 'zacatek', 'kyslik', 'mracno', 'slunce', 'hvezdy', '0'].includes(x.a[0]),
 };
@@ -110,7 +119,7 @@ const NEPSAT = [
   /přehoupl/i,
 ];
 /* hotový díl má `bloky`; scénář ke schválení má `scenar` – u něj se hlídá text, zdroje a čísla, akce zatím ne (jsou návrh) */
-const CEKA_RE = /(^|\|)(tip:(stari|watt|slza|bunka)|odhad:den|nit:hra|hledacek:(hledej|dolu)|druhy:[1-3])/;
+const CEKA_RE = /(^|\|)(tip:(stari|watt|slza|bunka)(?!\w)|odhad:den|nit:hra|hledacek:(hledej|dolu)|druhy:[1-3])/;
 for (const p of PRIBEHY.filter((x) => x.bloky || x.scenar)) {
   const navrh = !p.bloky;
   console.log(`== ${p.id} ${p.nazev}${navrh ? ' (scénář ke schválení)' : ''}`);

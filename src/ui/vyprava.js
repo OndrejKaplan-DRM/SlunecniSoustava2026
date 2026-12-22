@@ -761,7 +761,10 @@ export function createVyprava(S, A, ui, povrch, obloha) {
      a během letu kamery se nezkouší. */
   const replika = () => ep && ep.bloky[bi] && ep.bloky[bi].r[ri];
   const ilustraceKryje = () =>
-    !!((S.ilustrace && S.ilustrace.on() && !S.ilustrace.volna) || (S.zakryto && S.zakryto())); /* i 2D scény P14 */
+    !!(
+      (S.ilustrace && S.ilustrace.on() && !S.ilustrace.volna) ||
+      (S.zakryto && S.zakryto() && !(S.zakrytoVolne && S.zakrytoVolne()))
+    ); /* i 2D scény P14 a P15; strom života P15 si posluchač otáčí */
   function mozeZkouset() {
     if (!ep || !ep.pribeh || S.trans || (S.cam && S.cam.fly) || ilustraceKryje()) return false;
     if (stav === 'pauza') return true;
