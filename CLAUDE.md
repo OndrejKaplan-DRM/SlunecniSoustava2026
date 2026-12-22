@@ -123,6 +123,11 @@ Repo je připojené ke skillu sw-standardy (github.com/OndrejKaplan-DRM/STANDARD
   (STANDARDS: `git pull --rebase`, smí se měnit jen deník, lekce a podněty).
 
 ## Pasti (stály čas)
+- Pohled z povrchu: obraz scény nemá skutečný jas. Kotouč nejjasnějšího tělesa nad denní oblohou počítá `COMP_FS` fyzikálně
+  (`uMo`, `uMoR`, `uMoC` v `krajina.js`); změnu jasu oblohy nebo těles ověř `t_mesic_den` a v noci `t_24`.
+- Akce `pristat` s `od=RRRR-MM-DD` hledá výšku Slunce od poledne UT toho dne: ranní scéna potřebuje datum o den dřív.
+- `width: fit-content` s `left: 50%` a `translateX(-50%)` = nejvýš půl šířky okna; centrovat `left: 0; right: 0; margin: 0 auto`.
+- `… | grep -c ERROR && další` – grep při nule vrací kód 1 a další krok se nespustí; za `grep -c` dávat `;`.
 - Příběhy (3.1): nová akce musí mít rychlou podobu a úklid v `cisto()`; kontrolní slovo `ceka` čeká až PO dořečení věty (ve výpravách
   před ní). `body.pribeh` schovává vše mimo `.vy-ui` a `.pb` – nový prvek příběhu bez třídy `.pb` nebude vidět.
 - `classList.toggle(x, undefined)` přepíná, nenastavuje – vždy `!!hodnota`. `[hidden]` přebije vlastní `display` – přidat pravidlo.

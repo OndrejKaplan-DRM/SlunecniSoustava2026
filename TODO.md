@@ -83,7 +83,11 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [x] P15 hratelný (22. 12.): výslovnost LUCA → Lúka a Virchow → Virchov (`src/core/rec.js`), namluvení, funkce F-ZEM-01 nit
       rodokmenu, F-ZEM-02 mladá Země a blízký Měsíc, F-ZEM-03 mikroskop na kůži, F-ZEM-04 hodiny délky dne, F-SER-08 strom života;
       kalendář (F-SER-01) a tip (F-SLU-06) z P14 a P01; obálka `dist/pribehy/p15.webp`; Měsíc za dne v pohledu z povrchu
-      (`t_mesic_den.mjs`). Zkoušky: `test:pribehy` 4 982/0, `t_pribeh p15` rychle 15/15 (82 nahrávek, stav po konci vrácený).
+      (`t_mesic_den.mjs`); titulky s tmavým podkladem na světlé kůži; na telefonu tip nahoře a štítek tipu po 7 s zmizí.
+      Zkoušky 22. 12.: `test:pribehy` 4 982/0; `t_pribeh p15` rychle 15/15, s hlasem 19/19 (82/82 nahrávek dohrálo celých),
+      telefon 390 × 844 celý 15/15 (první průchod našel 17 překryvů – opraveno); `t_mesic_den` 7/7; regrese `npm test` bez chyb,
+      `test:fakta` 201, `t_24` 12/12, `t_26` 12/12 (napoprvé 11/12: plynulost zvětšení při přistání, ve swiftshaderu kolísá),
+      `t_krajina` 50/50, `t_cekam` 24/24, `t_pribeh p14` rychle 15/15; složka 402,9 MB, `t_slozka` 19/19.
 
 ## Chyby a připomínky (nezapomenout; nejvýš 20–30 % sešny, každá se zkouškou)
 - [x] Cesta po hladině u nízkého Slunce bělavá, ne zlatá – opraveno 17. 12. (3.1), sonda `sonda_povrch.mjs`.
