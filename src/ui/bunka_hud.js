@@ -25,6 +25,8 @@ const CSS = `
 #bk-den .h { display: block; font-size: clamp(22px, 2.4vw, 34px); line-height: 1.08; font-weight: 600; white-space: nowrap; }
 #bk-den .t { display: block; font-size: 12.5px; opacity: 0.7; }
 body.mob #bk-den { transform: scale(0.85); transform-origin: left top; }
+body[data-pribeh="p15"].pribeh #vy-tit { width: fit-content; max-width: min(880px, 86vw); padding: 7px 26px 8px; border-radius: 18px;
+  background: rgba(6, 10, 20, 0.52); text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 10px rgba(0,8,24,0.9); } /* titulky na světlé kůži */
 `;
 const el = (id, html) => {
   const e = document.createElement('div');

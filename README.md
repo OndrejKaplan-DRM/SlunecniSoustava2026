@@ -6,7 +6,7 @@ Interaktivní 3D model Sluneční soustavy v prohlížeči: 201 těles ve skute�
 dospělé a dětské rozhraní, minutová ukázka ovládání, čtyři pohledy na Slunce, zvuky, hudba a hra pro mladého astronoma.
 
 - **Spustit:** https://ondrejkaplan-drm.github.io/SlunecniSoustava2026/
-- **Verze:** 3.1 – zkušební (21. 12. 2026, větev `iterace-33`): vyprávěné příběhy Slunce nespěchá (Slunce zevnitř), Slunce o půlnoci (neutrina skrz Zemi) a Slza stará 13,8 miliardy let (kalendář vesmíru, pec prvních minut, deuterium), všechny namluvené; „Počkám na tebe“ (zásah do scény příběh pozastaví); panel Nitro Slunce, filtr Slunce „neutrina“, průhledná Země, Průvodce místo stěny dlaždic, nabídka ☰ po oddílech. Dřívější verze: `docs/ZMENY.md`.
+- **Verze:** 3.1 – zkušební (22. 12. 2026, větev `iterace-33`): vyprávěné příběhy Slunce nespěchá (Slunce zevnitř), Slunce o půlnoci (neutrina skrz Zemi), Slza stará 13,8 miliardy let (kalendář vesmíru, pec prvních minut, deuterium) a Buňka, která nikdy neumřela (nit buněk od prstu k LUCA, mladá Země a Měsíc, strom života), všechny namluvené; bledý Měsíc na denní obloze; „Počkám na tebe“ (zásah do scény příběh pozastaví); panel Nitro Slunce, filtr Slunce „neutrina“, průhledná Země, Průvodce místo stěny dlaždic, nabídka ☰ po oddílech. Dřívější verze: `docs/ZMENY.md`.
 - **Bez internetu:** `npm run offline:hi` vyrobí jeden soubor HTML, který se otevře dvojklikem (na flashku, do školy)
 - **Autor:** Ing. Ondřej Kaplan, Ph.D. (kontakt je v nápovědě aplikace) – námět, zadání, odborná kontrola a testování. Kód napsaly podle jeho zadání modely Claude Fable 5.2 a Claude Opus 5.5 (Anthropic).
 - **Licence:** kód MIT (`LICENSE`); mapy, písmo, zvuky a hudba mají vlastní licence – přehled v `CREDITS.md`

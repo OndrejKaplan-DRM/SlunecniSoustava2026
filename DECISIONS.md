@@ -370,6 +370,34 @@ neztratí.
     kůži (2D ilustrace jako lupa ve V1, ne mikroskop částic z P01), F-ZEM-04 hodiny délky dne, F-SER-08 strom života.
     Jména akcí `rod`, `kuze`, `den`, `pocatek`, `strom` nekolidují s akcemi P01, P02 a P14 (`nit`, `hodiny`, `zeme`).
   - **Zkoušky:** `test:pribehy` přepočítá 37 čísel a dat P15 na kalendáři (CISLA4); `npm run scenar` dává odhad 8:51.
+- **22. 12. 2026 (V)** – Namluvení a funkce P15. Ondřej 17:59 „a,a,a,a Pokracuj“: volby 1–4 potvrdily mé výklady (jaro
+  s Měsícem, prolog v kapitole 2, Remak vedle Virchowa, délka asi 9 minut) a „Pokracuj“ jsem vzala jako souhlas s namluvením
+  (18:01). Výslovné „Ano“ k namluvení přišlo v 18:21, když už bylo namluveno. **Příště:** „pokračuj“ po volbách k textu není
+  souhlas s utracením kreditů – zeptat se zvlášť a počkat.
+  - **Hlas:** 82 replik, 2 479 kreditů, řeč 8:05 (GitHub Actions, běh 51117295523); výslovnost LUCA → Lúka a Virchow → Virchov
+    (`src/core/rec.js`). Whisper medium: průměrná shoda 0,961. K poslechu: „osmatřicet milionů“ (Whisper píše 8,3 i 830 –
+    stejně v P14, nejspíš chyba převodu čísla, ne výslovnosti) a „Měsíc nad jihem“ (medium i large-v3 slyší „na během“).
+  - **Ilustrace jako 2D plátno** se štítkem ILUSTRACE jako v P14: kůže (`src/render/bunka_scena.js`), zastávky na niti
+    (`bunka_obrazy.js`), mladá Země, srážka, Měsíc a strom života (`bunka_svet.js`); přístroje (tip, hodiny dne) jsou DOM
+    v `src/ui/bunka_hud.js`, akce v `src/ui/pribeh_bunka.js`. Nit buněk sdílí kalendář vesmíru z P14 (`slza_hud.js`: nit, úseky,
+    nové značky).
+  - **Hodiny dne jen tam, kde je délka dne doložená:** 5 h u vzniku Měsíce, 19 h v nudné miliardě (zastávky nuda, jádro,
+    mitochondrie); u kyslíku (2,43 miliardy let) a dál zhasnou. 5 → 24 h jede v kapitole Domov spolu s kalendářem.
+  - **Odpověď na tip podle scénáře:** rozsvítí se „pár týdnů“ (buňka sama) i „tolik co život“ (nit buněk), tip posluchače
+    zůstane orámovaný. Poslední věta tip zhasne (`tip:0`), závěr patří buňce. Tabulku s výsledkem jsem zahodila – opakovala
+    totéž co hlas.
+  - **Strom života kruhový:** všechny konce na jedné kružnici (žádná větev není vrchol), skupiny a pořadí podle Hug a kol. 2016
+    a Eme a kol. 2023, počty větviček jen pro oko. Otáčí se tahem, ťuknutí ukáže jméno konce; Počkám na tebe na něm nezačne
+    (`S.zakrytoVolne`). Jména sousedních konců (ty a kos) se posunou pod sebe.
+  - **Okno:** hledání ranní výšky Slunce začíná v poledne zadaného dne, takže `od=2027-05-28` dalo ráno 29. 5. Teď
+    `od=2027-05-27` → 28. 5. 2027 4:28 UT, Měsíc 29,3° nad jihem (azimut 173°), 397 789 km, osvětlený z 54 % – jako v ověření
+    proti JPL Horizons.
+  - **Měsíc za dne (oprava pohledu z povrchu, `COMP_FS` v `src/render/krajina.js`):** obraz scény nemá skutečný jas a práh
+    kontrastu, který za dne schová hvězdy, schoval i celý Měsíc – věta „nad jihem svítí Měsíc“ neměla obraz. Za světla teď
+    kotouč nejjasnějšího tělesa (úhlový poloměr nad 0,086°) přidá k obloze svou zář fyzikálně: Lommelův–Seeligerův povrch
+    s albedem z katalogu, osvětlení Sluncem, zeslabení vzduchem a kresba moří z obrazu scény. V noci a u Slunce (zatmění)
+    zůstává dosavadní obraz. Z okna je teď bledý Měsíc v poslední čtvrti, osvětlený z východu.
+  - **Láva:** síť prasklin v perspektivě nakreslená jednou do vlastního plátna, každá žhne jinak (dřív rozházené čárky).
 - **21. 12. 2026 (T)** – Stavba funkcí P14 (moje rozhodnutí, Ondřej: „Diky, Kristino. Pokracuj“):
   - **Celoobrazové ilustrace jako 2D plátno** (`src/render/slza_scena.js`: lupa, pec, hvězda, mračno, koloběh) se štítkem
     ILUSTRACE, ne 3D scény: jsou to obrázky k vyprávění a pod nimi engine svět nekreslí (`S.zakryto`) – na slabém PC ušetří

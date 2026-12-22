@@ -38,9 +38,11 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
       zimní ráno se sněhem (Slunce 12°) – líbí se Ondřejovi?
 - [ ] F-SER-01 kalendář vesmíru v Průvodci a F-SER-02 tabulka původu v ☰ („potom“ z `tools/pribehy/funkce.json`) – až na zadání.
 - [ ] Sníh podle podnebí: v Dfb (Česko) koncem ledna skvrny 0,35, v obraze nebyly vidět – zjistit proč (tráva? práh masky?).
-- [ ] **Scénář Z4 = P15** „Buňka, která nikdy neumřela“ ke schválení (22. 12. 2026): `docs/pribehy/P15_scenar.md`, 82 replik,
-      5 623 znaků, odhad 8:51, asi 2 500 kreditů (podle P14 0,44 kreditu na znak). Odchylky od kostry z pramenů a vlastní výklady
-      (jaro 28. 5. 2027 s Měsícem nad jihem, prolog „Všechno začíná“ 10 s v kapitole 2, Remak vedle Virchowa) – `DECISIONS.md` (U).
+- [x] **Scénář Z4 = P15** „Buňka, která nikdy neumřela“ schválen 22. 12. 2026 (17:59 volby „a,a,a,a“, výslovné „Ano“ k namluvení
+      18:21) a namluven 18:01: 82 replik, 2 479 kreditů, řeč 8:05 (běh 51117295523). Odchylky od kostry – `DECISIONS.md` (U), (V).
+- [ ] **P15 na skutečném počítači:** poslech (sandbox neslyší) – hlavně „osmatřicet milionů“ (Whisper ho v P14 i P15 píše jako
+      8,3 nebo 830) a „Měsíc nad jihem“ (oba modely Whisperu slyší „na během“); bledý Měsíc v okně; otáčení stromu života myší
+      a prstem; čitelnost kalendáře a obrázků zastávek na telefonu. Líbí se?
 
 ### Hotovo
 - [x] Příběh P01 Slunce nespěchá (text přepsaný po Ondřejově připomínce 17. 12. 19:39: foton a štafeta místo zrnka): 9 kapitol; běží s titulky (a s hlasem prohlížeče, když nějaký je).
@@ -78,9 +80,10 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] F-PRU-02 představení Kristíny: text C namluvený 20. 12. (8,6 s, 48 kreditů, `src/data/pribehy/p00_pruvodce.js`),
       zbývá zapojit do Průvodce; F-PRU-03 Řekni mi víc.
 - [x] Po schválení koster: scénáře V1 (P14, hotový díl) a Z4 (P15, ke schválení 22. 12.).
-- [ ] P15 po schválení: výslovnost LUCA → Lúka a Virchow → Virchov v `src/core/rec.js` (`mluvene`), namluvení (Katy v4), pak
-      funkce F-ZEM-01 nit rodokmenu, F-ZEM-02 mladá Země a blízký Měsíc, F-ZEM-03 mikroskop na kůži, F-ZEM-04 hodiny délky dne,
-      F-SER-08 strom života; kalendář (F-SER-01) a tip (F-SLU-06) z P14 a P01.
+- [x] P15 hratelný (22. 12.): výslovnost LUCA → Lúka a Virchow → Virchov (`src/core/rec.js`), namluvení, funkce F-ZEM-01 nit
+      rodokmenu, F-ZEM-02 mladá Země a blízký Měsíc, F-ZEM-03 mikroskop na kůži, F-ZEM-04 hodiny délky dne, F-SER-08 strom života;
+      kalendář (F-SER-01) a tip (F-SLU-06) z P14 a P01; obálka `dist/pribehy/p15.webp`; Měsíc za dne v pohledu z povrchu
+      (`t_mesic_den.mjs`). Zkoušky: `test:pribehy` 4 982/0, `t_pribeh p15` rychle 15/15 (82 nahrávek, stav po konci vrácený).
 
 ## Chyby a připomínky (nezapomenout; nejvýš 20–30 % sešny, každá se zkouškou)
 - [x] Cesta po hladině u nízkého Slunce bělavá, ne zlatá – opraveno 17. 12. (3.1), sonda `sonda_povrch.mjs`.

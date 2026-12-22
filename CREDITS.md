@@ -1,6 +1,6 @@
 # Sluneční soustava 200 – autoři, zdroje a licence
 
-Stav k 21. 12. 2026, verze 3.1 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–3.0).
+Stav k 22. 12. 2026, verze 3.1 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–3.0).
 
 ## Autorství
 - Námět, zadání, odborná kontrola a testování: **Ing. Ondřej Kaplan, Ph.D.** (kontakt je v nápovědě aplikace).
@@ -16,6 +16,13 @@ Stav k 21. 12. 2026, verze 3.1 (zkušební; dřívější stav popisu 1.2 dopln�
   Proporce siluety Věstonické venuše jsou odečtené z fotografie originálu (Wikimedia Commons, `Vestonicka_venuse_edit.jpg`); fotografie
   v aplikaci není.
 - Prameny tvrzení v příběhu má každá kapitola pod 📚, přehled a seznam ilustrací je v `zdroje/SLUNCE_NITRO.md`.
+
+## Verze 3.1: příběh Buňka, která nikdy neumřela (P15)
+- **Hlas průvodkyně:** ElevenLabs Eleven v4, hlas Katy (namluveno 22. 12. 2026, `dist/vo/`), stejně jako P01, P02 a P14.
+- **Mikroskop na kůži, nit buněk, obrázky zastávek, mladá Země, srážka, Měsíc, strom života, hodiny dne:** vlastní kód a vlastní
+  kresba (`src/render/bunka_scena.js`, `bunka_obrazy.js`, `bunka_svet.js`, `src/ui/bunka_hud.js`), žádný cizí podklad ani
+  fotografie. Okno a Měsíc nad jihem jsou z modelu aplikace (ověřeno proti JPL Horizons). Čísla z pramenů, přehled a seznam
+  ilustrací je v `zdroje/BUNKA.md`, prameny každé kapitoly pod 📚.
 
 ## Verze 3.1: příběh Slza stará 13,8 miliardy let (P14)
 - **Hlas průvodkyně:** ElevenLabs Eleven v4, hlas Katy (namluveno 20. 12. 2026, `dist/vo/`), stejně jako P01 a P02;

@@ -2,8 +2,6 @@
 # P15 – Buňka, která nikdy neumřela
 *Příběh o buňce v tvém prstu, o Měsíci a o niti, která se nepřetrhla*
 
-**Stav:** scénář ke schválení (22. 12. 2026), kostra schválená 20. 12. 2026. Sloupec Akce je návrh funkcí, aplikace je zatím nezná.
-
 **Otázka dílu:** Jak stará je buňka v tvém prstu?  
 **Délka:** 8:51 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 82 · **znaků k namluvení:** 5623
 (asi 3093 kreditů)
@@ -26,7 +24,7 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 0:00 | Je jarní ráno. Slunce je ještě nízko a nad jihem svítí Měsíc. | Stejné okno jako v P01, P02 a P14, konec května, šťavnatě zelená krajina, Slunce nízko vlevo mimo záběr; Měsíc v poslední čtvrti nahoře nad jihem. | `pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-05-28,az=175,el=12,fov=62` |
+| 0:00 | Je jarní ráno. Slunce je ještě nízko a nad jihem svítí Měsíc. | Stejné okno jako v P01, P02 a P14, konec května, šťavnatě zelená krajina, Slunce nízko vlevo mimo záběr; Měsíc v poslední čtvrti nahoře nad jihem. | `pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-05-27,az=175,el=12,fov=62` |
 | 0:06 | Podíváme se mikroskopem do kůže na tvém prstu. | Ilustrace: konečky prstu s rýhami, pak řez kůží – pokožka nahoře, pod ní škára. Nápis „ilustrace“. | `kuze:1` |
 | 0:10 | Na povrchu jsou ploché odumřelé buňky. Chrání tě a pomalu se odlupují. | Horní vrstva: ploché šupinky bez jader, nahoře se jedna odloupne. | `kuze:povrch` |
 | 0:17 | Ve spodní vrstvě pokožky se buňky dělí. | Pohled sjede dolů k řadě živých buněk s jádry nad škárou. | `kuze:spodni` |
@@ -52,9 +50,9 @@
 | 1:27 | Až k tvé úplně první buňce. Ta vznikla ze dvou buněk tvých rodičů. |  |  |
 | 1:33 | A ty zase z buněk jejich rodičů. Žádná mezera, žádný skok. Pořád buňka z buňky. | Nit se u každé generace dotkne dvou buněk a běží dál do minulosti. | `rod:rodice` |
 | 1:40 | Od tvého prstu se tak do minulosti táhne nit. Kam až vede? |  |  |
-| 1:46 | Změříme to na kalendáři vesmíru. Celé dějiny vesmíru jako jeden rok. | Pás kalendáře v horním pruhu kina, jako ve V1: dvanáct měsíců. | `kalendar:1` |
+| 1:46 | Změříme to na kalendáři vesmíru. Celé dějiny vesmíru jako jeden rok. | Pás kalendáře v horním pruhu kina, jako ve V1: dvanáct měsíců; nit stoupá k jeho pravému konci. | `kalendar:1` `rod:kalendar` |
 | 1:53 | Všechno začíná Velkým třeskem. V prvních dvaceti minutách vznikne vodík a helium. Uhlík, kyslík a železo vzniknou až ve hvězdách. | Znělka série „Všechno začíná“ (desetivteřinová verze společného prologu): 1. leden se rozsvítí, na okamžik pec z V1, pak hvězdy. | `kalendar:zacatek` `prolog:10` |
-| 2:04 | Jeden den toho kalendáře trvá skoro osmatřicet milionů let. Země vznikne druhého září. |  | `kalendar:zeme` |
+| 2:04 | Jeden den toho kalendáře trvá skoro osmatřicet milionů let. Země vznikne druhého září. |  | `rod:zeme` |
 | 2:12 | Dnešek je poslední vteřina roku. Tady začíná tvoje nit. | Nit z mikroskopu se napojí na pravý konec pásu, na 31. prosinec těsně před půlnocí. | `kalendar:dnes` `rod:kalendar` |
 | 2:17 | Pojďme po ní zpátky. *(ticho)* | Kurzor kalendáře s nití se rozběhne doleva; u zastávek zpomalí. | `rod:zpet` |
 
@@ -149,7 +147,7 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 7:35 | Vraťme se k oknu. | Strom zmizí, je vidět okno a Měsíc nad jihem jako na začátku. | `pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-05-28,az=175,el=12,fov=62` |
+| 7:35 | Vraťme se k oknu. | Strom zmizí, je vidět okno a Měsíc nad jihem jako na začátku. | `strom:0` `pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-05-27,az=175,el=12,fov=62` |
 | 7:38 | Měsíc nad jihem je dnes ráno skoro čtyři sta tisíc kilometrů daleko. Mnohem dál, než byl po svém vzniku, a pořád se vzdaluje. |  |  |
 | 7:48 | Slapy, které na Zemi zvedá, ji pomalu brzdí. Proto se den prodlužuje. | Hodiny délky dne se rozběhnou z 5 h na 24 h, zatímco kalendář běží od září k dnešku. | `den:5-24` |
 | 7:55 | Z asi pěti hodin se den prodloužil na čtyřiadvacet. |  |  |
@@ -167,9 +165,9 @@
 |---|---|---|---|
 | 8:22 | A ještě jednou mikroskop. *(ticho)* | Stejný řez kůží jako na začátku; buňka ve spodní vrstvě se právě dělí. | `kuze:1` `kuze:deleni` |
 | 8:26 | Tak jak stará je ta buňka? |  |  |
-| 8:29 | Správně jsou dvě odpovědi naráz. | Tip posluchače zůstane vidět; rozsvítí se „pár týdnů“ i „tolik co život“. | `tip:odpoved` |
+| 8:29 | Správně jsou dvě odpovědi naráz. | Tip posluchače zůstane vidět; rozsvítí se „pár týdnů“ i „tolik co život“. | `tip:bunka_odpoved` |
 | 8:32 | Pár týdnů. A zároveň přes čtyři miliardy let. |  |  |
-| 8:37 | Celou tu dobu se buňky v té niti dělily, jedna z druhé, až k té, která se ve tvém prstu dělí právě teď. | Nit z kalendáře vede až do dělící se buňky. | `rod:prst` |
-| 8:45 | Ta buňka vlastně nikdy neumřela. *(ticho)* | Dvě nové buňky vedle sebe. Ticho. Pak závěrečná karta dílu. |  |
+| 8:37 | Celou tu dobu se buňky v té niti dělily, jedna z druhé, až k té, která se ve tvém prstu dělí právě teď. | Nit z kalendáře vede až do dělící se buňky. | `kuze:nit` |
+| 8:45 | Ta buňka vlastně nikdy neumřela. *(ticho)* | Dvě nové buňky vedle sebe. Ticho. Pak závěrečná karta dílu. | `tip:0` |
 
 **Zdroje:** [Weinstein, McCullough a Ross (1984), J. Invest. Dermatol. 82, 623: buněčný cyklus dělících se buněk pokožky asi 311 hodin, obnova celé pokožky průměrně 39 dní](https://doi.org/10.1111/1523-1747.ep12261462) · [Moody a kol. (2024), Nature Ecology & Evolution 8, 1654: poslední společný předek všeho živého (LUCA) asi před 4,2 miliardy let (4,09–4,33), asi 2 600 bílkovin, raný imunitní systém proti virům, součást ekosystému](https://doi.org/10.1038/s41559-024-02461-1)
