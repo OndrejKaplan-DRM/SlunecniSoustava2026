@@ -129,7 +129,7 @@
 | 5:40 | Od doby, kdy na světě žijí lidé jako my, se jich narodilo asi sto sedmnáct miliard. Každý vyplakal litry slz. |  |  |
 | 5:49 | Ty slzy se za tisíce let rozmíchaly v moři, v mracích i v řekách. |  |  |
 | 5:55 | Spočítala jsem to. Je to jen odhad, ale řádově sedí. | Počítadlo nad kapkou: atomů v kapce, z toho ze slz jiných lidí – s nápisem „odhad“. | `slzy:pocitadlo` |
-| 5:00 | V jedné tvé slze je asi bilion atomů, které už jednou byly ve slze někoho jiného. *(ticho)* |  |  |
+| 6:00 | V jedné tvé slze je asi bilion atomů, které už jednou byly ve slze někoho jiného. *(ticho)* |  |  |
 | 6:08 | Kdo to byl, se nikdy nedozvíme. *(ticho)* |  |  |
 
 **Zdroje:** [Population Reference Bureau (Kaneda a Haub, 2022): asi 117 miliard lidí kdy narozených](https://www.prb.org/articles/how-many-people-have-ever-lived-on-earth/) · [USGS Water Science School: vody na Zemi asi 1 386 milionů km³ (1,386 · 10²¹ kg)](https://www.usgs.gov/special-topics/water-science-school/science/how-much-water-there-earth) · Mishima a kol. (1966), Invest. Ophthalmol. 5, 264: objem slz v oku asi 6 µl, bazální tvorba řádově 1 µl za minutu · [van der Ent a Tuinenburg (2017), HESS 21, 779: voda pobude ve vzduchu v průměru asi 8–10 dní](https://doi.org/10.5194/hess-21-779-2017)
@@ -157,7 +157,7 @@
 |---|---|---|---|
 | 6:46 | Slza na tváři uschne. Ve vzduchu pobude asi devět dní, pak spadne jako sníh nebo déšť. | Kapka zmizí; venku se pohne pár vloček. | `tip:0` `kalendar:0` `slza:0` |
 | 6:54 | Jednou z ní bude kousek slzy někoho, koho nikdy nepoznáš. *(ticho)* |  |  |
-| 6:00 | A jak víme, co se dělo v prvních minutách vesmíru? Zbylo po nich světlo. |  |  |
+| 7:00 | A jak víme, co se dělo v prvních minutách vesmíru? Zbylo po nich světlo. |  |  |
 | 7:06 | Je pořád všude kolem nás, i teď za tvým oknem. To je další příběh. |  |  |
 
 **Zdroje:** [van der Ent a Tuinenburg (2017), HESS 21, 779: voda pobude ve vzduchu v průměru asi 8–10 dní](https://doi.org/10.5194/hess-21-779-2017) · [ESA: Planck reveals an almost perfect Universe (nejstarší světlo z doby 380 000 let, stáří 13,82 mld. let)](https://www.esa.int/Science_Exploration/Space_Science/Planck/Planck_reveals_an_almost_perfect_Universe)

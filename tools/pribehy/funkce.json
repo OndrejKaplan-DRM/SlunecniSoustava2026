@@ -30,5 +30,12 @@
   {"id": "F-ZEM-02", "n": "Mladá Země a blízký Měsíc", "co": "ilustrace hluboké minulosti: Země bez života, oceány a krystal zirkonu, rozžhavený povrch, srážka a obrovský Měsíc nízko nad obzorem", "soubor": "src/render/bunka_svet.js (createPocatek)", "potom": "P03 Noc, kdy přibyl Měsíc"},
   {"id": "F-ZEM-03", "n": "Mikroskop na kůži", "co": "řez kůží prstu: odumřelé šupinky nahoře, živá spodní vrstva, buňka, která se právě dělí (celoobrazová 2D ilustrace jako lupa ve V1, ne mikroskop částic z P01)", "soubor": "src/render/bunka_scena.js", "potom": "jen v příbězích"},
   {"id": "F-ZEM-04", "n": "Hodiny délky dne", "co": "jeden údaj ve stylu hodin z P01: kolik hodin měl den v dané době (asi 5 h po vzniku Měsíce, 19 h mezi 2 a 1 miliardou let, dnes 24 h)", "soubor": "src/ui/bunka_hud.js", "potom": "Z5 Den se prodlužuje"},
-  {"id": "F-SER-08", "n": "Strom života", "co": "strom s větvemi bakterie, archea a z archeí buňky s jádrem; posluchač na konci jedné větvičky, smrk, bakterie a kos na koncích jiných; větvičky stejně dlouhé", "soubor": "src/render/bunka_svet.js (createStrom)", "potom": "☰ Nástroje"}
+  {"id": "F-SER-08", "n": "Strom života", "co": "strom s větvemi bakterie, archea a z archeí buňky s jádrem; posluchač na konci jedné větvičky, smrk, bakterie a kos na koncích jiných; větvičky stejně dlouhé", "soubor": "src/render/bunka_svet.js (createStrom)", "potom": "☰ Nástroje"},
+  {"id": "F-SER-03", "n": "Měřítko 10ⁿ", "co": "svislý pás u okraje obrazu od kvarku (10⁻¹⁸ m) po okraj pozorovatelného vesmíru (10²⁷ m), ukazatel řádu a obrázek na každém řádu; jízda dolů i nahoru", "soubor": "", "potom": "☰ Nástroje (podle bible, až na zadání)"},
+  {"id": "F-ATO-01", "n": "Atom a jádro", "co": "elektronový obal jako mlhavý oblak (ne dráhy), uvnitř nepatrné jádro z protonů a neutronů v barvách bible", "soubor": "", "potom": "díly A2–A7"},
+  {"id": "F-ATO-02", "n": "Zlatá fólie", "co": "Rutherfordova laboratoř 1909: zdroj částic alfa, zlatá fólie, stínítko se záblesky, střílení klepnutím a počítadlo zrychleně (1 z 20 000 se stočí)", "soubor": "", "potom": "–"},
+  {"id": "F-ATO-03", "n": "Atom na náměstí", "co": "plánek Václavského náměstí (750 m) s oblakem elektronu a přiblížení na kuličku 1,2 cm uprostřed", "soubor": "", "potom": "–"},
+  {"id": "F-ATO-04", "n": "Kostka cukru", "co": "celé lidstvo bez prázdna v kostce cukru (asi 2 cm³, 500 miliard kg)", "soubor": "", "potom": "–"},
+  {"id": "F-ATO-05", "n": "Dotek zblízka", "co": "dlaň a sklo zblízka: dva elektronové oblaky se při přitlačení odpuzují (elektromagnetická interakce a Pauliho princip)", "soubor": "", "potom": "–"},
+  {"id": "F-ATO-06", "n": "Dlaň na skle", "co": "průsvitná dlaň položená na sklo okna přes pohled z povrchu", "soubor": "", "potom": "–"}
 ]

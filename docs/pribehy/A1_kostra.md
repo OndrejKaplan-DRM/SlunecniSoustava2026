@@ -1,9 +1,13 @@
 # A1 – Kulička na Václaváku (kostra)
 
-Stav: **návrh ke schválení** (22. 12. 2026, napsala Kristína na Ondřejovo „Ano, napiš kostru A1“ ve 20:34). Číslo dílu
+Stav: **schválená** Ondřejem 22. 12. 2026 ve 20:54 („Schvaluji“) s volbami „a, a, a, a“: večer s Jupiterem 15. 2. 2027,
+posluchač střílí částice alfa sám, konec ve Sluneční soustavě ve skutečném měřítku, Rutherfordův výrok jako doložený citát.
+Napsala Kristína 22. 12. 2026 na Ondřejovo „Ano, napiš kostru A1“ ve 20:34. Číslo dílu
 **P16**. Otevírá oblouk Uvnitř atomu (bible, oddíl 11) a zavádí měřítko 10ⁿ (F-SER-03). Ondřejovo zadání 20. 12. 2026:
 5–8 dílů o mikrokosmu (atom, obal, orbitaly, elektron, proton, neutron, kvarky, foton, neutrino, vazby). Metafory dílu
 jsou dvě ze sady bible (oddíl 6): kulička na Václavském náměstí a kostka cukru.
+
+**Scénář:** `src/data/pribehy/p16_kulicka.js` → `docs/pribehy/P16_scenar.md` (22. 12. 2026, ke schválení).
 
 | | |
 |---|---|

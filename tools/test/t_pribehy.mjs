@@ -119,7 +119,8 @@ const NEPSAT = [
   /přehoupl/i,
 ];
 /* hotový díl má `bloky`; scénář ke schválení má `scenar` – u něj se hlídá text, zdroje a čísla, akce zatím ne (jsou návrh) */
-const CEKA_RE = /(^|\|)(tip:(stari|watt|slza|bunka)(?!\w)|odhad:den|nit:hra|hledacek:(hledej|dolu)|druhy:[1-3])/;
+const CEKA_RE =
+  /(^|\|)(tip:(stari|watt|slza|bunka|prazdno)(?!\w)|odhad:den|nit:hra|folie:hra|hledacek:(hledej|dolu)|druhy:[1-3])/;
 for (const p of PRIBEHY.filter((x) => x.bloky || x.scenar)) {
   const navrh = !p.bloky;
   console.log(`== ${p.id} ${p.nazev}${navrh ? ' (scénář ke schválení)' : ''}`);
@@ -380,11 +381,76 @@ const CISLA4 = [
   for (const p of PRIBEHY.filter((x) => x.bloky))
     ok(fs.existsSync(`dist/pribehy/${p.id}.webp`), `${p.id}: chybí obálka dist/pribehy/${p.id}.webp`);
 }
+/* 3.1: P16 Kulička na Václaváku (scénář ke schválení 22. 12. 2026) – čísla z pramenů dílu (src/data/vypravy/zdroje.js) */
+const p16 = PRIBEHY.find((p) => p.id === 'p16'),
+  txt5 = ((p16 && (p16.bloky || p16.scenar)) || []).flatMap((b) => b.r.map((r) => r.t)).join(' ');
+const A0 = 52.917721e-12 /* Bohrův poloměr, CODATA 2018 */,
+  RP = 0.8409e-15 /* poloměr protonu, CODATA 2018 */,
+  RHO_J = 2.3e17 /* hustota jader kg/m³, OpenStax 10.1 */,
+  RHO_T = 1060 /* hustota měkké tkáně kg/m³ */,
+  LIDE = 8.2e9 /* OSN 2024 */,
+  M_LIDE = LIDE * 55 /* kg: dospělí průměrně 62 kg (Walpole 2012), s dětmi asi 55 kg */,
+  AU_M = 1.495978707e11,
+  NEPTUN = 30.07 * AU_M /* velká poloosa, NASA fact sheet */,
+  D_SLUNCE = 1392700e3;
+const CISLA5 = [
+  ['kolem deseti centimetrů', 10, 7, 12, 'cm (dlaň, řád 10⁻¹ m)'],
+  ['asi setinu milimetru', 0.01, 0.007, 0.03, 'mm (buňky pokožky 10–30 µm)'],
+  ['dvě miliontiny milimetru', 2e-6, 1.8e-6, 2.2e-6, 'mm (DNA 20 Å, Watson a Crick 1953)'],
+  ['desetinu miliardtiny metru', 2 * A0, 0.8e-10, 1.2e-10, 'm (průměr atomu vodíku 2 a₀)'],
+  ['devatenáct set devět', 1909, 1909, 1909, '(Geiger a Marsden 1909)'],
+  ['dvěstěkrát tenčí než list papíru', 0.1 / 0.0004, 150, 300, '× (fólie 0,00004 cm, papír asi 0,1 mm)'],
+  ['jedna z dvaceti tisíc', 20000, 20000, 20000, '(Rutherford 1911)'],
+  ['po víc než pětadvaceti letech', 1936 - 1909, 26, 30, 'let (pokus 1909, přednáška 1936)'],
+  ['devatenáct set jedenáct', 1911, 1911, 1911, '(Rutherford 1911)'],
+  ['sedm set padesát metrů', 750, 750, 750, 'm (prague.eu)'],
+  ['kulička asi centimetrová', (750 / ((2 * A0) / (2 * RP))) * 100, 0.8, 1.5, 'cm (750 m : 62 930)'],
+  ['asi pět biliardtin', RHO_T / RHO_J, 3e-15, 6e-15, 'objemu (tkáň 1 060 kg/m³, jádra 2,3·10¹⁷ kg/m³)'],
+  [
+    'velké asi jako jedna bakterie',
+    Math.cbrt((0.006 * 70) / RHO_J) * 1e6,
+    0.5,
+    3,
+    'µm hrana (ruka 0,6 % ze 70 kg, Winter 2009)',
+  ],
+  ['víc než osm miliard', LIDE / 1e9, 8, 8.6, 'miliardy lidí (OSN 2024)'],
+  ['asi pět set miliard kilogramů', M_LIDE, 4e11, 6e11, 'kg (lidstvo)'],
+  ['do kostky cukru', (M_LIDE / RHO_J) * 1e6, 1, 4, 'cm³ (kostka cukru 2–3 cm³)'],
+  ['čtrnáct řádů', Math.log10(0.1 / 1e-15), 14, 14, 'řádů (dlaň 10⁻¹ m, jádro 10⁻¹⁵ m)'],
+  ['až za dráhu Neptunu', 1e13 / NEPTUN, 1.5, 3, '× dráha Neptunu (10¹³ m = 67 AU)'],
+  ['asi šest a půl tisíckrát', (2 * NEPTUN) / D_SLUNCE, 6000, 7000, '× (průměr dráhy Neptunu : průměr Slunce)'],
+  ['asi šedesát tři tisíckrát', A0 / RP, 60000, 66000, '× (průměr atomu vodíku : průměr protonu)'],
+  [
+    'asi šest set padesát milionů kilometrů',
+    (4.36542 * AU_M) / 1e9,
+    630,
+    670,
+    'mil. km (Jupiter, Horizons 15. 2. 2027)',
+  ],
+  ['atomů víc, než je hvězd', (0.006 * 7e27) / 1e24, 1, 1000, '× (atomy ruky : nejvyšší odhad hvězd 10²⁴, ESA)'],
+  [
+    'Marsdenovi bylo tehdy dvacet let',
+    1909 - 1889,
+    20,
+    20,
+    'let (Marsden nar. 19. 2. 1889, Te Ara; článek Geigera a Marsdena květen 1909)',
+  ],
+  ['přes sedm tisíckrát těžší než elektron', 7294.3, 7000, 7500, '× (částice alfa : elektron)'],
+  [
+    'asi jako pingpongový míček',
+    (750 / (1.3e-10 / 7e-15)) * 100,
+    3,
+    5,
+    'cm (zlato: jádro 7 fm, atom 0,13 nm, HyperPhysics; míček 4 cm)',
+  ],
+  ['skoro dva tisíckrát těžší', 1836.15, 1700, 2000, '× (proton : elektron)'],
+];
 for (const [t, v, a, b, j, tx] of [
   ...CISLA.map((x) => [...x, txt]),
   ...CISLA2.map((x) => [...x, txt2]),
   ...CISLA3.map((x) => [...x, txt3]),
   ...CISLA4.map((x) => [...x, txt4]),
+  ...CISLA5.map((x) => [...x, txt5]),
 ]) {
   ok(tx.includes(t), `číslo „${t}“ už v textu není – oprav zkoušku`);
   ok(v >= a && v <= b, `„${t}“: model dává ${v.toPrecision(4)} ${j}, čekáno ${a}–${b}`);

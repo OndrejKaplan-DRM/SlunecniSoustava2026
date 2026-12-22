@@ -10,12 +10,16 @@ import { mluvene, vety } from '../../src/core/rec.js';
 const koren = process.cwd();
 const FUN = JSON.parse(fs.readFileSync(path.join(koren, 'tools/pribehy/funkce.json'), 'utf8'));
 export const delka = (t) => Math.max(900, -287 + 77.5 * mluvene(t).length + 351 * vety(mluvene(t)).length);
-const mmss = (ms) => `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}`;
+/* sekundy se zaokrouhlí dřív než minuty: 6:59,6 je 7:00, ne 6:00 (chyba do 22. 12. 2026) */
+const mmss = (ms) => `${Math.floor(Math.round(ms / 1000) / 60)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}`;
+if (mmss(419600) !== '7:00' || mmss(59400) !== '0:59') throw new Error('mmss zaokrouhluje špatně');
 const CEKA = {
   'tip:stari': 9000,
   'tip:watt': 12000,
   'tip:slza': 9000,
   'tip:bunka': 9000,
+  'tip:prazdno': 9000,
+  'folie:hra': 12000,
   'nit:hra': 14000,
   'tip:den': 9000,
   'hledacek:hledej': 8000,

@@ -398,6 +398,28 @@ neztratí.
     s albedem z katalogu, osvětlení Sluncem, zeslabení vzduchem a kresba moří z obrazu scény. V noci a u Slunce (zatmění)
     zůstává dosavadní obraz. Z okna je teď bledý Měsíc v poslední čtvrti, osvětlený z východu.
   - **Láva:** síť prasklin v perspektivě nakreslená jednou do vlastního plátna, každá žhne jinak (dřív rozházené čárky).
+- **22. 12. 2026 (W)** – Scénář A1 = P16 „Kulička na Václaváku“ (návrh ke schválení; kostra schválená ve 20:54 s volbami
+  a, a, a, a: Jupiter, posluchač střílí sám, konec ve Sluneční soustavě, Rutherfordův výrok doslova):
+  - **Okno:** zimní večer 15. 2. 2027 ve 21:00 UT, okno k jihovýchodu; Jupiter 48° nad obzorem (azimut 137°), −2,6 mag,
+    4,365 AU = 653 milionů km (JPL Horizons z okna). Měsíc (67 %) je 51° nad západojihozápadem mimo záběr a osvětluje krajinu.
+    Večer potřebuje příznak `zapad` (hledání výšky Slunce −43,3° od poledne zadaného dne).
+  - **Odchylky od kostry podle pramenů:** „odrazí se zpátky“ → „prudce se stočí stranou, nebo se dokonce vrátí zpátky“
+    (Rutherford 1911: ve zlaté fólii 0,00004 cm se asi 1 částice z 20 000 stočí v průměru o 90°); fólie „asi dvěstěkrát tenčí
+    než list papíru“; výrok o granátu a hedvábném papíru doslova podle přednášky 1936 (Needham a Pagel 1938, s. 68–69),
+    přeložila jsem ho.
+  - **Doplněno proti kostře:** zpětný odkaz na Jupiter z okna („i Jupiter je odsud jen bod“); atomů v ruce víc než hvězd ve
+    vesmíru (Freitas 1999: 7·10²⁷ atomů v těle, ESA: nejvýš 10²⁴ hvězd); Marsdenovi bylo 20 let (Te Ara), Geigerův počítač
+    (NRC); Rutherford velký úhel nečekal (táž přednáška 1936); částice alfa je 7 294× těžší než elektron (CODATA 2018);
+    oblak atomu je koule přes domy kolem náměstí; jádro zlata na stejném náměstí asi 4 cm (HyperPhysics: 7 fm a 0,13 nm);
+    neutronové hvězdy (NASA). Vlastní výklady, Ondřej je posoudí u scénáře.
+  - **Atom jako oblak od první chvíle** (bible, mýty): žádné dráhy; „není to kulička na dráze“ a háček na A2 Elektron není kulička.
+  - **Funkce do registru:** F-SER-03 měřítko 10ⁿ, F-ATO-01 až F-ATO-06 (atom, fólie, náměstí, cukr, dotek, dlaň na skle). Jména
+    akcí `dlan`, `meritko`, `atom`, `folie`, `namesti`, `cukr`, `dotek` a tip `prazdno` nekolidují s akcemi P01–P15.
+  - **Zkoušky:** `test:pribehy` přepočítá 26 čísel P16 (CISLA5, mj. vzdálenost Jupiteru z Horizons); `npm run scenar` dává 7:24
+    (kostra počítala s 8–9 minutami), 74 replik, asi 2 459 kreditů.
+  - **Chyba nástroje:** `npm run scenar` zaokrouhloval sekundy nahoru a minuty dolů, takže 6:59,6 psal jako 6:00 (v P14 dvě repliky
+    o minutu dřív, v P16 poslední kapitola „6:00–6:00“). Opraveno, pojistka přímo v `tools/pribehy/scenar.mjs`. Odhad délky teď
+    počítá i s tipem `prazdno` (9 s) a hrou `folie:hra` (12 s).
 - **21. 12. 2026 (T)** – Stavba funkcí P14 (moje rozhodnutí, Ondřej: „Diky, Kristino. Pokracuj“):
   - **Celoobrazové ilustrace jako 2D plátno** (`src/render/slza_scena.js`: lupa, pec, hvězda, mračno, koloběh) se štítkem
     ILUSTRACE, ne 3D scény: jsou to obrázky k vyprávění a pod nimi engine svět nekreslí (`S.zakryto`) – na slabém PC ušetří

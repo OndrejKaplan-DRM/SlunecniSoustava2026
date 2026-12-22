@@ -404,4 +404,83 @@ export const ZDROJE = {
     n: 'Wells (1963), Nature 197, 948: denní přírůstky korálů ze středního devonu – asi 400 dní v roce',
     u: 'https://doi.org/10.1038/197948a0',
   },
+  /* 3.1: P16 Kulička na Václaváku (scénář 22. 12. 2026) */
+  thomson1904: {
+    n: 'J. J. Thomson (1904), Philosophical Magazine 7, 237: atom jako kladně nabitá koule s rozptýlenými elektrony',
+    u: 'https://doi.org/10.1080/14786440409463107',
+  },
+  geiger1909: {
+    n: 'Geiger a Marsden (1909), Proc. R. Soc. A 82, 495: částice alfa se od kovové fólie odrážejí i zpátky (platina asi 1 z 8 000)',
+    u: 'https://doi.org/10.1098/rspa.1909.0054',
+  },
+  rutherford1911: {
+    n: 'Rutherford (1911), Philosophical Magazine 21, 669: ve zlaté fólii tlusté asi 0,00004 cm se asi 1 částice alfa z 20 000 stočí v průměru o 90°; hmota atomu v malém jádře',
+    u: 'https://doi.org/10.1080/14786440508637080',
+  },
+  rutherford1938: {
+    n: 'Rutherford: The Development of the Theory of Atomic Structure (přednáška 1936), in Needham a Pagel (eds.), Background to Modern Science, Cambridge 1938, s. 68–69: výrok o granátu a hedvábném papíru',
+  },
+  codata2018: {
+    n: 'CODATA 2018 (Tiesinga a kol., Rev. Mod. Phys. 93, 025010, 2021): Bohrův poloměr 52,9 pm, poloměr protonu 0,8409 fm, poměr hmotností částice alfa a elektronu 7 294,3, protonu a elektronu 1 836,15',
+    u: 'https://physics.nist.gov/cuu/Constants/',
+  },
+  vaclavak: {
+    n: 'Pražská informační služba (prague.eu): Václavské náměstí je dlouhé 750 m a široké 63 m nahoře a 48 m dole',
+    u: 'https://www.prague.eu/cs/objekt/mista/129/vaclavske-namesti',
+  },
+  openstax_jadro: {
+    n: 'OpenStax University Physics 3, kap. 10.1 Properties of Nuclei: poloměr jádra r = 1,2 fm · A^(1/3), hustota jader asi 2,3·10¹⁷ kg/m³',
+    u: 'https://openstax.org/books/university-physics-volume-3/pages/10-1-properties-of-nuclei',
+  },
+  watson1953: {
+    n: 'Watson a Crick (1953), Nature 171, 737: dvojšroubovice DNA o průměru asi 20 Å (2 nm)',
+    u: 'https://doi.org/10.1038/171737a0',
+  },
+  walpole2012: {
+    n: 'Walpole a kol. (2012), BMC Public Health 12, 439: dospělí lidé vážili v roce 2005 dohromady asi 287 milionů tun, průměr 62 kg',
+    u: 'https://doi.org/10.1186/1471-2458-12-439',
+  },
+  un_wpp2024: {
+    n: 'OSN: World Population Prospects 2024 (lidí je přes 8 miliard, osmá miliarda 15. 11. 2022)',
+    u: 'https://population.un.org/wpp/',
+  },
+  winter2009: {
+    n: 'Winter (2009), Biomechanics and Motor Control of Human Movement, 4. vyd., tab. 4.1 podle Dempstera (1955): ruka váží asi 0,6 % hmotnosti těla',
+  },
+  pauli1925: {
+    n: 'W. Pauli (1925), Zeitschrift für Physik 31, 765: dva elektrony nemohou být ve stejném stavu (vylučovací princip)',
+    u: 'https://doi.org/10.1007/BF02980631',
+  },
+  dyson1967: {
+    n: 'Dyson a Lenard (1967), J. Math. Phys. 8, 423: hmota je stabilní a má objem díky Pauliho principu (stabilita hmoty); kratší důkaz Lieb a Thirring (1975), Phys. Rev. Lett. 35, 687',
+    u: 'https://doi.org/10.1063/1.1705209',
+  },
+  horizons_p16: {
+    n: 'JPL Horizons: z Českého ráje (50,52° s. š., 15,22° v. d.) 15. 2. 2027 ve 21:00 UT je Jupiter 48° nad jihovýchodem (azimut 137°), jasnost −2,6, vzdálenost 4,365 AU (653 milionů km); Slunce −43°',
+    u: 'https://ssd.jpl.nasa.gov/horizons/',
+  },
+  freitas1999: {
+    n: 'Freitas (1999), Nanomedicine I, kap. 3.1: lidské tělo (70 kg) má asi 7·10²⁷ atomů',
+    u: 'https://www.nanomedicine.com/NMI/3.1.htm',
+  },
+  esa_hvezdy: {
+    n: 'ESA: How many stars are there in the Universe? – asi 10²² až 10²⁴ hvězd',
+    u: 'https://www.esa.int/Science_Exploration/Space_Science/Herschel/How_many_stars_are_there_in_the_Universe',
+  },
+  hyperphysics_atom: {
+    n: 'HyperPhysics (R. Nave, Georgia State University), Multiple Scattering: zlato má jádro o poloměru asi 7 fm a atom asi 0,13 nm',
+    u: 'https://hyperphysics.gsu.edu/hbase/Nuclear/mulscat.html',
+  },
+  teara_marsden: {
+    n: 'Te Ara – Dictionary of New Zealand Biography: Ernest Marsden, narozen 19. 2. 1889; v roce 1909, v posledním roce studia, pracoval s Geigerem',
+    u: 'https://teara.govt.nz/en/biographies/4m41/marsden-ernest',
+  },
+  nrc_geiger: {
+    n: 'U.S. NRC, slovník: Geiger-Mueller counter – pojmenovaný po Hansi Geigerovi a W. Muellerovi',
+    u: 'https://www.nrc.gov/reading-rm/basic-ref/glossary/geiger-mueller-counter',
+  },
+  nasa_neutron: {
+    n: 'NASA Science: Neutron Stars Are Weird – kostka cukru hmoty neutronové hvězdy by vážila asi bilion kilogramů',
+    u: 'https://science.nasa.gov/universe/stories/quick-reads/neutron-stars-are-weird/',
+  },
 };

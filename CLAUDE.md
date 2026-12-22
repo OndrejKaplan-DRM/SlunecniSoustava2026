@@ -40,7 +40,7 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
 - `iterace-33` – verze 3.1 (zkušební, od 17. 12. 2026, z `iterace-32`): vyprávěné příběhy P01 Slunce nespěchá, P02 Slunce
   o půlnoci, P14 Slza stará 13,8 miliardy let a P15 Buňka, která nikdy neumřela (všechny namluvené, Katy v4), Počkám na tebe,
   nitro Slunce podle Modelu S a panel Nitro Slunce, Průvodce místo 100 dlaždic, ☰ po oddílech, zlatá hodina a zlatá cesta,
-  bledý Měsíc na denní obloze (22. 12.). Zkoušky `test:pribehy`, `t_pribeh`, `t_cekam`, `t_mesic_den`, `t_nitro`, `t_trava`,
+  bledý Měsíc na denní obloze (22. 12.); scénář P16 Kulička na Václaváku ke schválení (22. 12.). Zkoušky `test:pribehy`, `t_pribeh`, `t_cekam`, `t_mesic_den`, `t_nitro`, `t_trava`,
   `t_dosah`. Do `main` jen s Ondřejovým „ano“. Text příběhu se mění jen v `src/data/pribehy/`, potom `npm run scenar`;
   namluvený text neměnit (nový klíč = nové kredity), akce a `od` kapitol ano.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
