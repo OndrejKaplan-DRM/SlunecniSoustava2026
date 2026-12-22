@@ -48,6 +48,12 @@ const ZNAKY = [
   [/\bCleeves/g, 'Klívs'] /* Cleevesová → Klívsová (\b za „á“ v JS nefunguje) */,
   [/\bLUCA\b/g, 'Lúka'] /* P15: poslední společný předek všeho živého */,
   [/\bVirchow\b/g, 'Virchov'] /* P15 */,
+  /* 3.1: P16 Kulička na Václaváku (22. 12. 2026): jména fyziků a místa pokusu, česky jako v hodinách fyziky */
+  [/\bJ\. J\. Thomson/g, 'Džej Džej Tomson'],
+  [/\bThomson/g, 'Tomson'],
+  [/\bRutherford/g, 'Radrford'] /* Rutherforda → Radrforda */,
+  [/\bGeiger/g, 'Gajgr'] /* Geigerovi → Gajgrovi, Geigerův → Gajgrův */,
+  [/\bManchester\b/g, 'Mančestr'],
   [/\s{2,}/g, ' '],
   [/\s+([,.!?;:])/g, '$1'],
   [/,\s*,/g, ','],
