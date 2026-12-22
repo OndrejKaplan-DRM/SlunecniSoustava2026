@@ -187,7 +187,7 @@ function createVrstva(S) {
     const u = hl(sat((now - V.tZr) / 900)),
       r = Math.min(R.W, R.H) * 0.16 * (0.6 + 0.4 * u),
       siroky = R.W > 760,
-      cx = siroky ? R.W - 210 - r : R.W * 0.62,
+      cx = siroky ? R.W - 250 - r : R.W * 0.62,
       cy = siroky ? R.H * 0.44 : R.H * 0.47,
       bx = x + 0.05 * s,
       by = y + 0.02 * s;
@@ -208,7 +208,7 @@ function createVrstva(S) {
     g.clip();
     const m = r / 2.9; /* bodů na mikrometr */
     /* zrnko: kostička z jader, hrana 1,22 µm, žhne */
-    const zx = cx - r * 0.42,
+    const zx = cx - r * 0.45,
       zy = cy + r * 0.05,
       h = 1.22 * m;
     K.zar(zx, zy, h * 1.6, 'rgba(255, 190, 120, 0.55)');
@@ -217,7 +217,7 @@ function createVrstva(S) {
     g.fillStyle = 'rgba(255, 255, 255, 0.35)';
     g.fillRect(zx - h / 2, zy - h / 2, h, h * 0.22);
     /* bakterie (střevní tyčinka): asi 2 µm dlouhá a 0,8 µm široká */
-    const tx = cx + r * 0.38,
+    const tx = cx + r * 0.45,
       ty = cy + r * 0.05;
     g.save();
     g.translate(tx, ty);
@@ -249,9 +249,21 @@ function createVrstva(S) {
     g.lineTo(cx + m / 2, cy + r * 0.62);
     g.stroke();
     K.text('1 µm', cx, cy + r * 0.62 + 13, 12.5, '#fff8e8', 'center', 600);
-    K.textPill('zrnko z jader ruky', zx, cy - r * 0.62, 13.5, '#ffe7c0', 'center', 600);
-    K.textPill('bakterie', tx, cy - r * 0.62, 13.5, '#d8ffe2', 'center', 600);
-    K.textPill('zvětšeno asi 100 000×', cx, cy + r + 16, 12.5, '#fff8e8', 'center', 500);
+    K.text('zrnko', zx, cy - r * 0.64, 12.5, '#ffe7c0', 'center', 700);
+    K.text('z jader ruky', zx, cy - r * 0.64 + 14, 12, '#ffe7c0', 'center', 500);
+    K.text('bakterie', tx, cy - r * 0.64, 12.5, '#d8ffe2', 'center', 700);
+    /* zvětšení proti dlani v obraze (dlaň asi 8,5 cm široká), zaokrouhlené na jednu platnou číslici */
+    const zv = (m * 1e6) / (s / 0.085),
+      rad = Math.pow(10, Math.floor(Math.log10(zv)));
+    K.textPill(
+      `zvětšeno asi ${(Math.round(zv / rad) * rad).toLocaleString('cs-CZ')}×`,
+      cx,
+      cy + r + 16,
+      12.5,
+      '#fff8e8',
+      'center',
+      500
+    );
     g.globalAlpha = 1;
   }
   const ukaz = () => cv.classList.toggle('on', V.dlan || J.on);

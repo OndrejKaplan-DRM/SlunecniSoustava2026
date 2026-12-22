@@ -81,11 +81,16 @@ export function createNamesti(K) {
             w1 = d0 ? W_MUZ / 2 + d0 : sirka(b) / 2 + 2,
             h0 = d1 - d0,
             o = d0 ? 6 : 0;
+          /* rohy bloků trochu nepravidelně (ulice nejsou pravítkem), první řada drží čáru náměstí */
+          const j = (k) => {
+            const h = Math.imul((a + 1000) * 31 + d0 * 7 + str * 13 + k * 101, 2654435761) >>> 0;
+            return ((h % 1000) / 1000 - 0.5) * 16;
+          };
           const p = [
-            naObr(str * w0, a + o),
-            naObr(str * (w0 + h0), a + o),
-            naObr(str * (w1 + h0), b - o),
-            naObr(str * w1, b - o),
+            naObr(str * (w0 + (d0 ? j(1) : 0)), a + o + j(2)),
+            naObr(str * (w0 + h0 + j(3)), a + o + j(4)),
+            naObr(str * (w1 + h0 + j(5)), b - o + j(6)),
+            naObr(str * (w1 + (d0 ? j(7) : 0)), b - o + j(8)),
           ];
           g.beginPath();
           p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));

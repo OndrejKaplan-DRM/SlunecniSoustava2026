@@ -59,7 +59,7 @@ const CSS = `
 #at-mer .uk { position: absolute; right: 40px; height: 0; transition: top 1.6s cubic-bezier(0.45, 0, 0.25, 1); }
 #at-mer.rychle .uk { transition: none; }
 #at-mer .uk i { position: absolute; right: 0; top: -7px; width: 0; height: 0; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-right: 11px solid #ffe28f; filter: drop-shadow(0 0 6px rgba(255, 226, 143, 0.8)); }
-#at-mer .uk span { position: absolute; right: 30px; top: -12px; font-size: 14px; font-weight: 700; white-space: nowrap; padding: 3px 10px 4px; border-radius: 11px; background: rgba(8, 12, 24, 0.74); color: #fff4d6; }
+#at-mer .uk span { position: absolute; right: 30px; top: -12px; font-size: 14px; font-weight: 700; white-space: nowrap; padding: 3px 10px 4px; border-radius: 11px; background: rgba(8, 12, 24, 0.94); box-shadow: 0 0 0 1px rgba(255, 226, 143, 0.35); color: #fff4d6; }
 body.mob #at-mer { width: 118px; right: 8px; top: calc(9vh + 50px); bottom: calc(9vh + 150px); }
 body.mob #at-mer .po { display: none; } body.mob #at-mer .uk span { font-size: 12px; right: 22px; }
 body.mob #at-tip { top: calc(9vh + 44px); bottom: auto; width: 92vw; }
