@@ -401,32 +401,51 @@ body.fps #gl { cursor: none; }
 /* 3.2 úvod na počítači: Země v plné kráse, vlevo název a tlačítka, dole plakáty příběhů; telefon a tablet beze změny */
 #sp-pb { display: none; }
 @media (min-width: 1000px) and (min-height: 560px) {
-  body:not(.mob):not(.tab) #splash { display: none; background: linear-gradient(90deg, rgba(2, 4, 10, 0.93) 0%, rgba(2, 4, 10, 0.7) 32%, rgba(2, 4, 10, 0) 62%), linear-gradient(0deg, rgba(2, 4, 10, 0.88) 0%, rgba(2, 4, 10, 0) 42%); }
-  body:not(.mob):not(.tab) #splash.on { display: block; overflow: hidden; }
-  body:not(.mob):not(.tab) #splash .in { position: absolute; left: max(4.4vw, 40px); top: 9vh; bottom: 5vh; width: min(600px, 44vw); max-width: none; padding: 0; text-align: left; background: none; display: flex; flex-direction: column; }
-  body:not(.mob):not(.tab) #splash h1 { font: 650 clamp(46px, 5.5vw, 100px)/0.98 "S200 Titul", Georgia, serif; letter-spacing: -0.01em; color: #fff6e2; }
-  body:not(.mob):not(.tab) #splash h1 small { font-size: 1em; color: #ffc857; }
-  body:not(.mob):not(.tab) #splash p { margin: 20px 0 26px; font-size: clamp(15.5px, 1.18vw, 20px); line-height: 1.55; color: #dfe5f1; text-wrap: pretty; }
-  body:not(.mob):not(.tab) #splash .acts { order: 1; width: 54vw; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 10px; }
-  body:not(.mob):not(.tab) #splash .acts button { width: auto; padding: 12px 20px; border-radius: 26px; font-size: 16px; background: rgba(160, 185, 235, 0.13); border-color: rgba(190, 210, 250, 0.26); }
-  body:not(.mob):not(.tab) #splash .acts button:hover { background: rgba(170, 195, 245, 0.26); }
-  body:not(.mob):not(.tab) #splash .acts #sp-go { padding: 14px 34px 15px; font-size: 20px; color: #2a1600; background: #ffc857; border-color: #ffc857; }
-  body:not(.mob):not(.tab) #splash .acts #sp-go:hover { background: #ffd77f; }
-  body:not(.mob):not(.tab) #splash .acts #sp-fs { position: fixed; right: 26px; top: 24px; padding: 9px 16px; font-size: 14px; }
-  body:not(.mob):not(.tab) #splash .modes { order: 2; flex-direction: row; justify-content: flex-start; gap: 0; margin: 22px 0 0; }
-  body:not(.mob):not(.tab) #splash .modes button { width: auto; min-width: 205px; padding: 9px 18px 10px; border-radius: 16px 0 0 16px; } body:not(.mob):not(.tab) #splash .modes button + button { border-radius: 0 16px 16px 0; margin-left: -1px; }
-  body:not(.mob):not(.tab) #splash .modes button b { font-size: 15px; } body:not(.mob):not(.tab) #splash .modes button small { font-size: 12.5px; }
-  body:not(.mob):not(.tab) #splash #sp-load { order: 3; width: min(420px, 100%); margin: auto 0 10px; font-size: 12.5px; opacity: 0.86; } body:not(.mob):not(.tab) #splash #sp-load .tr { height: 3px; }
-  body:not(.mob):not(.tab) #splash .fine { order: 4; margin: 0; } body:not(.mob):not(.tab) #splash .ver { order: 5; margin: 5px 0 0; font-size: 12px; max-width: 40vw; }
-  body:not(.mob):not(.tab) #sp-pb { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; position: absolute; right: max(2.6vw, 26px); bottom: 5vh; width: min(1010px, 51vw); }
+  body:not(.mob) #splash { display: none; background: linear-gradient(90deg, rgba(2, 4, 10, 0.93) 0%, rgba(2, 4, 10, 0.7) 32%, rgba(2, 4, 10, 0) 62%), linear-gradient(0deg, rgba(2, 4, 10, 0.88) 0%, rgba(2, 4, 10, 0) 42%); }
+  body:not(.mob) #splash.on { display: block; overflow: hidden; }
+  body:not(.mob) #splash .in { position: absolute; left: max(4.4vw, 40px); top: 9vh; bottom: 5vh; width: min(600px, 44vw); max-width: none; padding: 0; text-align: left; background: none; display: flex; flex-direction: column; }
+  body:not(.mob) #splash h1 { font: 650 clamp(46px, 5.5vw, 100px)/0.98 "S200 Titul", Georgia, serif; letter-spacing: -0.01em; color: #fff6e2; }
+  body:not(.mob) #splash h1 small { font-size: 1em; color: #ffc857; }
+  body:not(.mob) #splash p { margin: 20px 0 26px; font-size: clamp(15.5px, 1.18vw, 20px); line-height: 1.55; color: #dfe5f1; text-wrap: pretty; }
+  body:not(.mob) #splash .acts { order: 1; width: 54vw; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 10px; }
+  body:not(.mob) #splash .acts button { width: auto; padding: 12px 20px; border-radius: 26px; font-size: 16px; background: rgba(160, 185, 235, 0.13); border-color: rgba(190, 210, 250, 0.26); }
+  body:not(.mob) #splash .acts button:hover { background: rgba(170, 195, 245, 0.26); }
+  body:not(.mob) #splash .acts #sp-go { padding: 14px 34px 15px; font-size: 20px; color: #2a1600; background: #ffc857; border-color: #ffc857; }
+  body:not(.mob) #splash .acts #sp-go:hover { background: #ffd77f; }
+  body:not(.mob) #splash .acts #sp-fs { position: fixed; right: 26px; top: 24px; padding: 9px 16px; font-size: 14px; }
+  body:not(.mob) #splash .modes { order: 2; flex-direction: row; justify-content: flex-start; gap: 0; margin: 22px 0 0; }
+  body:not(.mob) #splash .modes button { width: auto; min-width: 205px; padding: 9px 18px 10px; border-radius: 16px 0 0 16px; } body:not(.mob) #splash .modes button + button { border-radius: 0 16px 16px 0; margin-left: -1px; }
+  body:not(.mob) #splash .modes button b { font-size: 15px; } body:not(.mob) #splash .modes button small { font-size: 12.5px; }
+  body:not(.mob) #splash #sp-load { order: 3; width: min(420px, 100%); margin: auto 0 10px; font-size: 12.5px; opacity: 0.86; } body:not(.mob) #splash #sp-load .tr { height: 3px; }
+  body:not(.mob) #splash .fine { order: 4; margin: 0; } body:not(.mob) #splash .ver { order: 5; margin: 5px 0 0; font-size: 12px; max-width: 40vw; }
+  body:not(.mob) #sp-pb { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; position: absolute; right: max(2.6vw, 26px); bottom: 5vh; width: min(1010px, 51vw); }
   #sp-pb h2 { grid-column: 1 / -1; margin: 0 0 1px; font: 650 22px/1.2 "S200 Titul", Georgia, serif; color: #fff3d8; text-shadow: 0 1px 10px #000; }
   #sp-pb .pbh { aspect-ratio: 5 / 6; border-radius: 14px; } #sp-pb .pbh b { font-size: clamp(14.5px, 1.1vw, 19px); } #sp-pb .pbh em { display: none; } #sp-pb .pbh .tx { left: 11px; right: 9px; bottom: 9px; } #sp-pb .pbh .sp { margin-top: 4px; font-size: 12px; }
 }
 @media (min-width: 1000px) and (min-height: 560px) and (max-height: 799px) {
-  body:not(.mob):not(.tab) #splash .in { top: 6vh; bottom: 3.5vh; } body:not(.mob):not(.tab) #splash h1 { font-size: clamp(40px, 4.6vw, 66px); }
-  body:not(.mob):not(.tab) #splash p { margin: 13px 0 17px; font-size: 15px; } body:not(.mob):not(.tab) #splash .acts #sp-go { padding: 11px 28px 12px; font-size: 18px; } body:not(.mob):not(.tab) #splash .acts button { padding: 9px 16px; font-size: 15px; }
-  body:not(.mob):not(.tab) #splash .modes { margin-top: 15px; } body:not(.mob):not(.tab) #splash #sp-load { margin-bottom: 6px; font-size: 11.5px; } body:not(.mob):not(.tab) #sp-con { font-size: 11px; line-height: 1.4; min-height: 0; margin-top: 3px; } body:not(.mob):not(.tab) #splash .fine, body:not(.mob):not(.tab) #splash .ver { font-size: 11px; margin-top: 2px; }
+  body:not(.mob) #splash .in { top: 6vh; bottom: 3.5vh; } body:not(.mob) #splash h1 { font-size: clamp(40px, 4.6vw, 66px); }
+  body:not(.mob) #splash p { margin: 13px 0 17px; font-size: 15px; } body:not(.mob) #splash .acts #sp-go { padding: 11px 28px 12px; font-size: 18px; } body:not(.mob) #splash .acts button { padding: 9px 16px; font-size: 15px; }
+  body:not(.mob) #splash .modes { margin-top: 15px; } body:not(.mob) #splash #sp-load { margin-bottom: 6px; font-size: 11.5px; } body:not(.mob) #sp-con { font-size: 11px; line-height: 1.4; min-height: 0; margin-top: 3px; } body:not(.mob) #splash .fine, body:not(.mob) #splash .ver { font-size: 11px; margin-top: 2px; }
 }
+/* 3.2 úvod na telefonu a tabletu na výšku: název a zlaté tlačítko nad Zemí, pod nimi pás plakátů, kterým jde listovat prstem */
+@media (max-width: 999px) {
+  body:is(.mob:not(.land), .tab) #splash { background: linear-gradient(180deg, rgba(2, 4, 10, 0.6) 0, rgba(2, 4, 10, 0.28) 22vh, rgba(2, 4, 10, 0) 38vh, rgba(2, 4, 10, 0.55) 58vh, rgba(2, 4, 10, 0.95) 76vh); }
+  body:is(.mob:not(.land), .tab) #splash.on { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+  body:is(.mob:not(.land), .tab) #splash .in { max-width: none; box-sizing: border-box; width: 100%; padding: max(5.5vh, 24px) 22px 0; text-align: left; background: none; display: flex; flex-direction: column; flex: 1 0 auto; }
+  body:is(.mob:not(.land), .tab) #splash h1 { font: 650 clamp(43px, 13vw, 92px)/0.98 "S200 Titul", Georgia, serif; letter-spacing: -0.01em; color: #fff6e2; } body:is(.mob:not(.land), .tab) #splash h1 small { font-size: 1em; color: #ffc857; }
+  body:is(.mob:not(.land), .tab) #splash p { margin: 14px 0 auto; font-size: clamp(15px, 4vw, 20px); line-height: 1.5; color: #e4e9f4; text-wrap: pretty; } body:is(.mob:not(.land), .tab) #splash p br { display: none; }
+  body:is(.mob:not(.land), .tab) #splash .acts { order: 1; flex-direction: row; flex-wrap: wrap; gap: 9px; margin-top: 11vh; }
+  body:is(.mob:not(.land), .tab) #splash .acts button { flex: 1 1 40%; width: auto; padding: 10px 12px 11px; border-radius: 24px; font-size: 14.5px; background: rgba(160, 185, 235, 0.16); border-color: rgba(190, 210, 250, 0.28); backdrop-filter: blur(6px); }
+  body:is(.mob:not(.land), .tab) #splash .acts #sp-go { flex: 1 1 100%; padding: 14px 20px 15px; border-radius: 30px; font-size: 20px; color: #2a1600; background: #ffc857; border-color: #ffc857; }
+  body:is(.mob:not(.land), .tab) #splash .acts #sp-vy { display: none; }
+  body:is(.mob:not(.land), .tab) #splash .modes { order: 2; flex-direction: row; gap: 0; margin: 12px 0 0; } body:is(.mob:not(.land), .tab) #splash .modes button { flex: 1; width: auto; padding: 9px 12px 10px; border-radius: 16px 0 0 16px; } body:is(.mob:not(.land), .tab) #splash .modes button + button { border-radius: 0 16px 16px 0; margin-left: -1px; }
+  body:is(.mob:not(.land), .tab) #splash .modes button b { font-size: clamp(13px, 3.6vw, 15px); white-space: nowrap; } body.mob #sp-tut .dv { display: none; } body:is(.mob:not(.land), .tab) #splash .modes button small { display: none; }
+  body:is(.mob:not(.land), .tab) #splash #sp-load { order: 3; width: 100%; margin: 14px 0 0; font-size: 12px; } body:is(.mob:not(.land), .tab) #splash #sp-load .tr { height: 3px; } body:is(.mob:not(.land), .tab) #sp-con, body:is(.mob:not(.land), .tab) #splash .tg, body:is(.mob:not(.land), .tab) #splash .fine, body:is(.mob:not(.land), .tab) #splash .ver { display: none; }
+  body:is(.mob:not(.land), .tab) #sp-pb { display: flex; gap: 11px; flex: none; overflow-x: auto; scroll-snap-type: x proximity; padding: 14px 22px calc(20px + env(safe-area-inset-bottom)); scrollbar-width: none; } body:is(.mob:not(.land), .tab) #sp-pb::-webkit-scrollbar { display: none; }
+  body:is(.mob:not(.land), .tab) #sp-pb h2 { display: none; } body:is(.mob:not(.land), .tab) #sp-pb .pbh { flex: 0 0 clamp(138px, 39vw, 210px); aspect-ratio: 5 / 6; border-radius: 14px; scroll-snap-align: center; } body:is(.mob:not(.land), .tab) #sp-pb .pbh em { display: none; } body:is(.mob:not(.land), .tab) #sp-pb .pbh .tx { left: 12px; right: 9px; bottom: 10px; } body:is(.mob:not(.land), .tab) #sp-pb .pbh .sp { margin-top: 4px; font-size: 12.5px; } body:is(.mob:not(.land), .tab) #sp-pb .pbh b { font-size: 16.5px; }
+}
+body.mob.land #splash h1 { font: 650 27px/1.1 "S200 Titul", Georgia, serif; color: #fff6e2; } body.mob.land #splash h1 small { font-size: 1em; color: #ffc857; } body.mob.land #splash .acts #sp-go { color: #2a1600; background: #ffc857; border-color: #ffc857; border-radius: 22px; } body.mob.land #splash .acts button { border-radius: 20px; }
+body.tab #splash .tg { order: 4; margin: 0; }
 /* 3.2 nápověda: tři gesta velká, podrobnosti rozbalené až na přání */
 #help h2 { font: 650 30px/1.15 "S200 Titul", Georgia, serif; color: #fff3d8; } #help h2 .de, body.kid #help h2 .ve { display: none; } body.kid #help h2 .de { display: inline; }
 #help .uv { font-size: 15px; line-height: 1.5; }
@@ -514,10 +533,10 @@ body.mob:not(.land) #help .tri { grid-template-columns: 1fr; } body.mob:not(.lan
 <div id="cur"></div>
 <div id="splash" class="on"><div class="in">
   <h1>Sluneční soustava <small>200</small></h1>
-  <p>Přes 200 těles ve skutečném měřítku. Všechna tam, kde právě teď opravdu jsou.<br>Leť, kam chceš: od Slunce až k návštěvníkům od cizích hvězd.</p>
+  <p>Přes 200 těles ve skutečném měřítku. Všechna tam, kde právě teď opravdu jsou. <br>Leť, kam chceš: od Slunce až k návštěvníkům od cizích hvězd.</p>
   <div id="sp-load" title="Připravuji tělesa, která nejspíš navštívíš jako první"><div class="tr"><i></i></div><span><b>0 %</b> <em>připravuji vesmír</em></span><div id="sp-con"></div><pre id="sp-log"></pre></div>
   <div class="modes"><button id="sp-adult"><b>🎓 Dospělé rozhraní</b><small>Věcné údaje, jednotky, zdroje.</small></button><button id="sp-kid"><b>🧒 Dětské rozhraní</b><small>Hravé karty, tykání, zajímavosti.</small></button></div>
-  <div class="acts"><button id="sp-go" class="pri">🚀 Spustit</button><button id="sp-tut">▶ Ukázka ovládání (2 min)</button><button id="sp-vy" title="Vyprávěné příběhy a namluvené prohlídky vesmíru">🎧 Příběhy a výpravy</button><button id="sp-fs" title="Celá obrazovka – zapnout / vypnout" aria-label="Celá obrazovka">⛶ Celá obrazovka</button></div>
+  <div class="acts"><button id="sp-go" class="pri">🚀 Spustit</button><button id="sp-tut">▶ Ukázka ovládání <span class="dv">(2 min)</span></button><button id="sp-vy" title="Vyprávěné příběhy a namluvené prohlídky vesmíru">🎧 Příběhy a výpravy</button><button id="sp-fs" title="Celá obrazovka – zapnout / vypnout" aria-label="Celá obrazovka">⛶ Celá obrazovka</button></div>
   <div class="tg">👆 jeden prst otáčí · 🤏 dva prsty přibližují<br>ťuknutí vybere · dvojí ťuknutí letí k tělesu</div>
   <div class="fine">Se zvukem. Rozhraní i zvuk jde kdykoli přepnout (K, X). Enter = spustit, U = ukázka ovládání.</div>
   <div class="ver">Verze 3.1 (zkušební) · <span class="autor">Ondřej Kaplan</span>, 2026 · zdarma, bez reklam a bez sběru dat · více v nápovědě (?)</div>
