@@ -1505,12 +1505,15 @@ export function createKrajina(S, renderer) {
       Lz = [0, 0, 0];
     if (atm) {
       Tsun = sunAt(atm, b.R, h0, sE, [0, 0, 0]);
-      const hk = `${q.i}|${md}|${sE.map((x) => x.toFixed(3)).join(',')}`;
+      /* 3.2: i výška pozorovatele – po sestupu z 12 km zůstávalo světlo oblohy z řídkého vzduchu a stíny byly černé */
+      const hk = `${q.i}|${md}|${sE.map((x) => x.toFixed(3)).join(',')}|${h0.toFixed(1)}`;
       if (hk !== lastHemiKey) {
         lastHemiKey = hk;
         hm = hemi(atm, b.R, h0, sE);
       }
-      Esky = hm.E;
+      /* 3.2: stejné zesílení jako zobrazená obloha (náhrada vícenásobného rozptylu); podíl na vodorovné zemi pak odpovídá
+         tabulkám jasného dne (CIBSE: 14 % při Slunci 62°, 28 % při 21°, 48 % při 8°; docs/KRAJINA.md) */
+      Esky = hm.E.map((x) => x * (atm.gain || 1));
       Lz = hm.z;
     }
     /* planeta nebo měsíc na obloze: odražené světlo (Lambertova koule) */
@@ -1766,6 +1769,8 @@ export function createKrajina(S, renderer) {
     S.skyDim = oc ? 1 : Math.max(dayDim, airless ? glare * Math.min(1, ground * 2.5) * 0.95 : 0);
     stat.mode = md;
     stat.E = E;
+    stat.rozptyl =
+      E > 0 ? (lum(Esky) * toa) / E : 0; /* podíl světla oblohy na vodorovné zemi (jasný den asi 0,1–0,3) */
     stat.X = X;
     stat.sunEl = Math.asin(Math.max(-1, Math.min(1, sz))) / DEG;
     stat.Tsun = Tsun;

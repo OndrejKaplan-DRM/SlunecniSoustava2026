@@ -1,10 +1,11 @@
 # Iterace kvality 3.2 – co se změnilo (23. 12. 2026)
 
-Ondřejovo zadání: *„podívej na chyby a amaterismy, které máme … opravu cca 150 drobných detailů … udělej chytlavější grafiky,
-intuitivnější animace, textace“*. Každý řádek je jedna změna: dřív → teď. Namluvený text příběhů se neměnil. Obrazy a jejich
+Ondřejovo zadání: _„podívej na chyby a amaterismy, které máme … opravu cca 150 drobných detailů … udělej chytlavější grafiky,
+intuitivnější animace, textace“_. Každý řádek je jedna změna: dřív → teď. Namluvený text příběhů se neměnil. Obrazy a jejich
 původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools/postavy/`; pokusy a chyby: `.std/journal.jsonl`.
 
 ## Ruce, lidé, mamut (P01, P14, P15, P16)
+
 1. Ruce se soškou Věstonické venuše: tmavý obrys s prsty jako hrábě → sken skutečných rukou.
 2. Soška: obrys → model podle fotografií originálu (výška 111 mm, šířka 43 mm).
 3. Dlaň v P16: růžová „gumová rukavice“ položená přes krajinu → sken skutečné dlaně přitisknuté na sklo.
@@ -20,6 +21,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 13. Rukáv a kožešina zakrývají konec skenu, žádný uříznutý pahýl.
 
 ## P01 Slunce nespěchá
+
 14. Okno na začátku: louka a stromy z enginu → skutečné svítání nad loukou v mlze.
 15. Půlnoční okno na konci: skoro černý obraz s čárami → tatáž krajina v noci s hvězdami spočítanými pro 24. 5. 2027.
 16. Povrch Slunce: buňky jako popraskaná hlína → zrna ze skutečného filmu dalekohledu DKIST, pohybují se.
@@ -31,6 +33,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 22. Odpověď na tip: tabulka v rohu → dva velké údaje a u trefy „tvůj tip“.
 
 ## P02 Slunce o půlnoci
+
 23. Krajina o půlnoci: černé stromy z enginu → skutečné zasněžené údolí s nočním světlem a okny vesnice.
 24. Obloha: tma s jednou tečkou → Orion a Sirius na místě, kde budou 21. 12. 2027 ve 23:57.
 25. Hledáček: čtyři rohy na černé ploše → rozhlížíš se jím po krajině i pod podlahu.
@@ -48,6 +51,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 37. Přístroje: pět rámečků naráz → nejvýš jeden údaj v obraze.
 
 ## P14 Slza stará 13,8 miliardy let
+
 38. Zimní okno: žlutý sníh a stín v prázdnu z enginu → skutečné ráno po mrazu.
 39. Slza: ikonka kapky → kapka z Blenderu, krajina se v ní láme vzhůru nohama.
 40. Molekuly vody: červenobílé kuličky v modré ploše → let mezi molekulami se správným úhlem 104,45°.
@@ -68,6 +72,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 55. Barevné skvrny na obloze za oknem jsou skutečná mapa reliktního záření, je to napsané ve zdrojích.
 
 ## P15 Buňka, která nikdy neumřela
+
 56. Malé kartičky uprostřed tmavé plochy → 38 obrazů přes celou obrazovku.
 57. Jarní okno: stromy z enginu → skutečné ráno na horské louce.
 58. Měsíc v okně: bílá tečka → správná fáze a natočení pro 28. 5. 2027.
@@ -91,6 +96,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 76. Korál se 400 dny v roce: jen louka a titulek → fotografie skutečné zkameněliny.
 
 ## P16 Kulička na Václaváku
+
 77. Okno s Jupiterem: černé stromy z enginu → zimní údolí, Jupiter spočítaný pro 15. 2. 2027 ve 22 hodin.
 78. Měsíc za zády chyběl → svítí na sníh, jak má.
 79. Kůže a buňky na cestě dolů: růžová kolečka a mnohoúhelníky → vykreslené buňky.
@@ -114,9 +120,10 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 97. Při návratu z laboratoře problikly buňky → rovnou jádro.
 98. „99,999 999 999 999 5 %“ v panelu přes ruku → velké číslo vedle ruky.
 99. Lupa na dlani na telefonu byla malá → větší, vejde se vedle ní i popisek.
-100. Laboratoř, náměstí, kulička, zlato a cukr mají na telefonu vlastní záběr na výšku.
+100.  Laboratoř, náměstí, kulička, zlato a cukr mají na telefonu vlastní záběr na výšku.
 
 ## Titulky, otázky, přehrávač
+
 101. Titulky zakrývaly obraz a na sněhu nešly číst → stojí v dolním pruhu kina.
 102. Pohyb myši o pár bodů vytáhl ovládání → až skutečný pohyb.
 103. Pět dílů, pět různých šedých tlačítek → jeden vzhled otázky a odpovědi.
@@ -130,6 +137,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 111. Titulkové písmo Fraunces s českou diakritikou místo systémového.
 
 ## Úvod, Průvodce, nápověda, ukázka
+
 112. Úvod na počítači: sloupec stejných tlačítek → název, jedno zlaté tlačítko a plakáty příběhů.
 113. Úvod na telefonu: rozsypaný → název, zlaté tlačítko a pás plakátů, který jde posouvat.
 114. Úvod na tabletu na výšku: telefonní rozložení roztažené → vlastní.
@@ -144,6 +152,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 123. Ukázka na telefonu posílala do nabídky, kde znovuspuštění není → do nápovědy.
 
 ## Ikony
+
 124. 147 různých emoji v 604 výskytech, ve Windows 10 cizí a čtyři z nich prázdné čtverečky → vlastní písmo ikon.
 125. Dalekohled, přistání, planetka, fáze Měsíce, zatmění, kometa, galaxie a družice mají vlastní kresbu.
 126. Ikony mají barvu textu, stejné tahy a stejnou velikost.
@@ -151,6 +160,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 128. Ikony i v popiscích kreslených do obrazu.
 
 ## Aplikace mimo příběhy
+
 129. Saturn: šedohnědý kotouč → přílet nad osvětlenou stranu prstenců.
 130. Jména těles zajížděla pod okna → oknům se vyhnou.
 131. Jména se křížila se šipkami ke Slunci a k Zemi → vyhnou se i jim.
@@ -163,6 +173,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 138. Průhledná Země na kartě Země má vlastní malý modul; starý kód detektorů z enginu odstraněný.
 
 ## Podklady a pravda
+
 139. Každý obraz má záznam o původu a zkouška hlídá, že žádný nechybí.
 140. U siluet zvířat je druh, autor a licence.
 141. Mapy, snímky a skeny jen CC0, CC BY nebo volné dílo, vypsané v `CREDITS.md`.
@@ -170,6 +181,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 143. Popisky „ilustrace“ zůstaly všude, kde to není snímek.
 
 ## Nástroje, ať se to příště nevynalézá znovu
+
 144. `tools/predlohy/hledej.py`: 708 tisíc volných 3D modelů prohledaných podle jména za vteřiny.
 145. `tools/test/scena2d.mjs`: náhled scény za vteřiny místo desetiminutového běhu dílu.
 146. `tools/test/prohlidka_ui.mjs`: 18 oken rozhraní na jedné mřížce.
@@ -179,6 +191,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 150. Repo Atelier: zadání pro ChatGPT a Gemini s předlohami (čeká na založení).
 
 ## Dodatky z 23. 12. odpoledne
+
 151. Země: řídké hranaté skvrny místo mraků → skutečná oblačnost podle snímků NASA, s vlastními stíny na zemi i na moři.
 152. Odlesk Slunce na moři jako lampa → široká slabá skvrna, kterou mraky zakryjí.
 153. Černá přerušovaná čára kolem kotouče Země → záře ovzduší začíná hned u okraje.
@@ -196,5 +209,5 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 165. Panel Nitro Slunce zůstával otevřený po odletu jinam → sám se zavře.
 166. P16, závěr: schéma na černém plátně → atom přes skutečnou Sluneční soustavu, nakonec se dráhy rozplynou v elektronový mrak.
 167. P16 na telefonu: popisky pod obrazem a přes sebe → vlastní obrazy na výšku a popisky u toho, k čemu patří.
-168. Plakáty P01, P02, P14 a P16: snímek z dílu → vlastní obraz (zlaté ráno, detektor, slza v Kasiopeje, atom).
-
+168. Plakáty P01, P02, P14 a P16: snímek z dílu → vlastní obraz (zlaté ráno, detektor, slza se zbytkem supernovy, atom).
+169. Krajina: stíny domů a stromů byly černé → namodralé světlo oblohy podle výpočtu, ověřené proti tabulkám jasného dne.

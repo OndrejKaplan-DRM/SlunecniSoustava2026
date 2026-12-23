@@ -150,6 +150,38 @@ for (const [id, la, lo, md, typ] of modes) {
 /* Venuše nad oblaky */
 await go('venus', -7.5, 303, 30, 'sun', 10, 70, false, { air: false });
 ok((await st()).mode === 'nad', 'Venuše: tlačítko „Nad oblaka“ přepne na pohled nad oblačností');
+/* 3.2: po sestupu při stojícím čase zůstávalo světlo oblohy spočítané ve 12 km (stíny černé). Tabulky CIBSE pro jasný den:
+   rozptýlené světlo dělá na vodorovné zemi 14 % při Slunci 62°, 21 % při 34°, 28 % při 21° */
+console.log('== světlo oblohy po sestupu (stíny)');
+for (const [vys, od, po] of [
+  [60, 0.08, 0.2],
+  [28, 0.17, 0.36],
+]) {
+  const r = await page.evaluate(async (vys) => {
+    const { S, sim, povrch, misto } = window.S200,
+      E = sim.idx.get('earth'),
+      SUN = sim.SUN;
+    if (S.surf) povrch.exit({ now: true });
+    S.paused = true;
+    let jd = 2461212.5; /* 21. 6. 2026 */
+    for (let k = 0; k < 288; k++, jd += 1 / 288) if (misto.elevAt(E, 30, -40, SUN, jd) * 57.29578 >= vys) break;
+    S.jd = jd;
+    sim.updateAll(jd);
+    await S.krajina.prep(E);
+    povrch.enter(E, 30, -40, { landed: true });
+    const t0 = performance.now();
+    while (performance.now() - t0 < 15000) {
+      S.wake();
+      await new Promise((f) => setTimeout(f, 250));
+      if (performance.now() - t0 > 5000 && !(S.surf.hOff > 1)) break;
+    }
+    return { podil: S.krajina.state().rozptyl, el: S.krajina.state().sunEl };
+  }, vys);
+  ok(
+    r.podil > od && r.podil < po,
+    `Slunce ${r.el.toFixed(1)}°: obloha dává na zem ${(r.podil * 100).toFixed(1)} % světla (čekáno ${od * 100}–${po * 100} %)`
+  );
+}
 console.log('== výškové mapy');
 await go('moon', 26.132, 3.634, 25, 170, 4);
 let s = await st();

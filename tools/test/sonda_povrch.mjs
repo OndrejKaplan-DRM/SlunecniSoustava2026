@@ -91,8 +91,15 @@ for (const [body, lat, lon, elT, dAz, den = '2026-12-17', skl = -7] of SC) {
   );
   await page.waitForTimeout(2500);
   await page.screenshot({ path: `${out}/${String(++poradi).padStart(2, '0')}_${body}.jpg`, type: 'jpeg', quality: 84 });
-  const tr = await page.evaluate(() => window.S200.S.krajina.state().trava);
-  console.log(body, 'el', info.toFixed(1), tr ? `tráva ${tr.n} trsů, ${tr.ms} ms` : '');
+  const st = await page.evaluate(() => window.S200.S.krajina.state()),
+    tr = st.trava;
+  console.log(
+    body,
+    'el',
+    info.toFixed(1),
+    `světlo oblohy ${((st.rozptyl || 0) * 100).toFixed(1)} %`,
+    tr ? `tráva ${tr.n} trsů, ${tr.ms} ms` : ''
+  );
 }
 console.log(errs.length ? [...new Set(errs)].slice(0, 5).join('\n') : 'bez chyb');
 await browser.close();
