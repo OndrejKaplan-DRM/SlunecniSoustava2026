@@ -111,21 +111,21 @@ def rukav(W0, E, r0, r1, delka, sem, chlup=True):
     m = bpy.data.materials.new('kozesina')
     m.use_nodes = True
     p = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')
-    p.inputs['Base Color'].default_value = (0.075, 0.036, 0.018, 1)
+    p.inputs['Base Color'].default_value = (0.115, 0.058, 0.030, 1)
     p.inputs['Roughness'].default_value = 0.6
     o.data.materials.append(m)
     if chlup:
         ps = o.modifiers.new('srst', 'PARTICLE_SYSTEM').particle_system
         s = ps.settings
         s.type = 'HAIR'
-        s.count, s.hair_length, s.hair_step = 9000, 0.20, 4
+        s.count, s.hair_length, s.hair_step = 11000, 0.115, 4
         s.use_advanced_hair = True
         s.normal_factor, s.tangent_factor = 0.05, 0.0
-        s.object_align_factor = tuple(-E * 0.085)
+        s.object_align_factor = tuple(-E * 0.050)
         s.factor_random, s.brownian_factor = 0.022, 0.010
         s.child_type, s.rendered_child_count = 'INTERPOLATED', 5
         s.clump_factor, s.roughness_2 = 0.35, 0.03
-        s.root_radius, s.tip_radius, s.radius_scale = 1.0, 0.1, 0.006
+        s.root_radius, s.tip_radius, s.radius_scale = 1.0, 0.1, 0.0046
         ps.seed = sem
     return o
 
@@ -136,8 +136,8 @@ def ruce(snimek, chlup=True):
     V, F = sken(UCHOP)
     stred, zap = np.array([66.0, -34, 21]), np.array([10.0, 38, -84])
     for jm, zrc, E, N, P, sem in (
-        ('prava', 1, (0.52, -0.62, -0.60), (-0.82, -0.30, -0.25), (0.185 + 0.006 * k, 0.0, 0.22 + 0.012 * q), 3),
-        ('leva', -1, (-0.62, -0.52, -0.52), (0.80, -0.20, -0.45), (-0.195, 0.0, -0.22 + 0.010 * k), 8),
+        ('prava', 1, (0.52, -0.62, -0.60), (-0.82, -0.30, -0.25), (0.168 + 0.006 * k, 0.0, 0.22 + 0.012 * q), 3),
+        ('leva', -1, (-0.62, -0.52, -0.52), (0.80, -0.20, -0.45), (-0.178, 0.0, -0.22 + 0.010 * k), 8),
     ):
         M = osy((E[0] * zrc, E[1] + 0.02 * q, E[2] + 0.02 * k), (N[0] * zrc, N[1], N[2]))
         X = (V - stred) @ M.T / 100
@@ -147,7 +147,7 @@ def ruce(snimek, chlup=True):
             Z[0] *= -1
         o = sit(jm, X + P, F if zrc > 0 else F[:, ::-1], None, 0)
         o.data.materials.append(kuze('kuze' + jm))
-        rukav(Z + P, E, 0.43, 0.66, 3.6, sem, chlup)
+        rukav(Z + P, E, 0.37, 0.52, 3.8, sem, chlup)
 
 
 def soska(out, W=1340, vz=56, snimek=0, nahled=0):
@@ -168,5 +168,131 @@ def soska(out, W=1340, vz=56, snimek=0, nahled=0):
     rendruj(out, W, int(W * 0.86), vz, expozice=-0.1, look='AgX - Medium High Contrast')
 
 
+def pletenina(W0, E, r0, r1, delka, barva):
+    """pletený rukáv s lemem: zakryje řez skenu v zápěstí (žebrovaný lem, pak hladká pletenina)"""
+    E = np.array(E, float) / np.linalg.norm(E)
+    a = np.cross(E, [0, 1.0, 0])
+    a /= np.linalg.norm(a)
+    b = np.cross(E, a)
+    T, S = 520, 288
+    u = np.linspace(0, 1, T)[:, None]
+    f = np.linspace(0, 2 * np.pi, S, endpoint=False)[None]
+    lem = np.clip((0.55 - u * delka) / 0.05, 0, 1)  # první půldecimetr žebrovaný
+    r = r0 + (r1 - r0) * np.clip((u * delka - 0.5) / 1.2, 0, 1) ** 0.7 + 0.055 * np.exp(-(((u * delka - 0.62) / 0.16) ** 2))
+    r = r - 0.05 * np.exp(-u * delka / 0.05)
+    r = r + lem * 0.016 * np.abs(np.sin(f * 36)) + (1 - lem) * 0.009 * np.abs(np.sin(f * 48 + (u * delka * 9 % 1 - 0.5) * 0)) * (0.7 + 0.3 * np.sin(u * delka * 2 * np.pi * 11))
+    r = r + (1 - lem) * (0.030 * np.sin(u * delka * 7 + 1.4 * np.sin(f * 2)) + 0.014 * np.sin(u * delka * 17 + f * 3))
+    X = W0 + E * (u * delka)[..., None] + (np.cos(f) * r)[..., None] * a + (np.sin(f) * r)[..., None] * b
+    i = np.arange(T * S).reshape(T, S)
+    F = np.stack([i[:-1], np.roll(i, -1, 1)[:-1], np.roll(i, -1, 1)[1:], i[1:]], -1).reshape(-1, 4)
+    o = sit('rukav', X.reshape(-1, 3), F, None, 0)
+    m = bpy.data.materials.new('vlna')
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    p = next(x for x in n if x.type == 'BSDF_PRINCIPLED')
+    p.inputs['Base Color'].default_value = (*barva, 1)
+    p.inputs['Roughness'].default_value = 0.9
+    p.inputs['Sheen Weight'].default_value = 0.5
+    p.inputs['Sheen Roughness'].default_value = 0.5
+    t = n.new('ShaderNodeTexNoise')
+    t.inputs['Scale'].default_value, t.inputs['Detail'].default_value = 60, 4
+    g = n.new('ShaderNodeNewGeometry')
+    l.new(g.outputs['Position'], t.inputs['Vector'])
+    bu = n.new('ShaderNodeBump')
+    bu.inputs['Strength'].default_value, bu.inputs['Distance'].default_value = 0.35, 0.01
+    l.new(t.outputs['Fac'], bu.inputs['Height'])
+    l.new(bu.outputs['Normal'], p.inputs['Normal'])
+    o.data.materials.append(m)
+    return o
+
+
+# konce prstů skenu dlaně (x, z v mm) a směr prstu: podle nich se zbarví nehty
+PRSTY = (((-20, 89), (-0.52, 0.86)), ((-50, 79), (-0.66, 0.75)), ((-58, 63), (-0.70, 0.71)), ((-71, 16), (-0.90, 0.43)))
+
+
+def dlan(out, W=900, vz=72):
+    """hřbet pravé ruky na okenním skle, pohled z pokoje (P16): sken „Hand Nadia“, zápěstí v rukávu svetru"""
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    from mathutils import Vector
+
+    V, F = sken(DLAN)
+    cisto()
+    N = np.zeros_like(V)
+    n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    for i in range(3):
+        np.add.at(N, F[:, i], n)
+    N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9
+    neh = np.zeros(len(V))
+    for (tx, tz), (dx, dz) in PRSTY:
+        q = V[:, [0, 2]] - [tx - dx * 8.5, tz - dz * 8.5]
+        l, w = q @ [dx, dz], q @ [-dz, dx]
+        neh = np.maximum(neh, np.clip(1.6 - 1.6 * np.sqrt((l / 7.6) ** 2 + (w / 6.0) ** 2) * 0.8, 0, 1) * np.clip((N[:, 1] - 0.15) / 0.3, 0, 1))
+    uh = math.radians(-42)  # předloktí svisle zdola, jako když se člověk opře o okno
+    c, s = math.cos(uh), math.sin(uh)
+    M = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]) @ np.diag([-1.0, -1.0, 1.0])
+    stred = np.array([14.0, 0, 8])
+    X = (V - stred) @ M.T / 100
+    o = sit('ruka', X, F, None, 0)
+    at = o.data.color_attributes.new('nehet', 'FLOAT_COLOR', 'POINT')
+    at.data.foreach_set('color', np.repeat(neh, 4).astype(np.float32))
+    m = kuze('kuze', (0.74, 0.47, 0.35), 0.25)
+    n, l = m.node_tree.nodes, m.node_tree.links
+    p = next(x for x in n if x.type == 'BSDF_PRINCIPLED')
+    ca = n.new('ShaderNodeVertexColor')
+    ca.layer_name = 'nehet'
+    mx = n.new('ShaderNodeMix')
+    mx.data_type = 'RGBA'
+    z = p.inputs['Base Color'].links[0].from_socket
+    l.new(ca.outputs['Color'], mx.inputs['Factor'])
+    l.new(z, mx.inputs[6])
+    mx.inputs[7].default_value = (0.92, 0.62, 0.54, 1)
+    l.new(mx.outputs[2], p.inputs['Base Color'])
+    r = n.new('ShaderNodeMapRange')
+    r.inputs['To Min'].default_value, r.inputs['To Max'].default_value = 0.46, 0.20
+    l.new(ca.outputs['Color'], r.inputs['Value'])
+    l.new(r.outputs['Result'], p.inputs['Roughness'])
+    o.data.materials.append(m)
+    E = M @ np.array([0.62, 0.02, -0.78])
+    zap = (np.array([36.0, -3, -46]) - stred) @ M.T / 100
+    pletenina(zap, E, 0.375, 0.50, 5.0, (0.045, 0.085, 0.150))
+    # pokoj: lampa vlevo za kamerou; venku studené světlo, které prosvítí okraje prstů
+    svetlo('AREA', (-9, -5.4, 3.4), (0, 0, 0.1), 1500, (1.0, 0.83, 0.66), 1.9)
+    svetlo('AREA', (8, -8, -4), (0, 0, 0), 130, (0.55, 0.68, 1.0), 5)
+    svetlo('AREA', (5.5, 4.2, 4.5), (0, 0, 0.6), 430, (0.55, 0.70, 1.0), 3.6)
+    svetlo('AREA', (-5.5, 4.6, 1.5), (0, 0, 0.4), 300, (0.48, 0.66, 1.0), 2.2)
+    H = int(W * 1.62)
+    kamera((0, -13.5, 0.2), (0.0, 0, -0.62), 128)
+    rendruj(out, W, H, vz, expozice=0.0, look='AgX - Medium High Contrast')
+    L = lambda q: w2c(B.sc, B.sc.camera, Vector([float(v) for v in q]))
+    a, b, c = (L((np.array(q) - stred) @ M.T / 100) for q in ((14, 12, 4), (52, 10, 12), (-28, 8, -4)))
+    print('STRED', round(a.x, 4), round(1 - a.y, 4), 'SIRKA', round(math.hypot(b.x - c.x, (b.y - c.y) * H / W), 4), 'POMER', H / W)
+
+
+def mlha(ruka, out):
+    """dech sražený na skle kolem ruky: z obrysu vykreslené dlaně, okraj 1/7 šířky navíc"""
+    from PIL import Image
+    from scipy.ndimage import distance_transform_edt, gaussian_filter
+
+    a = np.array(Image.open(ruka).convert('RGBA'))[..., 3] / 255
+    a = a[::2, ::2]
+    o = round(a.shape[1] / 7)
+    a = np.pad(a, o)
+    r = np.random.default_rng(16)
+    d = distance_transform_edt(a < 0.5)
+    s = sum(gaussian_filter(r.normal(size=a.shape), q) * q * k for q, k in ((2, 0.5), (7, 0.9), (22, 1.4)))
+    s = (s - s.mean()) / s.std()
+    y = np.linspace(0, 1, a.shape[0])[:, None]
+    m = np.exp(-(((d + 6 * s) / (o * 0.42)).clip(0) ** 1.35)) * np.clip(2.2 - 3.4 * y, 0, 1)
+    k = (gaussian_filter((r.random(a.shape) > 0.985).astype(float), 0.6) * 1.6).clip(0, 1)  # jemné orosení
+    m = (m * (0.62 + 0.13 * s) + 0.35 * k * (m > 0.12)).clip(0, 1)
+    q = np.zeros((*a.shape, 4), np.uint8)
+    q[..., :3] = (214, 228, 246)
+    q[..., 3] = (gaussian_filter(m, 0.7) * 215).astype(np.uint8)
+    Image.fromarray(q).save(out)
+
+
 if __name__ == '__main__':
-    dict(soska=soska)[sys.argv[1]](os.path.abspath(sys.argv[2]), *[int(x) for x in sys.argv[3:]])
+    if sys.argv[1] == 'mlha':
+        mlha(*sys.argv[2:4])
+    else:
+        dict(soska=soska, dlan=dlan)[sys.argv[1]](os.path.abspath(sys.argv[2]), *[int(x) for x in sys.argv[3:]])

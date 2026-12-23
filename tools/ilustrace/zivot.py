@@ -290,14 +290,17 @@ def srazka(out, W=1500, vz=48):
 
 def prst(out, W=1500, vz=64):
     """ukazovák zprava a nad ním rybka Myllokunmingia ve stejném měřítku (asi 2,8 cm; 1 = 1 dm)"""
-    from ruce import Ruka, natoc
+    from ruce_sken import DLAN, sken
+    from ruce_sken import kuze as pokozka
 
+    V, F = sken(DLAN)
     cisto()
-    r = Ruka('L', B.OBOJI)
-    V = r.poza(natoc('L', (0.10, -0.42, 0.90), (-1, 0.02, -0.16)), (1.16, 0, -0.34), [(0, 4, 6, 4), (2, 74, 88, 52), (0, 80, 92, 54), (-3, 84, 94, 54)], (24, 26, 30, 34), (-4, 0))
-    v, f = r.sit(V)
-    o = sit('ruka', v, f, r.UV, 3)
-    o.data.materials.append(B.kuze('kuze', 'young_lightskinned_male_diffuse2.png', 0.98, 0.98, vras=0.34))
+    # otevřená dlaň ke kameře, ukazovák míří doleva; kloub mezi 2. a 3. článkem je v počátku
+    uh = math.radians(-59)
+    c, z = math.cos(uh), math.sin(uh)
+    M = np.array([[c, 0, z], [0, 1, 0], [-z, 0, c]])
+    o = sit('ruka', (V - np.array([-7.0, -14, 66])) @ M.T / 100, F, None, 0)
+    o.data.materials.append(pokozka('kuze', (0.76, 0.49, 0.37), 0.30))
     # rybka: vřetenovité průsvitné tělo se svaly do V, hřbetní ploutevní lem, oko, žábry
     L = 0.28
     t = np.linspace(0, 1, 90)
@@ -359,13 +362,13 @@ def prst(out, W=1500, vz=64):
             q.scale = (0.32, 0.25, 1.5)
             q.data.materials.append(lesk('zabra', (0.42, 0.07, 0.06), 0.4))
             q.parent = par
-    par.location = (0.155, -0.02, 0.235)
+    par.location = (-0.30, -0.10, 0.165)
     par.rotation_euler = (0, 0.10, 0.12)
     svetlo('AREA', (-2.5, -3.0, 3.2), (0.3, 0, 0), 190, (1.0, 0.94, 0.86), 1.0)
     svetlo('AREA', (2.2, 2.6, 2.4), (0.2, 0, 0), 210, (0.42, 0.72, 1.0), 1.4)
     svetlo('AREA', (-2.6, 2.2, -0.6), (0, 0, 0), 90, (0.3, 0.9, 0.8), 1.2)
-    kamera((0.26, -6.4, 0.55), (0.26, 0, 0.075), 178)
-    mista(out, hlava=(0.155, 0, 0.235), ocas=(0.155 + 0.28, 0, 0.235 - 0.028))
+    kamera((-0.10, -6.4, 0.35), (-0.10, 0, 0.045), 185)
+    mista(out, hlava=(-0.30, -0.10, 0.165), ocas=(-0.30 + 0.28, -0.10, 0.165 - 0.028), spicka=(-0.255, 0, 0), kloub=(0, 0, 0))
     rendruj(out, W, int(W * 9 / 16), vz, expozice=0.15, look=LOOK)
 
 
@@ -736,18 +739,19 @@ def mito(out, W=1100, vz=56):
 
 def bricho(out, W=1300, vz=64, zn=-1):
     """bříško ukazováku zblízka: papilární linie jako vypouklost nad skutečnou rukou (úvod mikroskopu)"""
-    from ruce import Ruka, natoc
+    from ruce_sken import DLAN, sken
+    from ruce_sken import kuze as pokozka
 
+    V, F = sken(DLAN)
     cisto()
-    r = Ruka('L', B.OBOJI)
-    V = r.poza(natoc('L', (zn, 0.0, 0.0), (0, 0.10, 1)), (0, 0, -0.62), [(0, 3, 5, 4), (4, 52, 74, 44), (0, 56, 78, 46), (-3, 60, 80, 46)], (10, 20, 26, 30), (0, 0))
-    v, f = r.sit(V)
-    o = sit('ruka', v, f, r.UV, 3)
-    m = B.kuze('kuze', 'young_lightskinned_male_diffuse2.png', 0.98, 1.0, sss=0.22, vras=0.10)
+    uh = math.radians(31)  # ukazovák svisle, bříškem ke kameře
+    c, z = math.cos(uh), math.sin(uh)
+    M = np.array([[c, 0, z], [0, 1, 0], [-z, 0, c]])
+    X = (V - np.array([-20.0, -14, 89])) @ M.T / 100
+    o = sit('ruka', X, F, None, 0)
+    m = pokozka('kuze', (0.76, 0.49, 0.37), 0.22)
     o.data.materials.append(m)
-    X = np.array(v)
-    s = X[(X[:, 2] > X[:, 2].max() - 0.16)]
-    cx, cz = s[:, 0].mean(), X[:, 2].max() - 0.115
+    cx, cz = 0.0, -0.115
     n, l = m.node_tree.nodes, m.node_tree.links
     b = next(x for x in n if x.type == 'BSDF_PRINCIPLED')
 
@@ -774,7 +778,7 @@ def bricho(out, W=1300, vz=64, zn=-1):
     # vír, který dole přechází ve vodorovné oblouky
     zz = U('MULTIPLY', z, U('ADD', 0.80, U('MULTIPLY', U('LESS_THAN', z, 0.0), 0.55)))
     rr = U('SQRT', U('ADD', U('MULTIPLY', x, x), U('MULTIPLY', zz, zz)))
-    rr = U('ADD', rr, U('MULTIPLY', U('SUBTRACT', su.outputs['Fac'], 0.5), 0.030))
+    rr = U('ADD', rr, U('MULTIPLY', U('SUBTRACT', su.outputs['Fac'], 0.5), 0.052))
     vl = U('SINE', U('MULTIPLY', rr, 2 * math.pi / 0.0062))
     vl = U('MULTIPLY', U('ADD', vl, 1.0), 0.5)
     vl = U('POWER', vl, 0.7)
@@ -783,6 +787,7 @@ def bricho(out, W=1300, vz=64, zn=-1):
     l.new(g.outputs['Normal'], no.inputs[0])
     ma = U('MULTIPLY', no.outputs['Y'], -1.6)
     ma = U('MINIMUM', U('MAXIMUM', ma, 0.0), 1.0)
+    ma = U('MULTIPLY', ma, U('LESS_THAN', U('ABSOLUTE', x), 0.115))  # sousední prst bez linií
     bu = n.new('ShaderNodeBump')
     bu.inputs['Strength'].default_value, bu.inputs['Distance'].default_value = 0.85, 0.0030
     l.new(U('MULTIPLY', vl, ma), bu.inputs['Height'])
