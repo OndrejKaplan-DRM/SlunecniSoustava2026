@@ -1137,6 +1137,15 @@ export function createKrajina(S, renderer) {
     const t0 = performance.now();
     ter = buildTeren(o);
     ter.ls = T.ls || 0;
+    /* 3.2: krajina přestavěná pod nohama (dočetla se výšková mapa): oči se přesunou na nový terén hned, ne až za čtvrt vteřiny –
+       do té doby byla kamera pod zemí a kameny létaly nad obzorem */
+    if (q.walk && !q.desc && !ter.deck) {
+      const y = ter.gridY(q.walk.x - ter.cx, q.walk.z + ter.cy),
+        g = y < -1e8 ? ter.yAt(q.walk.x, q.walk.z) : y;
+      q.walk.eye += g - q.walk.ground;
+      q.walk.ground = g;
+      q.walk.nova = g;
+    }
     /* 2.3: profil obzoru (hvězdy a značky za terénem se nekreslí) */
     hProf = ter.horizon(0, 0, eyeOf(q));
     const mat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), true, true, ter.deck, b.id === 'earth');

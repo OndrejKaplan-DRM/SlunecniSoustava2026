@@ -212,6 +212,12 @@ export function createChuze(S, A, ui) {
       W.feet = ground(W.x, W.z);
       W.eye = W.feet;
     }
+    /* 3.2: krajina se pod nohama přestavěla (krajina.js build): chodec stojí na novém terénu, výška se nedohání postupně */
+    if (q.walk && q.walk.nova !== undefined) {
+      W.feet = W.eye = q.walk.nova;
+      W.vy = 0;
+      W.grounded = true;
+    }
     /* --- vstup: směr podle azimutu pohledu (x = východ, z = jih) --- */
     let fx = (keys.f ? 1 : 0) - (keys.b ? 1 : 0),
       rx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);

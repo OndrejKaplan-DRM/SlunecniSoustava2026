@@ -211,3 +211,6 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 167. P16 na telefonu: popisky pod obrazem a přes sebe → vlastní obrazy na výšku a popisky u toho, k čemu patří.
 168. Plakáty P01, P02, P14 a P16: snímek z dílu → vlastní obraz (zlaté ráno, detektor, slza se zbytkem supernovy, atom).
 169. Krajina: stíny domů a stromů byly černé → namodralé světlo oblohy podle výpočtu, ověřené proti tabulkám jasného dne.
+170. Po přistání na chvíli létaly kameny nad obzorem (kamera pod zemí, než se dočetla výšková mapa) → oči jsou hned nad terénem.
+171. Povrch: okno „Co je tu jinak“ a ovládání pohledu přes sebe → stojí vedle sebe, po zasunutí okna se ovládání vrátí doprostřed.
+172. Povrch v malém okně: zajímavosti zakrývaly druhou řadu tlačítek → začínají pod ní.
