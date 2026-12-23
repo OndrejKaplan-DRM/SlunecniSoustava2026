@@ -30,7 +30,7 @@ body.mob #ne-tt.on { animation: ne-pryc 0.6s ease 7s forwards; } @keyframes ne-p
 #ne-dr button.chci { animation: neChci 1.3s ease-in-out infinite; } @keyframes neChci { 50% { box-shadow: 0 0 0 5px rgba(var(--b), 0.4), 0 0 26px rgba(var(--b), 0.7); } }
 #ne-dr button:focus-visible { outline: 2px solid rgb(var(--b)); outline-offset: 3px; }
 #ne-dr .po { margin-top: 9px; font-size: 13px; opacity: 0.85; min-height: 17px; }
-body.mob #ne-dr { bottom: calc(9vh + 30px); width: 94vw; } body.mob:not(.land) #ne-dr.on { display: flex; flex-direction: column-reverse; } body.mob:not(.land) #ne-dr .po { margin: 0 0 9px; }
+body.mob #ne-dr { bottom: calc(9vh + 30px); width: 94vw; } body.mob:not(.land) #ne-dr.on { display: flex; flex-direction: column-reverse; bottom: calc(9vh + 54px); } body.mob:not(.land) #ne-dr .po { margin: 0 0 9px; }
 body.mob #ne-dr .od { gap: 7px; flex-wrap: nowrap; } body.mob #ne-dr button { gap: 7px; padding: 9px 11px 10px 9px; font-size: 13.5px; } body.mob #ne-dr button u { width: 16px; height: 16px; }
 `;
 const MOZ = ['milion', 'tisíc', 'sto', 'dvacet'],

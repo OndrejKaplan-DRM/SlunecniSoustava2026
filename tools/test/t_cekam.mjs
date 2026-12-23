@@ -81,11 +81,14 @@ await p.evaluate(() => {
 });
 const st = () => p.evaluate(() => window.S200.vyprava.stav());
 const zk = () => p.evaluate(() => window.S200.vyprava.zkousi());
-const surf = () =>
+/* 3.2: okna příběhů jsou panoramata s vlastním rozhlížením, volná scéna je až let ke Slunci – měří se směr a výška kamery */
+const pohled = () =>
   p.evaluate(() => {
-    const q = window.S200.S.surf;
-    return q ? { az: q.az, el: q.el, fov: q.fov, track: q.track } : null;
+    const { S } = window.S200,
+      v = S.camVec().fwd;
+    return { f: [v.x, v.y, v.z], alt: S.cam.altT, foc: S.focus };
   });
+const odklon = (a, b) => Math.acos(Math.min(1, a.f[0] * b.f[0] + a.f[1] * b.f[1] + a.f[2] * b.f[2]));
 const pill = () => p.evaluate(() => document.querySelector('#vy-pill').textContent);
 const ceka = (fn, arg, ms = 30000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 200 });
 async function tahni(x = 640, y = 300, kroku = 6) {
@@ -105,20 +108,17 @@ const klik = (sel) =>
     e.click();
     return '';
   }, sel);
-const uhel = (d) => Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
 
-/* 1) P02, první kapitola u okna: tah pozastaví příběh a otočí pohled */
-await p.evaluate(() => window.S200.vyprava.spust('p02', 0, 0));
-await ceka(() => document.querySelector('#vy-titul.on'), null, 20000);
-await ceka(() => !document.querySelector('#vy-titul.on'), null, 60000);
+/* 1) P01, třetí kapitola ve vesmíru: tah pozastaví příběh a otočí pohled */
+await p.evaluate(() => window.S200.vyprava.spust('p01', 2, 0));
 await ceka(() => {
   const s = window.S200.vyprava.stav();
-  return s.stav === 'hraje' && window.__hl.length > 0;
+  return s.stav === 'hraje' && window.__hl.length > 0 && window.S200.vyprava.zkousi().muze;
 });
 await p.waitForTimeout(1500);
 const muze = await zk();
 ok(muze.muze && !muze.zk, `na začátku příběhu lze zkoušet (${JSON.stringify(muze)})`);
-const s0 = await surf(),
+const s0 = await pohled(),
   ri0 = (await st()).ri,
   text0 = await p.evaluate(() => window.__hl[window.__hl.length - 1].t);
 await tahni();
@@ -126,22 +126,19 @@ await ceka(() => window.S200.vyprava.stav().stav === 'pauza', null, 15000).catch
 let z = await zk();
 ok(z.zk && z.auto, `tah ve scéně: příběh čeká na posluchače (${JSON.stringify(z)})`);
 ok(/Zkoušíš si/.test(await pill()), 'ovládání ukazuje „Zkoušíš si – počkám“');
-const s1 = await surf();
-ok(
-  s0 && s1 && uhel(s1.az - s0.az) + Math.abs(s1.el - s0.el) > 0.02,
-  `pohled se otočil (az ${s0 && s0.az.toFixed(3)} → ${s1 && s1.az.toFixed(3)})`
-);
+const s1 = await pohled();
+ok(odklon(s0, s1) > 0.02, `pohled se otočil (o ${odklon(s0, s1).toFixed(3)} rad)`);
 await p.mouse.move(640, 360);
 await p.mouse.wheel(0, -300);
 await p.waitForTimeout(600);
-const s2 = await surf();
-ok(
-  s2 && s2.fov < s1.fov * 0.98,
-  `kolečko přiblíží (zorné pole ${s1 && s1.fov.toFixed(1)}° → ${s2 && s2.fov.toFixed(1)}°)`
-);
+const s2 = await pohled();
+ok(s2.alt < s1.alt * 0.98, `kolečko přiblíží (výška ${Math.round(s1.alt)} → ${Math.round(s2.alt)} km)`);
 for (let i = 0; i < 6; i++) await p.mouse.wheel(0, 400);
 await p.waitForTimeout(800);
-ok(!!(await surf()), 'kolečko ven v příběhu nevzlétá z povrchu');
+{
+  const s = await pohled();
+  ok(s.foc === s0.foc && (await st()).stav === 'pauza', 'kolečko ven v příběhu neodletí jinam a příběh dál čeká');
+}
 const shot1 = `${out}/1_zkousi.jpg`;
 await p.screenshot({ path: shot1, type: 'jpeg', quality: 84, timeout: 120000 });
 /* 2) po 12 s nečinnosti sám pokračuje, kamera se vrátí, věta zazní znovu */
@@ -163,10 +160,11 @@ ok(
   `po nečinnosti pokračuje sám za ${dt.toFixed(1)} s od posledního zásahu (čeká 12 s; stroj ${fps.toFixed(1)} snímku/s)`
 );
 await p.waitForTimeout(400);
-const s3 = await surf();
+const s3 = await pohled();
+/* kamera se při vyprávění pomalu otáčí (asi 2° za vteřinu), proto volnější mez */
 ok(
-  s3 && uhel(s3.az - s0.az) < 0.03 && Math.abs(s3.el - s0.el) < 0.03 && Math.abs(s3.fov / s0.fov - 1) < 0.02,
-  `kamera se vrátila (az ${s3 && s3.az.toFixed(3)} / ${s0.az.toFixed(3)}, zorné pole ${s3 && s3.fov.toFixed(1)}° / ${s0.fov.toFixed(1)}°)`
+  odklon(s0, s3) < 0.3 && Math.abs(s3.alt / s0.alt - 1) < 0.1,
+  `kamera se vrátila (odklon ${odklon(s0, s3).toFixed(3)} rad, výška ${Math.round(s3.alt)} / ${Math.round(s0.alt)} km)`
 );
 if (process.env.JEN) process.exit(bad ? 1 : 0);
 const po = await p.evaluate((t0) => window.__hl.filter((h) => h.t === t0).length, text0);
@@ -195,7 +193,13 @@ ok((await p.evaluate(() => localStorage.getItem('s200cekej'))) === '12', '⏱ zp
 await p.keyboard.press('Space');
 await ceka(() => window.S200.vyprava.stav().stav === 'hraje', null, 15000).catch(() => {});
 ok((await st()).stav === 'hraje', 'mezerník pokračuje');
-/* 5) čekání na odpověď posluchače (hledej): tah je odpověď, příběh se nepozastaví */
+/* 5) P02 u okna, čekání na odpověď posluchače (hledej): tah je odpověď, příběh se nepozastaví */
+await p.evaluate(() => window.S200.vyprava.konec());
+await p.waitForTimeout(1200);
+await p.evaluate(() => window.S200.vyprava.spust('p02', 0, 0));
+await ceka(() => document.querySelector('#vy-titul.on'), null, 20000);
+await ceka(() => !document.querySelector('#vy-titul.on'), null, 60000);
+await ceka(() => window.S200.vyprava.stav().stav === 'hraje', null, 30000);
 for (let i = 0; i < 6 && (await st()).ri < 2; i++) {
   await p.keyboard.press('ArrowRight');
   await p.waitForTimeout(700);
@@ -236,15 +240,14 @@ await p.waitForTimeout(900);
 ok((await st()).stav === 'hraje', 'tah v ilustraci příběh nepozastaví');
 await p.evaluate(() => window.S200.vyprava.konec());
 await p.waitForTimeout(1500);
-/* 7) P01: totéž u okna, pak konec uprostřed zkoušení */
-await p.evaluate(() => window.S200.vyprava.spust('p01', 0, 0));
+/* 7) P01, jiná kapitola: totéž, pak konec uprostřed zkoušení */
+await p.evaluate(() => window.S200.vyprava.spust('p01', 4, 0));
 await ceka(() => document.querySelector('#vy-titul.on'), null, 20000);
-await ceka(() => !document.querySelector('#vy-titul.on'), null, 60000);
-await ceka(() => window.S200.vyprava.stav().stav === 'hraje', null, 30000);
+await ceka(() => !document.querySelector('#vy-titul.on') && window.S200.vyprava.zkousi().muze, null, 60000);
 await p.waitForTimeout(1500);
 await tahni();
 await ceka(() => window.S200.vyprava.stav().stav === 'pauza', null, 15000).catch(() => {});
-ok((await zk()).zk, 'P01: tah ve scéně u okna příběh pozastaví');
+ok((await zk()).zk, 'P01, pátá kapitola: tah ve scéně příběh pozastaví');
 await p.evaluate(() => window.S200.vyprava.konec());
 await p.waitForTimeout(1500);
 z = await zk();
