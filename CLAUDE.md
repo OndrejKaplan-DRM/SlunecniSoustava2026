@@ -141,6 +141,8 @@ se dá dál sestavovat. Příběh na telefonu `MOB=1 OKNO=390x844 RYCHLE=1 t_pri
 ## Pasti (stály čas)
 - Město (3.2): zem (`ulice()` ve `fasady.js`) a domy (`budovy.js`) mají stejnou síť – rozteč 70 m a okraj `mestoDc` měnit na obou
   místech. Konstantní přechody mezi vrcholy a body (`vBud`, `vBu2`) musí být `flat`, jinak náhoda ve fasádě zrní.
+- Povrch (3.2): barvy oblohy ladit podle změřeného poměru barev na snímku (`docs/KRAJINA.md` 14), ne od oka; mezi barvami prachu na
+  Marsu nesmí být velký rozdíl asymetrie (duhové kruhy, hlídá `t_krajina`). Výška očí = `hOff` (sestup) + `vez` (vyhlídka nad domy).
 - Obraz příběhu (3.2): dřív než vlastní model hledej předlohu (`tools/predlohy/hledej.py`, Poly Haven, Smithsonian, PhyloPic) a deník STANDARDS.
   Pózu lidské ruky nikdy od oka. Nový obraz = řádek v `src/data/obrazy.js`, jinak `test:pribehy` neprojde.
 - Mezipaměť světla v krajině (`hemi`) musí mít v klíči i výšku pozorovatele; přestavba krajiny pod chodcem musí hned posunout oči (`walk.nova`).

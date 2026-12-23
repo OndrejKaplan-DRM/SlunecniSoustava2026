@@ -25,12 +25,13 @@ export function pudaTex(typ) {
   let s = 4711 + kr;
   const rnd = () => ((s = (Math.imul(s, 1103515245) + 12345) | 0) >>> 0) / 4294967296;
   /* razítko: výška f(q) a světlost g(q) podle vzdálenosti q = r/R do 1,6 R, dlaždice navazuje */
-  const razitko = (cx, cy, R, f, g) => {
-    const m = Math.ceil(R * 1.6);
+  const razitko = (cx, cy, R, f, g, dosah = 1.6) => {
+    const m = Math.ceil(R * dosah);
     for (let y = -m; y <= m; y++)
       for (let x = -m; x <= m; x++) {
-        const q = Math.hypot(x, y) / R;
-        if (q > 1.6) continue;
+        const q2 = (x * x + y * y) / (R * R);
+        if (q2 > 2.56) continue;
+        const q = Math.sqrt(q2);
         const k = ((cy + y + n) % n) * n + ((cx + x + n) % n);
         h[k] += f(q);
         if (g) sv[k] += g(q);
@@ -59,7 +60,8 @@ export function pudaTex(typ) {
       mis(),
       R,
       (q) => (q < 1 ? v * (1 - q * q) : 0),
-      (q) => (q < 1 ? sl * (1 - q) : 0)
+      (q) => (q < 1 ? sl * (1 - q) : 0),
+      1
     );
   }
   if (DRUH[typ].desky) desky(n, DRUH[typ].desky, rnd, h, sv);
@@ -112,43 +114,56 @@ function desky(n, c, rnd, h, sv) {
     if (r < 0.32) st[k].g = st[(k % c ? k : k + c) - 1].g;
     else if (r < 0.5) st[k].g = st[(k + c * c - c) % (c * c)].g;
   }
-  for (let y = 0; y < n; y++)
+  /* pro každou buňku předem 25 okolních středů (s posunem přes okraj dlaždice), ať se v bodech nic nezakládá */
+  const sx = new Float32Array(c * c * 25),
+    sy = new Float32Array(c * c * 25),
+    si = new Int16Array(c * c * 25);
+  for (let b = 0; b < c; b++)
+    for (let a = 0; a < c; a++)
+      for (let q = 0; q < 25; q++) {
+        const i = a + (q % 5) - 2,
+          j = b + Math.floor(q / 5) - 2,
+          k = ((j + c) % c) * c + ((i + c) % c),
+          o = (b * c + a) * 25 + q;
+        sx[o] = st[k].x + (i - ((i + c) % c)) * m;
+        sy[o] = st[k].y + (j - ((j + c) % c)) * m;
+        si[o] = k;
+      }
+  const dd = new Float32Array(25);
+  for (let y = 0; y < n; y++) {
+    const w = (y / n) * V;
     for (let x = 0; x < n; x++) {
       /* zvlnění okrajů (periodické na dlaždici) */
       const u = (x / n) * V,
-        w = (y / n) * V,
         X = x + 7 * Math.sin(3 * w + f[0] + Math.sin(2 * u + f[1])) + 3.2 * Math.sin(11 * w + 5 * u + f[2]),
         Y = y + 7 * Math.sin(3 * u + f[3] + Math.sin(2 * w + f[4])) + 3.2 * Math.sin(10 * u - 6 * w + f[5]),
-        ci = Math.floor(X / m),
-        cj = Math.floor(Y / m),
-        kand = [];
-      for (let j = -2; j <= 2; j++)
-        for (let i = -2; i <= 2; i++) {
-          const a = (((ci + i) % c) + c) % c,
-            b = (((cj + j) % c) + c) % c,
-            q = st[b * c + a],
-            dx = X - q.x - (ci + i - a) * m,
-            dy = Y - q.y - (cj + j - b) * m;
-          kand.push([Math.hypot(dx, dy * 1.25), q, dx, dy]);
-        }
-      let p = kand[0];
-      for (const q of kand) if (q[0] < p[0]) p = q;
-      const G = st[p[1].g];
+        Xm = ((X % n) + n) % n,
+        Ym = ((Y % n) + n) % n,
+        z = (Math.min(c - 1, Math.floor(Ym / m)) * c + Math.min(c - 1, Math.floor(Xm / m))) * 25;
+      let p = 0;
+      for (let q = 0; q < 25; q++) {
+        const dx = Xm - sx[z + q],
+          dy = (Ym - sy[z + q]) * 1.25;
+        dd[q] = dx * dx + dy * dy;
+        if (dd[q] < dd[p]) p = q;
+      }
+      const g = st[si[z + p]].g,
+        G = st[g];
       let d2 = 1e9;
-      for (const q of kand) if (q[1].g !== p[1].g && q[0] < d2) d2 = q[0];
+      for (let q = 0; q < 25; q++) if (dd[q] < d2 && st[si[z + q]].g !== g) d2 = dd[q];
       const k = y * n + x,
-        o = d2 - p[0],
+        o = Math.sqrt(d2) - Math.sqrt(dd[p]),
         e = Math.max(0, Math.min(1, (o - 3.5) / 4)),
         t = G.nic ? 0 : e * e * (3 - 2 * e),
         hr = h[k];
-      h[k] = hr * (1 - 0.45 * t) + t * (3 + 6 * G.v + G.a * p[2] + G.b * p[3]);
+      h[k] = hr * (1 - 0.45 * t) + t * (3 + 6 * G.v + G.a * (Xm - sx[z + p]) + G.b * (Ym - sy[z + p]));
       sv[k] =
         (sv[k] - 0.5) * 2.6 +
         0.012 * hr +
-        (t > 0 ? t * (0.66 + 0.16 * G.s) : 0) +
-        (1 - t) * (0.4 - 0.3 * Math.exp(-o / 5)) -
-        0.05 * t * Math.exp(-(o - 5) / 5);
+        t * (0.66 + 0.16 * G.s - 0.05 * Math.exp(-(o - 5) / 5)) +
+        (1 - t) * (0.4 - 0.3 * Math.exp(-o / 5));
     }
+  }
 }
 /* normála: sklony z dlaždice ve dvou měřítkách, s dálkou mizí (bod obrazu je tam větší než kráterek) */
 export const PUDA_NORM = `

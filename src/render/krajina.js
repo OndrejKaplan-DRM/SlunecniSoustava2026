@@ -1294,6 +1294,7 @@ export function createKrajina(S, renderer) {
       rMax: ter.rMax,
     };
     stat.dem = dem ? Math.round(dem.res) : 0;
+    stat.reg = U.uReg.value;
     stat.relH = relH;
     stat.hObs = hObs;
     if (!map && md !== 'nad')
@@ -2282,6 +2283,8 @@ export function createKrajina(S, renderer) {
     /* 3.0b: atlas stromů načíst už při přípravě přistání na Zemi (ve složce z file:// trvá dekódování pár sekund) */
     if (i >= 0 && B[i] && B[i].id === 'earth') stromyTex(() => S.wake && S.wake());
     if (i >= 0 && B[i] && B[i].id === 'mars') fotoDet('mars');
+    /* 3.2: dlaždice drobného reliéfu spočítat už při zaměřování (0,1 s), ne až v okamžiku přistání */
+    if (i >= 0 && B[i] && !OBRI.has(B[i].id)) setTimeout(() => pudaTex(krajinaMista(B[i], 0).typ), 350);
     if (i >= 0 && B[i])
       return Promise.all([
         loadMap(B[i].id),

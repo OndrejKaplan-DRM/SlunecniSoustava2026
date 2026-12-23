@@ -120,6 +120,32 @@ async function color(name, x0, y0, x1, y1) {
     }
   return [r / c, g / c, b / c].map((v) => Math.round(v));
 }
+/* barvy malých čtverců podél svislice nad Sluncem (3.2, Mars): odchylky od Slunce ve stupních nahoru; Slunce je ve sloupci x = 0,5 */
+async function svisle(name, el, fov, slunce, st) {
+  const v = [];
+  for (const d of st) {
+    const y = 0.5 - Math.tan(((slunce + d - el) * Math.PI) / 180) / (2 * Math.tan((fov * Math.PI) / 360));
+    v.push(y > 0.02 && y < 0.98 ? await color(name, 0.46, y - 0.012, 0.485, y + 0.012) : null);
+  }
+  return v;
+}
+/* rozptyl jasu v obdélníku (hladká plocha × povrch s reliéfem) */
+async function kresba(name, x0, y0, x1, y1) {
+  const png = await page.screenshot({ path: `${out}/${name}.png` }),
+    { data, info } = await sharp(png).greyscale().raw().toBuffer({ resolveWithObject: true });
+  let a = 0,
+    q = 0,
+    c = 0;
+  for (let y = Math.floor(y0 * info.height); y < y1 * info.height; y++)
+    for (let x = Math.floor(x0 * info.width); x < x1 * info.width; x++) {
+      const v = data[y * info.width * info.channels + x * info.channels];
+      a += v;
+      q += v * v;
+      c++;
+    }
+  a /= c;
+  return { jas: a, roz: Math.sqrt(Math.max(0, q / c - a * a)) / Math.max(1, a) };
+}
 console.log('== režimy oblohy a stavba krajiny');
 const modes = [
   ['earth', 50.09, 14.42, 'jasno', 'zeme'],
@@ -248,17 +274,39 @@ ok(s.dim < 0.05, `v noci hvězdy svítí (ztlumení ${s.dim.toFixed(3)})`);
 await go('mars', -4.59, 137.442, 45, 'sun', 8, 70);
 c = await color('mars_den', 0.1, 0.05, 0.9, 0.25);
 ok(c[0] > c[2] + 25, `Mars ve dne: obloha žlutohnědá (${c})`);
+/* 3.2: kolem Slunce žádné duhové kruhy (dřív tyrkysový a limetkový): zelená nikdy nepřevýší červenou i modrou zároveň */
+let zl = await svisle('mars_den_zare', 30, 70, 45, [-30, -24, -18, -13, -9, 9, 14]);
+ok(
+  zl.every((k) => !k || k[1] <= Math.max(k[0], k[2]) + 4),
+  `Mars ve dne: záře kolem Slunce bez zeleného kruhu (${zl.map((k) => (k ? k.join('/') : '–')).join('  ')})`
+);
+await go('mars', -4.59, 137.442, 2, 'sun', 10, 60, true);
+zl = await svisle('mars_zapad', 10, 60, 2, [3, 5, 9, 14, 20, 28]);
+ok(
+  zl[0][2] >= zl[0][0] + 6 && zl[4][0] > zl[4][2] + 6 && zl.every((k) => k[1] <= Math.max(k[0], k[2]) + 4),
+  `Mars při západu: u Slunce modravo, dál hnědavo, žádný zelený kruh (${zl.map((k) => k.join('/')).join('  ')})`
+);
 await go('moon', 0.674, 23.473, 20, 'sun', 2, 70);
 c = await color('mesic_den', 0.1, 0.02, 0.9, 0.12);
 s = await st();
 ok(Math.max(...c) < 20, `Měsíc ve dne: obloha černá (${c})`);
 ok(s.dim > 0.5, `Měsíc: osvětlená krajina v záběru oslní a hvězdy ztlumí (${s.dim.toFixed(2)})`);
+/* 3.2: drobné kráterky a hrudky: při nízkém Slunci je půda kontrastní, ne hladká jako sádra (dřív rozptyl kolem 0,05) */
+await go('moon', 0.674, 23.473, 9, 100, -8, 60);
+const kr = await kresba('mesic_pudy', 0.2, 0.62, 0.8, 0.92);
+s = await st();
+ok(s.reg > 0.5 && kr.roz > 0.14, `Měsíc zblízka: kresba půdy (rozptyl jasu ${kr.roz.toFixed(2)}, reliéf ${s.reg})`);
 await go('moon', 0.674, 23.473, 20, 'sun', 85, 40);
 s = await st();
 ok(s.dim < 0.2, `Měsíc: pohled do nadhlavníku bez krajiny – hvězdy jsou vidět (${s.dim.toFixed(2)})`);
 await go('venus', -7.5, 303, 40, 'sun', 20, 70);
 c = await color('venuse', 0.1, 0.05, 0.9, 0.25);
 ok(c[0] > c[2] + 40 && c[0] > 120, `Venuše pod oblaky: obloha oranžová a zatažená (${c})`);
+/* 3.2: ledovec bez kamenů, sníh světlý, ale ne přepálený */
+await go('earth', 72, -40, 9, 200, -8, 60);
+s = await st();
+c = await color('gronsko', 0.2, 0.6, 0.8, 0.95);
+ok(!s.rocks && Math.min(...c) > 140 && Math.max(...c) < 246, `Grónsko: sníh bez kamenů (${s.rocks}), barva ${c}`);
 
 console.log('== tlačítka přistání a vzletu (karta, ☰, kolečko)');
 await page.evaluate(() => {
