@@ -118,6 +118,50 @@ ok(
   'stojím na Měsíci'
 );
 
+console.log('== 3.2: město a duny z povrchu, obrazy příběhu');
+for (const [jm, la, lo, f] of [
+  ['praha', 50.09, 14.42, (z) => z.budovy && z.budovy.n > 1000],
+  ['duny', 20.5, 50, (z) => z.erg > 1.5],
+]) {
+  await page.evaluate(
+    async ([la, lo]) => {
+      const { S, sim, povrch } = window.S200,
+        i = sim.idx.get('earth');
+      if (S.surf) povrch.exit({ now: true });
+      S.paused = true;
+      S.jd = 2461222.9 - lo / 360;
+      sim.updateAll(S.jd);
+      S.jump(i);
+      await S.krajina.prep(i);
+      povrch.enter(i, la, lo, { el: 4 });
+    },
+    [la, lo]
+  );
+  await page.waitForTimeout(6000);
+  await page.screenshot({ path: path.join(out, `povrch_${jm}.jpg`), type: 'jpeg', quality: 82 });
+  const z = await page.evaluate(() => window.S200.S.krajina.state());
+  ok(f(z), `${jm}: krajina stojí (${jm === 'praha' ? (z.budovy || {}).n + ' domů' : 'písečné moře ' + z.erg})`);
+}
+const kr = await page.evaluate(() => window.S200_SLOZKA.nacteno());
+ok(
+  ['krajina/fasady.webp', 'krajina/duny.png', 'krajina/koppen.png'].every((f) => kr.includes(f)),
+  'fasády, duny a podnebí načtené ze složky'
+);
+await page.evaluate(() => {
+  window.S200.povrch.exit({ now: true });
+  window.S200.vyprava.spust('p16', 1, 2);
+});
+await page.waitForFunction(() => window.S200.vyprava.stav().stav === 'hraje', null, { timeout: 60000 });
+await page.waitForTimeout(9000);
+await page.screenshot({ path: path.join(out, 'pribeh_p16.jpg'), type: 'jpeg', quality: 82 });
+const pb = await page.evaluate(() => ({ st: window.S200.vyprava.stav(), n: window.S200_SLOZKA.nacteno() }));
+ok(
+  pb.st.c === 'p16' && pb.n.some((f) => /^obr\//.test(f)) && pb.n.some((f) => /^vo\//.test(f)),
+  `příběh P16 hraje ze složky (obrazů ${pb.n.filter((f) => /^obr\//.test(f)).length}, nahrávek ${pb.n.filter((f) => /^vo\//.test(f)).length})`
+);
+await page.evaluate(() => window.S200.vyprava.konec && window.S200.vyprava.konec());
+await page.waitForTimeout(1500);
+
 console.log('== hudba');
 const hudba = fs.readdirSync(path.join(dir, 'data/music'))[0].replace(/\.js$/, '');
 const mu2 = await page.evaluate(async (f) => {

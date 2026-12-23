@@ -213,6 +213,10 @@ export function createPruvodce({ vyb, ttl, kon, H, pamet, spust, nitro }) {
   });
   /* titulní karta: plakát s pomalým nájezdem, název a otázka */
   function titul(ep) {
+    /* po dohasnutí plakát uklidit: velký obrázek jinak zůstal v paměti a Screenshoter ho hlásil jako vynechaný */
+    ttl.ontransitionend = (e) => {
+      if (e.target === ttl && !ttl.classList.contains('on')) ttl.replaceChildren();
+    };
     ttl.replaceChildren(
       h('div', { class: 'ob', style: `background-image:url("${AS(`pribehy/${ep.id}.webp`)}")` }),
       h(

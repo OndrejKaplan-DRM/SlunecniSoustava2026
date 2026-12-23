@@ -273,3 +273,4 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 222. Sníh a síra přepálené do bílé → expozice bere ohled na světlou půdu.
 223. Venuše: hnědá plocha s pár kameny → rozpukané desky lávy a mezi nimi půda, jako na snímcích Venery 13 a 14.
 224. Náměstí v poušti s čistou dlažbou → navátý písek.
+225. Po skončení příběhu zůstal velký plakát v paměti → uklidí se, jakmile dohasne.

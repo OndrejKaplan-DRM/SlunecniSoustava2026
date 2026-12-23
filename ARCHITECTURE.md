@@ -133,8 +133,19 @@ Když je kamera uvnitř (`S.nitro.uvnitr()`), engine nekreslí scénu ani popisk
 Obrazy vyrábějí `tools/ilustrace/` (Blender `bpy`, panoramata, fotky), postavy `tools/postavy/`, předlohy hledá `tools/predlohy/hledej.py`,
 ikony `tools/ikony/build.py`, plakáty `tools/pribehy/plakaty.mjs`. Náhled scény bez aplikace: `tools/test/scena2d.mjs`.
 
+## Krajina z povrchu (3.0b–3.2)
+| Modul | Co dělá |
+|---|---|
+| `render/kameny.js` (3.0b) | kameny podle skutečných polí (velikosti podle Golombeka), kolem chodce drobné; `buildRocks`, `nearRocks`, `usadit` |
+| `render/stromy.js`, `render/trava.js` (3.0b, 3.1) | stromy z atlasu podle podnebí a období; stébla trávy do 36 m |
+| `render/budovy.js` (3.2) | města a vesnice: `mestoKruh` (kde, jak velké, síť ulic s náměstím v místě dosednutí), `buildBudovy` → `{ meshes, zed, obzor, nechat, silnice, mesto }` |
+| `render/fasady.js` (3.2) | textury fasád (`dist/krajina/fasady.webp`), shader domu `dum()`, ulice na zemi `ulice()`, náhradní dlaždice do načtení |
+| `render/duny.js` (3.2) | písečná moře: tvar dun z `dist/krajina/duny.png`, kde písek je (`ergV`) |
+| `render/puda.js` (3.2) | drobný reliéf půdy bez vzduchu a desky Venuše: `pudaTex(typ)`, `silaPudy(typ)`, `PUDA_NORM` |
+| `ui/povrch.js`: `q.vez` (3.2) | vyhlídka nad střechami, když je sledované těleso za domy (`S.krajina.domyEl`) |
+
 ## Co je velké a zaslouží rozdělit
-`render/engine.js` (1850 řádků), `ui/ui.js` (1805) a `audio/audio.js` (1453) jsou každý jedna velká funkce se sdíleným vnitřním stavem.
+`render/engine.js` (2 901 řádků), `render/krajina.js` (2 432), `ui/ui.js` a `audio/audio.js` jsou každý jedna velká funkce se sdíleným vnitřním stavem.
 Rozdělení na menší moduly (např. engine: kamera, tělesa, mapy, souhvězdí, 2D vrstva) vyžaduje předat tento stav výslovně – je to samostatný krok.
 GLSL v `render/shaders.js` je v řetězcích a formátovač se ho netýká.
 
