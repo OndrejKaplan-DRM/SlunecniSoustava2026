@@ -239,7 +239,8 @@ export function createNamesti(K) {
         gy = P.y(d.zy),
         gr = d.zr * P.m;
       kota(gx - gr, gx + gr, gy - gr - 16, '4 cm', a);
-      popis('jádro zlata', gx + gr * 0.55, gy - gr * 0.62, vysku() ? 20 : 60, vysku() ? -54 : -34, a);
+      if (vysku()) popis('jádro zlata', gx - gr * 0.2, gy + gr * 0.93, -34, 46, a);
+      else popis('jádro zlata', gx + gr * 0.55, gy - gr * 0.62, 60, -34, a);
       popis('jádro vodíku', x, y - r * 0.4, vysku() ? -10 : -56, -64, a);
     } else {
       kota(x - r, x + r, y - r - 16, '1,2 cm', a);

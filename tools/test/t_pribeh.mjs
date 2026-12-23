@@ -134,6 +134,7 @@ const prekryvy = () =>
     const N = window.S200.S.nitro,
       V = [
         '#vy-tit',
+        '#vy-pill' /* 3.2: titulky stojí v dolním pruhu kina, ovládání jim nesmí překážet */,
         '#pb-hod',
         '#pb-skl',
         '#pb-hl .uk .b',
@@ -142,7 +143,8 @@ const prekryvy = () =>
         '#pb-wat1',
         '#pb-wat2',
         '#pb-poc',
-        '#pb-stari',
+        '#pb-stari .ot',
+        '#pb-stari button',
         '#pb-watt .v svg',
         '#pb-watt .v span',
         '#pb-watt .uk',
@@ -157,7 +159,8 @@ const prekryvy = () =>
         '#ne-dr .po',
         /* P14 Slza */
         '#sl-ilu',
-        '#sl-tip',
+        '#sl-tip .ot',
+        '#sl-tip button',
         '#sl-tt',
         '#sl-kal .kd',
         '#sl-kal .z span',
@@ -170,6 +173,8 @@ const prekryvy = () =>
         /* P16 Kulička na Václaváku */
         '#at-tip .ot',
         '#at-tip button',
+        '#at-od .r',
+        '#bk-od .r',
         '#at-tt',
         '#at-mer .uk span',
         '#at-mer .us.on b',
@@ -205,6 +210,12 @@ const prekryvy = () =>
           o.push(`${q} vyčnívá z horního pruhu kina`); /* kalendář vesmíru patří do pruhu */
       } else if (/-tt$/.test(q) && !document.body.classList.contains('mob')) {
         if (r.top < innerHeight - ph - 2 || r.bottom > innerHeight + 2) o.push(`${q} není v dolním pruhu kina`);
+      } else if (q === '#vy-pill') {
+        if (r.bottom > innerHeight + 2 || r.left < -2 || r.right > innerWidth + 2) o.push('ovládání příběhu vyčnívá z obrazovky');
+      } else if (q === '#vy-tit' && document.body.classList.contains('vy-klid') && !document.body.classList.contains('land')) {
+        /* tři řádky na telefonu smějí přečnívat o kousek do obrazu, ne za okraj obrazovky */
+        if (r.top < innerHeight - ph - 16 || r.bottom > innerHeight + 1 || r.left < -2 || r.right > innerWidth + 2)
+          o.push(`titulky nejsou v dolním pruhu kina (${Math.round(r.top)}–${Math.round(r.bottom)} z ${innerHeight})`);
       } else if (r.top < ph - 2 || r.bottom > innerHeight - ph + 2 || r.left < -2 || r.right > innerWidth + 2)
         o.push(`${q} je pod černým pruhem nebo mimo obraz`);
     if (N.ma().sklenice && N.sklenice().viditelna()) {
@@ -289,13 +300,13 @@ for (const k of KAP || [0]) {
         /* tip nebo hra: odpovědět jako člověk */
         await p.waitForTimeout(700);
         const co = await p.evaluate(() => {
-          const s = document.querySelector('#pb-stari.on button[data-k="2"]'),
+          const s = document.querySelector('#pb-stari.on:not(.vybrano) button[data-k="2"]'),
             w = document.querySelector('#pb-watt.on.hra button'),
             o = document.querySelector('#ne-od.on:not(.vybrano) button:last-child'),
             d = document.querySelector('#ne-dr.on button.chci'),
             sl = document.querySelector('#sl-tip.on:not(.vybrano) button[data-k="3"]'),
-            bk = document.querySelector('#bk-tip.on:not(.vybrano):not(.vysledek) button[data-k="3"]'),
-            at = document.querySelector('#at-tip.on:not(.vybrano):not(.vysledek) button[data-k="2"]');
+            bk = document.querySelector('#bk-tip.on:not(.vybrano) button[data-k="3"]'),
+            at = document.querySelector('#at-tip.on:not(.vybrano) button[data-k="2"]');
           if (s) return (s.click(), 'stáří');
           if (sl) return (sl.click(), 'slza');
           if (bk) return (bk.click(), 'buňka');

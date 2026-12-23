@@ -311,7 +311,7 @@ export function createChuze(S, A, ui) {
         W.escT = null;
         S.bus.emit('surfLeave', {
           msg: kid()
-            ? `🚀 Uletěl(a) jsi! Tady je tíže tak malá, že tě jeden skok odnesl do vesmíru.`
+            ? `🚀 A letíš! Tíže je tu tak malá, že tě jediný skok odnesl do vesmíru.`
             : `🚀 Odlet: úniková rychlost tu je jen ${W.vesc.toFixed(W.vesc < 1 ? 2 : 1).replace('.', ',')} m/s – skok tě poslal do vesmíru.`,
         });
         return;

@@ -66,11 +66,9 @@ for (const [jm, akce, cekej = 1200, rychle = 1] of kroky) {
   await p.waitForTimeout(cekej);
   await p.screenshot({ path: `${out}/${jm}.jpg`, type: 'jpeg', quality: 82, timeout: 180000 });
   const st = await p.evaluate(() => {
-    const S = window.S200.S,
-      I = S.ilustrace;
+    const S = window.S200.S;
     return {
       surf: S.surf ? [+S.surf.az.toFixed(2), +S.surf.el.toFixed(2)] : null,
-      ilu: I ? I.druh : null,
       pb: [...document.querySelectorAll('.pb.on')].map((e) => e.id || e.className),
       /* krok „js:“ může vrátit ladicí údaj přes window.__sonda */
       ...(window.__sonda !== undefined ? { sonda: window.__sonda } : {}),

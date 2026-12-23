@@ -180,7 +180,7 @@ export function createFolie(K) {
       { y } = jev(),
       u = hl(sat((now - st.thomson) / 900)),
       r = Math.min(K.W, K.H) * (vysku() ? 0.15 : 0.12),
-      x = vysku() ? r + 26 : K.W * 0.115,
+      x = vysku() ? Math.max(r + 26, 106) : K.W * 0.115 /* na telefonu se musí vejít i popisek pod atomem */,
       yy = y + r + (vysku() ? 26 : 34);
     if (!im) return;
     g.globalAlpha = u;

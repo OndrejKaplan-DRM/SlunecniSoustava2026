@@ -6,7 +6,7 @@ import { PRSTENCE } from '../data/prstence.js';
 import { drawBall, ballSize, loadMap } from '../render/ball.js';
 import { pairView } from './porovnani.js';
 import { RATE_LABEL } from '../render/engine.js';
-import { createIlustrace } from '../render/ilustrace.js';
+import { createPruhledna } from '../render/pruhledna_zeme.js';
 import { createTutorial } from './tutorial.js';
 import CAT from '../data/cat.json';
 import { createPreload } from '../core/preload.js';
@@ -637,8 +637,8 @@ export function createUI(S, A) {
       i === SUN
         ? `<div class="sunf"><button data-a="nitro" class="pri" title="Rozkrojit Slunce, ponořit se do něj a nabrat litr jeho středu">🔪 ${K() ? 'Rozkrojit Slunce' : 'Nitro: řez, ponor, vzorek'}</button> <button data-a="sunf" class="pri">🔆 Filtr: ${SUNN[S.sunMode]} (V)</button><p>${SUNF[S.sunMode]} ${S.sunMode === 4 ? neuRow : '<small>Skvrny a erupce jsou ilustrace: poloha podle aktivních oblastí snímku SDO, ne dnešní stav.</small>'}</p><p class="sunw">${K() ? '⚪ <b>Víš, že Slunce je bílé?</b> Z vesmíru svítí čistě bíle, protože v jeho světle jsou všechny barvy duhy dohromady. Žluté ho vidíme jen ze Země: vzduch rozhází modré světlo po celé obloze (proto je nebe modré) a k nám od Slunce dojde víc žluté. Při západu letí světlo vzduchem nejdelší cestou, a tak je Slunce oranžové až červené.' : '⚪ <b>Skutečná barva Slunce je bílá.</b> Vyzařuje všechny barvy viditelného světla v podobné míře, takže mimo atmosféru se jeví jako bílé. Ze Země vypadá nažloutle, protože vzduch rozptyluje krátké vlnové délky (modrou) do všech směrů – Rayleighův rozptyl, proto je obloha modrá – a v přímém svazku jich ubude. U obzoru prochází světlo delší dráhou vzduchem, proto je Slunce oranžové až červené. Žlutooranžový odstín v tomto modelu je zavedená kreslířská konvence, ne skutečná barva.'}</p></div>`
         : '';
-    /* 3.1 (P02): průhledná Země na kartě Země (ilustrace přes skutečnou Zemi, render/ilustrace.js) */
-    const prOn = !!(S.ilustrace && S.ilustrace.volna),
+    /* 3.1 (P02): průhledná Země na kartě Země (ilustrace přes skutečnou Zemi, render/pruhledna_zeme.js) */
+    const prOn = !!(S.pruhledna && S.pruhledna.zapnuta),
       earthBox =
         i === EARTH
           ? `<div class="sunf"><button data-a="pruhledna" class="pri${prOn ? ' on' : ''}" title="Ilustrace: Země jako ze skla – plášť, jádro a dvě tmavá místa u dna pláště">🫧 ${prOn ? (K() ? 'Zase neprůhledná' : 'Zpět: neprůhledná Země') : 'Průhledná Země'}</button>${
@@ -1304,10 +1304,10 @@ export function createUI(S, A) {
     },
     /* 3.1 (P02): průhledná Země přes skutečnou Zemi; vypne se po odletu jinam nebo po přistání */
     pruhledna() {
-      const I = S.ilustrace || (S.ilustrace = createIlustrace(S)),
-        on = !I.volna;
+      const I = S.pruhledna || (S.pruhledna = createPruhledna(S)),
+        on = !I.zapnuta;
       if (on && S.focus !== EARTH) S.flyTo(EARTH);
-      I.volnaZeme(on);
+      I.zapni(on);
       A.play('click');
       if (S.sel === EARTH) drawCard(EARTH);
     },
@@ -1761,10 +1761,10 @@ export function createUI(S, A) {
   let outRange = false;
   /* 3.1 (P02): průhledná Země z karty platí jen u Země – po odletu jinam, přistání nebo začátku příběhu se vypne */
   S.ticks.push(() => {
-    const I = S.ilustrace;
+    const I = S.pruhledna;
     const pb = document.body.classList.contains('pribeh');
-    if (I && I.volna && !S.cam.fly && (S.focus !== EARTH || S.surf || pb)) {
-      I.volnaZeme(false, pb);
+    if (I && I.zapnuta && !S.cam.fly && (S.focus !== EARTH || S.surf || pb)) {
+      I.zapni(false, pb);
       if (S.sel === EARTH) drawCard(EARTH);
     }
   });

@@ -117,8 +117,8 @@ export function zajimavosti(c) {
     add(
       97,
       k
-        ? `🚀 Tady skoro nic neváží! Kdybys silněji skočil(a), odletíš do vesmíru a už nespadneš zpátky.`
-        : `🚀 Úniková rychlost jen ${sig(c.vesc)} m/s: silnějším odrazem bys odletěl(a) do vesmíru a už nespadl(a) zpět.`
+        ? `🚀 Tady skoro nic neváží! Stačí silnější skok, odletíš do vesmíru a už nespadneš zpátky.`
+        : `🚀 Úniková rychlost jen ${sig(c.vesc)} m/s: po silnějším odrazu odletíš do vesmíru a už nespadneš zpátky.`
     );
   if (c.id === 'mars') {
     if (c.sunEl > -4 && c.sunEl < 12)
@@ -195,11 +195,11 @@ export function zajimavosti(c) {
     add(
       70 + Math.min(12, n * 3),
       k
-        ? `🌙 Teď je nad obzorem ${n === 1 ? 'jeden měsíc' : n + ' měsíce'}: ${names}.`
+        ? `🌙 Nad obzorem teď ${n === 1 ? 'svítí jeden měsíc' : n < 5 ? `svítí ${n} měsíce` : `svítí ${n} měsíců`}: ${names}${n > 4 ? ' a další' : ''}.`
         : `🌙 Nad obzorem ${n === 1 ? 'je' : 'jsou'} teď ${n === 1 ? 'měsíc' : n + (n < 5 ? ' měsíce' : ' měsíců')}: ${c.moons
             .slice(0, 4)
             .map((m) => `${m.cs} (${ang(m.deg)})`)
-            .join(', ')}.`
+            .join(', ')}${n > 4 ? ' a další' : ''}.`
     );
   }
   if (c.id === 'earth' && c.geomag !== undefined && Math.abs(c.geomag) > 58 && Math.abs(c.geomag) < 80)
@@ -241,7 +241,7 @@ export function zajimavosti(c) {
     add(
       74,
       k
-        ? `🏋 Vážil(a) bys tu ${sig(gz)}× víc než doma.`
+        ? `🏋 Všechno je tu ${sig(gz)}× těžší než doma. I ty!`
         : `🏋 Tíže ${sig(gz)} g – na nohy by tě tlačila ${sig(gz)}× větší síla než na Zemi.`
     );
   L.sort((a, b) => b.p - a.p);

@@ -122,7 +122,7 @@ def laborator(out, W=1920, vz=64, vysku=False):
     mosaz = kov('mosaz', (0.62, 0.38, 0.13), 0.30, 1, 0.12)
     tmava = kov('tmava', (0.10, 0.085, 0.07), 0.42, 1, 0.1)
     olovo = kov('olovo', (0.20, 0.21, 0.225), 0.52, 1, 0.12)
-    kvadr((0, 0, -0.06), (9, 6, 0.1), drevo(), 0.03)
+    kvadr((0, -1.6 if vysku else 0, -0.06), (9, 9.2 if vysku else 6, 0.1), drevo(), 0.03)
     # kruhová deska se stupnicí
     valec(1.22, 0.055, (0, 0, -0.01), tmava, seg=160)
     valec(1.20, 0.012, (0, 0, 0.045), mosaz, seg=160, uhly=(0, 359.99), vnitrni=1.06)
@@ -160,10 +160,10 @@ def laborator(out, W=1920, vz=64, vysku=False):
     B.sc.cycles.transparent_max_bounces = 12
     H = int(W * 16 / 9) if vysku else int(W * 9 / 16)
     if vysku:
-        kamera((-2.3, -5.9, 5.6), (-0.06, 0.05, 0.12), 58)
+        kamera((-2.75, -6.9, 6.7), (-0.40, 0.08, 0.10), 56)  # zdroj vlevo musí být celý v obraze: na telefonu se na něj klepe
     else:
         kamera((-1.75, -4.15, 3.0), (-0.02, 0.02, 0.16), 50)
-    rendruj(out, W, H, vz, pozadi=(0.006, 0.009, 0.018), sila=1.0, pruhledne=False, expozice=0.1, look='AgX - Medium High Contrast')
+    rendruj(out, W, H, vz, pozadi=(0.006, 0.009, 0.018), sila=1.0, pruhledne=False, expozice=0.4 if vysku else 0.1, look='AgX - Medium High Contrast')
     from mesto import zapis_kameru
 
     zapis_kameru(out, W, H)

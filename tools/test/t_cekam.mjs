@@ -228,11 +228,7 @@ await p.waitForTimeout(900);
 }
 /* 6) ilustrace s vlastní kamerou (nitro nádrže): nezkouší se */
 await p.evaluate(() => window.S200.vyprava.kapitola(3));
-await ceka(
-  () => window.S200.S.ilustrace && window.S200.S.ilustrace.on() && !window.S200.S.ilustrace.volna,
-  null,
-  30000
-).catch(() => {});
+await ceka(() => window.S200.S.zakryto && window.S200.S.zakryto(), null, 30000).catch(() => {});
 await p.waitForTimeout(1200);
 ok(!(await zk()).muze, 'v ilustraci s vlastní kamerou se nezkouší');
 await tahni();

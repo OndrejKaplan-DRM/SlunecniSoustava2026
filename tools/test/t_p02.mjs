@@ -145,11 +145,10 @@ r = await klik('#card [data-a="pruhledna"]');
 ok(r === 'ok', 'tlačítko „Průhledná Země“: ' + r);
 await p.waitForTimeout(1800);
 const st = await p.evaluate(() => {
-  const I = window.S200.S.ilustrace;
-  return { volna: I && I.volna, druh: I && I.druh, kryje: I && I.kryje(), popisky: I && I.bezPopisku() };
+  const I = window.S200.S.pruhledna;
+  return { zapnuta: !!(I && I.zapnuta) };
 });
-ok(st.volna && st.druh === 'zeme', 'průhledná Země zapnutá ' + JSON.stringify(st));
-ok(!st.kryje && !st.popisky, 'překrývá jen Zemi: zbytek scény a popisky zůstávají');
+ok(st.zapnuta, 'průhledná Země zapnutá');
 const zeme1 = await jasStred();
 await snimek('04_zeme_pruhledna');
 ok(
@@ -171,7 +170,7 @@ ok((await jasStred())[0] > zeme0[0] + 20, 'po otočení kamery je jádro pořád
 await p.evaluate(() => window.S200.S.flyTo(window.S200.sim.idx.get('mars')));
 await cekej(() => !window.S200.S.flying());
 await p.waitForTimeout(1600);
-ok(await p.evaluate(() => !window.S200.S.ilustrace.volna), 'po odletu k Marsu se průhledná Země vypnula');
+ok(await p.evaluate(() => !window.S200.S.pruhledna.zapnuta), 'po odletu k Marsu se průhledná Země vypnula');
 /* návrat a zapnutí, pak příběh: ilustraci převezme příběh */
 await p.evaluate(() => {
   const S = window.S200.S,
@@ -185,7 +184,7 @@ await p.waitForTimeout(600);
 await p.evaluate(() => window.S200.vyprava.spust('p02', 0, 0));
 await cekej(() => document.querySelector('#vy-titul.on'), 20000);
 await p.waitForTimeout(1500);
-ok(await p.evaluate(() => !window.S200.S.ilustrace.volna), 'začátek příběhu vypne průhlednou Zemi z karty');
+ok(await p.evaluate(() => !window.S200.S.pruhledna.zapnuta), 'začátek příběhu vypne průhlednou Zemi z karty');
 await p.evaluate(() => window.S200.vyprava.konec());
 await p.waitForTimeout(1500);
 console.log([...new Set(er)].slice(0, 10).join('\n') || 'konzole bez chyb');

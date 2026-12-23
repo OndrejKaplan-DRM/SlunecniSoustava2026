@@ -152,9 +152,9 @@ export function createTutorial(S, A, ui) {
     async planet() {
       const i = id(pick(planets));
       await say(
-        `Ikony dole jsou zmenšené podobizny těles. Klik na ikonu = přelet. Cíl: ${name(i)}.`,
+        `Dole jsou zmenšené podobizny těles. Klikni na některou a poletíš k ní. Teď: ${name(i)}.`,
         `Dole máš obrázky planet. Ťukni na jeden a letíme! Cíl: ${name(i)} 🚀`,
-        `Ikony dole jsou zmenšené podobizny těles. Ťuknutí na ikonu = přelet. Lištu jde posouvat prstem do stran. Cíl: ${name(i)}.`
+        `Dole jsou zmenšené podobizny těles. Ťukni na některou a poletíš k ní. Lištu posouvej prstem do stran. Teď: ${name(i)}.`
       );
       await point(`#dock .it[data-i="${i}"]`);
       await fly(i);
@@ -162,9 +162,9 @@ export function createTutorial(S, A, ui) {
     async mouse() {
       if (!isPlanet(S.focus)) await goto(id(pick(planets)));
       await say(
-        'Levé tlačítko myši otáčí pohled, kolečko přibližuje a oddaluje. Totéž umí šipky, WASD a klávesy Q / E.',
+        'Levým tlačítkem myši otáčíš pohled, kolečkem se přibližuješ a vzdaluješ. Stejně poslouží šipky a klávesy Q a E.',
         'Tahej myší a těleso se otáčí. Kolečkem přiletíš blíž nebo dál. Jde to i šipkami!',
-        'Jeden prst otáčí pohled. Dva prsty od sebe a k sobě přibližují a oddalují.',
+        'Jedním prstem otáčíš pohled, dvěma prsty se přibližuješ a vzdaluješ.',
         'Jedním prstem těleso otáčíš. Dvěma prsty ho přitáhneš blíž nebo odsuneš dál.'
       );
       await anim(1900, (u, dt) => S.rotate(-260 * dt, 60 * dt * Math.cos(u * 6)));
@@ -181,9 +181,9 @@ export function createTutorial(S, A, ui) {
           B[p].id
         );
       await say(
-        `Čísla 0–9 skáčou na Slunce, planety a Pluto. Stejné číslo podruhé = měsíce. Tab = další těleso. Teď: ${name(m)}.`,
+        `Číslice skáčou po planetách: 0 je Slunce, 9 Pluto. Stejná číslice podruhé vybere měsíc, Tab další těleso. Teď: ${name(m)}.`,
         `Klávesa ${n} tě hodí k planetě ${name(p)}. Tab přeskakuje na další tělesa. Letíme na měsíc ${name(m)}!`,
-        `Když jsi u planety, objeví se nad lištou řada jejích měsíců. Ťuknutí na měsíc = přelet. Teď: ${name(p)} a pak ${name(m)}.`,
+        `U planety se nad lištou objeví její měsíce. Ťukni na některý a poletíš k němu. Teď: ${name(p)} a pak ${name(m)}.`,
         `U planety se nad lištou objeví její měsíce. Ťukni na některý a letíš! Teď: ${name(m)}.`
       );
       await key(String(n));
@@ -222,9 +222,9 @@ export function createTutorial(S, A, ui) {
         ]),
         p = id(v.p);
       await say(
-        `Čas: ⏩ zrychlí (klávesa .), ⏪ zpomalí nebo couvá (,), mezerník zastaví, T vrátí dnešek. Sleduj: ${v.co}.`,
+        `Čas jde zrychlit (⏩ nebo klávesa s tečkou), zpomalit i obrátit (⏪ nebo čárka). Mezerník ho zastaví, T vrátí dnešek. Sleduj: ${v.co}.`,
         `Umíme zrychlit čas! Zmáčkneme ⏩ a uvidíš, jak běhají ${v.kd}. Mezerník čas zastaví, T tě vrátí do dneška.`,
-        `Čas: ⏩ zrychlí, ⏪ zpomalí nebo couvá, ⏸ zastaví a „Teď“ vrátí dnešek. Sleduj: ${v.co}.`,
+        `Čas jde zrychlit (⏩), zpomalit i obrátit (⏪) nebo zastavit (⏸). „Teď“ vrátí dnešek. Sleduj: ${v.co}.`,
         `Umíme zrychlit čas! Ťukneme na ⏩ a uvidíš, jak běhají ${v.kd}. ⏸ čas zastaví, „Teď“ tě vrátí do dneška.`
       );
       S.rateIdx = 1;
@@ -248,9 +248,9 @@ export function createTutorial(S, A, ui) {
     // ---------- dráhy a pásy planetek: celá soustava shora ----------
     async orbits() {
       await say(
-        'Tlačítko Dráhy (klávesa O): pět stupňů, od planet po dráhy všech těles. Čára je nejjasnější těsně za tělesem a dozadu slábne: ukazuje, kterým směrem těleso letí.',
+        'Dráhy (klávesa O) mají pět stupňů, od planet až po všechna tělesa. Čára je nejjasnější těsně za tělesem a dozadu slábne, takže poznáš, kam letí.',
         'Čáry ukazují, kudy tělesa létají. Za každou planetou svítí stopa – planeta letí od slabého konce k jasnému!',
-        'Dráhy najdeš v nabídce ☰ vpravo nahoře: pět stupňů. Čára je nejjasnější těsně za tělesem a dozadu slábne: ukazuje, kterým směrem těleso letí.',
+        'Dráhy jsou v nabídce ☰ vpravo nahoře a mají pět stupňů. Čára je nejjasnější těsně za tělesem a dozadu slábne, takže poznáš, kam letí.',
         'Čáry ukazují, kudy tělesa létají. Za každou planetou svítí stopa – planeta letí od slabého konce k jasnému!'
       );
       S.flyTo(SUN, { alt: 7.2 * AU });
@@ -266,7 +266,7 @@ export function createTutorial(S, A, ui) {
       S.orbMode = 2;
       ui.refresh();
       await say(
-        'Drobné tečky mezi Marsem a Jupiterem jsou hlavní pás planetek. Za Neptunem leží Kuiperův pás, domov Pluta. Tečky jsou ilustrace: skutečných těles jsou miliony.',
+        'Drobné tečky mezi Marsem a Jupiterem jsou hlavní pás planetek. Za Neptunem leží Kuiperův pás, domov Pluta. Tečky jsou jen ilustrace, skutečných těles jsou miliony.',
         'Vidíš ty tečky mezi Marsem a Jupiterem? To je pás planetek – miliony kamenů! A úplně daleko je druhý pás, kde bydlí Pluto.'
       );
       await sleep(1800);
@@ -276,9 +276,9 @@ export function createTutorial(S, A, ui) {
     },
     async sky() {
       await say(
-        'Souhvězdí (U) a jména nejjasnějších hvězd (N). Pravým tlačítkem myši se rozhlédneš po obloze.',
+        'Souhvězdí zapneš klávesou U a jména nejjasnějších hvězd klávesou N. Pravým tlačítkem myši se rozhlédneš po obloze.',
         'Zapneme souhvězdí a jména hvězd. Poznáš Orion nebo Velký vůz? Pravým tlačítkem se rozhlédni!',
-        'Souhvězdí a jména nejjasnějších hvězd jsou také v nabídce ☰.',
+        'Souhvězdí a jména nejjasnějších hvězd zapneš v nabídce ☰.',
         'Zapneme souhvězdí a jména hvězd – jsou v nabídce ☰. Poznáš Orion nebo Velký vůz?'
       );
       await point('#b-con', 150);
@@ -303,9 +303,9 @@ export function createTutorial(S, A, ui) {
     async gamma() {
       const i = id(pick(['moon', 'mercury']));
       await say(
-        `Posuvník ☀ (klávesa G) přisvětlí noční strany těles. Zkusíme to na noční straně: ${name(i)}.`,
+        `Posuvníkem ☀ (klávesa G) přisvětlíš noční stranu těles. Zkusíme to: ${name(i)}.`,
         `Tma? Podíváme se na noční stranu, kam Slunce nesvítí: ${name(i)}. Posuvníkem ☀ ji rozsvítíme!`,
-        `Přisvětlení (☰ → ☀ Přisvětlení) ukáže noční strany těles. Zkusíme to na noční straně: ${name(i)}.`,
+        `Přisvětlení v nabídce ☰ ukáže noční stranu těles. Zkusíme to: ${name(i)}.`,
         `Tma? Podíváme se na noční stranu, kam Slunce nesvítí: ${name(i)}. V nabídce ☰ ji rozsvítíme!`
       );
       S.setGamma(0);
@@ -334,9 +334,9 @@ export function createTutorial(S, A, ui) {
     // ---------- Slunce a jeho filtry; na konci zpět bílé světlo ----------
     async sun() {
       await say(
-        'Slunce má čtyři pohledy (klávesa V): bílé světlo se skvrnami, H-alfa s protuberancemi, EUV s magnetickými smyčkami a koronograf s koronou.',
+        'Slunce má pět pohledů (klávesa V): bílé světlo se skvrnami, H-alfa s protuberancemi, ultrafialové světlo s magnetickými smyčkami, koronograf s korónou a neutrina z jádra.',
         'Na Slunce se díváme přes kouzelné filtry: uvidíš skvrny, ohnivé oblouky i smyčky magnetů. Klávesa V!',
-        'Slunce má čtyři pohledy (tlačítko na jeho kartě nebo ☰ → Filtr Slunce): bílé světlo se skvrnami, H-alfa s protuberancemi, EUV s magnetickými smyčkami a koronograf s koronou.',
+        'Slunce má pět pohledů, přepneš je na jeho kartě nebo v nabídce ☰: bílé světlo se skvrnami, H-alfa s protuberancemi, ultrafialové světlo s magnetickými smyčkami, koronograf s korónou a neutrina z jádra.',
         'Na Slunce se díváme přes kouzelné filtry: uvidíš skvrny, ohnivé oblouky i smyčky magnetů. Přepneš je na kartě Slunce.'
       );
       S.setSunMode(0);
@@ -353,9 +353,9 @@ export function createTutorial(S, A, ui) {
     // ---------- hra ----------
     async game() {
       await say(
-        'Deník (J): razítka za navštívená tělesa, hodnosti, kvíz. Nahoře čeká hádanka – cíl najdeš sám.',
+        'Do deníku (klávesa J) sbíráš razítka za navštívená tělesa a postupuješ v hodnostech. Nahoře čeká hádanka: cíl musíš najít sám.',
         'Tohle je tvůj Deník! Sbíráš razítka, body a hodnosti. A nahoře je hádanka – uhodneš, kam letět?',
-        'Deník je v nabídce ☰: razítka za navštívená tělesa, hodnosti, kvíz. Tlačítko 🎯 ukáže hádanku – cíl najdeš sám.',
+        'V nabídce ☰ je deník: sbíráš do něj razítka za navštívená tělesa. Tlačítko 🎯 ukáže hádanku, cíl musíš najít sám.',
         'Tohle je tvůj Deník, najdeš ho v nabídce ☰. Sbíráš razítka, body a hodnosti. A 🎯 ti ukáže hádanku!'
       );
       await point('#tools [data-a="game"]');
@@ -374,7 +374,7 @@ export function createTutorial(S, A, ui) {
         ['enc', 'enceladus'],
       ]);
       await say(
-        `Všech ${B.length} těles je v seznamu (B). Stačí psát: „${t[0]}“ a Enter.`,
+        `V seznamu (klávesa B) je všech ${B.length} těles. Stačí začít psát, třeba „${t[0]}“, a potvrdit Enterem.`,
         `Hledáš něco? Otevři seznam a napiš začátek jména: „${t[0]}“…`
       );
       await point('#tools [data-a="list"]');
@@ -398,9 +398,9 @@ export function createTutorial(S, A, ui) {
       const i = id(pick(['eros', '67p', 'bennu', 'oumuamua', 'phobos', 'itokawa', 'arrokoth'])),
         D = B[i].R * 2;
       await say(
-        `Skutečné měřítko: ${name(i)} měří ${D < 1 ? Math.round(D * 1000) + ' m' : D.toFixed(0) + ' km'}. Z dálky je to tečka – dvojklik na ni tě tam donese.`,
+        `Všechno je tu ve skutečném měřítku. ${name(i)} měří ${D < 1 ? Math.round(D * 1000) + ' m' : D.toFixed(0) + ' km'}. Z dálky je z toho jen tečka, dvojklik tě k ní donese.`,
         `${name(i)} je mrňous: jen ${D < 1 ? Math.round(D * 1000) + ' metrů' : D.toFixed(0) + ' km'}! Z dálky tečka. Dvakrát na ni ťukni a uvidíš ji zblízka.`,
-        `Skutečné měřítko: ${name(i)} měří ${D < 1 ? Math.round(D * 1000) + ' m' : D.toFixed(0) + ' km'}. Z dálky je to tečka – dvojí ťuknutí na ni tě tam donese.`
+        `Všechno je tu ve skutečném měřítku. ${name(i)} měří ${D < 1 ? Math.round(D * 1000) + ' m' : D.toFixed(0) + ' km'}. Z dálky je z toho jen tečka, dvojí ťuknutí tě k ní donese.`
       );
       await fly(i);
       await anim(1700, (u, dt) => S.rotate(-220 * dt, 0));
@@ -424,9 +424,9 @@ export function createTutorial(S, A, ui) {
       if (!ui.sk || (S.F && !S.F.on('superkarta'))) return;
       const i = isPlanet(S.focus) ? S.focus : id(pick(['saturn', 'jupiter', 'mars']));
       await say(
-        `Pětkrát rychle klikni na těleso, jeho ikonu nebo jméno v kartě: otevře se Superkarta se vším, co o něm aplikace ví. Teď: ${name(i)}.`,
+        `Klikni na těleso pětkrát rychle za sebou a otevře se Superkarta se vším, co o něm aplikace ví. Teď: ${name(i)}.`,
         `Tajný trik: pětkrát rychle ťukni na planetu a otevře se velká karta se vším, co o ní víme!`,
-        `Pětkrát rychle ťukni na těleso nebo jeho ikonu: otevře se Superkarta se vším, co o něm aplikace ví. Teď: ${name(i)}.`
+        `Ťukni na těleso pětkrát rychle za sebou a otevře se Superkarta se vším, co o něm aplikace ví. Teď: ${name(i)}.`
       );
       if (S.focus !== i) await goto(i);
       await point(`#dock .it[data-i="${i}"]`, 60);
@@ -450,9 +450,9 @@ export function createTutorial(S, A, ui) {
         ['p2029', 'planetku Apophis, která v pátek 13. dubna 2029 proletí těsně kolem Země'],
       ]);
       await say(
-        `☰ → 🔭 Úkazy na obloze: zatmění, přechody, komety a supernovy z dějin i budoucnosti, spočítané modelem. Přehrajeme ${e[1]}.`,
+        `V nabídce ☰ jsou 🔭 Úkazy na obloze: zatmění, přechody, komety a supernovy z minulosti i budoucnosti, spočítané modelem. Přehrajeme ${e[1]}.`,
         '',
-        `☰ → 🔭 Úkazy na obloze: zatmění, přechody, komety a supernovy z dějin i budoucnosti. Přehrajeme ${e[1]}.`
+        `V nabídce ☰ jsou 🔭 Úkazy na obloze: zatmění, přechody, komety a supernovy z minulosti i budoucnosti. Přehrajeme ${e[1]}.`
       );
       await point('#tools [data-a="more"]');
       ui.act('uk');
@@ -481,7 +481,7 @@ export function createTutorial(S, A, ui) {
     async where() {
       const i = pick(['pluto', 'eris', 'sedna', 'makemake'].map(id).filter((x) => x !== undefined));
       await say(
-        `Daleko od Slunce se snadno ztratíš. ☰ → 📍 Kde jsem? ukáže šipky ke Slunci, Zemi a známým hvězdám. ⌂ (Home) vrátí celou soustavu. Teď: ${name(i)}.`,
+        `Daleko od Slunce se snadno ztratíš. ☰ → 📍 Kde jsem? ukáže šipky ke Slunci, k Zemi a ke známým hvězdám. ⌂ (Home) ukáže celou soustavu. Teď: ${name(i)}.`,
         `Ztratil ses? Nevadí! ☰ → 📍 Kde jsem? ti ukáže, kde je Slunce a Země. A domeček ⌂ tě vrátí domů.`
       );
       await goto(i);
@@ -493,9 +493,9 @@ export function createTutorial(S, A, ui) {
     async cine() {
       const i = id(pick(['saturn', 'jupiter', 'earth']));
       await say(
-        'Kino (klávesa I nebo ☰ → 🎬 Kino) skryje celé rozhraní – zůstane jen vesmír. Y přidá pomalé otáčení.',
+        'Kino (klávesa I nebo 🎬 v nabídce ☰) schová celé rozhraní a zůstane jen vesmír. Klávesa Y přidá pomalé otáčení.',
         'A teď kino! Všechna tlačítka zmizí a zůstane jen vesmír. Zpátky je vrátí křížek nahoře.',
-        'Kino (☰ → 🎬 Kino) skryje celé rozhraní – zůstane jen vesmír. Vrátí ho tlačítko ✕ vpravo nahoře.'
+        'Kino (🎬 v nabídce ☰) schová celé rozhraní a zůstane jen vesmír. Zpátky ho vrátí křížek vpravo nahoře.'
       );
       await goto(i);
       await point('#tools [data-a="more"]');
@@ -539,9 +539,9 @@ export function createTutorial(S, A, ui) {
     try {
       head('uvod');
       await say(
-        'Ukázka ovládání, asi dvě minuty. Pokaždé je trochu jiná. Esc nebo klik do vesmíru ji ukončí.',
+        'Ukázka ovládání trvá asi dvě minuty a pokaždé je trochu jiná. Ukončíš ji klávesou Esc nebo kliknutím do vesmíru.',
         'Ahoj! Ukážu ti, jak se tu létá. Trvá to dvě minutky. Kdykoli ťukni do vesmíru a hraješ sám.',
-        'Ukázka ovládání, asi dvě minuty. Pokaždé je trochu jiná. Ťuknutí do vesmíru ji ukončí.'
+        'Ukázka ovládání trvá asi dvě minuty a pokaždé je trochu jiná. Ukončíš ji ťuknutím do vesmíru.'
       );
       await sleep(1000);
       for (const c of plan) {
@@ -567,9 +567,9 @@ export function createTutorial(S, A, ui) {
       head('konec');
       closePops();
       await say(
-        'Hotovo. Klávesa H ukáže nápovědu a ukázku pustí znovu – příště ukáže jiné funkce. Všechno ostatní najdeš v nabídce ☰.',
+        'Hotovo. Klávesa H otevře nápovědu a z ní si ukázku pustíš znovu, příště s jinými funkcemi. Všechno ostatní najdeš v nabídce ☰.',
         'A teď ty, kapitáne! Nahoře čeká hádanka. Kdybys nevěděl, zmáčkni H. 🚀',
-        'Hotovo. Tlačítko ? ukáže nápovědu, ukázku pustíš znovu z nabídky ☰ – příště ukáže jiné funkce.',
+        'Hotovo. Tlačítko ? otevře nápovědu a z ní si ukázku pustíš znovu, příště s jinými funkcemi.',
         'A teď ty, kapitáne! 🎯 ti ukáže hádanku. Kdybys nevěděl, ťukni na ?. 🚀'
       );
       A.play('tut_end');

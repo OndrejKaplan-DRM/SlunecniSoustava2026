@@ -1,4 +1,5 @@
-// Zkouška 3.1 (P15): Měsíc na denní obloze z povrchu Země. Okno příběhu P15 (Český ráj, 28. 5. 2027 ráno, Slunce 12°):
+// Zkouška 3.1: Měsíc na denní obloze z povrchu Země. Místo a čas okna příběhu P15 (Český ráj, 28. 5. 2027 ráno, Slunce 12°; díl
+// sám má od 3.2 vlastní obraz okna, krajinu enginu tu proto postaví přímo akce „pristat“):
 // Měsíc v poslední čtvrti asi 29° nad jihem musí být vidět jako bledý kotouč osvětlený z východu (dřív ho práh kontrastu
 // pro hvězdy schoval celý). Kontroly: datum a poloha Měsíce, osvětlená část, jas osvětlené strany nad oblohou, neosvětlená
 // strana splývá s oblohou, kotouč je na snímku z okna. node tools/test/t_mesic_den.mjs <složka>
@@ -46,7 +47,11 @@ await p.evaluate(() => window.S200.vyprava.spust('p15', 0, 0));
 await p.waitForFunction(() => document.querySelector('#vy-titul.on'), null, { timeout: 20000 });
 await p.waitForFunction(() => !document.querySelector('#vy-titul.on'), null, { timeout: 60000 });
 await p.evaluate(() => window.S200.vyprava.pauza());
-await p.waitForTimeout(5000);
+await p.evaluate(() =>
+  window.S200.vyprava.akce.proved('cisto|pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-05-27,az=175,el=12,fov=62', true)
+);
+await p.waitForFunction(() => window.S200.S.surf, null, { timeout: 60000 });
+await p.waitForTimeout(6000);
 /* poloha Měsíce z místa okna a osvětlená část (stejná matematika jako zkouška věrnosti proti JPL Horizons) */
 const smer = () =>
   p.evaluate(() => {

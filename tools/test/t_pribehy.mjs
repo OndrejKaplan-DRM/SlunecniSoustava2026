@@ -416,7 +416,7 @@ const CISLA4 = [
     ok(m > 0, p.id + ': namluvený díl bez replik');
     console.log(`  ${ch ? '!!' : 'ok'}  ${p.id}: nahrávky ${m - ch}/${m}`);
   }
-  /* hratelný díl má obálku v Průvodci (tools/pribehy/obalka.mjs) */
+  /* hratelný díl má obálku v Průvodci (tools/pribehy/plakaty.mjs) */
   for (const p of PRIBEHY.filter((x) => x.bloky))
     ok(fs.existsSync(`dist/pribehy/${p.id}.webp`), `${p.id}: chybí obálka dist/pribehy/${p.id}.webp`);
 }
