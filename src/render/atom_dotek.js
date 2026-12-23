@@ -331,7 +331,14 @@ export function createCukr(K) {
         K.hvezdy(8, 160, 0.5);
         zeme(now, hl(sat(t / 1.4)), 0);
         g.globalAlpha = hl(sat((t - 1.6) / 0.9));
-        K.titul('víc než 8 miliard lidí', K.W / 2, y + h * 0.45 + Math.min(h * 0.4, K.W * 0.43) * 1.05 + (vysku() ? 40 : 30), vysku() ? 21 : 29, '#ffe9bd', 'center');
+        K.titul(
+          'víc než 8 miliard lidí',
+          K.W / 2,
+          y + h * 0.45 + Math.min(h * 0.4, K.W * 0.43) * 1.05 + (vysku() ? 40 : 30),
+          vysku() ? 21 : 29,
+          '#ffe9bd',
+          'center'
+        );
         g.globalAlpha = 1;
         return;
       }

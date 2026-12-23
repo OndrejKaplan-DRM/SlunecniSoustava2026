@@ -72,6 +72,16 @@ export function createNamesti(K) {
     g.fillStyle = `rgba(3, 6, 20, ${(0.82 * mrak).toFixed(3)})`;
     g.fillRect(0, yj, K.W, hj);
     snimek('p16_mesto_m', zv, 0.5, 0.5, mrak * 0.1, true);
+    if (vysku()) {
+      /* na výšku je nad městem kus noci: záře města u obzoru se nahoru vytrácí do tmy */
+      const o = g.createLinearGradient(0, yj, 0, yj + hj * 0.17);
+      o.addColorStop(0, '#050913');
+      o.addColorStop(0.5, 'rgba(9, 14, 28, 0.96)');
+      o.addColorStop(0.78, 'rgba(20, 21, 34, 0.55)');
+      o.addColorStop(1, 'rgba(26, 24, 34, 0)');
+      g.fillStyle = o;
+      g.fillRect(0, yj, K.W, hj * 0.17);
+    }
     const B = promitni(P, d.m);
     oblak(now, B, mrak, f);
     if (f === '1' || f === '') osa(now, B, t);

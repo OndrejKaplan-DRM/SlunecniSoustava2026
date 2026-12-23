@@ -83,10 +83,10 @@ export function createOknoAtom(K) {
   function zrnko(tf, { x, y, s }) {
     const u = hl(sat(tf / 0.9)),
       siroky = !D.tel,
-      r0 = Math.min(D.W, D.H) * (siroky ? 0.21 : 0.24),
+      r0 = Math.min(D.W, D.H) * (siroky ? 0.21 : 0.29),
       r = r0 * (0.6 + 0.4 * u),
-      cx = siroky ? D.W * 0.62 : D.W * 0.42,
-      cy = siroky ? D.H * 0.4 : D.H * 0.34,
+      cx = siroky ? D.W * 0.62 : D.W * 0.41,
+      cy = siroky ? D.H * 0.4 : D.H * 0.335,
       bx = x + 0.05 * s,
       by = y + 0.02 * s,
       im = obr('p16_bakterie');

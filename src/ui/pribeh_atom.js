@@ -67,6 +67,7 @@ export function createAtomAkce(S, SL) {
     },
     meritko(x, rychle) {
       const k = x.a[0];
+      H.odpovedPryc(); /* odpověď na tip ustoupí dřív, než se vedle ruky otevře lupa */
       if (k === '0') return H.meritko(false);
       if (k === '1') return H.ukaz('dlan', rychle);
       if (k === 'dolu14') return (H.ukaz('dlan', rychle), H.usek('dolu', true));

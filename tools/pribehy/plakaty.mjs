@@ -1,15 +1,15 @@
 // Plakáty příběhů (dist/pribehy/<id>.webp, 1280 × 720) z jejich vlastních scén: Průvodce, titulní a závěrečná karta.
-// GL=1 node tools/pribehy/plakaty.mjs [id…]   (potřebuje _nahled.js se scénami P01 a P02, viz tools/test/scena2d.mjs)
+// GL=1 node tools/pribehy/plakaty.mjs [id…]
+// P02 a P16 mají záběr na míru z Blenderu, protože jejich hrdina je v obraze scény moc nízko: tools/ilustrace/neutrina.py nadrz_p
+// a dlazba.py kulicka_p, převod sharp nebo PIL na 1280 × 720 WebP 82.
 // Náhledovna nakreslí scénu v okně 1600 × 1098, pruhy kina (9 % nahoře a dole) se odříznou.
 import { execFileSync } from 'child_process';
 import fs from 'fs';
 import sharp from 'sharp';
 const ZABERY = {
   p01: ['svit', [['miliardy', 3]]] /* proud fotonů v ranní mlze */,
-  p02: ['nadrz', [['cidla', 0.2]]] /* nádrž Super-Kamiokande, dva lidé ve člunu */,
   p14: ['hvezda', [['slza', 1.4]]] /* slza před zbytkem supernovy Cassiopeia A */,
   p15: ['rod', [['jadro', 0.5]]] /* buňka s jádrem */,
-  p16: ['namesti', [['kulicka', 0.7]]] /* kulička mezi dlažebními kostkami */,
 };
 const chci = process.argv.slice(2),
   T = '/tmp/plakaty';

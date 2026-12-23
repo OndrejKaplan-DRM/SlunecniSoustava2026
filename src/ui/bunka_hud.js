@@ -3,38 +3,26 @@
 // Měsíce (Canup a Asphaug 2001), asi 19 h mezi 2 a 1 miliardou let (Mitchell a Kirscher 2023), dnes 24 h. Kalendář vesmíru,
 // nit rodokmenu a štítek „ilustrace“ jsou společné s V1 (slza_hud.js).
 import { h } from './dom.js';
+import { createOtazka, createOdpoved } from './tip.js';
 const TIPY = ['pár týdnů', 'tolik co já', 'tolik co Země', 'tolik co život'];
 const OTAZKA = 'Jak stará je ta buňka?',
-  SPRAVNE = [0, 3] /* pár týdnů (buňka sama) a tolik co život (nit buněk) */,
-  POPIS = ['buňka sama', '', '', 'nit buněk'];
+  /* dvě správné odpovědi naráz: [volba, čeho se týká] */
+  SPRAVNE = [
+    [0, 'buňka sama'],
+    [3, 'nit buněk'],
+  ];
 const CSS = `
-#bk-tip { left: 50%; bottom: calc(9vh + 92px); transform: translateX(-50%); text-align: center; max-width: 94vw; }
-#bk-tip.on { pointer-events: auto; } #bk-tip .ot { display: inline-block; font-size: 19px; font-weight: 600; margin-bottom: 10px; padding: 4px 14px 5px; border-radius: 12px; background: rgba(4, 10, 18, 0.55); }
-#bk-tip .od { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-#bk-tip button { min-width: 140px; padding: 12px 16px 13px; border-radius: 16px; border: 1px solid rgba(200, 255, 225, 0.55); background: rgba(6, 18, 14, 0.66); color: #effff6; font-size: 17px; font-weight: 600; transition: background 0.2s, transform 0.2s; }
-#bk-tip button:hover, #bk-tip button:focus-visible { background: rgba(50, 150, 110, 0.85); transform: translateY(-2px); outline: none; }
-#bk-tip.vybrano button { opacity: 0.25; pointer-events: none; } #bk-tip.vybrano button.ja { opacity: 1; background: rgba(60, 160, 120, 0.95); }
 #bk-tt { left: calc(6vw + 18px); bottom: calc(9vh + 96px); font-size: 15px; opacity: 0; padding: 3px 11px 4px; border-radius: 11px; background: rgba(4, 8, 18, 0.5); } #bk-tt.on { opacity: 0.9; }
 /* na počítači je tip v dolním pruhu kina, ať nezakrývá obraz ani popisky */
 body:not(.mob) #bk-tt { left: 6vw; bottom: calc(4.5vh - 12px); padding: 0; background: none; font-size: 14px; } body:not(.mob) #bk-tt.on { opacity: 0.72; }
-#bk-tip button small { display: none; font-size: 12.5px; font-weight: 500; opacity: 0.85; margin-top: 2px; }
-#bk-tip.vysledek button { opacity: 0.28; pointer-events: none; }
-#bk-tip.vysledek button.ok { opacity: 1; background: rgba(60, 160, 120, 0.95); box-shadow: 0 0 22px rgba(150, 255, 200, 0.5); }
-#bk-tip.vysledek button.ok small { display: block; }
-#bk-tip.vysledek button.ja { opacity: 1; outline: 2px dashed rgba(255, 255, 255, 0.85); outline-offset: 4px; }
 #bk-den { right: max(26px, 2.4vw); top: calc(9vh + 56px); /* vlevo nahoře je titulek obrazu */ display: flex; align-items: center; gap: 12px; padding: 8px 14px 9px 10px; border-radius: 14px; background: rgba(4, 10, 18, 0.5); }
 #bk-den i { width: 42px; height: 42px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,0.35) inset; }
 #bk-den .l { display: block; font-size: 12.5px; letter-spacing: 0.04em; opacity: 0.8; }
 #bk-den .h { display: block; font-size: clamp(22px, 2.4vw, 34px); line-height: 1.08; font-weight: 600; white-space: nowrap; }
 #bk-den .t { display: block; font-size: 12.5px; opacity: 0.7; }
 body.mob #bk-den { transform: scale(0.85); transform-origin: right top; top: calc(9vh + 132px); right: 14px; }
-body.mob #bk-tip { top: calc(9vh + 44px); bottom: auto; width: 92vw; } /* na telefonu nahoře: dole jsou dlouhé titulky */
-body.mob #bk-tip .ot { font-size: 16px; margin-bottom: 6px; } body.mob #bk-tip .od { gap: 6px; }
-body.mob #bk-tip button { min-width: 0; width: calc(50% - 6px); padding: 9px 8px 10px; font-size: 15px; border-radius: 13px; }
 body.mob #bk-tt.on { animation: bk-pryc 0.6s ease 7s forwards; } @keyframes bk-pryc { to { opacity: 0; } }
-body[data-pribeh="p15"].pribeh #vy-tit { left: 0; right: 0; margin: 0 auto; transform: none; /* fit-content bez left: 50 % – jinak jen půl šířky */
-  width: fit-content; max-width: min(880px, 86vw); padding: 7px 26px 8px; border-radius: 18px;
-  background: rgba(6, 10, 20, 0.52); text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 10px rgba(0,8,24,0.9); } /* titulky na světlé kůži */
+ /* titulky na světlé kůži */
 `;
 const el = (id, obsah) => {
   const e = h('div', { id, class: 'pb' }, obsah);
@@ -53,14 +41,8 @@ export function createBunkaHud() {
     st.textContent = CSS;
     document.head.appendChild(st);
   }
-  const tip = el('bk-tip', [
-      h('div', { class: 'ot' }, OTAZKA),
-      h(
-        'div',
-        { class: 'od' },
-        TIPY.map((t, k) => h('button', { 'data-k': k }, t, POPIS[k] ? h('small', null, POPIS[k]) : null))
-      ),
-    ]),
+  const tip = createOtazka('bk-tip', OTAZKA, TIPY),
+    odp = createOdpoved('bk-od'),
     tt = el('bk-tt'),
     den = el('bk-den', [
       h('i'),
@@ -91,9 +73,8 @@ export function createBunkaHud() {
   H.preskoc = () => ceka && ceka.hotovo(-1);
   H.tipPtej = (ms = 22000) => {
     H.tip = -1;
-    tip.classList.remove('vybrano', 'vysledek');
-    tip.querySelector('.ot').textContent = OTAZKA;
-    tip.querySelectorAll('button').forEach((b) => b.classList.remove('ja', 'ok'));
+    tip.classList.remove('vybrano');
+    tip.querySelectorAll('button').forEach((b) => b.classList.remove('ja'));
     tip.classList.add('on');
     return slib(ms, (k) => {
       if (k >= 0) {
@@ -109,21 +90,18 @@ export function createBunkaHud() {
     const b = e.target.closest('button');
     if (b && ceka) ceka.hotovo(+b.dataset.k);
   });
-  /* odpověď (scénář: „tip posluchače zůstane vidět; rozsvítí se pár týdnů i tolik co život“) */
+  /* odpověď (scénář: „tip posluchače zůstane vidět; rozsvítí se pár týdnů i tolik co život“): po stranách dělící se buňky */
   H.tipVysledek = () => {
     if (ceka) ceka.hotovo(-1);
     tt.classList.remove('on');
-    const k = H.tip;
-    tip.classList.remove('vybrano');
-    tip.querySelector('.ot').textContent = 'Správně jsou dvě odpovědi naráz';
-    tip.querySelectorAll('button').forEach((b, i) => {
-      b.classList.toggle('ja', i === k);
-      b.classList.toggle('ok', SPRAVNE.includes(i));
-    });
-    tip.classList.add('vysledek', 'on');
+    odp.ukaz(
+      SPRAVNE.map(([k, popis]) => [popis, TIPY[k], H.tip === k]),
+      H.tip >= 0 && !SPRAVNE.some(([k]) => k === H.tip) ? TIPY[H.tip] : ''
+    );
   };
   H.tipZavri = () => {
     if (ceka) ceka.hotovo(-1);
+    odp.zavri();
     [tip, tt].forEach((x) => x.classList.remove('on'));
   };
   /* hodiny délky dne: kotouč ukazuje, jakou část dnešních 24 hodin den měl */

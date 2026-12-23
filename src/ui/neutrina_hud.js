@@ -2,6 +2,7 @@
 // den zachytí“ (F-SLU-06) a přepínač tří druhů neutrin (F-NEU-06). Všechno ostatní (snímek z teček, nádrž, koule, nástěnka)
 // kreslí celoobrazové scény src/render/neu_*.js. Prvky mají třídu .pb (v příběhu jsou vidět jen ony).
 import { h } from './dom.js';
+import { createOtazka } from './tip.js';
 
 const CSS = `
 #ne-hled { inset: calc(9vh + 14px) 6vw calc(9vh + 74px) 6vw; }
@@ -16,13 +17,8 @@ const CSS = `
 #ne-hled .sip svg { display: block; width: 34px; height: 26px; margin: 9px auto 0; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes neSip { 50% { transform: translate(-50%, 8px); } }
 #ne-cvak { inset: 0; background: #fff; z-index: 61; transition: opacity 0.6s; }
-#ne-od, #ne-dr { left: 50%; bottom: calc(9vh + 92px); transform: translateX(-50%); text-align: center; max-width: 94vw; }
-#ne-od.on, #ne-dr.on { pointer-events: auto; }
-#ne-od .ot { display: inline-block; font-size: 19px; font-weight: 600; margin-bottom: 10px; padding: 4px 14px 5px; border-radius: 12px; background: rgba(4, 8, 18, 0.55); }
-#ne-od .od, #ne-dr .od { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-#ne-od button { min-width: 132px; padding: 12px 16px 13px; border-radius: 16px; border: 1px solid rgba(255, 236, 190, 0.6); background: rgba(16, 10, 4, 0.72); color: #fff4dc; font-size: 18px; font-weight: 600; }
-#ne-od button:hover, #ne-od button:focus-visible { background: rgba(214, 130, 24, 0.9); outline: none; }
-#ne-od.vybrano button { opacity: 0.25; pointer-events: none; } #ne-od.vybrano button.ja { opacity: 1; background: rgba(226, 142, 30, 0.95); }
+#ne-dr { left: 50%; bottom: calc(9vh + 46px); transform: translateX(-50%); text-align: center; max-width: 94vw; }
+#ne-dr.on { pointer-events: auto; } #ne-dr .od { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 #ne-tt { left: calc(6vw + 18px); bottom: calc(9vh + 96px); font-size: 15px; opacity: 0; padding: 3px 11px 4px; border-radius: 11px; background: rgba(4, 8, 18, 0.5); } #ne-tt.on { opacity: 0.9; }
 body:not(.mob) #ne-tt { left: 6vw; bottom: calc(4.5vh - 12px); padding: 0; background: none; font-size: 14px; } body:not(.mob) #ne-tt.on { opacity: 0.72; }
 body.mob #ne-tt.on { animation: ne-pryc 0.6s ease 7s forwards; } @keyframes ne-pryc { to { opacity: 0; } }
@@ -33,7 +29,7 @@ body.mob #ne-tt.on { animation: ne-pryc 0.6s ease 7s forwards; } @keyframes ne-p
 #ne-dr button.chci { animation: neChci 1.3s ease-in-out infinite; } @keyframes neChci { 50% { box-shadow: 0 0 0 5px rgba(var(--b), 0.4), 0 0 26px rgba(var(--b), 0.7); } }
 #ne-dr button:focus-visible { outline: 2px solid rgb(var(--b)); outline-offset: 3px; }
 #ne-dr .po { margin-top: 9px; font-size: 13px; opacity: 0.85; min-height: 17px; }
-body.mob #ne-od, body.mob #ne-dr { bottom: calc(9vh + 104px); width: 94vw; } body.mob #ne-od button { min-width: 42%; padding: 11px 10px; }
+body.mob #ne-dr { bottom: calc(9vh + 30px); width: 94vw; }
 body.mob #ne-dr .od { gap: 7px; flex-wrap: nowrap; } body.mob #ne-dr button { gap: 7px; padding: 9px 11px 10px 9px; font-size: 13.5px; } body.mob #ne-dr button u { width: 16px; height: 16px; }
 `;
 const MOZ = ['milion', 'tisíc', 'sto', 'dvacet'],
@@ -56,8 +52,8 @@ export function createNeutrinaHud() {
     sip = h('div', { class: 'sip' }, sipT, svg),
     hled = el('ne-hled', h('i'), h('i'), h('i'), h('i'), h('div', { class: 'kr' }), sip),
     cvak = el('ne-cvak'),
-    odB = MOZ.map((t) => h('button', { type: 'button' }, t)),
-    od = el('ne-od', h('div', { class: 'ot' }, 'Kolik neutrin nádrž za den zachytí?'), h('div', { class: 'od' }, odB)),
+    od = createOtazka('ne-od', 'Kolik neutrin nádrž za den zachytí?', MOZ),
+    odB = [...od.querySelectorAll('button')],
     tt = el('ne-tt'),
     drB = JM.map((t) => h('button', { type: 'button', 'aria-pressed': 'false' }, h('u'), t)),
     po = h('div', { class: 'po' }),

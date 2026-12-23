@@ -302,8 +302,10 @@ def kulicka(out, W=1920, vz=96, vysku=False, zlato=False, plakat=False):
     H = int(W * 16 / 9) if vysku else int(W * 9 / 16)
     if plakat:  # plakát příběhu: níž a blíž, kulička uprostřed a nad ní světla náměstí
         kamera((-0.020, -0.128, 0.0235), (0.0085, 0.10, 0.0065), 47, 3.0, 0.130)
+    elif vysku and zlato:  # o kus dál a doprava, ať se zlatá koule vejde celá
+        kamera((0.008, -0.225, 0.060), (0.0262, 0.1, 0.030), 45, 3.4, 0.225)
     elif vysku:
-        kamera((-0.004, -0.205, 0.058), (0.006 if not zlato else 0.022, 0.1, 0.030), 52, 3.4, 0.205)
+        kamera((-0.004, -0.205, 0.058), (0.006, 0.1, 0.030), 52, 3.4, 0.205)
     else:
         kamera((-0.030, -0.168, 0.041), (0.016 if not zlato else 0.034, 0.1, 0.020), 44, 3.4, 0.171)
     B.sc.camera.data.clip_start = 0.005

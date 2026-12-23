@@ -12,14 +12,15 @@ import { pribeh } from '../data/pribehy/index.js';
 import { createPribehAkce } from './pribeh_akce.js';
 import { h } from './dom.js';
 import { createPruvodce } from './pruvodce.js';
+import { podkladyKapitoly } from '../data/obrazy.js';
 
 const CSS = `
 .vy-ui { position: fixed; z-index: 60; font-family: inherit; }
 #vy-tit { left: 0; right: 0; margin: 0 auto; bottom: calc(9vh + 18px); width: fit-content; max-width: min(880px, 86vw); text-align: center; text-wrap: balance;
   font-size: clamp(17px, 1.5vw, 27px); line-height: 1.42; color: #f8f5ec; text-shadow: 0 1px 3px #000, 0 0 12px rgba(0,0,0,0.9);
-  pointer-events: none; opacity: 0; transition: opacity 0.35s; }
+  pointer-events: none; opacity: 0; transition: opacity 0.35s, bottom 0.35s; }
 /* měkký stín pod titulky: na tmavém obraze není vidět, na sněhu a na Slunci drží čitelnost */
-#vy-tit::before { content: ''; position: absolute; inset: -9px -34px -11px; z-index: -1; border-radius: 30px; background: rgba(3, 5, 12, 0.46); filter: blur(13px); }
+#vy-tit::before { content: ''; position: absolute; inset: -9px -34px -11px; z-index: -1; border-radius: 30px; background: rgba(3, 5, 12, 0.6); filter: blur(13px); transition: opacity 0.35s; }
 #vy-tit.on { opacity: 1; }
 body.kid #vy-tit { font-size: clamp(20px, 1.75vw, 31px); }
 body.mob #vy-tit { font-size: 15.5px; bottom: calc(9vh + 8px); max-width: 92vw; }
@@ -56,8 +57,10 @@ body.mob #vy-okno { width: 70vw; right: 15vw; top: 14vh; transform: none; }
 #vy-kviz .od button { text-align: left; padding: 8px 12px; font-size: 15px; }
 #vy-kviz .od button.ok { background: rgba(90, 200, 120, 0.35); border-color: rgba(90, 220, 130, 0.9); }
 #vy-kviz .od button.ne { background: rgba(230, 90, 80, 0.3); border-color: rgba(240, 110, 100, 0.8); }
-#vy-zdroje ol { margin: 0; padding-left: 20px; max-height: 50vh; overflow: auto; font-size: 13px; line-height: 1.45; }
-#vy-zdroje a { color: #8fd0ff; word-break: break-all; }
+#vy-zdroje .sez { max-height: 56vh; overflow: auto; margin-right: -8px; padding-right: 8px; } #vy-zdroje :is(ol, ul) { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+#vy-zdroje li { margin: 0 0 7px; } #vy-zdroje ul { list-style: none; padding: 0; } #vy-zdroje h5 { margin: 16px 0 8px; font-size: 14px; color: #ffd98a; }
+#vy-zdroje a { color: #bfe0ff; text-decoration-color: rgba(191, 224, 255, 0.35); text-underline-offset: 3px; } #vy-zdroje a:hover { color: #fff; }
+#vy-zdroje .li { color: #9aa3b5; font-size: 12.5px; white-space: nowrap; } #vy-zdroje .pozn { font-size: 12.5px; color: #9aa3b5; margin: 12px 0; }
 /* 3.1: příběhy – čisté plátno: viditelné je jen to, co je v seznamu povoleného (obraz, titulky, přístroje příběhu) */
 body.pribeh:not(.pb-ui) > *:not(#gl):not(#ov):not(#skyair):not(.vy-ui):not(.pb):not(svg.pb):not(script):not(style):not(#toast) { visibility: hidden !important; pointer-events: none !important; }
 body.pribeh #cineoff { display: none !important; }
@@ -72,6 +75,11 @@ body.pribeh.vy-klid { cursor: none; } body.pribeh.vy-klid #vy-pill { opacity: 0;
 #vy-pill .kap button::before { content: ""; position: absolute; inset: -9px -2px; } #vy-pill .kap button.ted { background: #ffc857; } #vy-pill .kap button.byl { background: rgba(255, 200, 87, 0.55); }
 body.mob #vy-pill .kap button { width: 13px; } body.mob #vy-pill .jmk { display: none; } body.mob.land.pribeh #vy-tit { bottom: 54px; } body.mob:not(.land).pribeh #vy-tit { bottom: calc(9vh + 14px); }
 @keyframes vyIn { from { opacity: 0; transform: translateY(8px) translateX(var(--vx, 0)); } }
+/* 3.2: titulky příběhu stojí v dolním pruhu kina, obraz zůstane volný a písmo je vždy na černé; když se ukáže ovládání, uhnou do obrazu.
+   --n = počet řádků (titulek()), po stranách zůstane místo na „tvůj tip“ */
+body.pribeh.vy-klid:not(.land):not(.pb-ui) #vy-tit { bottom: calc(4.5vh - 0.71em * var(--n, 1)); color: #f8f5ec; text-shadow: none; }
+body.pribeh:not(.mob) #vy-tit { max-width: min(980px, calc(88vw - 390px)); }
+body.pribeh.vy-klid:not(.land):not(.pb-ui) #vy-tit::before { opacity: 0; }
 body.cine.vy #toast { opacity: 0 !important; }
 body.cine.vy-ov #ov { opacity: 1; }
 body.cine.vy-karta #card { opacity: 1; pointer-events: auto; }
@@ -183,6 +191,11 @@ export function createVyprava(S, A, ui, povrch, obloha) {
 
   const titulek = (text) => {
     tit.textContent = text;
+    if (text)
+      tit.style.setProperty(
+        '--n',
+        Math.max(1, Math.round(tit.offsetHeight / parseFloat(getComputedStyle(tit).lineHeight)))
+      );
     tit.classList.toggle('on', !!text);
   };
   const celkem = () => ep.bloky.reduce((x, b) => x + b.r.reduce((y, r) => y + H.info(r.t, r.s).ms + 400, 0), 0);
@@ -534,7 +547,20 @@ export function createVyprava(S, A, ui, povrch, obloha) {
         ms
       );
   }
-  window.addEventListener('pointermove', () => ep && ep.pribeh && ukazOvladani(), { passive: true });
+  let mx = 0,
+    my = 0;
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!ep || !ep.pribeh) return;
+      /* cuknutí myší o pár bodů ovládání neukáže, titulky by jinak poskakovaly */
+      if (document.body.classList.contains('vy-klid') && Math.hypot(e.clientX - mx, e.clientY - my) < 14) return;
+      mx = e.clientX;
+      my = e.clientY;
+      ukazOvladani();
+    },
+    { passive: true }
+  );
   function naKapitolu(k) {
     if (!ep || !ep.bloky[k]) return;
     zkKonec();
@@ -677,18 +703,32 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     const k = s.findIndex((x) => x.c === c);
     return s.slice(k + 1).find((x) => !pamet.hotove.includes(x.c)) || null;
   };
+  /* 📚: prameny tvrzení a podklady obrazů právě hrané kapitoly */
   function ukazZdroje() {
-    const b = ep && ep.bloky[bi];
-    const z = [...new Set((b ? b.z || [] : []).concat(ep ? ep.z || [] : []))];
-    zdr.innerHTML = `<h4>📚 Zdroje: ${b ? b.nazev : ''}</h4>${
-      z.length
-        ? `<ol>${z
-            .map((k) => ZDROJE[k])
-            .filter(Boolean)
-            .map((x) => `<li>${x.n}${x.u ? ` – <a href="${x.u}" target="_blank" rel="noopener">${x.u}</a>` : ''}</li>`)
-            .join('')}</ol>`
-        : '<p>K této části nejsou zvláštní zdroje (obecně známá fakta, údaje z karet těles).</p>'
-    }<p style="font-size:12px;color:#9aa3b5">Hlas: ${H.popisZdroje()}. Údaje těles: NASA fact sheets, JPL Horizons (viz Nápověda → Zdroje).</p><button data-v="x">Zavřít</button>`;
+    const b = ep && ep.bloky[bi],
+      z = [...new Set((b ? b.z || [] : []).concat(ep ? ep.z || [] : []))].map((k) => ZDROJE[k]).filter(Boolean),
+      o = b ? podkladyKapitoly(b.id) : [],
+      radek = (x) =>
+        h(
+          'li',
+          {},
+          x.u ? h('a', { href: x.u, target: '_blank', rel: 'noopener' }, x.n) : x.n,
+          x.l ? h('span', { class: 'li' }, ` ${x.l}`) : null
+        );
+    zdr.replaceChildren(
+      h('h4', {}, `Odkud to víme${b ? ': ' + b.nazev : ''}`),
+      h(
+        'div',
+        { class: 'sez' },
+        z.length
+          ? h('ol', {}, ...z.map(radek))
+          : h('p', {}, 'Tahle část nemá zvláštní prameny: jsou v ní obecně známá fakta a údaje z karet těles.'),
+        o.length ? h('h5', {}, 'Podklady obrazů') : null,
+        o.length ? h('ul', {}, ...o.map(radek)) : null
+      ),
+      h('p', { class: 'pozn' }, `Hlas: ${H.popisZdroje()}. Údaje těles: NASA fact sheets a JPL Horizons.`),
+      h('button', { 'data-v': 'x' }, 'Zavřít')
+    );
     zdr.classList.add('on');
     zdr.onclick = (e) => e.target.closest('button') && zdr.classList.remove('on');
   }

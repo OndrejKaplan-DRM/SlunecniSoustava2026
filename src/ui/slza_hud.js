@@ -3,6 +3,7 @@
 // snímek“. Slzu, pole vodíků, odhad cizích atomů i čtyři stáří kreslí ilustrace (src/render/slza_*.js). Prvky mají třídu .pb
 // (v příběhu jsou vidět jen ony). Kalendář počítá s věkem vesmíru 13,787 miliardy let (Planck 2018).
 import { h } from './dom.js';
+import { createOtazka } from './tip.js';
 const VEK = 13.787e9,
   DEN = VEK / 365 /* let na den kalendáře */,
   MES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
@@ -39,18 +40,11 @@ const VEK = 13.787e9,
 const CSS = `
 #sl-ilu { right: calc(6vw + 12px); top: calc(9vh + 26px); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
 #sl-ilu.on { opacity: 0.7; }
-#sl-tip { left: 50%; bottom: calc(9vh + 92px); transform: translateX(-50%); text-align: center; max-width: 94vw; }
-#sl-tip.on { pointer-events: auto; } #sl-tip .ot { display: inline-block; font-size: 19px; font-weight: 600; margin-bottom: 10px; padding: 4px 14px 5px; border-radius: 12px; background: rgba(4, 8, 18, 0.5); }
-#sl-tip .od { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-#sl-tip button { min-width: 140px; padding: 12px 16px 13px; border-radius: 16px; border: 1px solid rgba(225, 236, 255, 0.55); background: rgba(8, 14, 26, 0.66); color: #f2f6ff; font-size: 18px; font-weight: 600; }
-#sl-tip button:hover, #sl-tip button:focus-visible { background: rgba(80, 130, 200, 0.85); outline: none; }
-#sl-tip.vybrano button { opacity: 0.25; pointer-events: none; } #sl-tip.vybrano button.ja { opacity: 1; background: rgba(90, 140, 210, 0.95); }
 #sl-tt { left: calc(6vw + 18px); bottom: calc(9vh + 96px); font-size: 15px; opacity: 0; padding: 3px 11px 4px; border-radius: 11px; background: rgba(4, 8, 18, 0.5); } #sl-tt.on { opacity: 0.9; }
 /* na počítači je tip v dolním pruhu kina, ať nezakrývá obraz ani popisky */
 body:not(.mob) #sl-tt { left: 6vw; bottom: calc(4.5vh - 12px); padding: 0; background: none; font-size: 14px; } body:not(.mob) #sl-tt.on { opacity: 0.72; }
 body.mob #sl-tt.on { animation: sl-pryc 0.6s ease 7s forwards; } @keyframes sl-pryc { to { opacity: 0; } }
-body[data-pribeh="p14"].pribeh #vy-tit { text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 10px rgba(0,8,24,0.9), 0 0 24px rgba(0,8,24,0.6);
-  width: fit-content; max-width: min(880px, 86vw); padding: 8px 34px; background: radial-gradient(ellipse at center, rgba(0,6,20,0.36) 0%, rgba(0,6,20,0.2) 45%, rgba(0,6,20,0) 72%); } /* titulky na bílém sněhu */
+ /* titulky na bílém sněhu */
 #sl-kal { left: 50%; top: calc(9vh - 52px); transform: translateX(-50%); width: min(1100px, 92vw); height: 48px; z-index: 62; }
 #sl-kal .pas { position: absolute; left: 0; right: 0; top: 18px; height: 13px; border-radius: 4px; background: rgba(255,255,255,0.12); overflow: hidden; }
 #sl-kal .pas i { position: absolute; top: 0; bottom: 0; border-right: 1px solid rgba(0,0,0,0.55); }
@@ -107,14 +101,7 @@ export function createSlzaHud() {
     document.head.appendChild(st);
   }
   const ilu = el('sl-ilu', 'ilustrace'),
-    tip = el('sl-tip', [
-      h('div', { class: 'ot' }, 'Jak stará je ta slza?'),
-      h(
-        'div',
-        { class: 'od' },
-        TIPY.map((t, k) => h('button', { 'data-k': k }, t))
-      ),
-    ]),
+    tip = createOtazka('sl-tip', 'Jak stará je ta slza?', TIPY),
     tt = el('sl-tt'),
     kal = el('sl-kal', h('div', { class: 'pas' })),
     lupa = el('sl-lupa'),

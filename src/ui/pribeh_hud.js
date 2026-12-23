@@ -2,6 +2,7 @@
 // záblesk a odpaření rozhraní (F-SLU-01, 06, 07, 08, 11). Prvky mají třídu .pb a jsou vidět, jen když je akce příběhu nebo
 // panel „Nitro Slunce“ zapne. V bílém světle jádra se písmo převrátí na tmavé (body.pb-svetlo). Ikony jsou vlastní kresba.
 import { nitro, vzorek } from '../core/slunce_nitro.js';
+import { createOtazka } from './tip.js';
 
 const CSS = `
 .pb { position: fixed; z-index: 58; color: #fbf3e2; font-family: inherit; transition: opacity 0.6s, color 0.8s; opacity: 0; pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,0.55), 0 0 18px rgba(0,0,0,0.35); }
@@ -30,12 +31,7 @@ body.pb-svetlo #pb-hl .uk .b { background: rgba(255, 255, 255, 0.72); }
 #pb-skl.roh { left: calc(max(26px, 2.4vw) + clamp(270px, 25vw, 430px)); top: calc(9vh + 44px); transform: scale(0.24); }
 .pb-tip { left: 50%; bottom: calc(9vh + 92px); transform: translateX(-50%); max-width: 94vw; text-align: center; }
 .pb-tip.on { pointer-events: auto; }
-#pb-stari .od { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .pb button { font: inherit; text-shadow: none; cursor: pointer; }
-#pb-stari button { min-width: 168px; padding: 13px 18px 14px; border-radius: 16px; border: 1px solid rgba(255, 236, 190, 0.55); background: rgba(22, 12, 4, 0.62); color: #fff4dc; font-size: 18px; font-weight: 600; transition: background 0.2s, transform 0.2s, opacity 0.5s; }
-#pb-stari button:hover, #pb-stari button:focus-visible { background: rgba(214, 130, 24, 0.85); transform: translateY(-2px); outline: none; }
-#pb-stari.vybrano button { opacity: 0.25; pointer-events: none; }
-#pb-stari.vybrano button.ja { opacity: 1; background: rgba(226, 142, 30, 0.95); }
 #pb-vys { left: max(26px, 2.6vw); top: calc(9vh + 112px); width: min(470px, 84vw); }
 #pb-vys::before { content: ''; position: absolute; inset: -34px -90px -46px -70px; z-index: -1; background: radial-gradient(ellipse at 34% 50%, rgba(10, 8, 16, 0.66), rgba(10, 8, 16, 0) 71%); }
 #pb-vys .r { margin-bottom: 15px; font-size: 15px; line-height: 1.25; }
@@ -77,11 +73,11 @@ body.cine.pb-ui #dockwrap, body.cine.pb-ui #dock, body.cine.pb-ui #top, body.cin
 body.pb-ui #vy-tit, body.mob.pb-ui #vy-tit { bottom: calc(var(--dk, 120px) + 22px); } body.pb-ui #vy-pill { opacity: 0; pointer-events: none; }
 @keyframes pbVypar { 0% { filter: none; opacity: 1; transform: none; } 22% { filter: sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.5); opacity: 1; transform: translateY(1px) scaleY(1.015); } 55% { filter: sepia(1) saturate(7) hue-rotate(-18deg) brightness(2.6) blur(1.5px); opacity: 0.95; transform: translateY(-5px) scaleY(1.05) skewX(-2deg); } 100% { filter: sepia(1) saturate(4) brightness(4) blur(13px); opacity: 0; transform: translateY(-46px) scaleY(1.35) skewX(4deg); } }
 body.pb-ui .pb-hori { animation: pbVypar 1.5s cubic-bezier(.5,0,.8,.6) both; transform-origin: 50% 100%; }
-body.mob #pb-hl { width: 190px; } body.mob.land #pb-hl { top: 52%; height: 38vh; } body.mob.land:has(#pb-hl.on) #pb-hod .t { display: none; } body.mob #pb-hod .h { font-size: 21px; } body.mob #pb-stari button { min-width: 128px; padding: 10px 12px; font-size: 15.5px; } body.mob #pb-watt .v span { display: none; } body.mob .pb-pr { font-size: 18px; }
+body.mob #pb-hl { width: 190px; } body.mob.land #pb-hl { top: 52%; height: 38vh; } body.mob.land:has(#pb-hl.on) #pb-hod .t { display: none; } body.mob #pb-hod .h { font-size: 21px; } body.mob #pb-watt .v span { display: none; } body.mob .pb-pr { font-size: 18px; }
 body.pb-hra, body.pb-hra canvas { cursor: crosshair !important; }
 .pb-ruk { position: fixed; z-index: 57; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 2px solid #ffe3a6; pointer-events: none; animation: pbRuk 0.6s ease-out both; }
 @keyframes pbRuk { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1); opacity: 0; } }
-body.kid #pb-stari button { font-size: 20px; } body.kid #pb-hod .h { font-size: clamp(25px, 2.9vw, 44px); }
+body.kid #pb-hod .h { font-size: clamp(25px, 2.9vw, 44px); }
 @media (prefers-reduced-motion: reduce) { #pb-skl, .pb { transition-duration: 0.01s; } }
 `;
 
@@ -171,11 +167,7 @@ export function createHud(S) {
       '<div class="osa"></div><span class="z" style="top:14.3%;transform:translateY(-50%)"><i class="do">konvektivní zóna</i><i class="dt">tady to vře</i></span><span class="z" style="top:52%;transform:translateY(-50%)"><i class="do">zářivá zóna</i><i class="dt">tady to jen září</i></span><span class="z" style="top:87.5%;transform:translateY(-50%)">jádro</span><div class="uk"><i></i><span class="b"><b class="n"></b><small class="n"></small></span></div>'
     ),
     skl = el('pb-skl', IKO.sklenice),
-    sta = el(
-      'pb-stari',
-      `<div class="od">${TIPY.map((t, k) => `<button data-k="${k}">${t}</button>`).join('')}</div>`,
-      'pb pb-tip'
-    ),
+    sta = createOtazka('pb-stari', 'Jak dlouho to světlo putovalo?', TIPY),
     vys = el('pb-vys'),
     wat = el(
       'pb-watt',

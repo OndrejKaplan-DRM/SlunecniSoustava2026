@@ -4,48 +4,65 @@ Stav k 22. 12. 2026, verze 3.1 (zkušební; dřívější stav popisu 1.2 dopln�
 
 ## Autorství
 - Námět, zadání, odborná kontrola a testování: **Ing. Ondřej Kaplan, Ph.D.** (kontakt je v nápovědě aplikace).
-- Kód napsaly podle jeho zadání modely **Claude Fable 5.2** a od verze 2.1 též **Claude Opus 5.5** (Anthropic). Vývoj probíhal po iteracích ve větvích `iterace-N`; každou verzi hlídají automatické testy (`npm test`, `npm run test:fakta`).
+- Kód napsaly podle jeho zadání modely **Claude Fable 5.2**, od verze 2.1 též **Claude Opus 5.5** a od verze 3.2 **Claude Opus 5.6** (Anthropic). Vývoj probíhal po iteracích ve větvích `iterace-N`; každou verzi hlídají automatické testy (`npm test`, `npm run test:fakta`).
 - Aplikace je zdarma, bez reklam a bez registrace. Neodesílá žádné údaje; nastavení a postup hry ukládá jen do úložiště prohlížeče.
+
+## Verze 3.2: obrazy v příbězích, povrch Slunce, písma a ikony
+- **Obrazy v příbězích** (`dist/obr/`): celý soupis s autory, licencemi, adresami a nástroji je v `zdroje/ILUSTRACE.md`
+  (tvoří se ze `src/data/obrazy.js`); v aplikaci je ukáže 📚 u každé kapitoly. Cizí podklady s povinným uvedením autora:
+  - **CC BY 4.0:** snímky vesmírného dalekohledu Webb (ESA/Webb: weic2330a, weic2307a, weic2303a), snímky ESO (eso2507a, eso1436a),
+    3D skeny rukou „Hand Nadia“ (3dscanservice) a „Hand“ (sk1kko) ze Sketchfabu, film povrchu Slunce z dalekohledu
+    Daniela K. Inouyeho (NSO/AURA/NSF).
+  - **ODbL:** domy a ulice Prahy © přispěvatelé OpenStreetMap (https://www.openstreetmap.org/copyright).
+  - **CC0 a volná díla:** panoramata Poly Haven (Greg Zaal, Grzegorz Wronkowski, Andreas Mischok, Oliksiy Yakovlyev), kostra
+    mamuta USNM 23792 (Smithsonian Institution), korál YPM IP 009158 (Yale Peabody Museum, foto Susan H. Butts), postavy MakeHuman,
+    siluety PhyloPic, struktura DNA 1BNA (RCSB PDB), mapy a snímky NASA (Blue Marble, Black Marble, SDO/AIA, WMAP, CGI Moon Kit),
+    vločky Wilsona Bentleyho, sídla Natural Earth, výšky AWS Terrain Tiles.
+- **Povrch Slunce zblízka** (`dist/maps/granule_*.webp`): skutečná granulace z filmu DKIST (10. 12. 2019, 705 nm), složená na dlaždici
+  nástrojem `tools/slunce/granulace.py`. **Chvění Slunce ve „Zvonu“:** kulové funkce pěti druhů kmitů, počítané ve shaderu.
+- **Písmo titulků** Fraunces (`dist/fonts/fraunces-*.woff2`): SIL Open Font License 1.1, © The Fraunces Project Authors.
+- **Ikony rozhraní** (`dist/fonts/ikony.woff2`): Phosphor Icons 2.1.1, řez duotone (MIT, © Phosphor Icons), a vlastní hvězdářské
+  znaky; sestavení `tools/ikony/build.py`.
+- Všechno ostatní na obrazech příběhů jsou vlastní modely (Blender) a vlastní kresba podle rozměrů z pramenů pod 📚.
 
 ## Verze 3.1: příběh Slunce nespěchá a nitro Slunce
 - **Stavba nitra Slunce:** Model S (J. Christensen-Dalsgaard a kol. 1996, Science 272, 1286), volně dostupná data
   Aarhuské univerzity, https://users-phys.au.dk/~jcd/solar_models/. V aplikaci je tabulka 72 hloubek.
 - **Zvuk Slunce:** skládá se v prohlížeči ze sinusů podle kmitočtů změřených sítí BiSON (A.-M. Broomhall a kol. 2009,
   MNRAS 396, L100). Žádná cizí nahrávka.
-- **Proudění, řez, pohled zevnitř, sklenice, mikroskop, stínohra, ikony:** vlastní kód a vlastní kresba, žádný cizí podklad.
+- **Proudění, řez, pohled zevnitř, sklenice, mikroskop:** vlastní kód a vlastní kresba. Stínohra je od 3.2 z modelů (viz výše).
   Proporce siluety Věstonické venuše jsou odečtené z fotografie originálu (Wikimedia Commons, `Vestonicka_venuse_edit.jpg`); fotografie
   v aplikaci není.
 - Prameny tvrzení v příběhu má každá kapitola pod 📚, přehled a seznam ilustrací je v `zdroje/SLUNCE_NITRO.md`.
 
 ## Verze 3.1: příběh Kulička na Václaváku (P16)
 - **Hlas průvodkyně:** ElevenLabs Eleven v4, hlas Katy (namluveno 22. 12. 2026, `dist/vo/`), stejně jako P01, P02, P14 a P15.
-- **Dlaň na skle, měřítko 10ⁿ, buňky, DNA, atom, laboratoř se zlatou fólií, plánek Václavského náměstí, kostka cukru, dotek
-  zblízka:** vlastní kód a vlastní kresba (`src/render/atom_scena.js`, `atom_mikro.js`, `atom_folie.js`, `atom_namesti.js`,
-  `atom_dotek.js`, `src/ui/atom_hud.js`), žádný cizí podklad, mapa ani fotografie. Plánek náměstí je ilustrace z rozměrů
-  podle Pražské informační služby (750 m, 63 a 48 m). Okno a Jupiter jsou z modelu aplikace (ověřeno proti JPL Horizons).
-  Čísla z pramenů, přehled a seznam ilustrací je v `zdroje/ATOM.md`, prameny každé kapitoly pod 📚.
+- **Měřítko 10ⁿ, oblaky elektronů, dráhy částic alfa, dotek zblízka:** vlastní výpočet a kresba (`src/render/atom_*.js`,
+  `src/ui/atom_hud.js`). Obrazy (ruka, buňky, DNA, laboratoř, Praha, kulička, kostka cukru) jsou od 3.2 z modelů, viz výše. Délka
+  a šířka náměstí podle Pražské informační služby (750 m, 63 a 48 m), domy z OpenStreetMap. Jupiter stojí tam, kde ho 15. 2. 2027
+  udává JPL Horizons. Čísla z pramenů a seznam ilustrací je v `zdroje/ATOM.md`, prameny každé kapitoly pod 📚.
 
 ## Verze 3.1: příběh Buňka, která nikdy neumřela (P15)
 - **Hlas průvodkyně:** ElevenLabs Eleven v4, hlas Katy (namluveno 22. 12. 2026, `dist/vo/`), stejně jako P01, P02 a P14.
-- **Mikroskop na kůži, nit buněk, obrázky zastávek, mladá Země, srážka, Měsíc, strom života, hodiny dne:** vlastní kód a vlastní
-  kresba (`src/render/bunka_scena.js`, `bunka_obrazy.js`, `bunka_svet.js`, `src/ui/bunka_hud.js`), žádný cizí podklad ani
-  fotografie. Okno a Měsíc nad jihem jsou z modelu aplikace (ověřeno proti JPL Horizons). Čísla z pramenů, přehled a seznam
-  ilustrací je v `zdroje/BUNKA.md`, prameny každé kapitoly pod 📚.
+- **Kůže pod mikroskopem, cesta po předcích, mladá Země, srážka, strom života, hodiny dne:** vlastní modely a kresba
+  (`src/render/kuze_scena.js`, `cesta_*.js`, `pocatek_scena.js`, `strom_zivota.js`, `jaro_scena.js`, `src/ui/bunka_hud.js`), od 3.2 s cizími
+  podklady uvedenými výše. Měsíc nad jihem stojí tam, kde ho udává JPL Horizons. Čísla z pramenů a seznam ilustrací je
+  v `zdroje/BUNKA.md`, prameny každé kapitoly pod 📚.
 
 ## Verze 3.1: příběh Slza stará 13,8 miliardy let (P14)
 - **Hlas průvodkyně:** ElevenLabs Eleven v4, hlas Katy (namluveno 20. 12. 2026, `dist/vo/`), stejně jako P01 a P02;
   představení Kristíny (`p00`) týž večer.
-- **Kalendář vesmíru, tabulka původu, misky, počítadlo, lupa, pec, hvězda, mračno, koloběh:** vlastní kód a vlastní kresba
-  (`src/ui/slza_hud.js`, `src/render/slza_scena.js`), žádný cizí podklad ani fotografie. Čísla z pramenů, přehled
-  a seznam ilustrací je v `zdroje/SLZA.md`, prameny každé kapitoly pod 📚.
+- **Kalendář vesmíru, tabulka původu, misky, počítadlo, lupa, pec:** vlastní kód a kresba (`src/ui/slza_hud.js`,
+  `src/render/slza_*.js`). Okno, hvězda, mračno, disk, vločky a koloběh vody jsou od 3.2 ze skutečných snímků (viz výše). Čísla
+  z pramenů a seznam ilustrací je v `zdroje/SLZA.md`, prameny každé kapitoly pod 📚.
 
 ## Verze 3.1: příběh Slunce o půlnoci (neutrina)
 - **Hlas průvodkyně** v příbězích P01 a P02: ElevenLabs Eleven v4, hlas Katy z knihovny ElevenLabs (namluveno 20. 12. 2026,
   `dist/vo/`), stejně jako ve Výpravách.
 - **Průhledná Země:** stavba podle modelu PREM (Dziewonski a Anderson 1981, PEPI 25, 297); dvě oblasti u dna pláště podle
-  Garnero a McNamara 2008 (Science 320, 626); mapa povrchu je mapa Země aplikace. Kresba vlastní (shader `src/render/ilu_zeme.js`).
+  Garnero a McNamara 2008 (Science 320, 626); mapa povrchu je mapa Země aplikace. Vlastní model (`src/render/neu_zeme.js`).
 - **Detektory:** rozměry a počty čidel Super-Kamiokande (Fukuda a kol. 2003, NIM A 501, 418) a SNO (Boger a kol. 2000, NIM A 449,
-  172); kresba vlastní (`src/render/ilu_detektor.js`), žádná cizí fotografie.
+  172); vlastní model ve skutečných rozměrech (`src/render/neu_nadrz.js`, `neu_koule.js`), žádná cizí fotografie.
 - **Snímek Slunce z neutrin:** spočítaný z měření Super-Kamiokande IV (2024, Phys. Rev. D 109, 092001) – počet za den a noc,
   rozmazání směru; skutečný snímek z 500 dní (NASA APOD 5. 6. 1998) aplikace neukazuje.
 - Prameny tvrzení v příběhu má každá kapitola pod 📚, přehled a seznam ilustrací je v `zdroje/NEUTRINA.md`.

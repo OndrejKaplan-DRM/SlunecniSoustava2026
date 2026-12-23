@@ -137,6 +137,29 @@ const NEPSAT = [
 /* hotový díl má `bloky`; scénář ke schválení má `scenar` – u něj se hlídá text, zdroje a čísla, akce zatím ne (jsou návrh) */
 const CEKA_RE =
   /(^|\|)(tip:(stari|watt|slza|bunka|prazdno)(?!\w)|odhad:den|nit:hra|folie:hra|noc:(hledej|dolu)|druhy:[1-3])/;
+// 3.2: obrazy – každý soubor z dist/obr má v src/data/obrazy.js původ, kapitoly a podklady existují a soupis je čerstvý
+const { OBRAZY, PODKLADY, soubory } = await nacti('src/data/obrazy.js');
+{
+  const zna = soubory(),
+    kap = new Set(PRIBEHY.flatMap((p) => (p.bloky || p.scenar || []).map((b) => b.id))),
+    uzite = new Set();
+  for (const f of fs.readdirSync('dist/obr'))
+    ok(zna.has(f.replace(/\.webp$/, '')), `obraz ${f} nemá původ v src/data/obrazy.js`);
+  for (const f of zna) ok(fs.existsSync(`dist/obr/${f}.webp`), `obraz ${f} je v seznamu, ale ne v dist/obr`);
+  for (const o of OBRAZY) {
+    for (const k of o.k.split(' ').filter(Boolean)) ok(kap.has(k), `${o.co}: neznámá kapitola ${k}`);
+    for (const z of o.z.split(' ').filter(Boolean)) {
+      uzite.add(z);
+      ok(
+        PODKLADY[z] && PODKLADY[z].n && PODKLADY[z].l && PODKLADY[z].u,
+        `${o.co}: podklad ${z} chybí nebo nemá licenci a adresu`
+      );
+    }
+  }
+  for (const z in PODKLADY) ok(uzite.has(z), `podklad ${z} není u žádného obrazu`);
+  const md = fs.readFileSync('zdroje/ILUSTRACE.md', 'utf8');
+  for (const f of zna) ok(md.includes('`' + f + '`'), `zdroje/ILUSTRACE.md nezná ${f} (npm run obrazy)`);
+}
 for (const p of PRIBEHY.filter((x) => x.bloky || x.scenar)) {
   const navrh = !p.bloky;
   console.log(`== ${p.id} ${p.nazev}${navrh ? ' (scénář ke schválení)' : ''}`);

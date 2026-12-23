@@ -113,7 +113,7 @@ def cidla_sk():
 KAM_SK = dict(p=(-14.6, -3.2, 14.2), cil=(4.0, 1.2, 14.6), f=16.5)
 
 
-def nadrz(out, W=1920, vz=64, tma=False):
+def nadrz(out, W=1920, vz=64, tma=False, plakat=False):
     cisto()
     P, N = cidla_sk()
     print('čidel', len(P))
@@ -146,6 +146,8 @@ def nadrz(out, W=1920, vz=64, tma=False):
         F.append((n, n + 1, n + 2, n + 3))
     sit('svy', np.array(V), F, None, 0, False).data.materials.append(ocel)
     k = KAM_SK
+    if plakat:  # plakát příběhu: člun uprostřed obrazu, nad ním stěna čidel
+        k = dict(p=(-9.4, -8.6, 15.8), cil=(6.4, -1.6, VODA + 0.4), f=24)
     kamera(k['p'], k['cil'], k['f'])
     if not tma:
         m, b, NN, l = uzly('voda')
@@ -704,7 +706,7 @@ def skala_material():
     return m
 
 
-SCENY = dict(nadrz=nadrz, nadrz_t=lambda *a: nadrz(*a, tma=True), koule=koule, rez=rez, homestake=homestake)
+SCENY = dict(nadrz=nadrz, nadrz_t=lambda *a: nadrz(*a, tma=True), nadrz_p=lambda *a: nadrz(*a, plakat=True), koule=koule, rez=rez, homestake=homestake)
 if __name__ == '__main__':
     a = sys.argv
     SCENY[a[1]](a[2], *(int(q) for q in a[3:]))

@@ -30,25 +30,45 @@ import { createHvezda } from './src/render/slza_hvezda.js';
 import { createMracno } from './src/render/slza_mracno.js';
 import { createKolobeh } from './src/render/slza_kolobeh.js';
 import { createStari } from './src/render/slza_stari.js';
-import * as NAVIC from './src/render/_nahled.js';
-window.Q = { kit, obrStav, createStinohra, S: { rady: createRady, folie: createFolie, namesti: createNamesti, cukr: createCukr, dotek: createDotek, ruka: createRuka, rod: createCesta, kuze: createKuze, pocatek: createPocatek, strom: createStrom, okno: createOkno, rok: createRok, pec: createPec, pole: createPole, hvezda: createHvezda, mracno: createMracno, kolobeh: createKolobeh, stari: createStari, ...(NAVIC.S || {}) } };
+import { createOknoNoc } from './src/render/neu_okno.js';
+import { createZemeRez } from './src/render/neu_zeme.js';
+import { createNadrz } from './src/render/neu_nadrz.js';
+import { createSnimekScena } from './src/render/neu_snimek.js';
+import { createDeska } from './src/render/neu_deska.js';
+import { createKoule } from './src/render/neu_koule.js';
+import { createJaro } from './src/render/jaro_scena.js';
+import { createSvit } from './src/render/svit_okno.js';
+import { createOknoAtom } from './src/render/atom_okno.js';
+window.Q = { kit, obrStav, createStinohra, S: { rady: createRady, folie: createFolie, namesti: createNamesti, cukr: createCukr, dotek: createDotek, ruka: createRuka, rod: createCesta, kuze: createKuze, pocatek: createPocatek, strom: createStrom, okno: createOkno, rok: createRok, pec: createPec, pole: createPole, hvezda: createHvezda, mracno: createMracno, kolobeh: createKolobeh, stari: createStari, noc: createOknoNoc, zemer: createZemeRez, nadrz: createNadrz, snimek: createSnimekScena, deska: createDeska, koule: createKoule, jaro: createJaro, svit: createSvit, oknoa: createOknoAtom } };
 `;
-const nav = 'src/render/_nahled.js',
-  docasny = !fs.existsSync(nav);
-if (docasny) fs.writeFileSync(nav, 'export const S = {};\n');
-const r = await build({ stdin: { contents: vstup, resolveDir: process.cwd() }, bundle: true, write: false, format: 'iife', loader: { '.json': 'json' }, logLevel: 'error' });
-if (docasny) fs.unlinkSync(nav);
+const r = await build({
+  stdin: { contents: vstup, resolveDir: process.cwd() },
+  bundle: true,
+  write: false,
+  format: 'iife',
+  loader: { '.json': 'json' },
+  logLevel: 'error',
+});
 const js = r.outputFiles[0].text;
 const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000;overflow:hidden;font-family:system-ui}@font-face{font-family:"S200 Titul";font-weight:300 500;src:url(/fonts/fraunces-420.woff2)}@font-face{font-family:"S200 Titul";font-weight:600 800;src:url(/fonts/fraunces-650.woff2)}@font-face{font-family:"S200 Titul";font-style:italic;font-weight:300 500;src:url(/fonts/fraunces-420i.woff2)}@font-face{font-family:"S200 Ikony";src:url(/fonts/ikony.woff2);unicode-range:U+2600-27FF,U+E000-E0FF,U+1F000-1FFFF}#c{position:fixed;inset:0;width:100vw;height:100vh}.kino{position:fixed;left:0;right:0;height:9vh;background:#000;z-index:90}</style><canvas id="c"></canvas><div class="kino" style="top:0"></div><div class="kino" style="bottom:0"></div><script>const PN=performance.now.bind(performance);let T=100000;performance.now=()=>T;window.cas=(v)=>{T+=v};</script><script src="/b.js"></script>`;
 const srv = http
   .createServer((q, s) => {
     const u = decodeURIComponent(q.url.split('?')[0]);
-    if (u === '/') return s.writeHead(200, { 'content-type': 'text/html' }), s.end(html);
-    if (u === '/b.js') return s.writeHead(200, { 'content-type': 'text/javascript' }), s.end(js);
-    fs.readFile(path.join('dist', u), (e, d) => (e ? (s.writeHead(404), s.end()) : (s.writeHead(200, { 'content-type': u.endsWith('.webp') ? 'image/webp' : 'application/octet-stream' }), s.end(d))));
+    if (u === '/') return (s.writeHead(200, { 'content-type': 'text/html' }), s.end(html));
+    if (u === '/b.js') return (s.writeHead(200, { 'content-type': 'text/javascript' }), s.end(js));
+    fs.readFile(path.join('dist', u), (e, d) =>
+      e
+        ? (s.writeHead(404), s.end())
+        : (s.writeHead(200, { 'content-type': u.endsWith('.webp') ? 'image/webp' : 'application/octet-stream' }),
+          s.end(d))
+    );
   })
   .listen(0);
-const b = await chromium.launch({ args: process.env.GL ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu'] });
+const b = await chromium.launch({
+  args: process.env.GL
+    ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+    : ['--disable-gpu'],
+});
 const p = await b.newPage();
 const er = [];
 p.on('pageerror', (e) => er.push('PAGEERROR ' + e.message + (e.stack || '').split('\n').slice(1, 3).join(' ')));
@@ -58,7 +78,13 @@ for (const [jm, sc, faze, okno = '1280x720'] of JSON.parse(kj)) {
   await p.setViewportSize({ width: w, height: h });
   await p.goto(`http://localhost:${srv.address().port}/`);
   await p.waitForFunction(() => window.Q);
-  await p.evaluate(() => Promise.all(['650 20px "S200 Titul"', '420 20px "S200 Titul"', 'italic 420 20px "S200 Titul"'].map((f) => document.fonts.load(f, 'Příběh'))));
+  await p.evaluate(() =>
+    Promise.all(
+      ['650 20px "S200 Titul"', '420 20px "S200 Titul"', 'italic 420 20px "S200 Titul"'].map((f) =>
+        document.fonts.load(f, 'Příběh')
+      )
+    )
+  );
   const chybi = await p.evaluate(
     async ([sc, faze, w, h]) => {
       const c = document.querySelector('#c'),
@@ -71,7 +97,11 @@ for (const [jm, sc, faze, okno = '1280x720'] of JSON.parse(kj)) {
       };
       if (sc === 'stin') {
         const gr = g.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.hypot(w, h) * 0.6);
-        [[0, '#ffe9a8'], [0.4, '#ffc552'], [1, '#e8791f']].forEach(([u, b]) => gr.addColorStop(u, b));
+        [
+          [0, '#ffe9a8'],
+          [0.4, '#ffc552'],
+          [1, '#e8791f'],
+        ].forEach(([u, b]) => gr.addColorStop(u, b));
         g.fillStyle = gr;
         g.fillRect(0, 0, w, h);
         const raf = window.requestAnimationFrame;
@@ -96,7 +126,11 @@ for (const [jm, sc, faze, okno = '1280x720'] of JSON.parse(kj)) {
         const kresli = () => {
           g.save();
           g.globalAlpha = 1;
-          sc === 'ruka' ? (g.fillStyle = '#10141f', g.fillRect(0, 0, w, h), s.kresli(g, performance.now(), w * 0.3, h * 0.68, Math.min(w, h) * 0.32)) : s.draw((performance.now() - t0) / 1000, f, (performance.now() - tf) / 1000);
+          sc === 'ruka'
+            ? ((g.fillStyle = '#10141f'),
+              g.fillRect(0, 0, w, h),
+              s.kresli(g, performance.now(), w * 0.3, h * 0.68, Math.min(w, h) * 0.32))
+            : s.draw((performance.now() - t0) / 1000, f, (performance.now() - tf) / 1000);
           g.restore();
         };
         for (const [x, dt] of faze) {
@@ -115,7 +149,9 @@ for (const [jm, sc, faze, okno = '1280x720'] of JSON.parse(kj)) {
           kresli();
         }
       }
-      return Q.obrStav().filter((o) => !o.ok).map((o) => o.jm);
+      return Q.obrStav()
+        .filter((o) => !o.ok)
+        .map((o) => o.jm);
     },
     [sc, faze, w, h]
   );

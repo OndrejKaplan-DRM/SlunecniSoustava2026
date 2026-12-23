@@ -270,7 +270,10 @@ export function createRady(K) {
       const lv = level(f),
         now = performance.now();
       if (lv !== st.cil) {
-        st.pred = rychle ? '' : st.cil;
+        st.pred =
+          rychle || !st.f
+            ? ''
+            : st.cil; /* první fáze scény: nic nepřibližovat, rovnou ukázat (jinak před jádrem probliknou buňky) */
         st.tz0 = st.tz;
         st.cil = lv;
         st.tz = rychle ? now - 20000 : now;

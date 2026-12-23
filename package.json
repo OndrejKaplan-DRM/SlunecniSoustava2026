@@ -22,6 +22,7 @@
     "test:vernost": "esbuild tools/test/t_vernost.mjs --bundle --platform=node --format=esm --outfile=/tmp/t_vernost.mjs --log-level=error && node /tmp/t_vernost.mjs",
     "test:sceny": "esbuild tools/test/t_ref_sceny.mjs --bundle --platform=node --format=esm --outfile=/tmp/t_ref_sceny.mjs --log-level=error && node /tmp/t_ref_sceny.mjs",
     "scenar": "esbuild tools/pribehy/scenar.mjs --bundle --platform=node --format=esm --outfile=/tmp/scenar.mjs --log-level=error && node /tmp/scenar.mjs",
+    "obrazy": "node tools/ilustrace/soupis.mjs",
     "test:pribehy": "esbuild tools/test/t_pribehy.mjs --bundle --platform=node --format=esm --outfile=/tmp/t_pribehy.mjs --log-level=error && node /tmp/t_pribehy.mjs"
   }
 }

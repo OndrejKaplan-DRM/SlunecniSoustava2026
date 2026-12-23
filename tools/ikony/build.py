@@ -39,7 +39,7 @@ M = {
     '🎲': 'dice-five', '📝': 'note-pencil', '🕐': 'clock', '🌡': 'thermometer', '📱': 'device-mobile', '🤖': 'robot', '⚙': 'gear-six', '🌠': 'shooting-star',
     '🧲': 'magnet', '⚡': 'lightning', '💧': 'drop', '❄': 'snowflake', '🧪': 'flask', '🧬': 'dna', '⚛': 'atom', '🌱': 'plant', '👶': 'baby', '🦕': 'footprints',
     '🏠': 'house', '⏳': 'hourglass-medium', '📖': 'book-open-text', '🎤': 'microphone', '🔒': 'lock-simple', '✏': 'pencil-simple', '🎁': 'gift', '🔔': 'bell',
-    '\ue001': '*dioda', '\ue002': '*konvice', '\ue003': 'train', '\ue004': 'nuclear-plant', '\ue005': 'cooking-pot', '\ue006': 'hourglass-medium',
+    '\ue001': '*dioda', '\ue002': '*konvice', '\ue003': 'train', '\ue004': 'nuclear-plant', '\ue005': 'cooking-pot', '\ue006': 'hourglass-medium', '\ue007': 'mouse', '\ue008': 'mouse-scroll', '\ue009': 'mouse-left-click', '\ue00a': 'hand-swipe-right', '\ue00b': 'arrows-out-simple',
     '🌒': '*srpek2', '🌓': '*ctvrt2', '🌔': '*dorust', '🌖': '*couva', '🔗': 'link-simple', '👁': 'eye', '🧑': 'user', '🎈': 'balloon', '🏁': 'flag-checkered',
 }
 kr = lambda x, y, r: f'M{x - r},{y}a{r},{r},0,1,0,{2 * r},0a{r},{r},0,1,0,{-2 * r},0Z'
