@@ -108,28 +108,29 @@ static inline float bi(const float *t, float x, float y) {
 
 /* ---------- věže ---------- */
 #define MAXV 12
-#define KOUL 34
-typedef struct { v3 c; float rb, h, ob; int n; v3 k[KOUL]; float r[KOUL]; } Vez;
+#define KOUL 44
+typedef struct { v3 c; float rb, h, ob; int n; v3 k[KOUL]; float r[KOUL], pl[KOUL]; } Vez; /* pl = zploštění (kovadlina) */
 static Vez VZ[MAXV];
-static void vez(int j, float az, float dal, float rb, float h, float naklon) {
+static void vez(int j, float az, float dal, float rb, float h, float naklon, float kovadlina) {
   Vez *v = &VZ[j];
   v->c = (v3){dal * sinf(az), dal * cosf(az), -dal * dal / (2 * P.R) - P.h0};
   v->rb = rb; v->h = h; v->n = KOUL;
   float aw = rnd() * 2 * PI, sx = cosf(aw), sy = sinf(aw), ob = 0;
+  int nk = kovadlina > 0 ? KOUL * 3 / 5 : KOUL;
   for (int i = 0; i < KOUL; i++) {
-    float t = i / (KOUL - 1.f), s = powf(t, 0.9f), a = rnd() * 2 * PI;
-    float w, rr, off, zz;
-    if (i < KOUL * 7 / 10) { /* pata a kmen: balony přes sebe, nahoru se zužují a vlní */
-      s = t / 0.7f;
-      w = 1.0f - 0.52f * s + 0.10f * sinf(s * 9 + aw);
-      rr = rb * w * (0.40f + 0.26f * rnd()); off = rb * w * 0.75f * sqrtf(rnd()); zz = s * h * 0.80f;
-    } else { /* hlava: plochá kovadlina roztažená po větru */
-      s = (t - 0.7f) / 0.3f;
-      rr = rb * (0.34f + 0.20f * rnd()); off = rb * (0.35f + 0.9f * s) * sqrtf(rnd()); zz = h * (0.80f + 0.10f * rnd());
-      a = mixf(a, aw, 0.0f);
+    float a = rnd() * 2 * PI, rr, off, zz, vit, s;
+    v->pl[i] = 1;
+    if (i < nk) { /* pata a kmen: balony přes sebe, nahoru se zužují a každé patro je trochu jinak široké */
+      s = (i + 0.5f) / nk;
+      float w = 1.0f - 0.50f * powf(s, 0.7f) + 0.13f * sinf(s * 11 + aw);
+      rr = rb * w * (0.24f + 0.34f * rnd()); off = rb * w * 0.95f * sqrtf(rnd()); zz = s * h * (kovadlina > 0 ? 0.86f : 0.95f) * (1 - 0.35f * (off / (rb * w)) * (off / (rb * w)));
+      vit = naklon * h * s * s;
+    } else { /* kovadlina: plochý list rozfoukaný po větru, koule přes sebe, ke konci tenčí */
+      s = (i - nk + 0.5f) / (KOUL - nk);
+      rr = rb * (0.62f - 0.30f * s) * (0.85f + 0.3f * rnd()); off = rb * 0.42f * sqrtf(rnd()); zz = h * (0.93f + 0.03f * s);
+      vit = naklon * h * 0.9f + (s * 1.25f - 0.2f) * rb * kovadlina; v->pl[i] = 2.1f;
     }
-    float vit = naklon * h * (zz / h) * (zz / h) + (i >= KOUL * 7 / 10 ? rb * 1.5f * s * rnd() : 0);
-    v->k[i] = (v3){v->c.x + cosf(a) * off + sx * vit, v->c.y + sinf(a) * off + sy * vit, v->c.z + zz - rr * 0.35f};
+    v->k[i] = (v3){v->c.x + cosf(a) * off + sx * vit, v->c.y + sinf(a) * off + sy * vit, v->c.z + zz - rr * 0.3f};
     v->r[i] = rr;
     float q = sqrtf(powf(v->k[i].x - v->c.x, 2) + powf(v->k[i].y - v->c.y, 2) + powf(v->k[i].z - v->c.z - h * 0.45f, 2)) + rr;
     if (q > ob) ob = q;
@@ -154,7 +155,7 @@ static float moreH(float x, float y, float lod) {
   h *= 1.6f;
   for (int j = 0; j < P.vezi; j++) { /* k patě věže se moře zvedá */
     float dx = x - VZ[j].c.x, dy = y - VZ[j].c.y, r2 = (dx * dx + dy * dy) / (VZ[j].rb * VZ[j].rb * 3.2f);
-    if (r2 < 9) h += VZ[j].h * 0.11f * expf(-r2);
+    if (r2 < 9) h += VZ[j].h * 0.10f * expf(-r2) + VZ[j].h * 0.07f * expf(-r2 * 5);
   }
   return h;
 }
@@ -162,7 +163,7 @@ static float moreH(float x, float y, float lod) {
 static float sdf(v3 p, float lod, int svetlo, float *vyska, float *veze) {
   float s2 = p.x * p.x + p.y * p.y, alt = p.z + s2 / (2 * P.R);
   float d = 1e9, dv = 1e9, kl = 1 - 0.75f * sst(50e3f, 190e3f, sqrtf(s2));
-  d = alt + P.h0 + SUMA * 0.62f * kl - (alt < 4000 ? moreH(p.x, p.y, lod) * kl : 0);
+  d = alt + P.h0 + SUMA * 0.62f * kl - (alt < 12000 ? moreH(p.x, p.y, lod) * kl * sst(12000, 5000, alt) : 0);
   if (vyska) *vyska = d;
   for (int j = 0; j < P.vezi; j++) {
     Vez *v = &VZ[j];
@@ -171,32 +172,30 @@ static float sdf(v3 p, float lod, int svetlo, float *vyska, float *veze) {
     float e = 1e9;
     for (int i = 0; i < v->n; i++) {
       float ax = p.x - v->k[i].x, ay = p.y - v->k[i].y, az = p.z - v->k[i].z;
-      e = smin(e, sqrtf(ax * ax + ay * ay + az * az) - v->r[i], v->rb * 0.16f);
+      az *= v->pl[i];
+      e = smin(e, (sqrtf(ax * ax + ay * ay + az * az) - v->r[i]) * (v->pl[i] > 1 ? 0.62f : 1), v->rb * 0.14f);
     }
     dv = fminf(dv, e);
   }
-  float am = 1;
-  int o0 = 1;
-  if (dv < d + 2500) {
-    float k = sst(1500, -5000, dv - d);
-    if (veze) *veze = k;
-    d = smin(d, dv, 3200);
-    am = mixf(1, VEZAM, k); o0 = k > 0.02f ? 0 : 1;
-  } else if (veze) *veze = 0;
+  /* kv = 0 moře, 1 věž; přechod plynulý ve všem, co se mezi nimi liší (jinak u paty věže zůstane talíř) */
+  float kv = dv < d + 3200 ? sst(3200, -7000, dv - d) : 0;
+  if (veze) *veze = kv;
+  if (kv > 0) d = smin(d, dv, 3200);
+  float am = mixf(1, VEZAM, kv), zmen = kv * (SUMA + AMP[0]) * VEZAM * 0.42f; /* kupy věž nafukují: o průměr zmenšit */
   if (d > MAXD + 300 + lod * 3) return svetlo ? 1e6f : d - MAXD; /* daleko od oblaku: jen dolní odhad vzdálenosti (pro krok), ne tvar */
-  float kryt = o0 ? mixf(0.18f, 1, sirokyKryt(p.x, p.y)) : 1, D = 0;
+  float kryt = mixf(mixf(0.18f, 1, sirokyKryt(p.x, p.y)), 1, kv), D = 0;
   /* prostor kup je pokroucený proudem, aby nestály v řadách */
   float qx = bi(G2[1], p.x / 60e3f, p.y / 60e3f + 0.2f) * 3400, qy = bi(G2[2], p.x / 60e3f + 0.7f, p.y / 60e3f) * 3400;
   float X = (p.x + qx) / P.str, Y = p.y + qy, Z = p.z;
-  for (int i = o0; i < OKT; i++) {
+  for (int i = kv > 0 ? 0 : 1; i < OKT; i++) {
     if (LAM[i] < lod * 1.4f) break;
     float f = 1 / (LAM[i] * 8), c = 0.8f, s = 0.6f; /* dlaždice má 8 buněk */
     float u = (i & 1) ? X * c - Y * s : X, v = (i & 1) ? X * s + Y * c : Y;
     float w = tri((i & 1) ? W3b : W3, u * f + 0.31f * i, v * f + 0.17f * i, Z * f + 0.53f * i);
     float vah = sst(lod * 1.4f, lod * 2.4f, LAM[i]);
-    D += AMP[i] * w * vah * (i <= 1 ? 1 : kryt * 0.55f + 0.45f) * (i == 1 ? kryt : 1);
+    D += AMP[i] * w * vah * (i == 0 ? kv : i == 1 ? kryt : kryt * 0.55f + 0.45f);
   }
-  return d - D * am * (veze && *veze > 0.02f ? 1 : kl);
+  return d + zmen - D * am * mixf(kl, 1, kv);
 }
 static inline float hustota(float sd, float soft) { return clampf(0.5f - sd / soft, 0, 1); }
 
@@ -264,9 +263,10 @@ int main(int argc, char **argv) {
   for (int i = 0; i < OKT; i++) { LAM[i] = l; AMP[i] = l * P.ampD * (i == 0 ? 0.8f : 1); if (i) SUMA += AMP[i]; l *= i == 0 ? 1 / 2.1f : 0.43f; }
   MAXD = (SUMA + AMP[0]) * VEZAM;
   if (pl == 0) {
-    vez(0, 0.62f, 88e3f, 8e3f, 24e3f, 0.16f); vez(1, 1.12f, 150e3f, 14e3f, 42e3f, 0.10f); vez(2, 2.3f, 118e3f, 14e3f, 30e3f, 0.2f);
-    vez(3, 3.35f, 205e3f, 24e3f, 52e3f, 0.08f); vez(4, 4.15f, 92e3f, 10e3f, 21e3f, 0.22f); vez(5, 5.0f, 172e3f, 17e3f, 38e3f, 0.12f); vez(6, 5.75f, 128e3f, 13e3f, 33e3f, 0.15f);
-  } else if (pl == 1) { vez(0, 1.3f, 190e3f, 26e3f, 34e3f, 0.1f); vez(1, 4.4f, 160e3f, 18e3f, 24e3f, 0.14f); }
+    vez(0, 0.62f, 88e3f, 8.5e3f, 22e3f, 0.14f, 0); vez(1, 1.12f, 150e3f, 13e3f, 38e3f, 0.10f, 2.6f); vez(2, 2.3f, 118e3f, 10e3f, 24e3f, 0.2f, 0);
+    vez(3, 3.35f, 205e3f, 17e3f, 47e3f, 0.08f, 3.0f); vez(4, 4.15f, 92e3f, 7.5e3f, 17e3f, 0.22f, 0); vez(5, 5.0f, 172e3f, 14e3f, 36e3f, 0.12f, 2.4f);
+    vez(6, 5.75f, 128e3f, 10e3f, 28e3f, 0.15f, 1.8f);
+  } else if (pl == 1) { vez(0, 1.3f, 190e3f, 17e3f, 30e3f, 0.1f, 2.8f); vez(1, 4.4f, 160e3f, 12e3f, 20e3f, 0.14f, 0); }
   int NP = 4 + NS;
   float *out = calloc((size_t)W * H * NP, 4);
   int hotovo = 0;
@@ -287,25 +287,32 @@ int main(int argc, char **argv) {
       uint32_t hs = (uint32_t)(i * 73856093u ^ j * 19349663u); hs ^= hs >> 13; hs *= 1274126177u; hs ^= hs >> 16;
       float jit = (hs & 1023) / 1023.f;
       int prvni = 1;
-      for (int k = 0; k < 420 && T > 0.012f; k++) {
+      for (int k = 0; k < 1100 && T > 0.012f; k++) {
         if (t > 620e3f) break;
         float foot = t * pix, lod = fmaxf(12, foot * 0.9f), soft = fmaxf(P.soft, foot * 1.3f);
         v3 p = {d.x * t, d.y * t, d.z * t};
         float alt = p.z + (p.x * p.x + p.y * p.y) / (2 * P.R);
         if (se > 0 && alt > 62e3f) break;
         float vy, vz, sd = sdf(p, lod, 0, &vy, &vz);
-        if (sd > soft * 0.5f) { t += fmaxf((sd - soft * 0.5f) * 0.5f, fmaxf(9, foot * 0.5f)) * (prvni ? 0.75f + 0.25f * jit : 1); continue; }
+        if (sd > soft * 0.5f) { t += fmaxf((sd - soft * 0.5f) * 0.5f, fmaxf(9, foot * 0.7f)) * (prvni ? 0.75f + 0.25f * jit : 1); continue; }
         prvni = 0;
         float ds = fmaxf(P.soft * 0.42f, foot * 0.8f), rho = hustota(sd, soft), sg = P.sig * fminf(1, 60 / (foot * 1.2f + 1) + 0.35f), dT = expf(-rho * sg * ds), w = T * (1 - dT);
         if (w > 0.004f) {
-          v3 q = p;
+          v3 q = p, N;
+          { /* normála plochy (gradient vzdálenosti): osvětlená strana není placatá, každý balon má světlo a stín */
+            float e = fmaxf(26, foot * 1.1f), l0 = fmaxf(12, foot * 0.8f), a0 = sdf(p, l0, 0, 0, 0);
+            v3 px = p, py = p, pz = p; px.x += e; py.y += e; pz.z += e;
+            N = (v3){sdf(px, l0, 0, 0, 0) - a0, sdf(py, l0, 0, 0, 0) - a0, sdf(pz, l0, 0, 0, 0) - a0};
+            float nl = 1 / (sqrtf(N.x * N.x + N.y * N.y + N.z * N.z) + 1e-6f); N.x *= nl; N.y *= nl; N.z *= nl;
+          }
           for (int n = 0; n < NS; n++) {
             float se1 = SUN_EL[n] * PI / 180;
             v3 s = {0, cosf(se1), sinf(se1)}; /* Slunce v azimutu 0 */
             /* Slunce u obzoru: zakřivení – paprsek se od místa zvedá */
-            L[n] += w * rozptyl(tauSlunce(q, s, soft), d.x * s.x + d.y * s.y + d.z * s.z);
+            float lam = clampf((N.x * s.x + N.y * s.y + N.z * s.z + 0.30f) / 1.30f, 0, 1);
+            L[n] += w * rozptyl(tauSlunce(q, s, soft), d.x * s.x + d.y * s.y + d.z * s.z) * (0.34f + 0.92f * lam);
           }
-          A += w * obloha(q, soft);
+          A += w * obloha(q, soft) * (0.78f + 0.22f * N.z);
           /* vršky kup bílé, prohlubně zbarvené; vzor velkých proudů; věže celé bílé */
           float c = 0.5f + 0.34f * barvaVzor(p.x, p.y) + 0.5f * clampf((vy - SUMA * 0.52f) / (SUMA * 0.45f), -0.9f, 0.7f);
           c = mixf(clampf(c, 0, 1), 1, sst(SUMA * 1.0f, SUMA * 1.7f, vy) * 0.95f);
