@@ -8,7 +8,7 @@ import { pairView } from './porovnani.js';
 import { dlazdice } from './karta_deti.js';
 import { velkyJako, velikostVeta } from '../data/velikosti.js';
 import { solarDay, obliquity } from '../core/misto.js';
-import { tvar, nadOblaky, DEN, ROK } from '../data/cesky.js';
+import { tvar, nadOblaky, GEN, DEN, ROK } from '../data/cesky.js';
 import { skok, delka, doba } from '../data/zajimavosti.js';
 import { RATE_LABEL } from '../render/engine.js';
 import { createPruhledna } from '../render/pruhledna_zeme.js';
@@ -49,21 +49,6 @@ const GROUPS = [
   ['centaur', 'Kentauři'],
   ['interstellar', 'Od jiných hvězd'],
 ];
-const GEN = {
-  mars: 'Marsu',
-  jupiter: 'Jupiteru',
-  saturn: 'Saturnu',
-  uranus: 'Uranu',
-  neptune: 'Neptunu',
-  earth: 'Země',
-  pluto: 'Pluta',
-  eris: 'Eris',
-  haumea: 'Haumey',
-  quaoar: 'Quaoaru',
-  orcus: 'Orku',
-  ida: 'planetky Ida',
-  didymos: 'planetky Didymos',
-};
 export const fmtDist = (km) =>
   km < 1
     ? nf(km * 1000) + ' m'
@@ -177,7 +162,7 @@ const FUN = {
   saturn: 'Saturn je tak lehký, že by plaval ve vodě. Jen sehnat tak velkou vanu…',
   uranus: 'Uran se kutálí po své dráze jako míč. Léto na pólu tam trvá 21 let.',
   neptune: 'Na Neptunu fouká vítr rychlostí až 2 000 km/h. Rychleji, než u nás letí zvuk!',
-  pluto: 'Pluto má srdce z dusíkového ledu. Z jednoho kraje na druhý je to dál než z Prahy do Říma.',
+  pluto: 'Pluto má srdce z dusíkového ledu. Od kraje ke kraji měří jako z Prahy do Atén.',
   io: 'Io je samá sopka. Činných jich tam je přes 400!',
   europa: 'Pod ledem Europy je nejspíš víc vody než ve všech pozemských oceánech dohromady.',
   titan: 'Na Titanu bys s křídly na rukou létal jako pták. Vzduch je tam hustý a tíže malá.',
@@ -206,11 +191,11 @@ const MISSIONS = [
   ['titan', 'Jediný měsíc s hustou oranžovou atmosférou a jezery.'],
   ['pluto', 'Trpasličí planeta s velkým světlým srdcem.'],
   ['halley', 'Kometa, která se vrací každých 76 let.'],
-  ['phobos', 'Brambůrkovitý měsíc Marsu, který pomalu padá k planetě.'],
+  ['phobos', 'Měsíc Marsu, který vypadá jako brambora a pomalu padá k planetě.'],
   ['enceladus', 'Malý bílý měsíc Saturnu, ze kterého tryskají gejzíry.'],
   ['ganymede', 'Největší měsíc celé Sluneční soustavy.'],
   ['ceres', 'Největší těleso v pásu planetek mezi Marsem a Jupiterem.'],
-  ['oumuamua', 'První návštěvník od jiné hvězdy. Tvarem připomíná doutník.'],
+  ['oumuamua', 'První známý návštěvník od jiné hvězdy. Objevili ho v roce 2017.'],
   ['bennu', 'Planetka, ze které sonda OSIRIS-REx přivezla vzorek na Zemi.'],
   ['triton', 'Velký měsíc Neptunu, který obíhá pozpátku.'],
   ['miranda', 'Měsíc Uranu, který vypadá jako poslepovaný z kousků.'],

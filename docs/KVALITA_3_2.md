@@ -298,3 +298,8 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 244. Karta Slunce: „skok 1,79 cm vysoko“ (není kde stát) → tíže v m/s²; u obrů totéž.
 245. Text a údaj na jedné kartě si odporovaly (Phobos 27 × 22 × 18 km a 26 × 22,8 × 18,2 km, Venuše 465 a 464 °C) → sjednoceno.
 246. „plášť do 2 / 890 km“ zlomené na konci řádku → tisíce drží pohromadě.
+247. Superkarta: „výskok 1 m“ na Marsu (zaokrouhlené z 1,3), „autem 129 roku“, „měsíc tělesa Mars“, „-1,52 mag“ → 1,3 m a zpátky za 1,7 s,
+     129 let, měsíc Marsu, −1,52 mag; Měsíc už nemá dvakrát „Od Země“.
+248. Hádanky: „brambůrkovitý měsíc“, ʻOumuamua „tvarem připomíná doutník“ (nejspíš ne) → „vypadá jako brambora“, „objevili ho v roce 2017“.
+249. „Věděl jsi“: Měsíc v noci −170 a jinde −180 °C, pád z útesu na Mirandě 10 minut (správně 12), „stačilo by se rozběhnout a skočit“
+     u úniku 40 km/h → opraveno; kde to vychází, „do vesmíru odtud hodíš míč rukou“.

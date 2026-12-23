@@ -3,6 +3,8 @@
 import { B, P, idx, par, kids, SUN, EARTH, MOON, AU, period, semi, rotOf } from '../core/sim.js';
 import { slozeniOf, SLOZENI_ZDROJ, CO2 } from '../data/slozeni.js';
 import { factsOf } from '../data/facts.js';
+import { GEN, tvar, DEN, ROK } from '../data/cesky.js';
+import { skok, delka, doba } from '../data/zajimavosti.js';
 import { drawBall, ballSize, loadMap } from '../render/ball.js';
 import HI from '../data/hi.json';
 import { pribeh } from '../data/pribehy/index.js';
@@ -36,16 +38,19 @@ const pow10 = (x) => {
     m = x / Math.pow(10, e);
   return `${nf(m, 2)} × 10<sup>${e}</sup>`;
 };
-const dur = (h) =>
-  h < 1
-    ? nf(h * 60, 0) + ' min'
-    : h < 72
-      ? nf(h, 1) + ' h'
+const slovem = (n, t) => `${nf(n, 2)} ${tvar(n, t)}`;
+const dur = (h) => {
+  const m = Math.round(h * 60);
+  return h < 2
+    ? m + ' min'
+    : h < 48
+      ? `${Math.floor(m / 60)} h ${m % 60} min`
       : h < 24 * 800
-        ? nf(h / 24, 1) + ' dne'
+        ? slovem(Math.round(h / 2.4) / 10, DEN)
         : h < 8766 * 1e6
-          ? sig(h / 8766) + ' roku'
+          ? slovem(+(h / 8766).toPrecision(h < 87660 ? 2 : 3), ROK)
           : sig(h / 8766 / 1e6) + ' mil. let';
+};
 const per = (d) => (!isFinite(d) ? 'nevrátí se' : dur(d * 24));
 const dist = (km) =>
   km < 1
@@ -61,6 +66,11 @@ const light = (km) => {
 };
 const d3 = (a, b) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]);
 
+/* skok, který na Zemi měří 50 cm: výška a doba letu i s tím, jak tíže s výškou slábne (na Phobosu 920 m a 20 minut) */
+function vyskok(b) {
+  const s = skok(b.g, b.R * 1000);
+  return !s || s.h > 20 * b.R * 1000 ? ['odletěl bys'] : [delka(s.h), `zpátky za ${doba(s.t)}, na Zemi za 0,6 s`];
+}
 /* dráhové elementy v jednotném tvaru: výstřednost, sklon (°), přísluní a odsluní (km) */
 function elems(i) {
   const o = B[i].orbit,
@@ -169,14 +179,14 @@ export function createSuperkarta(S, A, ui) {
       ),
       row('Úniková rychlost', b.vesc ? (b.vesc >= 1000 ? sig(b.vesc / 1000) + ' km/s' : sig(b.vesc) + ' m/s') : null),
       row('Odrazivost (albedo)', b.albedo ? nf(b.albedo * 100, 0) + ' %' : null),
-      row('Absolutní jasnost H', b.H !== undefined ? nf(b.H, 2) + ' mag' : null),
+      row('Absolutní jasnost H', b.H !== undefined ? nf(b.H, 2).replace('-', '−') + ' mag' : null),
     ];
     const s2 =
       i === SUN
         ? []
         : [
             row(
-              p === SUN ? 'Velká poloosa' : 'Střední vzdálenost od tělesa ' + B[p].cs,
+              p === SUN ? 'Velká poloosa' : 'Střední vzdálenost od ' + (GEN[b.parent] || B[p].cs),
               el.a && el.kind !== 'trojan' && (el.e === null || el.e < 0.9999) ? dist(el.a) : null
             ),
             row('Oběžná doba', per(period[i])),
@@ -217,7 +227,7 @@ export function createSuperkarta(S, A, ui) {
     const s4 = [
       i !== SUN ? row('Od Slunce', dist(rs), 'světlo letí ' + light(rs)) : '',
       i !== EARTH ? row('Od Země', dist(re), 'světlo letí ' + light(re)) : '',
-      p > 0 && p !== SUN ? row('Od tělesa ' + B[p].cs, dist(rp)) : '',
+      p > 0 && p !== SUN && i !== MOON ? row('Od ' + (GEN[b.parent] || B[p].cs), dist(rp)) : '',
       i !== SUN
         ? row(
             'Sluneční svit',
@@ -242,7 +252,7 @@ export function createSuperkarta(S, A, ui) {
     const s5 = b.g
       ? [
           row('Člověk se 70 kg by „vážil“', sig((70 * b.g) / G0) + ' kg'),
-          row('Výskok (na Zemi 50 cm)', b.vesc > 3.5 ? dist((0.5 * G0) / b.g / 1000) : 'odletěl bys'),
+          row('Výskok (na Zemi 50 cm)', ...vyskok(b)),
           row('Pád z 1 metru trvá', nf(Math.sqrt(2 / b.g), 1) + ' s', 'na Zemi 0,45 s'),
           period[i] && isFinite(period[i]) && p === SUN
             ? row('Ve 40 letech by ti tu bylo', sig((40 * 365.25) / period[i]) + ' zdejšího roku')
@@ -315,7 +325,7 @@ export function createSuperkarta(S, A, ui) {
     const sz = ballSize(b, 132);
     return (
       `<div class="sk-hd"><canvas class="sk-ball" width="${sz.w}" height="${sz.h}" data-b="${i}" data-d="132"></canvas>` +
-      `<div><h3>${b.cs}</h3><p class="sk-sub">${b.type === 'moon' ? 'měsíc tělesa ' + B[p].cs : TYP[b.type] || b.type}${b.name !== b.cs ? ' · ' + b.name.replace('`', 'ʻ') : ''}</p>` +
+      `<div><h3>${b.cs}</h3><p class="sk-sub">${b.type === 'moon' ? 'měsíc ' + (GEN[b.parent] || B[p].cs) : TYP[b.type] || b.type}${b.name !== b.cs ? ' · ' + b.name.replace('`', 'ʻ') : ''}</p>` +
       `<p class="sk-lead">${b.adult || b.kid || ''}</p>` +
       `<p class="sk-nav">${p >= 0 ? `<a data-sk="${p}">↑ ${B[p].cs}</a>` : ''}${i !== EARTH ? ` <a data-sk="${EARTH}">Země</a>` : ''} <a data-fly="${i}">✈ Letět sem</a></p></div></div>` +
       `<div class="sk-fig"><div><div id="sk-cmp"></div><small>velikost ve stejném měřítku</small></div>` +

@@ -1,7 +1,7 @@
 // Přirovnání velikosti těles (verze 3.2). Do 3.1 stálo u všeho mezi 80 a 600 km „jako Česká republika“, i u stokilometrové
 // planetky. Teď vzdušné vzdálenosti z Prahy (po hlavní kružnici ze zeměpisných souřadnic měst): Plzeň 84 km, České Budějovice 124,
 // Brno 186, Ostrava 278, Benátky 540, Paříž 882, Kyjev 1 143, Atény 1 535, Madrid 1 772, Lisabon 2 243, Káhira 2 635, Kanárské
-// ostrovy 3 508; Česko od Aše po Jablunkov 476 km. Meze jsou zhruba uprostřed mezi sousedními stupni.
+// ostrovy 3 508; Česko od západu na východ 493 km. Meze jsou zhruba uprostřed mezi sousedními stupni.
 const cz = (v) => v.toLocaleString('cs-CZ', { maximumFractionDigits: 1 });
 const STUPNE = [
   [0.06, 'jako velký dům'],

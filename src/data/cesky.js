@@ -47,3 +47,20 @@ export function kde(b) {
 export const nadOblaky = (id) => /^(jupiter|saturn|uranus|neptune)$/.test(id);
 /** „Stojíš na Marsu“, „Vznášíš se nad oblaky Jupiteru“ */
 export const stojis = (b) => `${nadOblaky(b.id) ? 'Vznášíš se' : 'Stojíš'} ${kde(b)}`;
+
+/** 2. pád těles, kolem kterých něco obíhá: „měsíc Marsu“, „obíhá kolem Jupiteru“ */
+export const GEN = {
+  mars: 'Marsu',
+  jupiter: 'Jupiteru',
+  saturn: 'Saturnu',
+  uranus: 'Uranu',
+  neptune: 'Neptunu',
+  earth: 'Země',
+  pluto: 'Pluta',
+  eris: 'Eris',
+  haumea: 'Haumey',
+  quaoar: 'Quaoaru',
+  orcus: 'Orku',
+  ida: 'planetky Ida',
+  didymos: 'planetky Didymos',
+};
