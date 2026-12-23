@@ -2,7 +2,7 @@
 // 22. 12. 2026 v 17:59 („a,a,a,a Pokracuj“: jaro, prolog v kapitole 2, Remak, délka 9½ min) i k namluvení.
 // Kostra schválená Ondřejem 20. 12. 2026 ve 22:32 („Schvaluji V1 a Z4“), poslední věta podle jeho volby ve 22:39
 // („Ta bunka vlastne nikdy neumrela“). Kostra: docs/pribehy/Z4_kostra.md. Čitelně: npm run scenar → docs/pribehy/P15_scenar.md.
-// Akce: src/ui/pribeh_bunka.js (kuze, rod, den, pocatek, strom, prolog), ilustrace src/render/bunka_*.js (F-ZEM-01 až 04, F-SER-08).
+// Akce: src/ui/pribehy/pribeh_bunka.js (kuze, rod, den, pocatek, strom, prolog), ilustrace src/render/bunka_*.js (F-ZEM-01 až 04, F-SER-08).
 // Čísla hlídá tools/test/t_pribehy.mjs (CISLA4). Slovník (bible, oddíl 5): buňka; poslední společný předek všeho živého (LUCA,
 // ne „první buňka“); sinice; Velká oxidační událost; sněhová koule; bakterie, archea, eukaryota (buňky s jádrem); strom života.
 // Posluchač bez rodu v minulém čase, Kristína v ženském rodě. Metafory dílu (bible, oddíl 6): kalendář vesmíru a nehty a Měsíc.

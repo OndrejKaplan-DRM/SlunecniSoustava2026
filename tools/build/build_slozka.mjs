@@ -47,7 +47,8 @@ for (const f of ls('vypravy/foto')) if (f.endsWith('.webp')) obal.push('vypravy/
 /* 3.0b: atlas stromů krajiny Země */
 for (const f of ls('krajina')) if (/\.(webp|png)$/.test(f)) obal.push('krajina/' + f);
 /* 3.1: proudění ve vařící vrstvě Slunce */
-for (const d of ['nitro', 'obr']) for (const f of ls(d)) if (f.endsWith('.webp')) obal.push(d + '/' + f); /* 3.2: obr = desky a siluety příběhů */
+for (const d of ['nitro', 'obr'])
+  for (const f of ls(d)) if (f.endsWith('.webp')) obal.push(d + '/' + f); /* 3.2: obr = desky a siluety příběhů */
 const used = new Set(
   (fs.readFileSync('src/audio/audio.js', 'utf8').match(/'z\d{3}'/g) || []).map((s) => s.slice(1, -1))
 );
@@ -111,7 +112,10 @@ if (
   throw new Error('index.html má jinou podobu, než čekám');
 html = html
   /* písmo vložené (Chrome písma ze souboru vedle stránky nenačte – CORS) */
-  .replace(/url\((fonts\/[\w-]+\.woff2)\)/g, (_, p) => `url(data:font/woff2;base64,${fs.readFileSync('dist/' + p).toString('base64')})`)
+  .replace(
+    /url\((fonts\/[\w-]+\.woff2)\)/g,
+    (_, p) => `url(data:font/woff2;base64,${fs.readFileSync('dist/' + p).toString('base64')})`
+  )
   /* ikony (sprite) vložené – Screenshoter do snímku nedostane obrázek ze souboru */
   .replace('url(icons.webp)', `url(data:image/webp;base64,${fs.readFileSync('dist/icons.webp').toString('base64')})`)
   .replace(/<meta property="og:(url|image)[^>]*>\n/g, '')

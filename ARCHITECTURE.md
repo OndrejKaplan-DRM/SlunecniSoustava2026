@@ -99,8 +99,8 @@ a volají jeho funkce (`flyTo`, `jump`, `setSunMode`…); zpět dostávají udá
 |---|---|
 | `data/pribehy/` | scénáře příběhů (jediný zdroj textu, akcí a pramenů); `index.js` = seznam i s chystanými |
 | `ui/vyprava.js` | přehrávač výprav i příběhů; `dil(c)`: číslo = výprava ze skladače, `pNN` = příběh; titulní karta, kapitoly, klid |
-| `ui/pribeh_akce.js` | akce příběhů (`zpet`, `rez`, `ponor`, `nit`, `sklenice`, `mikro`, `stin`, `cesta`…), každá i rychle; úklid `cisto()` |
-| `ui/pribeh_hud.js` | přístroje příběhu: hodiny, hloubkoměr, tipy, popisky, počítadlo, záblesk, odpaření rozhraní (třída `.pb`) |
+| `ui/pribehy/pribeh_akce.js` | akce příběhů (`zpet`, `rez`, `ponor`, `nit`, `sklenice`, `mikro`, `stin`, `cesta`…), každá i rychle; úklid `cisto()` |
+| `ui/pribehy/pribeh_hud.js` | přístroje příběhu: hodiny, hloubkoměr, tipy, popisky, počítadlo, záblesk, odpaření rozhraní (třída `.pb`) |
 | `ui/stinohra.js` | stínohra: šest scén z vlastní kresby (SVG z kódu) |
 | `ui/nitro.js` | panel Nitro Slunce (`S200.nitro`): řez, zvuk, ponor, vzorek z libovolné hloubky, mikroskop |
 | `core/slunce_nitro.js`, `data/slunce_model.js` | Model S: `nitro(r)`, `vzorek(r)`; tabulku vyrábí `tools/data/slunce_model_build.py` |

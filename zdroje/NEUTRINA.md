@@ -17,20 +17,23 @@
 
 Všechna čísla, která průvodkyně v P02 říká, přepočítává zkouška `npm run test:pribehy` (13 tvrzení s mezemi).
 
-## Co je ilustrace
-- **Průhledná Země** a barvy uvnitř ní. Záře vrstev roste s délkou paprsku uvnitř vrstvy; skutečná Země je neprůhledná
-  a neutrina nesvítí.
-- **Tmavá místa v plášti** mají tvar zploštělého elipsoidu 6 000 × 1 000 km se středem pod jižní Afrikou (15° j. š., 20° v. d.)
-  a pod jižním Pacifikem (10° j. š., 165° z. d.). Skutečné oblasti jsou nepravidelné a tichomořská je nižší.
-- **Čára cesty neutrina** od Slunce Zemí až k posluchači. Směr je skutečný: Slunce je o půlnoci zimního slunovratu v Českém
-  ráji 62,9° pod obzorem, čára prochází vnějším jádrem.
-- **Slunce v neutrinech:** záře o šířce 0,1 poloměru Slunce (všechna neutrina) a 0,045 (silná z bóru 8) podle rozložení vzniku
-  v modelech Slunce; obrys fotosféry je jen pro orientaci.
-- **Nádrž a koule:** čidla v pravidelné mřížce podle rozměrů z článků; kužel modrého světla a kroužek na stěně jsou kreslené
-  (úhel kužele 42° ve vodě je skutečný, kroužek je přehnaně jasný a trvá déle).
+## Co je ilustrace (verze 3.2)
+Původ a licence každého obrazu jsou v `ILUSTRACE.md`, v aplikaci pod 📚 u kapitoly.
+- **Okno o půlnoci:** krajina je skutečné panorama přesvícené na noc, hvězdy jsou spočítané pro Český ráj 21. 12. 2027 ve 23:57 našeho
+  času. Neutrina jsou nakreslená, ve skutečnosti nejsou vidět.
+- **Řez Zemí:** vrstvy ve skutečných poloměrech (PREM), barvy vymyšlené. Tmavá místa u dna pláště jsou skutečné rozlehlé oblasti ve
+  zjednodušeném tvaru.
+- **Čára cesty neutrina** má skutečný směr: Slunce je o půlnoci zimního slunovratu v Českém ráji 62,9° pod obzorem a čára prochází
+  vnějším jádrem.
+- **Slunce v neutrinech:** snímek sondy NASA/SDO; záře o šířce 0,1 poloměru Slunce (všechna neutrina) a 0,045 (silná z bóru 8) podle
+  rozložení vzniku v modelech Slunce.
+- **Hora, nádrž a koule:** tvar hory z výškových dat, nádrž a koule jako vlastní modely podle rozměrů z článků. Čidel v modelu nádrže
+  je 11 132 v pravidelné mřížce (skutečných je 11 146). Kužel světla má skutečný úhel 42°, je přehnaně jasný a trvá déle.
+- **Nástěnka:** rekvizita, na které se obraz mění podle vyprávění.
 - **Snímek z teček je spočítaný, ne vyfocený:** počet teček za noc, rozmazání a poměr k očekávání podle měření; polohy
   jednotlivých teček jsou náhodné. Falešné tečky (radioaktivita, kosmické záření) jsou odhad: na dvě pravé jedna v poli ±60°.
-- **Slábnutí očekávaného snímku** (podezřelý Slunce): kdyby jádro hřálo méně, ubylo by teček na snímku „jak měl vypadat“.
-- **Přepínač druhů:** elektronová změřil SNO; zbytek přepínač dělí napůl mezi mionová a tauonová – zjednodušení, úhel
-  směšování θ23 je blízko 45° a přesně se zatím měří (sin²θ23 asi 0,47 až 0,57). Jas koule podle zapnutých druhů je ilustrace.
+- **Přepínač druhů:** elektronová změřil SNO; zbytek se dělí napůl mezi mionová a tauonová – zjednodušení, úhel směšování θ23 je
+  blízko 45° a přesně se zatím měří (sin²θ23 asi 0,47 až 0,57). Jas světel v kouli je ilustrace.
 - **Odhad** „kolik neutrin nádrž za den zachytí“: volby milion, tisíc, sto, dvacet; správně je asi 22.
+- **Průhledná Země na kartě Země** (`render/pruhledna_zeme.js`): záře vrstev roste s délkou paprsku uvnitř vrstvy; skutečná Země je
+  neprůhledná.

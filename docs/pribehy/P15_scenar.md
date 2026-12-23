@@ -24,7 +24,7 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 0:00 | Je jarní ráno. Slunce je ještě nízko a nad jihem svítí Měsíc. | Stejné okno jako v P01, P02 a P14, konec května, šťavnatě zelená krajina, Slunce nízko vlevo mimo záběr; Měsíc v poslední čtvrti nahoře nad jihem. | `pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-05-27,az=175,el=12,fov=62` |
+| 0:00 | Je jarní ráno. Slunce je ještě nízko a nad jihem svítí Měsíc. | Skutečná horská louka na jaře: smrky, svěží tráva, vlaštovky. Vpravo nahoře bledý Měsíc v poslední čtvrti (fáze a natočení z 28. 5. 2027). | `jaro:rano` |
 | 0:06 | Podíváme se mikroskopem do kůže na tvém prstu. | Ilustrace: konečky prstu s rýhami, pak řez kůží – pokožka nahoře, pod ní škára. Nápis „ilustrace“. | `kuze:1` |
 | 0:10 | Na povrchu jsou ploché odumřelé buňky. Chrání tě a pomalu se odlupují. | Horní vrstva: ploché šupinky bez jader, nahoře se jedna odloupne. | `kuze:povrch` |
 | 0:17 | Ve spodní vrstvě pokožky se buňky dělí. | Pohled sjede dolů k řadě živých buněk s jádry nad škárou. | `kuze:spodni` |
@@ -147,12 +147,12 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 7:35 | Vraťme se k oknu. | Strom zmizí, je vidět okno a Měsíc nad jihem jako na začátku. | `strom:0` `pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-05-27,az=175,el=12,fov=62` |
-| 7:38 | Měsíc nad jihem je dnes ráno skoro čtyři sta tisíc kilometrů daleko. Mnohem dál, než byl po svém vzniku, a pořád se vzdaluje. |  |  |
-| 7:48 | Slapy, které na Zemi zvedá, ji pomalu brzdí. Proto se den prodlužuje. | Hodiny délky dne se rozběhnou z 5 h na 24 h, zatímco kalendář běží od září k dnešku. | `den:5-24` |
+| 7:35 | Vraťme se k oknu. | Zpátky na louce: smrky, vlaštovky a Měsíc nad jihem. | `jaro:zpatky` |
+| 7:38 | Měsíc nad jihem je dnes ráno skoro čtyři sta tisíc kilometrů daleko. Mnohem dál, než byl po svém vzniku, a pořád se vzdaluje. | Měsíc se přiblíží přes půl obrazu a pak ustoupí na skutečný poměr: Země a Měsíc jako dvě tečky, mezi nimi 397 700 km. U Země se ukáže místo, kde Měsíc obíhal po svém vzniku. | `jaro:dalka` |
+| 7:48 | Slapy, které na Zemi zvedá, ji pomalu brzdí. Proto se den prodlužuje. | Země od severního pólu se točí, kolem ní vzdutá voda, kterou Měsíc táhne zpátky. Hodiny délky dne běží z 5 h na 24 h a Země se otáčí čím dál pomaleji. | `jaro:slapy` `den:5-24` |
 | 7:55 | Z asi pěti hodin se den prodloužil na čtyřiadvacet. |  |  |
-| 7:59 | Měsíc se vzdaluje o necelé čtyři centimetry za rok. Zhruba tak rychle, jak ti rostou nehty. | Detail nehtu a vedle čárka 3,8 cm na rok. | `den:0` |
-| 8:07 | V korálech, které žily před skoro čtyřmi sty miliony let, se dá spočítat, kolik dní měl tehdy rok. Asi čtyři sta. | Kresba zkamenělého korálu s jemnými proužky. |  |
+| 7:59 | Měsíc se vzdaluje o necelé čtyři centimetry za rok. Zhruba tak rychle, jak ti rostou nehty. | Ruka, vedle prstu pravítko ve skutečném měřítku. Měsíc se za rok posune o 3,8 cm a nehet doroste skoro stejně daleko. | `den:0` `jaro:nehty` |
+| 8:07 | V korálech, které žily před skoro čtyřmi sty miliony let, se dá spočítat, kolik dní měl tehdy rok. Asi čtyři sta. | Fotografie skutečné zkameněliny (Heliophyllum halli, Yale Peabody Museum). Světlo po ní přejíždí proužek po proužku, tak jak korál rostl. | `jaro:koral` |
 | 8:17 | Jak se to dá z korálu vyčíst? To je jiný příběh. |  |  |
 
 **Zdroje:** [Canup a Asphaug (2001), Nature 412, 708: Měsíc ze srážky s tělesem velikosti Marsu; den hned po vzniku Měsíce asi 5 hodin](https://doi.org/10.1038/35089010) · [NASA Science: Earth’s Moon – Facts (vzdalování asi 3,8 cm za rok, měřené laserem od odražečů Apolla)](https://science.nasa.gov/moon/facts/) · [Yaemsiri a kol. (2010), J. Eur. Acad. Dermatol. Venereol. 24, 420: nehty na rukou rostou asi 3,47 mm za měsíc](https://doi.org/10.1111/j.1468-3083.2009.03426.x) · [Wells (1963), Nature 197, 948: denní přírůstky korálů ze středního devonu – asi 400 dní v roce](https://doi.org/10.1038/197948a0)

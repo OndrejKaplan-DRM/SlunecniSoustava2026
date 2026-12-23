@@ -1,7 +1,8 @@
 // Sonda vzhledu příběhu (3.1): spustí příběh, hned ho pozastaví a pak provádí zadané akce (rychle nebo plynule) se snímkem
 // po každém kroku. Rychlejší než celý průchod t_pribeh – na ladění scén a přístrojů.
 // node tools/test/sonda_pribeh.mjs <složka> <příběh> '<JSON kroků>'   krok = ["jméno", "akce|akce", čekání ms, rychle (1/0)]
-// Akce „cisto“ uklidí scénu příběhu, krok „js:kód“ provede kód ve stránce. OKNO=1280x720 velikost okna.
+// Akce „cisto“ uklidí scénu příběhu, krok „js:kód“ provede kód ve stránce. OKNO=1280x720 velikost okna,
+// MOB=1 telefon (dotyk, OKNO=390x844).
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import http from 'http';
 import fs from 'fs';
@@ -39,7 +40,11 @@ const b = await chromium.launch({
   ],
 });
 const [W, H] = (process.env.OKNO || '1280x720').split('x').map(Number);
-const p = await b.newPage({ viewport: { width: W, height: H } });
+const p = await b.newPage(
+  process.env.MOB
+    ? { viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+    : { viewport: { width: W, height: H } }
+);
 const er = [];
 p.on('pageerror', (e) => er.push('PAGEERROR ' + e.message + (e.stack || '').split('\n').slice(1, 3).join(' ')));
 p.on('console', (m) => (m.type() === 'error' || /výprava|THREE/.test(m.text())) && er.push(m.text().slice(0, 600)));

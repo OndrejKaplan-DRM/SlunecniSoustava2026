@@ -103,7 +103,7 @@ Modely v Blenderu (bpy, Cycles) nebo kresba na plátně. Jsou to ilustrace podle
 | buňky kůže a bakterie | `p16_bunky` `p16_bakterie` | p16.rady, p16.prazdno | vlastní model a kresba | `tools/ilustrace/mikro.py bunky, predmety.py bakterie` |
 | Thomsonův atom a laboratoř se zlatou fólií | `p16_thomson` `p16_lab` | p16.folie | vlastní model a kresba | `tools/ilustrace/predmety.py` |
 | granát a hedvábný papír | `p16_granat` `p16_papir0` `p16_papir1` | p16.folie | vlastní model a kresba | `tools/ilustrace/citat.py` |
-| kulička na mozaice | `p16_kulicka` `p16_kulicka_v` `p16_zlato` `p16_zlato_v` `p16_plakat` | p16.namesti | vlastní model a kresba | `tools/ilustrace/dlazba.py kulicka` |
+| kulička na mozaice | `p16_kulicka` `p16_kulicka_v` `p16_zlato` `p16_zlato_v` | p16.namesti | vlastní model a kresba | `tools/ilustrace/dlazba.py kulicka` |
 | kostka cukru; laboratoř na výšku | `p16_cukr` `p16_cukr_v` `p16_lab_v` | p16.cukr, p16.folie | vlastní model a kresba | `tools/ilustrace/predmety.py` |
 
 ## Siluety z PhyloPic

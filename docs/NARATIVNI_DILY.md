@@ -90,7 +90,7 @@ opravami ze seznamu, každá oprava má zkoušku (nebo kontrolu v sondě) a záp
 - Jediný zdroj je `src/data/pribehy/pNN_*.js`. Replika `{ t: text, a: 'akce', po: 'akce po větě', pauza, ceka, o: 'co je vidět' }`.
 - Kapitola má `od` = výchozí stav (akce provedené skokem). Díky tomu jde příběh spustit, přerušit a navázat v kterékoli kapitole.
 - `ceka: 1` = průvodkyně domluví a čeká na tip nebo hru (vlastní limit 16–26 s, šipka doprava přeskočí).
-- Nová akce: do `src/ui/pribeh_akce.js` i s rychlou podobou (`rychle`), úklid do `cisto()`, kontrola parametrů do `tools/test/t_pribehy.mjs`.
+- Nová akce: do `src/ui/pribehy/pribeh_akce.js` i s rychlou podobou (`rychle`), úklid do `cisto()`, kontrola parametrů do `tools/test/t_pribehy.mjs`.
 - Rozhraní v příběhu: `body.pribeh` schová všechno, co není `.vy-ui` nebo `.pb`. Funkce přidaná později se tam sama neobjeví.
 - Namluvení: po schválení textu zapsat `tools/vo/davka.json` (`pribeh`, `schvaleno`, `limitKreditu`) a odeslat; zbytek udělá
   GitHub Actions (`.github/workflows/hlas.yml`) s tajemstvím `ELEVEN_API_KEY`.

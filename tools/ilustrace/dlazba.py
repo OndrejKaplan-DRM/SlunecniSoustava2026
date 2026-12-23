@@ -300,8 +300,8 @@ def kulicka(out, W=1920, vz=96, vysku=False, zlato=False, plakat=False):
     svetlo('AREA', (0.6, -0.6, 0.9), (0, 0, 0), 2.2, (0.50, 0.66, 1.0), 0.7)
     B.sc.cycles.caustics_refractive = True
     H = int(W * 16 / 9) if vysku else int(W * 9 / 16)
-    if plakat:  # plakát příběhu: kulička v horní půlce obrazu, dole zůstane místo na název
-        kamera((-0.017, -0.118, 0.040), (0.0065, 0.10, -0.030), 43, 3.0, 0.124)
+    if plakat:  # plakát příběhu: od země, kulička proti světlům náměstí v horní půlce obrazu, dole zůstane místo na název
+        kamera((-0.012, -0.120, 0.0165), (0.0045, 0.10, -0.0115), 43, 6.5, 0.124)
     elif vysku and zlato:  # o kus dál a doprava, ať se zlatá koule vejde celá
         kamera((0.008, -0.225, 0.060), (0.0262, 0.1, 0.030), 45, 3.4, 0.225)
     elif vysku:

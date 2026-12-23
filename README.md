@@ -6,7 +6,7 @@ Interaktivní 3D model Sluneční soustavy v prohlížeči: 201 těles ve skute�
 dospělé a dětské rozhraní, minutová ukázka ovládání, čtyři pohledy na Slunce, zvuky, hudba a hra pro mladého astronoma.
 
 - **Spustit:** https://ondrejkaplan-drm.github.io/SlunecniSoustava2026/
-- **Verze:** 3.1 – zkušební (22. 12. 2026, větev `iterace-33`): vyprávěné příběhy Slunce nespěchá (Slunce zevnitř), Slunce o půlnoci (neutrina skrz Zemi), Slza stará 13,8 miliardy let (kalendář vesmíru, pec prvních minut, deuterium) Buňka, která nikdy neumřela (nit buněk od prstu k LUCA, mladá Země a Měsíc, strom života) a Kulička na Václaváku (prázdno v atomu, zlatá fólie, atom velký jako Václavské náměstí, měřítko 10ⁿ), všechny namluvené; bledý Měsíc na denní obloze; „Počkám na tebe“ (zásah do scény příběh pozastaví); panel Nitro Slunce, filtr Slunce „neutrina“, průhledná Země, Průvodce místo stěny dlaždic, nabídka ☰ po oddílech. Dřívější verze: `docs/ZMENY.md`.
+- **Verze:** 3.2 – zkušební (23. 12. 2026, větev `iterace-34`): iterace kvality. Všech pět namluvených příběhů (Slunce nespěchá, Slunce o půlnoci, Slza stará 13,8 miliardy let, Buňka, která nikdy neumřela, Kulička na Václaváku) má obrazy přes celou obrazovku ze skutečných panoramat, snímků, skenů a vlastních modelů, plakáty v úvodu a v Průvodci, jeden vzhled otázek a titulky v dolním pruhu; k tomu vlastní ikonové písmo, nová nápověda, karty 80 těles a ukázka ovládání celými větami, Saturn z osvětlené strany prstenců. Soupis 150 změn: `docs/KVALITA_3_2.md`. Dřívější verze: `docs/ZMENY.md`.
 - **Bez internetu:** `npm run offline:hi` vyrobí jeden soubor HTML, který se otevře dvojklikem (na flashku, do školy)
 - **Autor:** Ing. Ondřej Kaplan, Ph.D. (kontakt je v nápovědě aplikace) – námět, zadání, odborná kontrola a testování. Kód napsaly podle jeho zadání modely Claude Fable 5.2 a Claude Opus 5.5 (Anthropic).
 - **Licence:** kód MIT (`LICENSE`); mapy, písmo, zvuky a hudba mají vlastní licence – přehled v `CREDITS.md`
@@ -59,6 +59,7 @@ src/                  zdrojový kód (ES moduly)
     belts.js          hlavní pás planetek a Kuiperův pás (ilustrační tečky na skutečných typech drah)
     l2.js             podrobné mapy zblízka (úroveň 2): pyramida dlaždic 8k/16k/32k jen pro těleso v ohnisku a jen v záběru, jeden atlas v grafice
     ball.js           kotouče těles na 2D plátně (porovnání velikostí, ikony)
+    pribehy/          scény příběhů na 2D plátně nad vykreslenými obrazy (dist/obr/), správce scén sprava_scen.js
   ui/                 rozhraní
     ui.js             karta tělesa, lišty, hra, klávesy a ukazatel
     extras.js         2D vrstva: útvary, sondy, pravítko, minimapa
@@ -69,6 +70,9 @@ src/                  zdrojový kód (ES moduly)
     obloha.js         objekty na obloze: hvězdy, mlhoviny, hvězdokupy a galaxie za Sluneční soustavou (jen dospělé rozhraní)
     povrch.js         pohled z povrchu tělesa: lišta, denní obloha, zem a obzor, hledání těles na obloze
     tutorial.js       dvouminutová ukázka ovládání (každá kapitola si sama připraví pohled)
+    pruvodce.js       Průvodce: plakáty příběhů, výpravy, titulní a závěrečná karta
+    vyprava.js        přehrávač příběhů a výprav
+    pribehy/          akce a přístroje příběhů (pribeh_*.js, *_hud.js), otázky a odpovědi (tip.js), stínohra
     zvuky.js          zkušebna zvuků
   audio/
     audio.js          syntéza, nahrávky, prostředí těles, hudba
@@ -93,6 +97,10 @@ tools/                nástroje (spouštět z kořene repa)
   model/              dlouhodobá teorie planet: fit na JPL DE422, měření věrohodnosti (viz docs/VEROHODNOST.md)
   data/               stavba katalogu, ikon a dat (část potřebuje repo Oliverovy Planetky 8)
   zvuky/              výběr a převod zvuků CC0
+  ilustrace/, postavy/ obrazy příběhů z Blenderu (bpy), panoramat a dat; původ zdroje/ILUSTRACE.md
+  ikony/, pisma/      ikonové a titulkové písmo
+  predlohy/           hledání volných 3D modelů
+  pribehy/            scénáře, plakáty, tabulka funkcí
   archiv/             zastaralé skripty, nepoužívat
 zdroje/               původ dat: MAPY.md (zpracování map), ZVUKY.md; licence všech podkladů shrnuje CREDITS.md
 docs/                 historie verzí (ZMENY.md), věrohodnost, vydání

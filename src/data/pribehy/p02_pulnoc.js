@@ -1,6 +1,6 @@
 // Příběh P02 – Slunce o půlnoci (detektivka s neutriny). Stav: SCÉNÁŘ SCHVÁLENÝ 20. 12. 2026 i k namluvení (Ondřej ve 20:05:
 // „Schvaluji scenar P02 namluvit taky dik“), namluvený týž večer (63/63). Od 3.2 běží v celoobrazových scénách (src/render/neu_*.js):
-// jména akcí = jména scén, seznam fází v src/ui/pribeh_neutrina.js, přístroje (hledáček, odhad, přepínač) v neutrina_hud.js.
+// jména akcí = jména scén, seznam fází v src/ui/pribehy/pribeh_neutrina.js, přístroje (hledáček, odhad, přepínač) v neutrina_hud.js.
 // Okno: zimní slunovrat 21. 12. 2027, Český ráj 50,52° s. š., 15,22° v. d.; o půlnoci je Slunce 62,9° pod obzorem (JPL Horizons).
 // Text replik už neměnit – změna = nový klíč a nové kredity; akce v poli `a` a výchozí stavy kapitol (`od`) se měnit smí.
 // Čitelně: npm run scenar.

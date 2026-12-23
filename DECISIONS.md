@@ -377,9 +377,9 @@ neztratí.
   - **Hlas:** 82 replik, 2 479 kreditů, řeč 8:05 (GitHub Actions, běh 51117295523); výslovnost LUCA → Lúka a Virchow → Virchov
     (`src/core/rec.js`). Whisper medium: průměrná shoda 0,961. K poslechu: „osmatřicet milionů“ (Whisper píše 8,3 i 830 –
     stejně v P14, nejspíš chyba převodu čísla, ne výslovnosti) a „Měsíc nad jihem“ (medium i large-v3 slyší „na během“).
-  - **Ilustrace jako 2D plátno** se štítkem ILUSTRACE jako v P14: kůže (`src/render/bunka_scena.js`), zastávky na niti
+  - **Ilustrace jako 2D plátno** se štítkem ILUSTRACE jako v P14: kůže (`src/render/pribehy/bunka_scena.js`), zastávky na niti
     (`bunka_obrazy.js`), mladá Země, srážka, Měsíc a strom života (`bunka_svet.js`); přístroje (tip, hodiny dne) jsou DOM
-    v `src/ui/bunka_hud.js`, akce v `src/ui/pribeh_bunka.js`. Nit buněk sdílí kalendář vesmíru z P14 (`slza_hud.js`: nit, úseky,
+    v `src/ui/pribehy/bunka_hud.js`, akce v `src/ui/pribehy/pribeh_bunka.js`. Nit buněk sdílí kalendář vesmíru z P14 (`slza_hud.js`: nit, úseky,
     nové značky).
   - **Hodiny dne jen tam, kde je délka dne doložená:** 5 h u vzniku Měsíce, 19 h v nudné miliardě (zastávky nuda, jádro,
     mitochondrie); u kyslíku (2,43 miliardy let) a dál zhasnou. 5 → 24 h jede v kapitole Domov spolu s kalendářem.
@@ -431,7 +431,7 @@ neztratí.
   - **Jupiter v kině kreslí příběh:** v kině je 2D vrstva aplikace (#ov) skrytá a popisky vypnuté, planety tedy nebyly vidět
     vůbec. Akce `jupiter` kreslí bod a jméno (9 s, pak zhasne) z polohy, kterou spočítala aplikace (S.R), takže sedí i při
     rozhlížení; `jupiter:bod` i v pohledu na Sluneční soustavu.
-  - **Měřítko 10ⁿ** (`src/ui/atom_hud.js`): pás 10⁻¹⁸–10²⁷ m s deseti popisky, ukazatelem a závorkami „14 řádů“; v laboratoři
+  - **Měřítko 10ⁿ** (`src/ui/pribehy/atom_hud.js`): pás 10⁻¹⁸–10²⁷ m s deseti popisky, ukazatelem a závorkami „14 řádů“; v laboratoři
     a na náměstí schované (`meritko:0`), aby obraz nepřeplácalo; na telefonu se při tipu posune pod něj.
   - **Atom** jako oblak hustoty stavu 1s s mrkajícími body (žádné dráhy); atom zlata se stopami částic alfa jako hyperboly
     coulombovského odpuzování, jádro zvětšené a popisek to řekne.
@@ -449,10 +449,10 @@ neztratí.
   - **Nástroje:** `sonda_pribeh.mjs` vypíše i ladicí údaj z `window.__sonda`; `npm run scenar` počítá s čekáním na tip prázdna
     a na hru se střelbou.
 - **21. 12. 2026 (T)** – Stavba funkcí P14 (moje rozhodnutí, Ondřej: „Diky, Kristino. Pokracuj“):
-  - **Celoobrazové ilustrace jako 2D plátno** (`src/render/slza_scena.js`: lupa, pec, hvězda, mračno, koloběh) se štítkem
+  - **Celoobrazové ilustrace jako 2D plátno** (`src/render/pribehy/slza_scena.js`: lupa, pec, hvězda, mračno, koloběh) se štítkem
     ILUSTRACE, ne 3D scény: jsou to obrázky k vyprávění a pod nimi engine svět nekreslí (`S.zakryto`) – na slabém PC ušetří
     celý snímek krajiny, ve swiftshaderu snímek 3–5 s místo 20–40 s. Přístroje (kalendář, tabulka původu, misky, počítadlo,
-    tip) jsou DOM s třídou `.pb` v `src/ui/slza_hud.js`, akce v `src/ui/pribeh_slza.js`.
+    tip) jsou DOM s třídou `.pb` v `src/ui/pribehy/slza_hud.js`, akce v `src/ui/pribehy/pribeh_slza.js`.
   - **Kalendář vesmíru v horním černém pruhu kina:** je vidět celý díl a nic nezakrývá. Popisky blízkých značek se nepřekrývají,
     vyhraje novější (mračno 1. září, Slunce a Země 2. září leží pár bodů od sebe; Velký třesk a kyslík v galaxii 1. a 8. ledna).
     Lidé jako my jen v lupě posledního dne – v pásu splývají s dneškem. Na oknech nižších než 560 bodů bez měsíců a data.

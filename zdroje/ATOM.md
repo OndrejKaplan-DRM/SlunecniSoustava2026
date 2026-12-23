@@ -27,22 +27,24 @@
 
 Všechna čísla, která průvodkyně v P16 říká, přepočítává zkouška `npm run test:pribehy` (blok CISLA5, 26 tvrzení s mezemi).
 
-## Co je ilustrace
-- **Dlaň na skle:** průsvitný obrys pravé ruky přes skutečný pohled z okna; tvar ruky a místa, kde se kůže dotýká skla, jsou
-  vlastní kresba. Lupa se zrnkem z jader ruky a bakterií je ve správném poměru velikostí (zrnko hrana 1,2 µm, bakterie asi 2 µm).
-- **Jupiter v okně:** poloha je z modelu aplikace (stejný výpočet jako v aplikaci, ověřeno proti JPL Horizons), v kině ho kreslí
-  příběh jako bod se jménem.
+## Co je ilustrace (verze 3.2)
+Původ a licence každého obrazu jsou v `ILUSTRACE.md`, v aplikaci pod 📚 u kapitoly.
+- **Okno:** krajina je skutečné panorama přesvícené na noc; Jupiter a Měsíc mají polohu z JPL Horizons pro 15. 2. 2027 ve 22 hodin
+  našeho času. Jupiter je zvětšený, aby byl na obrazovce vidět.
+- **Dlaň na skle:** sken skutečné ruky vykreslený v Blenderu, sražený dech kreslí aplikace. Rozpad na tečky (jádra) je obraz,
+  ne počet jader. Lupa se zrnkem z jader ruky a bakterií je ve správném poměru velikostí (zrnko hrana 1,2 µm, bakterie asi 2 µm).
 - **Měřítko 10ⁿ:** skutečné řády (10⁻¹⁸ až 10²⁷ m), popisky jsou zaokrouhlené velikosti (dlaň 10 cm, buňka 0,01 mm, DNA 2 nm,
   atom 0,1 nm, jádro 1,7 fm, dráha Neptunu 9·10¹² m, Galaxie asi 10²¹ m, pozorovatelný vesmír 8,8·10²⁶ m).
-- **Buňky kůže, DNA a voda:** schéma, tvary a barvy pro oko; měřítka pod obrázky odpovídají skutečné velikosti.
+- **Buňky kůže:** vlastní tvar a barvy. **DNA:** polohy atomů ze struktury 1BNA, barvy atomů jsou domluvené, ne skutečné.
 - **Atom vodíku:** oblak hustoty stavu 1s (ρ ∝ e^(−2r/a₀)), body jsou místa, kde by se elektron při měření našel; žádné dráhy.
 - **Atom zlata se stopami částic alfa:** dráhy jsou hyperboly coulombovského odpuzování (spočítané krok za krokem), jádro je
   zvětšené – skutečné by bylo menší než jeden bod obrazovky (řekne to popisek).
-- **Laboratoř:** zdroj v olověném bloku, zlatá fólie a kruhové stínítko kolem ní v duchu učebnicového nákresu; Geiger a Marsden
-  se ve skutečnosti dívali mikroskopem na stínítko ze sirníku zinečnatého. Rozptyl částic je náhodný s odchylkou kolem
-  jednoho stupně, počítadlo 20 000 částic je zrychlené a ukáže jednu velkou odchylku (asi 1 z 20 000).
-- **Plánek Václavského náměstí:** délka a šířky náměstí ve skutečném měřítku, Národní muzeum a domy kolem jen naznačené (nejde
-  o mapu). Kulička jádra má průměr 1,19 cm (750 m : 62 930), dlažební kostky asi 10 cm. Pohled z boku: domy asi 25 m.
-- **Kostka cukru a neutronová hvězda:** vlastní kresba; objem kostky asi 2 cm³ z výpočtu, ne z měření kostky.
+- **Laboratoř:** vlastní model podle učebnicového nákresu; Geiger a Marsden se dívali mikroskopem na stínítko ze sirníku
+  zinečnatého. Rozptyl částic je náhodný s odchylkou kolem jednoho stupně, počítadlo 20 000 částic je zrychlené a ukáže jednu
+  velkou odchylku (asi 1 z 20 000). Granát a hedvábný papír jsou obraz k Rutherfordovu výroku, nic takového se nestalo.
+- **Noční Praha:** půdorysy a výšky domů z OpenStreetMap, světla a okna jsou vymyšlená. Kulička jádra má průměr 1,19 cm
+  (750 m : 62 930), jádro zlata ve stejném měřítku 4,0 cm, dlažební kostky asi 10 cm.
+- **Lidé nad noční Zemí:** světla z mapy NASA Black Marble, jiskry podle velikosti sídel (Natural Earth), jedna jiskra není jeden
+  člověk. Kostka cukru má hranu z výpočtu (asi 2 cm³), neutronová hvězda je kreslená s polem dipólu.
 - **Dotek zblízka:** schéma povrchu kůže a skla s oblaky elektronů; skutečné atomy kůže (bílkoviny) a skla vypadají jinak.
 - **Sluneční soustava ve skutečném měřítku:** pohled z aplikace (vzdálenost asi 60 AU nad Sluncem), dráhy z modelu aplikace.

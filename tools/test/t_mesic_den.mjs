@@ -48,7 +48,10 @@ await p.waitForFunction(() => document.querySelector('#vy-titul.on'), null, { ti
 await p.waitForFunction(() => !document.querySelector('#vy-titul.on'), null, { timeout: 60000 });
 await p.evaluate(() => window.S200.vyprava.pauza());
 await p.evaluate(() =>
-  window.S200.vyprava.akce.proved('cisto|pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-05-27,az=175,el=12,fov=62', true)
+  window.S200.vyprava.akce.proved(
+    'cisto|pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-05-27,az=175,el=12,fov=62',
+    true
+  )
 );
 await p.waitForFunction(() => window.S200.S.surf, null, { timeout: 60000 });
 await p.waitForTimeout(6000);

@@ -1,7 +1,7 @@
 """Rutherfordův výrok pro P16 (3.2): patnáctipalcový granát a arch hedvábného papíru, vlastní modely, metry.
 python3 tools/ilustrace/citat.py papir0|papir1|granat <výstup.png> [šířka] [vzorků]
 papir0 = visící papír, papir1 = tentýž papír prohnutý nárazem, granat = střela ráže 38,1 cm (15 palců), průhledné pozadí.
-Kamera je u všech tří stejná; aplikace (src/render/atom_folie.js) posouvá střelu po ose x."""
+Kamera je u všech tří stejná; aplikace (src/render/pribehy/atom_folie.js) posouvá střelu po ose x."""
 import math
 import os
 import sys

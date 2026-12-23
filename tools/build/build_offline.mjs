@@ -70,7 +70,10 @@ if (
   throw new Error('index.html má jinou podobu, než čekám');
 html = html
   .replace('url(icons.webp)', `url(${uri('icons.webp')})`)
-  .replace(/url\((fonts\/[\w-]+\.woff2)\)/g, (_, p) => `url(data:font/woff2;base64,${fs.readFileSync('dist/' + p).toString('base64')})`)
+  .replace(
+    /url\((fonts\/[\w-]+\.woff2)\)/g,
+    (_, p) => `url(data:font/woff2;base64,${fs.readFileSync('dist/' + p).toString('base64')})`
+  )
   .replace(/<meta property="og:(url|image)[^>]*>\n/g, '')
   .replace('<body>', '<body class="offline">')
   .replace('</style>', '#zvb { display: none !important; }\n</style>')

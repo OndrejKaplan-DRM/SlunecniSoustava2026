@@ -1,7 +1,7 @@
 // Soustava 200 – nitro Slunce (3.1): řídicí modul řezu (nitro_rez.js), pohledu zevnitř (nitro_objem.js), zlaté niti
 // (nitro_nit.js), sklenice na váze (sklenice.js) a mikroskopu (mikroskop.js). Drží stav, přechody a pořadí kreslení.
 // Engine volá každý snímek slunce() (výřez a chvění na kotouči) a frame(); když je kamera uvnitř, místo scény kreslí render().
-// Ovládají ho příběhy (ui/pribeh_akce.js) a panel „Nitro Slunce“ (ui/nitro.js); bez nich nestojí nic (nic se nevytváří).
+// Ovládají ho příběhy (ui/pribehy/pribeh_akce.js) a panel „Nitro Slunce“ (ui/nitro.js); bez nich nestojí nic (nic se nevytváří).
 import * as THREE from 'three';
 import { createRez } from './nitro_rez.js';
 import { createProud } from './nitro_proud.js';

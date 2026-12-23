@@ -1,0 +1,179 @@
+# Iterace kvality 3.2 – co se změnilo (23. 12. 2026)
+
+Ondřejovo zadání: *„podívej na chyby a amaterismy, které máme … opravu cca 150 drobných detailů … udělej chytlavější grafiky,
+intuitivnější animace, textace“*. Každý řádek je jedna změna: dřív → teď. Namluvený text příběhů se neměnil. Obrazy a jejich
+původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools/postavy/`; pokusy a chyby: `.std/journal.jsonl`.
+
+## Ruce, lidé, mamut (P01, P14, P15, P16)
+1. Ruce se soškou Věstonické venuše: tmavý obrys s prsty jako hrábě → sken skutečných rukou.
+2. Soška: obrys → model podle fotografií originálu (výška 111 mm, šířka 43 mm).
+3. Dlaň v P16: růžová „gumová rukavice“ položená přes krajinu → sken skutečné dlaně přitisknuté na sklo.
+4. Na skle kolem prstů nebylo nic → sražený dech, který sotva znatelně dýchá, a slabý odraz ruky.
+5. Slova „ruka je skoro celá prázdná“ bez obrazu → dlaň se rozplyne do teček jader a zase se složí.
+6. Bříško prstu v P15: hladký růžový oblouk → sken skutečného prstu s otiskem.
+7. Konec P01 („asi 65 miliard za vteřinu“): jen nápis přes louku → palec ze skenu a proud neutrin nehtem.
+8. Mamut: kly vyrůstaly jako z chobotu → kly od koutku tlamy podle naskenované kostry (Smithsonian).
+9. Chůze mamuta: posouvaný obrázek → krok počítaný od skutečných kloubů.
+10. Lidé ve stínohře: obrysy jako z omalovánek → postavy s pohybem natočeným na skutečných lidech.
+11. Stínohra: jedna plocha → papírové stíny ve vrstvách, vzdálené postavy světlejší.
+12. Galileo hleděl dalekohledem do Slunce → promítá obraz Slunce na papír, jak to roku 1612 opravdu dělal.
+13. Rukáv a kožešina zakrývají konec skenu, žádný uříznutý pahýl.
+
+## P01 Slunce nespěchá
+14. Okno na začátku: louka a stromy z enginu → skutečné svítání nad loukou v mlze.
+15. Půlnoční okno na konci: skoro černý obraz s čárami → tatáž krajina v noci s hvězdami spočítanými pro 24. 5. 2027.
+16. Povrch Slunce: buňky jako popraskaná hlína → zrna ze skutečného filmu dalekohledu DKIST, pohybují se.
+17. Chvění Slunce: koule pokrytá modročervenými čtverečky → kulové vlny, jaké sondy na Slunci opravdu měří.
+18. Protony v jádru: tři světlé skvrny jako zásuvka → převalující se žhavá mlha.
+19. Fotony k posluchači: v obraze nebyly → proud světla v ranní mlze.
+20. Neutrina o půlnoci: čáry přes tmu → stoupají šikmo ze země, protože Slunce je tou dobou pod severním obzorem.
+21. Otázka na začátku: čtyři malá šedá tlačítka přes louku → „Jak dlouho to světlo putovalo?“ titulkovým písmem.
+22. Odpověď na tip: tabulka v rohu → dva velké údaje a u trefy „tvůj tip“.
+
+## P02 Slunce o půlnoci
+23. Krajina o půlnoci: černé stromy z enginu → skutečné zasněžené údolí s nočním světlem a okny vesnice.
+24. Obloha: tma s jednou tečkou → Orion a Sirius na místě, kde budou 21. 12. 2027 ve 23:57.
+25. Hledáček: čtyři rohy na černé ploše → rozhlížíš se jím po krajině i pod podlahu.
+26. Neutrina v okně: nebyla vidět → stoupají podlahou, projdou fotoaparátem a stropem.
+27. Země: svítící koule s obrysy světadílů a bílou čárou → řez s vrstvami ve skutečných poloměrech a s cestou neutrina.
+28. Slunce v neutrinech: hnědý kroužek s bílou skvrnou → snímek sondy SDO, ze kterého zbude jen střed.
+29. Hora nad detektorem: nebyla → Ikenojama z výškových dat, s lesem a nádrží ve skutečné velikosti.
+30. Nádrž Super-Kamiokande: mřížka žlutých teček → vykreslená nádrž s čidly, hladinou a technikem v člunu.
+31. Čerenkovův kužel: kroužek ze čtverečků → rozsvítí se právě ta čidla, na která světlo dopadne.
+32. Detektor SNO: šedý kruh přes celý obraz → akrylová koule v kleci s čidly.
+33. Tři druhy neutrin: tři modrá tlačítka s pruhem → tři světla v kouli, elektronových je jen třetina.
+34. Dva podezřelí: jen titulky nad stejnými dvěma snímky → korková nástěnka s fotkami, nití a připínáčky.
+35. Snímek z neutrin: malý čtvereček uprostřed tmy → přes celý obraz se skládá tečka po tečce, první noc i pět set.
+36. Prázdná polaroidová fotka v rohu → papírová fotografie, která hraje v příběhu.
+37. Přístroje: pět rámečků naráz → nejvýš jeden údaj v obraze.
+
+## P14 Slza stará 13,8 miliardy let
+38. Zimní okno: žlutý sníh a stín v prázdnu z enginu → skutečné ráno po mrazu.
+39. Slza: ikonka kapky → kapka z Blenderu, krajina se v ní láme vzhůru nohama.
+40. Molekuly vody: červenobílé kuličky v modré ploše → let mezi molekulami se správným úhlem 104,45°.
+41. Poměr 6 400 : 1: číslo → opravdu 6 400 teček a jedna modrá.
+42. Kalendář vesmíru: tenká čára nad zimním oknem → dvanáct oken, devět z nich skutečné snímky.
+43. Poslední den, hodina a minuta roku: panel v rohu → plynulé přibližování.
+44. Pec prvních minut: hnědá plocha se čtverečky → žár podle skutečné mapy reliktního záření, protony a neutrony 7 : 1.
+45. Vznik helia: tabulka → 12 neutronů se chytí do šesti jader.
+46. Hmotná hvězda: ploché barevné kruhy → řez se slupkami.
+47. Kyslík v mladém vesmíru: text → snímek galaxie JADES-GS-z14-0.
+48. Výbuch hvězdy: bílý záblesk a kruh teček → zbytek hvězdy Cassiopeia A, z jeho uzlíků se sesype světlo do slzy.
+49. Mračno, kde vznikala voda: tma s obrysy kamínků → Chamaeleon I od Webbova dalekohledu.
+50. Led na zrnkách prachu: světlé obrysy → zrnko, na kterém led narůstá.
+51. Mladá hvězda s diskem: chyběla → HL Tauri z ALMA.
+52. Koloběh vody: kopec, kolečkové mraky a šipky → moře, mraky, les a potok ze skutečných míst.
+53. Cizí slzy: číslo v panelu → lidé na břehu a jejich slzy jako světla ve vlnách.
+54. Čtyři stáří slzy: tabulka přes krajinu → čtyři světla ze slzy na jejich místa v kalendáři.
+55. Barevné skvrny na obloze za oknem jsou skutečná mapa reliktního záření, je to napsané ve zdrojích.
+
+## P15 Buňka, která nikdy neumřela
+56. Malé kartičky uprostřed tmavé plochy → 38 obrazů přes celou obrazovku.
+57. Jarní okno: stromy z enginu → skutečné ráno na horské louce.
+58. Měsíc v okně: bílá tečka → správná fáze a natočení pro 28. 5. 2027.
+59. Cesta do kůže: rovnou řez → mikroskop s kolečkem, kterým ostříš do prstu.
+60. Řez kůží: růžový pás s tečkami → vrstvy buněk jako snímek z fluorescenčního mikroskopu.
+61. Dělení buňky: dvě kolečka → 25 snímků dělící se buňky.
+62. Cesta zpátky: čára v kartičce → jedna světelná nit od prstu až na začátek.
+63. Buňka s jádrem, bakterie v archeonu, LUCA: fialová kolečka → vykreslené buňky.
+64. Mladá Země: modrá koule vedle hnědého zrnka → první oceány a krystal zirkonu na břehu.
+65. Vznik Měsíce: dvě koule z enginu → srážka s tělesem velikosti Marsu a blízký rozžhavený Měsíc.
+66. Sinice a kyslík: pískové vlnky → břeh se stromatolity a nebe, které mění barvu.
+67. Sněhová koule: šedá koule → pohled zvenku i pod led, kde život přečkal.
+68. Vymírání: červené proužky a zelený kopec s kometou → tři místa, kde se nit málem přetrhla.
+69. Zvířata kreslená od ruky → siluety podle druhů (31 druhů, PhyloPic), každá s autorem.
+70. Předkové: obrys ptáka a ryby v kartičce → malý savec v lese dinosaurů, kos se stínem tyranosaura, Acanthostega na břehu.
+71. Strom života: malé kolečko čar → kruh, ve kterém nikdo není výš; dá se otáčet a ťukat na větvičky.
+72. Vlastní život pozpátku: čtyři ikonky → postava ze světelných zrnek od dospělého k miminku.
+73. Vzdálenost Měsíce: jen louka a titulek → Země a Měsíc ve skutečném poměru.
+74. Proč se den prodlužuje: jen louka a titulek → vzdutá voda, která Zemi brzdí.
+75. Nehty a Měsíc: jen louka a titulek → rok růstu ve skutečné velikosti.
+76. Korál se 400 dny v roce: jen louka a titulek → fotografie skutečné zkameněliny.
+
+## P16 Kulička na Václaváku
+77. Okno s Jupiterem: černé stromy z enginu → zimní údolí, Jupiter spočítaný pro 15. 2. 2027 ve 22 hodin.
+78. Měsíc za zády chyběl → svítí na sníh, jak má.
+79. Kůže a buňky na cestě dolů: růžová kolečka a mnohoúhelníky → vykreslené buňky.
+80. DNA: šroubovice ze šablony → tvar ze skutečných souřadnic atomů.
+81. Atom vodíku: hvězdička z teček → oblak podle hustoty pravděpodobnosti, bez drah.
+82. Měřítko 10ⁿ: šedý panel s čísly → pruh na okraji bez rámečku, překryté popisky se schovají.
+83. Laboratoř 1909: kružnice a čáry na černé → mosazný přístroj na stole.
+84. Částice alfa: tečky na čáře → letí prostorem přístroje, záblesk je na místě dopadu.
+85. Rutherfordův výrok: jen titulek → granát, který se odrazí od hedvábného papíru.
+86. Thomsonův model: růžové kolečko v rohu → průřez, kterým částice projdou.
+87. Dráhy kolem jádra zlata: rovné čáry se zlomem → hyperboly spočítané z odpudivé síly.
+88. Vložka se zlatem na telefonu zakrývala popisky → celá zlatá koule v jednom obraze.
+89. Jádro zlata bylo dvakrát větší (průměr jako poloměr) → 4,0 cm proti 1,2 cm.
+90. Václavské náměstí: modré obdélníky s nápisy → noční Praha ze skutečných půdorysů a výšek domů.
+91. Kulička: kruh → oranžová skleněnka na dlažbě ve světle lamp.
+92. Hledání kuličky nečekalo na hráče → počká 14 vteřin.
+93. Osm miliard lidí: tma → noční Země ze skutečné mapy světel, lidé podle velikosti měst.
+94. Kostka cukru: bílá krychle na hnědé ploše → skutečně hrubý cukr na stole, do kterého se lidé slétnou.
+95. Neutronová hvězda: modrá tečka ve vložce → hvězda s magnetickým polem.
+96. Dotek zblízka: červená a modrá skvrna → atomy kůže a skla jako oblaka, která se odpuzují a nechají mezeru.
+97. Při návratu z laboratoře problikly buňky → rovnou jádro.
+98. „99,999 999 999 999 5 %“ v panelu přes ruku → velké číslo vedle ruky.
+99. Lupa na dlani na telefonu byla malá → větší, vejde se vedle ní i popisek.
+100. Laboratoř, náměstí, kulička, zlato a cukr mají na telefonu vlastní záběr na výšku.
+
+## Titulky, otázky, přehrávač
+101. Titulky zakrývaly obraz a na sněhu nešly číst → stojí v dolním pruhu kina.
+102. Pohyb myši o pár bodů vytáhl ovládání → až skutečný pohyb.
+103. Pět dílů, pět různých šedých tlačítek → jeden vzhled otázky a odpovědi.
+104. Otázka a titulek říkaly totéž naráz → při otázce titulky mlčí.
+105. Vybraná odpověď se nelišila → zezlátne, ostatní ustoupí.
+106. „Tvůj tip“ zůstává v dolním pruhu a titulek mu nechá místo.
+107. Titulní karta: nápis → plakát z vlastní scény dílu.
+108. Závěrečná karta: „Konec“ → plakát dalšího dílu.
+109. Po konci P16 zůstávaly obrazy v paměti → uklidí se.
+110. 📚 zdroje kapitoly: seznam adres → „Odkud to víme“ a zvlášť podklady obrazů s autory.
+111. Titulkové písmo Fraunces s českou diakritikou místo systémového.
+
+## Úvod, Průvodce, nápověda, ukázka
+112. Úvod na počítači: sloupec stejných tlačítek → název, jedno zlaté tlačítko a plakáty příběhů.
+113. Úvod na telefonu: rozsypaný → název, zlaté tlačítko a pás plakátů, který jde posouvat.
+114. Úvod na tabletu na výšku: telefonní rozložení roztažené → vlastní.
+115. Úvod na telefonu na šířku: tlačítko mimo obraz → vejde se.
+116. Rámeček kolem Slunce v úvodu pryč.
+117. Průvodce: 100 malých dlaždic → plakáty příběhů, nahoře ten, který jsi ještě neslyšel.
+118. Rozdělané výpravy v Průvodci matly → ukazují se jen hotové.
+119. Nápověda: stěna textu → tři gesta s ikonami, zbytek po oddílech na rozkliknutí.
+120. Nápověda pro děti: „Vítej, mladý astronome!“
+121. Ukázka ovládání: hesla („Klik na ikonu = přelet“) → celé věty.
+122. Ukázka tvrdila, že Slunce má čtyři pohledy → pět, i s neutriny.
+123. Ukázka na telefonu posílala do nabídky, kde znovuspuštění není → do nápovědy.
+
+## Ikony
+124. 147 různých emoji v 604 výskytech, ve Windows 10 cizí a čtyři z nich prázdné čtverečky → vlastní písmo ikon.
+125. Dalekohled, přistání, planetka, fáze Měsíce, zatmění, kometa, galaxie a družice mají vlastní kresbu.
+126. Ikony mají barvu textu, stejné tahy a stejnou velikost.
+127. Myš, kolečko, klepnutí a tah prstem v nápovědě: slova → ikony.
+128. Ikony i v popiscích kreslených do obrazu.
+
+## Aplikace mimo příběhy
+129. Saturn: šedohnědý kotouč → přílet nad osvětlenou stranu prstenců.
+130. Jména těles zajížděla pod okna → oknům se vyhnou.
+131. Jména se křížila se šipkami ke Slunci a k Zemi → vyhnou se i jim.
+132. Popisek prstenců bez emoji prstýnku.
+133. Karty 80 těles: hesla → věty pro děti i pro dospělé.
+134. Ryugu, Rhea a Enceladus: nepřesné údaje opravené.
+135. Didymos a Dimorphos: „sonda Hera přilétá“ → od listopadu 2026 ho zkoumá.
+136. „skočil(a)“, „odletěl(a)“, „vážil(a) bys“ → věty bez závorek.
+137. „Nad obzorem je 5 měsíce“ → správný tvar podle počtu.
+138. Průhledná Země na kartě Země má vlastní malý modul; starý kód detektorů z enginu odstraněný.
+
+## Podklady a pravda
+139. Každý obraz má záznam o původu a zkouška hlídá, že žádný nechybí.
+140. U siluet zvířat je druh, autor a licence.
+141. Mapy, snímky a skeny jen CC0, CC BY nebo volné dílo, vypsané v `CREDITS.md`.
+142. V `CREDITS.md` opravené zastaralé věty verze 3.1.
+143. Popisky „ilustrace“ zůstaly všude, kde to není snímek.
+
+## Nástroje, ať se to příště nevynalézá znovu
+144. `tools/predlohy/hledej.py`: 708 tisíc volných 3D modelů prohledaných podle jména za vteřiny.
+145. `tools/test/scena2d.mjs`: náhled scény za vteřiny místo desetiminutového běhu dílu.
+146. `tools/test/prohlidka_ui.mjs`: 18 oken rozhraní na jedné mřížce.
+147. `tools/ilustrace/`: každý obraz jde znovu vyrobit jedním příkazem.
+148. `tools/pribehy/plakaty.mjs`: plakáty z vlastních scén dílů.
+149. `tools/ikony/build.py`: ikonové písmo z předloh.
+150. Repo Atelier: zadání pro ChatGPT a Gemini s předlohami (čeká na založení).

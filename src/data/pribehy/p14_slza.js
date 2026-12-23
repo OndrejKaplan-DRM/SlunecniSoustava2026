@@ -2,7 +2,7 @@
 // (Ondřej: „Schvaluji V1 a P14. Nech to namluvit“), namluvený týž večer (69/69). Text replik už neměnit – změna = nový klíč
 // a nové kredity; akce v poli `a` a výchozí stavy kapitol (`od`) se měnit smí. Napsala Kristína 20. 12. 2026.
 // Kostra schválená Ondřejem 20. 12. 2026 ve 22:32; slza ze dne po pohřbu podle jeho volby ve 22:39 („Ani jedno. Vymysli reálný
-// příklad, neboj se negativních témat…“). Akce obsluhuje src/ui/pribeh_slza.js (F-SER-01, 02, F-VES-01 až 04; hratelné od 21. 12. 2026).
+// příklad, neboj se negativních témat…“). Akce obsluhuje src/ui/pribehy/pribeh_slza.js (F-SER-01, 02, F-VES-01 až 04; hratelné od 21. 12. 2026).
 // Čitelně: npm run scenar → docs/pribehy/P14_scenar.md. Čísla hlídá tools/test/t_pribehy.mjs (CISLA3).
 // Slovník dílu (bible, oddíl 5): Velký třesk (ne výbuch), jádra vodíku = protony, deuterium = těžký vodík, kalendář vesmíru,
 // tabulka původu, mračno mezi hvězdami. Posluchač bez rodu v minulém čase (žádné „zapamatoval“), Kristína v ženském rodě.

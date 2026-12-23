@@ -12,10 +12,10 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 0:00 | Dobré ráno. Slunce se právě vyhouplo nad obzor a svítí ti do okna. | Jarní ráno v Českém ráji, Slunce tři stupně nad obzorem, louka a stromy v protisvětle. | `pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-24,az=68,el=4,fov=62` `hodiny:0,skryt` |
-| 0:06 | Teď. Na tvář ti dopadl foton. Jedna jediná částice světla. | Od Slunce přiletí zlatá jiskra a rozplyne se. Vlevo nahoře se rozsvítí hodiny: právě teď. | `hodiny:0` `foton:dopad` |
-| 0:12 | Není ničím výjimečný. Za jednu vteřinu jich na tebe dopadnou miliardy miliard. |  |  |
-| 0:19 | Má ale za sebou cestu, která stojí za vyprávění. Jak dlouho k tobě to světlo putovalo? |  |  |
+| 0:00 | Dobré ráno. Slunce se právě vyhouplo nad obzor a svítí ti do okna. | Skutečné svítání nad loukou: Slunce v mlze, stromy v protisvětle, mlha se převaluje. | `chvile:50.52,15.22,slunce=3.2,od=2027-05-24` `svit:rano` `hodiny:0,skryt` |
+| 0:06 | Teď. Na tvář ti dopadl foton. Jedna jediná částice světla. | Od Slunce přiletí zlatá jiskra a rozplyne se ve vlnách světla. Vlevo nahoře se rozsvítí hodiny: právě teď. | `hodiny:0` `svit:foton` |
+| 0:12 | Není ničím výjimečný. Za jednu vteřinu jich na tebe dopadnou miliardy miliard. | Clona se přivře a z mlhy vystoupí proud fotonů, který letí přímo na tebe. | `svit:miliardy` |
+| 0:19 | Má ale za sebou cestu, která stojí za vyprávění. Jak dlouho k tobě to světlo putovalo? | Proud pohasne, záběr se pomalu přiblíží ke Slunci. | `svit:cesta` |
 | 0:26 | Zkus to odhadnout. *(čeká na posluchače)* | Čtyři možnosti: osm minut, rok, tisíc let, víc než sto tisíc let. | `tip:stari` |
 | 0:37 | Svůj tip si pamatuj. Na konci ho porovnáme. |  |  |
 | 0:41 | A vezmi si s sebou sklenici. Obyčejnou litrovou, od okurek. Bude se hodit. | Sklenice přiletí a zmenší se do rohu vedle hodin. | `sklenice:vezmi` |
@@ -28,7 +28,7 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 0:48 | Pustíme čas pozpátku. Foton letí od tvé tváře zpátky ke Slunci. | Vzlet z louky, Země se zmenší, kamera letí pozpátku po paprsku. Hodiny couvají. | `zpet:start` |
+| 0:48 | Pustíme čas pozpátku. Foton letí od tvé tváře zpátky ke Slunci. | Fotony se rozletí zpátky, okno přezáří do bíla a z bílé vystoupí Země, která se zmenšuje. Hodiny couvají. | `svit:pozpatku` |
 | 0:54 | Za vteřinu a půl je dál než Měsíc. |  | `zpet:1.5` |
 | 0:57 | Za dvě minuty mine dráhu Venuše. Za pět dráhu Merkuru. | Dráhy Venuše a Merkuru proletí kolem jako obruče. | `zpet:300` |
 | 1:02 | A po osmi minutách je u Slunce. | Slunce vyplní obraz, kamera klesne těsně nad povrch. | `zpet:slunce` |
@@ -135,8 +135,8 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 7:13 | A jsme zpátky u tvého okna. | Přesně stejný obraz jako na začátku. Dopadne foton. | `pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-24,az=68,el=4,fov=62` `hodiny:0` |
-| 7:17 | Foton, který ti dopadl na tvář, letěl osm minut. Ale štafeta, ve které běžel poslední, vyrazila ze středu Slunce před sto sedmdesáti tisíci lety. | Pod hodinami tvůj tip ze začátku a obě odpovědi: foton osm minut, štafeta 170 000 let. | `foton:dopad` `tip:vysledek` |
+| 7:13 | A jsme zpátky u tvého okna. | Přesně stejný obraz jako na začátku. Dopadne foton. | `chvile:50.52,15.22,slunce=3.2,od=2027-05-24` `svit:domu` `hodiny:0` |
+| 7:17 | Foton, který ti dopadl na tvář, letěl osm minut. Ale štafeta, ve které běžel poslední, vyrazila ze středu Slunce před sto sedmdesáti tisíci lety. | Pod hodinami tvůj tip ze začátku a obě odpovědi: foton osm minut, štafeta 170 000 let. | `svit:dopad` `tip:vysledek` |
 | 7:29 | Kdyby Slunce spěchalo, vyhořelo by dřív, než by se na Zemi stačil někdo narodit. |  | `tip:0` |
 | 7:35 | Nespěchalo. A tak jsi tady. *(ticho)* |  |  |
 
@@ -148,10 +148,10 @@
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 7:41 | A ještě něco. Když se ty dva protony spojily, odletěla od nich i jiná částice. Neutrino. | Od Slunce letí přes louku tenké bleděmodré čáry a nic je nezastaví. | `hodiny:0,skryt` `neutrina:1` |
+| 7:41 | A ještě něco. Když se ty dva protony spojily, odletěla od nich i jiná částice. Neutrino. | Clona se přivře a od Slunce letí bleděmodré jiskry; nic je nezastaví. | `hodiny:0,skryt` `svit:neutrina` |
 | 7:49 | To na nic nečekalo. Za dvě vteřiny bylo ze Slunce venku, jako by mu nic nestálo v cestě. |  |  |
-| 7:56 | Takových neutrin ti každou vteřinu proletí nehtem na palci asi šedesát pět miliard. |  | `neutrina:1,pocet` |
-| 8:03 | I o půlnoci. To k tobě letí zespodu, skrz celou Zemi. *(ticho)* | Nad loukou se setmí a vyjdou hvězdy. Čáry teď stoupají ze země pod nohama. | `pulnoc:za=2800` `neutrina:zespodu` |
-| 8:10 | Ale to je jiný příběh. Řez, sklenici i mikroskop ti tu nechám. Najdeš je na kartě Slunce. |  | `neutrina:0` |
+| 7:56 | Takových neutrin ti každou vteřinu proletí nehtem na palci asi šedesát pět miliard. | Palec proti mlze, nehet v kroužku, modré jiskry jím prolétají. Číslo 65 000 000 000. | `svit:palec` |
+| 8:03 | I o půlnoci. To k tobě letí zespodu, skrz celou Zemi. *(ticho)* | Nad toutéž loukou se setmí a vyjdou hvězdy. Jiskry teď šikmo stoupají ze země pod nohama. | `svit:pulnoc` |
+| 8:10 | Ale to je jiný příběh. Řez, sklenici i mikroskop ti tu nechám. Najdeš je na kartě Slunce. |  | `svit:konec` |
 
 **Zdroje:** [Adelberger a kol. (2011), Reviews of Modern Physics 83, 195: Solar fusion cross sections II (deuteron v jádru Slunce vydrží asi vteřinu)](https://arxiv.org/abs/1004.2318) · [Tok neutrin u Země spočtený z výkonu Slunce: dvě neutrina na každých 26,2 MeV, tedy asi 65 miliard na centimetr čtvereční za sekundu (shoda s měřením: Borexino 2018)](https://www.nature.com/articles/s41586-018-0624-y)

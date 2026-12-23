@@ -211,8 +211,13 @@ const prekryvy = () =>
       } else if (/-tt$/.test(q) && !document.body.classList.contains('mob')) {
         if (r.top < innerHeight - ph - 2 || r.bottom > innerHeight + 2) o.push(`${q} není v dolním pruhu kina`);
       } else if (q === '#vy-pill') {
-        if (r.bottom > innerHeight + 2 || r.left < -2 || r.right > innerWidth + 2) o.push('ovládání příběhu vyčnívá z obrazovky');
-      } else if (q === '#vy-tit' && document.body.classList.contains('vy-klid') && !document.body.classList.contains('land')) {
+        if (r.bottom > innerHeight + 2 || r.left < -2 || r.right > innerWidth + 2)
+          o.push('ovládání příběhu vyčnívá z obrazovky');
+      } else if (
+        q === '#vy-tit' &&
+        document.body.classList.contains('vy-klid') &&
+        !document.body.classList.contains('land')
+      ) {
         /* tři řádky na telefonu smějí přečnívat o kousek do obrazu, ne za okraj obrazovky */
         if (r.top < innerHeight - ph - 16 || r.bottom > innerHeight + 1 || r.left < -2 || r.right > innerWidth + 2)
           o.push(`titulky nejsou v dolním pruhu kina (${Math.round(r.top)}–${Math.round(r.bottom)} z ${innerHeight})`);

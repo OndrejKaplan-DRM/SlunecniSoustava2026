@@ -4,7 +4,7 @@
 // a vrátí se tlačítkem Ven nebo klávesou Esc.
 import { SUN } from '../core/sim.js';
 import { nitro, vzorek } from '../core/slunce_nitro.js';
-import { stupne } from './pribeh_hud.js';
+import { stupne } from './pribehy/pribeh_hud.js';
 
 const CSS = `
 #nb { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--dk, 120px) + 12px); z-index: 59; display: none; max-width: 94vw; padding: 10px 14px 12px; border-radius: 18px; color: #fbf1de; font-size: 14.5px; background: rgba(24, 11, 4, 0.82); border: 1px solid rgba(255, 190, 90, 0.42); backdrop-filter: blur(8px); }

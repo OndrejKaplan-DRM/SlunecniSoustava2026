@@ -2,7 +2,15 @@
 import { PRIBEHY } from '../../src/data/pribehy/index.js';
 const id = process.argv[2],
   P = Object.values(PRIBEHY).find((p) => p && p.id === id);
-if (!P) throw new Error('neznámý příběh ' + id + ', známé: ' + Object.values(PRIBEHY).map((p) => p && p.id).join(' '));
+if (!P)
+  throw new Error(
+    'neznámý příběh ' +
+      id +
+      ', známé: ' +
+      Object.values(PRIBEHY)
+        .map((p) => p && p.id)
+        .join(' ')
+  );
 let n = 0;
 const o = [`# ${P.nazev || id}`, ''];
 for (const b of P.bloky || P.scenar) {

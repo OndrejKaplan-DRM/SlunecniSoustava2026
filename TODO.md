@@ -51,7 +51,7 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] **P16 na telefonu – vložka zlata přes popisky (najdeno 23. 12.):** při `namesti:zlato` (kapitola 4, replika 7) na úzkém
       displeji píše nadpis vložky „jádro na náměstí velkém jako atom“ přes popisky „Národní muzeum“ a „ILUSTRACE“ a „zlato: asi
       4 cm“ přes „oblak elektronů“ (snímek `MOB=1 OKNO=390x844 RYCHLE=1 t_pribeh p16`, `03_06.jpg`). Vložku na telefonu posunout
-      (`src/render/atom_namesti.js`) a dát jí neprůhledné pozadí; na počítači je v pořádku.
+      (`src/render/pribehy/atom_namesti.js`) a dát jí neprůhledné pozadí; na počítači je v pořádku.
 - [ ] **Předání P16 Ondřejovi:** po opravě vložky složka a zip (`build_slozka.mjs`, `t_slozka`), mřížka po kapitolách
       (`tools/test/mrizka.mjs`), tabulka hotovo × neuděláno, vlastní výklady (DECISIONS X). Kontrola výslovnosti Whisperem –
       výsledek v předávce 23. 12.

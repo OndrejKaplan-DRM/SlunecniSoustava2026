@@ -29,22 +29,22 @@ const ok = (c, m) => {
 const { PRIBEHY } = await nacti('src/data/pribehy/index.js'),
   { ZDROJE } = await nacti('src/data/vypravy/zdroje.js'),
   { vzorek, CLOVEK, BAZEN_J, R_KM } = await nacti('src/core/slunce_nitro.js'),
-  { SCENY } = await nacti('src/ui/stinohra.js'),
+  { SCENY } = await nacti('src/ui/pribehy/stinohra.js'),
   FN = JSON.parse(fs.readFileSync('tools/pribehy/funkce.json', 'utf8'));
-const { SCENY: AKCE_P14 } = await nacti('src/ui/pribeh_slza.js');
-const { SCENY: AKCE_P02 } = await nacti('src/ui/pribeh_neutrina.js');
-const { AKCE_P15 } = await nacti('src/ui/pribeh_bunka.js');
-const { AKCE_P16 } = await nacti('src/ui/pribeh_atom.js');
-const { AKCE_P01 } = await nacti('src/ui/pribeh_svit.js');
+const { SCENY: AKCE_P14 } = await nacti('src/ui/pribehy/pribeh_slza.js');
+const { SCENY: AKCE_P02 } = await nacti('src/ui/pribehy/pribeh_neutrina.js');
+const { AKCE_P15 } = await nacti('src/ui/pribehy/pribeh_bunka.js');
+const { AKCE_P16 } = await nacti('src/ui/pribehy/pribeh_atom.js');
+const { AKCE_P01 } = await nacti('src/ui/pribehy/pribeh_svit.js');
 const akce = new Set();
 for (const f of [
   'src/ui/vyprava_akce.js',
-  'src/ui/pribeh_akce.js',
-  'src/ui/pribeh_neutrina.js',
-  'src/ui/pribeh_slza.js',
-  'src/ui/pribeh_bunka.js',
-  'src/ui/pribeh_atom.js',
-  'src/ui/pribeh_svit.js',
+  'src/ui/pribehy/pribeh_akce.js',
+  'src/ui/pribehy/pribeh_neutrina.js',
+  'src/ui/pribehy/pribeh_slza.js',
+  'src/ui/pribehy/pribeh_bunka.js',
+  'src/ui/pribehy/pribeh_atom.js',
+  'src/ui/pribehy/pribeh_svit.js',
 ])
   for (const m of fs.readFileSync(f, 'utf8').matchAll(/^    ([a-z]+)\((?:x[^)]*)?\) \{/gm)) akce.add(m[1]);
 for (const jm of [...Object.keys(AKCE_P14), ...Object.keys(AKCE_P02), 'odhad', 'druhy'])
@@ -199,10 +199,10 @@ for (const p of PRIBEHY.filter((x) => x.bloky || x.scenar)) {
 /* totéž v textech rozhraní kolem příběhu (panel Nitro, přístroje, superkarta, Průvodce); název dílu jen z dat příběhu */
 for (const f of [
   'src/ui/nitro.js',
-  'src/ui/pribeh_hud.js',
-  'src/ui/pribeh_akce.js',
-  'src/ui/pribeh_neutrina.js',
-  'src/ui/neutrina_hud.js',
+  'src/ui/pribehy/pribeh_hud.js',
+  'src/ui/pribehy/pribeh_akce.js',
+  'src/ui/pribehy/pribeh_neutrina.js',
+  'src/ui/pribehy/neutrina_hud.js',
   'src/ui/superkarta.js',
   'src/ui/vyprava.js',
   'src/core/slunce_nitro.js',

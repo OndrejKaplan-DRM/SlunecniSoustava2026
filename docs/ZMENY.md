@@ -26,6 +26,19 @@ je `iterace-24`. Soubor na vyzkoušení: `node tools/build/build_offline.mjs <v�
 Do verze 1.8a na sebe větve navazují v řadě. Verze 1.8b, 1.8m a 1.9 vznikly souběžně ve třech sešnách z `iterace-19`;
 `iterace-22` je slučuje a přidává pohled z povrchu, takže obsahuje vše předchozí.
 
+## 3.2 – zkušební: iterace kvality (23. 12. 2026)
+Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amatérismy, chytlavější obrazy, intuitivnější animace a texty.
+- Všech pět namluvených příběhů má obrazy přes celou obrazovku: skutečná panoramata, snímky, skeny rukou a vlastní modely místo
+  krajiny z enginu, kartiček a schémat. Namluvený text se neměnil.
+- Úvod, Průvodce, titulní a závěrečná karta s plakáty příběhů; jeden vzhled otázek a odpovědí; titulky v dolním pruhu kina.
+- Vlastní ikonové písmo místo emoji, nápověda ve třech gestech, karty 80 těles a ukázka ovládání celými větami.
+- Saturn z osvětlené strany prstenců, jména těles se vyhýbají oknům, „Průhledná Země“ jako malý samostatný modul.
+- Soupis 150 změn „dřív → teď“: `docs/KVALITA_3_2.md`; původ obrazů `zdroje/ILUSTRACE.md`.
+
+## 2.5 až 3.1 – zkušební (5.–22. 12. 2026)
+Podrobně v `CLAUDE.md` (Stav větví), `TODO.md` a `DECISIONS.md`: 2.5 a 2.6 Screenshoter a verze ve složce, 3.0b Výpravy vesmírem,
+stromy, kameny a žluté Slunce, 3.1 vyprávěné příběhy P01, P02, P14, P15 a P16, Průvodce a nitro Slunce.
+
 ## 2.4b – zkušební: nahrávání testu se Screenshoterem (5. 12. 2026)
 - Pro komentované testování: adresa `?nahravani` nebo tajné menu → „📷 Nahrávání testu“. Snímek samotným pravým Ctrl (Mac pravý
   Option) nebo tlačítkem 📷; každý snímek pípne (aby šel najít v hlasovce) a vlevo dole drobně ukáže, co a kam se uložilo.

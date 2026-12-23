@@ -1,8 +1,8 @@
 // Soustava 200 – litr středu Slunce (3.1, F-SLU-07). Obyčejná zavařovačka na kuchyňské váze v bílém světle jádra: světlo
 // svítí ze všech stran stejně, proto tu nic nevrhá stín a tvary drží jen obrys (sklo, smalt). Hodnoty ukazují přístroje
-// v rozhraní (ui/pribeh_hud.js, ui/nitro.js), tady se jen hýbe ručička váhy, hladina a deska. Vlastní kresba z kódu.
+// v rozhraní (ui/pribehy/pribeh_hud.js, ui/nitro.js), tady se jen hýbe ručička váhy, hladina a deska. Vlastní kresba z kódu.
 import * as THREE from 'three';
-import { prednacti } from './obrazky.js';
+import { prednacti } from './pribehy/obrazky.js';
 
 const hl = (u) => u * u * (3 - 2 * u),
   clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -125,7 +125,8 @@ export function createSklenice() {
         g.fillStyle = b;
         g.font = pismo(px, 700);
         const sir = g.measureText(t).width;
-        if (sir > w - 84) g.font = pismo((px * (w - 84)) / sir, 700); /* 3.2: delší nápis se zmenší, ať nepřeteče rámeček */
+        if (sir > w - 84)
+          g.font = pismo((px * (w - 84)) / sir, 700); /* 3.2: delší nápis se zmenší, ať nepřeteče rámeček */
         g.fillText(t, w / 2, y);
         if (sk) {
           const q = g.measureText(t).width / 2 + 12;
@@ -172,7 +173,7 @@ export function createSklenice() {
       t.colorSpace = THREE.NoColorSpace;
       prednacti('p01_clovek').then(([im]) => im && ((t.image = im), (t.needsUpdate = true)));
       const m = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.50, 1.0),
+        new THREE.PlaneGeometry(0.5, 1.0),
         new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })
       );
       m.position.set(0, 0.53, 0);

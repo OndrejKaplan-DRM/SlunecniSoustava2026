@@ -9,7 +9,7 @@ import { vety } from '../core/rec.js';
 import { seznam, epizoda, ZDROJE } from './vyprava_sklad.js';
 import { FOTO as FOTKY } from '../data/vypravy/foto.js';
 import { pribeh } from '../data/pribehy/index.js';
-import { createPribehAkce } from './pribeh_akce.js';
+import { createPribehAkce } from './pribehy/pribeh_akce.js';
 import { h } from './dom.js';
 import { createPruvodce } from './pruvodce.js';
 import { podkladyKapitoly } from '../data/obrazy.js';
@@ -73,7 +73,7 @@ body.pribeh.vy-klid { cursor: none; } body.pribeh.vy-klid #vy-pill { opacity: 0;
 #vy-pill .zk .cd::after { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--zk, 0) * 100%); background: rgba(255, 200, 87, 0.85); transition: width 0.2s linear; }
 #vy-pill .kap button { width: 26px; height: 9px; padding: 0; border-radius: 5px; border: none; background: rgba(255, 255, 255, 0.24); position: relative; }
 #vy-pill .kap button::before { content: ""; position: absolute; inset: -9px -2px; } #vy-pill .kap button.ted { background: #ffc857; } #vy-pill .kap button.byl { background: rgba(255, 200, 87, 0.55); }
-body.mob #vy-pill .kap button { width: 13px; } body.mob #vy-pill .jmk { display: none; } body.mob.land.pribeh #vy-tit { bottom: 54px; } body.mob:not(.land).pribeh #vy-tit { bottom: calc(9vh + 14px); }
+body.mob #vy-pill .kap button { width: 13px; } body.mob:not(.land) #vy-pill:has(.hl) { gap: 5px; padding-left: 7px; padding-right: 7px; } body.mob:not(.land) #vy-pill .hl { padding-left: 9px; padding-right: 9px; } body.mob:not(.land) #vy-pill:has(.hl) .kap { gap: 4px; padding: 0 2px; } body.mob:not(.land) #vy-pill:has(.hl) .kap button { width: 9px; } body.mob #vy-pill .jmk { display: none; } body.mob.land.pribeh #vy-tit { bottom: 54px; } body.mob:not(.land).pribeh #vy-tit { bottom: calc(9vh + 14px); }
 @keyframes vyIn { from { opacity: 0; transform: translateY(8px) translateX(var(--vx, 0)); } }
 /* 3.2: titulky příběhu stojí v dolním pruhu kina, obraz zůstane volný a písmo je vždy na černé; když se ukáže ovládání, uhnou do obrazu.
    --n = počet řádků (titulek()), po stranách zůstane místo na „tvůj tip“ */

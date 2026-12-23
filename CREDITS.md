@@ -1,6 +1,6 @@
 # Sluneční soustava 200 – autoři, zdroje a licence
 
-Stav k 22. 12. 2026, verze 3.1 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–3.0).
+Stav k 23. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 doplněn o oddíly pro 1.8b–3.0).
 
 ## Autorství
 - Námět, zadání, odborná kontrola a testování: **Ing. Ondřej Kaplan, Ph.D.** (kontakt je v nápovědě aplikace).
@@ -37,32 +37,32 @@ Stav k 22. 12. 2026, verze 3.1 (zkušební; dřívější stav popisu 1.2 dopln�
 
 ## Verze 3.1: příběh Kulička na Václaváku (P16)
 - **Hlas průvodkyně:** ElevenLabs Eleven v4, hlas Katy (namluveno 22. 12. 2026, `dist/vo/`), stejně jako P01, P02, P14 a P15.
-- **Měřítko 10ⁿ, oblaky elektronů, dráhy částic alfa, dotek zblízka:** vlastní výpočet a kresba (`src/render/atom_*.js`,
-  `src/ui/atom_hud.js`). Obrazy (ruka, buňky, DNA, laboratoř, Praha, kulička, kostka cukru) jsou od 3.2 z modelů, viz výše. Délka
+- **Měřítko 10ⁿ, oblaky elektronů, dráhy částic alfa, dotek zblízka:** vlastní výpočet a kresba (`src/render/pribehy/atom_*.js`,
+  `src/ui/pribehy/atom_hud.js`). Obrazy (ruka, buňky, DNA, laboratoř, Praha, kulička, kostka cukru) jsou od 3.2 z modelů, viz výše. Délka
   a šířka náměstí podle Pražské informační služby (750 m, 63 a 48 m), domy z OpenStreetMap. Jupiter stojí tam, kde ho 15. 2. 2027
   udává JPL Horizons. Čísla z pramenů a seznam ilustrací je v `zdroje/ATOM.md`, prameny každé kapitoly pod 📚.
 
 ## Verze 3.1: příběh Buňka, která nikdy neumřela (P15)
 - **Hlas průvodkyně:** ElevenLabs Eleven v4, hlas Katy (namluveno 22. 12. 2026, `dist/vo/`), stejně jako P01, P02 a P14.
 - **Kůže pod mikroskopem, cesta po předcích, mladá Země, srážka, strom života, hodiny dne:** vlastní modely a kresba
-  (`src/render/kuze_scena.js`, `cesta_*.js`, `pocatek_scena.js`, `strom_zivota.js`, `jaro_scena.js`, `src/ui/bunka_hud.js`), od 3.2 s cizími
+  (`src/render/pribehy/kuze_scena.js`, `cesta_*.js`, `pocatek_scena.js`, `strom_zivota.js`, `jaro_scena.js`, `src/ui/pribehy/bunka_hud.js`), od 3.2 s cizími
   podklady uvedenými výše. Měsíc nad jihem stojí tam, kde ho udává JPL Horizons. Čísla z pramenů a seznam ilustrací je
   v `zdroje/BUNKA.md`, prameny každé kapitoly pod 📚.
 
 ## Verze 3.1: příběh Slza stará 13,8 miliardy let (P14)
 - **Hlas průvodkyně:** ElevenLabs Eleven v4, hlas Katy (namluveno 20. 12. 2026, `dist/vo/`), stejně jako P01 a P02;
   představení Kristíny (`p00`) týž večer.
-- **Kalendář vesmíru, tabulka původu, misky, počítadlo, lupa, pec:** vlastní kód a kresba (`src/ui/slza_hud.js`,
-  `src/render/slza_*.js`). Okno, hvězda, mračno, disk, vločky a koloběh vody jsou od 3.2 ze skutečných snímků (viz výše). Čísla
+- **Kalendář vesmíru, tabulka původu, misky, počítadlo, lupa, pec:** vlastní kód a kresba (`src/ui/pribehy/slza_hud.js`,
+  `src/render/pribehy/slza_*.js`). Okno, hvězda, mračno, disk, vločky a koloběh vody jsou od 3.2 ze skutečných snímků (viz výše). Čísla
   z pramenů a seznam ilustrací je v `zdroje/SLZA.md`, prameny každé kapitoly pod 📚.
 
 ## Verze 3.1: příběh Slunce o půlnoci (neutrina)
 - **Hlas průvodkyně** v příbězích P01 a P02: ElevenLabs Eleven v4, hlas Katy z knihovny ElevenLabs (namluveno 20. 12. 2026,
   `dist/vo/`), stejně jako ve Výpravách.
 - **Průhledná Země:** stavba podle modelu PREM (Dziewonski a Anderson 1981, PEPI 25, 297); dvě oblasti u dna pláště podle
-  Garnero a McNamara 2008 (Science 320, 626); mapa povrchu je mapa Země aplikace. Vlastní model (`src/render/neu_zeme.js`).
+  Garnero a McNamara 2008 (Science 320, 626); mapa povrchu je mapa Země aplikace. Vlastní model (`src/render/pribehy/neu_zeme.js`).
 - **Detektory:** rozměry a počty čidel Super-Kamiokande (Fukuda a kol. 2003, NIM A 501, 418) a SNO (Boger a kol. 2000, NIM A 449,
-  172); vlastní model ve skutečných rozměrech (`src/render/neu_nadrz.js`, `neu_koule.js`), žádná cizí fotografie.
+  172); vlastní model ve skutečných rozměrech (`src/render/pribehy/neu_nadrz.js`, `neu_koule.js`), žádná cizí fotografie.
 - **Snímek Slunce z neutrin:** spočítaný z měření Super-Kamiokande IV (2024, Phys. Rev. D 109, 092001) – počet za den a noc,
   rozmazání směru; skutečný snímek z 500 dní (NASA APOD 5. 6. 1998) aplikace neukazuje.
 - Prameny tvrzení v příběhu má každá kapitola pod 📚, přehled a seznam ilustrací je v `zdroje/NEUTRINA.md`.

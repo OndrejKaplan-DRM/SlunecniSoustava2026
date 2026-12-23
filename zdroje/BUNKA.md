@@ -35,17 +35,18 @@ Všechna čísla, která průvodkyně v P15 říká, přepočítává zkouška `
 Data na kalendáři (2. 9., 6. 9., 11. 9., 28. 10., 14. 12., 17. 12., 21. 12., 25. 12., 30. 12., 31. 12.) z pramenů výše
 přepočtená vztahem den = (13,787 − stáří v mld. let) / 13,787 · 365.
 
-## Co je ilustrace
-- **Mikroskop na kůži:** řez pokožkou (zrohovatělé šupinky, ostnité a bazální buňky na zvlněné membráně, škára s vlákny a kapilárou)
-  kreslený podle učebnicového schématu; tvar a počet buněk jen pro oko. Dělení buňky (chromozomy, rovník, rozchod, zaškrcení)
-  je zrychlené z asi 311 hodin na 6 sekund. Cesta buňky nahoru (zploštění, ztráta jádra) je schéma.
+## Co je ilustrace (verze 3.2)
+Původ a licence každého obrazu jsou v `ILUSTRACE.md`, v aplikaci pod 📚 u kapitoly.
+- **Mikroskop na kůži:** bříško prstu je sken skutečného prstu; řez pokožkou je vlastní obraz v barvách fluorescenčního mikroskopu,
+  tvar a počet buněk jen pro oko. Dělení buňky je zrychlené z asi 311 hodin na 6 sekund. Cesta buňky nahoru je schéma.
 - **Nit buněk:** světlá nit z dnešní buňky do minulosti je obraz pro nepřerušenou řadu dělení, ne skutečný rodokmen buňky.
-- **Obrázky zastávek** (lidé, savec, ptáci, ryba s nohama, stopy, kambrium, rybka, led, nuda, jádro, mitochondrie, kyslík, LUCA,
-  vše živé, jiné buňky kolem LUCA, krize, prst): vlastní kresba, tvary zjednodušené, velikosti nejsou v měřítku.
-- **Prolog „Všechno začíná“:** záře a hvězdy jen pro oko.
-- **Mladá Země, láva, srážka s Theiou, blízký Měsíc:** malba podle obecně přijímaného popisu (Canup a Asphaug 2001); velikost
-  Měsíce nad obzorem je zvětšená pro působivost, skutečná vzdálenost po vzniku nebyla určena přesně.
-- **Hodiny dne:** délka dne 19 h a 5 → 24 h podle pramenů; pohyb ručiček zrychlený.
+- **Zvířata a rostliny:** siluety PhyloPic podle druhů, velikosti nejsou v měřítku; krajiny a světlo vlastní.
+- **Vlastní život pozpátku:** postavy ze světelných zrnek, zrnko není jedna buňka.
+- **Mladá Země, chladnoucí kůra, srážka, blízký Měsíc:** vykreslené obrazy podle Canupové a Asphauga (2001); velikost Měsíce nad
+  obzorem je zvětšená pro působivost, skutečná vzdálenost po vzniku nebyla určena přesně.
+- **Buňka s jádrem, archeon s bakterií, LUCA:** vlastní tvary; LUCA nikdo neviděl.
 - **Strom života:** rozvržení větví podle Hug a kol. 2016 a Eme a kol. 2023 (archea Asgard vedle eukaryot); počty větviček
   v jednotlivých skupinách a délky větví nejsou úměrné počtu druhů ani času.
-- **Jarní ráno u okna:** skutečné Slunce a Měsíc z modelu aplikace (JPL Horizons), krajina je krajina aplikace.
+- **Jarní okno:** krajina je skutečné panorama, Měsíc má fázi, natočení a polohu z JPL Horizons (28. 5. 2027 ve 4:28 světového času)
+  a je 3,5krát zvětšený. Země a Měsíc ve scéně Dálka jsou ve skutečném poměru, vzdutá voda ve scéně Slapy je zveličená.
+- **Korál:** fotografie skutečné zkameněliny stejného druhu, na jakém dny počítal Wells (1963), ne jeho kus.

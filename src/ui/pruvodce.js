@@ -22,6 +22,8 @@ const CSS = `
 .pbh.hl { grid-row: span 2; aspect-ratio: auto; background: #0a0f1c; border: none; }
 .pbh img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s cubic-bezier(0.2, 0.6, 0.2, 1); }
 .pbh::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3, 5, 12, 0) 34%, rgba(3, 5, 12, 0.62) 68%, rgba(3, 5, 12, 0.9)); }
+/* velká dlaždice: závoj jen pod textem vlevo dole, Slunce uprostřed zůstane zářivé */
+.pbh.hl::after { background: radial-gradient(88% 96% at 0% 100%, rgba(6, 4, 4, 0.88) 18%, rgba(6, 4, 4, 0.5) 52%, rgba(6, 4, 4, 0) 100%); }
 .pbh:hover img, .pbh:focus-visible img { transform: scale(1.055); }
 .pbh:hover, .pbh:focus-visible { box-shadow: 0 0 0 2px #ffc857, 0 14px 44px rgba(0, 0, 0, 0.5); outline: none; background: #0a0f1c; }
 .pbh .tx { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 13px; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85); }

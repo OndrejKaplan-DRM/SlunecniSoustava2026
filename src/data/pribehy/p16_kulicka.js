@@ -2,7 +2,7 @@
 // 22. 12. 2026 ve 21:52 („Ano, schvaluji, pokracuj dal a namlouvej“) i k namluvení. Kostra schválená ve 20:54 („Schvaluji“)
 // s volbami a, a, a, a: večer s Jupiterem 15. 2. 2027, posluchač střílí částice alfa sám, konec ve Sluneční soustavě ve
 // skutečném měřítku, Rutherfordův výrok jako doložený citát. Kostra: docs/pribehy/A1_kostra.md. Čitelně: npm run scenar.
-// Akce: src/ui/pribeh_atom.js (dlan, meritko, atom, folie, namesti, cukr, dotek, jupiter), přístroje src/ui/atom_hud.js,
+// Akce: src/ui/pribehy/pribeh_atom.js (dlan, meritko, atom, folie, namesti, cukr, dotek, jupiter), přístroje src/ui/pribehy/atom_hud.js,
 // ilustrace src/render/atom_*.js (F-SER-03, F-ATO-01 až 06 v tools/pribehy/funkce.json).
 // Čísla hlídá tools/test/t_pribehy.mjs (CISLA5). Slovník (bible, oddíl 5): atom, jádro, elektronový obal (oblak, ne dráha),
 // proton, neutron, elektron, částice alfa; elektromagnetická interakce; Pauliho princip. Posluchač bez rodu, Kristína v ženském
@@ -261,12 +261,15 @@ export default {
         }),
         R('Planety jsou tak malé, že by nebyly vidět. Skoro všechno je i tady prázdno.', null, { pauza: 900 }),
         R('I Jupiter z tvého okna je odsud jen bod.', null, { pauza: 900 }),
-        R('Slunce je proti dráze Neptunu asi šest a půl tisíckrát menší.', null, { pauza: 600 }),
-        R('Jádro vodíku je proti atomu asi šedesát tři tisíckrát menší.', null, { pauza: 900 }),
+        R('Slunce je proti dráze Neptunu asi šest a půl tisíckrát menší.', 'jupiter:slunce', { pauza: 600 }),
+        R('Jádro vodíku je proti atomu asi šedesát tři tisíckrát menší.', 'jupiter:jadro', { pauza: 900 }),
         R('Atom je tedy prázdnější než Sluneční soustava.', null, { pauza: 1200 }),
         R('Jenže elektron v atomu neobíhá jako planeta kolem Slunce.', null, { pauza: 900 }),
-        R('Kde tedy je?', null, { pauza: 1500 }),
-        R('To je příběh dílu Elektron není kulička.', 'meritko:0', { pauza: 2500, o: 'Závěrečná karta dílu; Průvodce nabídne A2.' }),
+        R('Kde tedy je?', 'jupiter:oblak|meritko:0', {
+          pauza: 2600,
+          o: 'Dráhy planet zhasnou a na jejich místě vyroste elektronový oblak: tečky blikají pokaždé jinde.',
+        }),
+        R('To je příběh dílu Elektron není kulička.', null, { pauza: 2500, o: 'Závěrečná karta dílu; Průvodce nabídne A2.' }),
       ],
     },
   ],

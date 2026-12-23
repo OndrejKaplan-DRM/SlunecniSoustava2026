@@ -1,6 +1,6 @@
 """Noční Země z kosmu pro P16 (kostka cukru): světla měst podle družicové mapy NASA Black Marble 2016 (dist/maps/hi/
 earth_lights.webp), pevniny v měsíčním světle z Blue Marble (earth.webp) a tenká vrstva ovzduší. Pravoúhlé promítání, střed
-STRED – stejný úhel používá src/render/atom_dotek.js pro body lidí. Jen numpy a OpenCV, bez Blenderu, asi 5 s.
+STRED – stejný úhel používá src/render/pribehy/atom_dotek.js pro body lidí. Jen numpy a OpenCV, bez Blenderu, asi 5 s.
 Použití: python3 tools/ilustrace/zeme_noc.py <výstup.png> [šířka]"""
 import os
 import sys

@@ -1,4 +1,4 @@
-# Slza stará 13,8 miliardy let (příběh P14): odkud jsou čísla a co je ilustrace (verze 3.1)
+# Slza stará 13,8 miliardy let (příběh P14): odkud jsou čísla a co je ilustrace (verze 3.2)
 
 ## Data
 | Co | Pramen | Kde v aplikaci |
@@ -31,15 +31,20 @@ Všechna čísla, která průvodkyně v P14 říká, přepočítává zkouška `
   (rozpětí 0,35–3,2 bilionu podle předpokladů). Předpokládá se dokonalé promíchání; počítají se atomy, ne molekuly.
   Průvodkyně to říká jako odhad a počítadlo má štítek „odhad“.
 
-## Co je ilustrace
-- **Kapka na skle** v krajině a **velká kapka** na začátku lupy.
-- **Lupa na slzu:** molekuly vody s úhlem H–O–H 104,5° (skutečný), velikosti a rozestupy jen pro oko; deuterium světle modře.
-- **Pec prvních minut:** 260 částic, na sedm jeden neutron (poměr neutronů a protonů asi 1 : 7 při vzniku deuteria); teplota
-  a čas na teploměru jsou spočítané, pohyb částic a mřížka rozpínání jen pro oko. Foton, který rozbije dvojici, je zlatá vlnka.
-- **Hvězda v řezu:** slupky vodík, helium, uhlík, kyslík, křemík, železo schematicky, ne v měřítku.
-- **Výbuch hvězdy:** skořápka s vlákny podle vzhledu pozůstatků supernov, kyslík oranžově; tvar a rychlost nejsou výpočet.
-- **Mračno s ledem:** zrnka prachu nakreslená mnohokrát zvětšená, mračno je šum.
-- **Koloběh vody:** schéma (moře, výpar, mrak, déšť a sníh, řeka).
-- **Dvě misky:** 40 000 bodů = 40 000 vodíků; 1 a 6 těžkých je skutečný poměr (6,16).
-- **Zimní ráno se sněhem:** u okna z P01 a P02 dává podnebí koncem ledna jen skvrny sněhu; souvislý sníh je zadaný příběhem
-  (volba `snih=1` u přistání).
+## Co je ilustrace (verze 3.2)
+Původ a licence každého obrazu jsou v `ILUSTRACE.md`, v aplikaci pod 📚 u kapitoly.
+- **Zimní okno a slza na skle:** krajina je skutečné panorama, slza je vykreslená v Blenderu s toutéž krajinou kolem, proto se v ní
+  láme vzhůru nohama jako ve skutečné kapce.
+- **Uvnitř slzy:** molekuly vody se skutečným úhlem H–O–H 104,45° a van der Waalsovými poloměry, rozestupy jen pro oko; deuterium
+  světle modře.
+- **Pole 6 400 vodíků a dvě misky:** teček je opravdu tolik, kolik říká popisek; 1 a 6 těžkých ze 40 000 je skutečný poměr (6,16).
+- **Rok vesmíru:** devět z dvanácti oken jsou skutečné snímky. Září (Země s prvním mořem), říjen (sinice) a listopad (buňka
+  s jádrem) jsou vlastní obrazy z příběhu P15.
+- **Pec prvních minut:** 84 protonů a 12 neutronů (poměr 7 : 1 při vzniku deuteria); teplota a čas jsou spočítané, barvy žáru
+  a pohyb částic jen pro oko, skvrny v žáru jsou ze skutečné mapy reliktního záření.
+- **Hvězda v řezu:** slupky schematicky, ne v měřítku. **Galaxie s kyslíkem, hvězda WR 124 a zbytek hvězdy Cassiopeia A** jsou
+  snímky Webbova dalekohledu a soustavy ALMA. Světlo, které se z uzlíků sesype do slzy, je obraz.
+- **Mračno Chamaeleon I a mladá hvězda HL Tauri** jsou skutečné snímky; zrnko prachu, na kterém roste led, je vlastní model
+  zvětšený mnohokrát.
+- **Koloběh vody:** čtyři skutečná místa z panoramat. Lidé na břehu jsou postavy ze stínohry, světla ve vlnách jejich slzy.
+- **Čtyři stáří:** světla ze slzy míří na svá místa v kalendáři vesmíru, jejich dráha nic neměří.
