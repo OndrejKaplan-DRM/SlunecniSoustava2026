@@ -157,6 +157,9 @@ void ulice(vec2 p, inout vec3 c) {
   float cary = max((1.0 - smoothstep(0.06, 0.06 + w, s)) * step(fract(k / 6.0), 0.5) * step(13.0, k),
     step(6.4, k) * step(k, 9.6) * step(s, 4.6) * step(0.5, fract(s / 1.1 + 0.25)));
   u = mix(u, vec3(0.55), cary * voz * blizko * 0.8);
+  /* v suchých krajích navátý písek a prach, v zimě sníh: barva okolní země ve skvrnách, na vozovce méně */
+  float pr = vPz.x * smoothstep(0.42, 0.68, texture2D(uDet, q * 0.019 + 0.2).r * 0.55 + texture2D(uDet, q * 0.0031).r * 0.45);
+  u = mix(u, c * (0.72 + 0.5 * K.g), vPz.x * 0.3 + pr * (0.6 - 0.25 * voz));
   c = mix(c, u, okr);
   gUn = (vec2(nx, K.a) * 2.0 - 1.0) * dl * okr * blizko;
   vec2 t = abs(mod(q.yx, 35.0) - 17.5), e2 = (s2 - 6.0) * (s2 - 6.0) + t * t;

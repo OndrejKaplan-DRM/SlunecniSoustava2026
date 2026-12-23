@@ -586,6 +586,10 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
   z volných sbírek (stovky MB a americký vzhled).
 - **Rozmístění domů je ilustrace, ne mapa.** Skutečné půdorysy z OpenStreetMap by znamenaly data pro každé místo na Zemi; hustotu dávají
   noční světla NASA. Evropa, suché kraje a zbytek světa se liší jen stylem.
+- **Půda bez vzduchu: jen normála, ne geometrie.** Drobné kráterky a hrudky (dlaždice sklonů ve dvou měřítkách) daly Měsíci vzhled
+  snímků z Apolla za dvě čtení textury. Zavrženo: jemnější síť (o řád víc trojúhelníků na T460) a fotka půdy (stíny v ní míří jinam
+  než Slunce v aplikaci).
+- **Barvy Marsu podle měřeného poměru barev na snímku, ne od oka** (`docs/KRAJINA.md`, oddíl 14). Ladění po paměti dalo duhové kruhy.
 - **Duny z buněčného automatu (Werner 1995, zrychlení větru podle Momijiho a kol. 2000)** místo sinusů a šumu: hřebeny se samy vlní,
   spojují a končí jako na leteckých snímcích. Jedna dlaždice 2,56 km ve dvou měřítkách. Kde písek je, určuje barva mapy v horké poušti
   a seznam známých písečných moří; středy a rozsahy v seznamu jsou zaokrouhlené z paměti (neověřeno).

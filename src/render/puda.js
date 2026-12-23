@@ -10,6 +10,8 @@ const DRUH = {
   kometa: { kr: 250, hr: 9000, sila: 1.1 },
   led: { kr: 500, hr: 2600, sila: 0.42 },
   sira: { kr: 0, hr: 3600, sila: 0.5 } /* Io nemá jediný kráter po dopadu – povrch stále překrývají sopky */,
+  /* Venuše: na snímcích Venery 13 a 14 ploché rozpukané desky lávy a mezi nimi jemná tmavší půda s kamínky */
+  venuse: { kr: 0, hr: 6500, sila: 0.8, desky: 9 },
 };
 export const silaPudy = (typ) => (DRUH[typ] ? DRUH[typ].sila : 0);
 const hotove = new Map();
@@ -60,6 +62,7 @@ export function pudaTex(typ) {
       (q) => (q < 1 ? sl * (1 - q) : 0)
     );
   }
+  if (DRUH[typ].desky) desky(n, DRUH[typ].desky, rnd, h, sv);
   const d = new Uint8Array(n * n * 4),
     B = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
   for (let y = 0; y < n; y++)
@@ -67,7 +70,10 @@ export function pudaTex(typ) {
       const k = y * n + x,
         dx = (h[y * n + ((x + 1) % n)] - h[y * n + ((x + n - 1) % n)]) / 2,
         dy = (h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x]) / 2;
-      d[k * 4] = B(sv[k] + (rnd() - 0.5) * 0.05);
+      /* bez přímého Slunce (Venuše) by normála skoro nic neudělala: mírné osvětlení z jedné strany je proto už ve světlosti */
+      d[k * 4] = B(
+        sv[k] + (DRUH[typ].desky ? 0.62 * (0.8 * dx + 0.6 * dy) + (rnd() - 0.5) * 0.16 : (rnd() - 0.5) * 0.05)
+      );
       d[k * 4 + 1] = B(0.5 + dx * 0.5);
       d[k * 4 + 2] = B(0.5 + dy * 0.5);
       d[k * 4 + 3] = 255;
@@ -81,6 +87,68 @@ export function pudaTex(typ) {
   t.needsUpdate = true;
   hotove.set(typ, t);
   return t;
+}
+/* rozpukané desky lávy: buňky kolem náhodných středů (c × c na dlaždici, navazují), sousední se náhodně spojují do větších
+   nepravidelných desek; okraje zvlněné, každá deska jinak vysoká a mírně nakloněná. Mezi nimi níž leží půda s kamínky, pod vyšší
+   hranou je tmavý kout (na Venuši nejsou stíny, jen rozptýlené světlo – hloubku nese zatemnění koutů). */
+function desky(n, c, rnd, h, sv) {
+  const m = n / c,
+    st = [],
+    V = 2 * Math.PI,
+    f = [rnd() * V, rnd() * V, rnd() * V, rnd() * V, rnd() * V, rnd() * V];
+  for (let k = 0; k < c * c; k++)
+    st.push({
+      x: ((k % c) + 0.08 + 0.84 * rnd()) * m,
+      y: (Math.floor(k / c) + 0.08 + 0.84 * rnd()) * m,
+      v: rnd(),
+      a: (rnd() - 0.5) * 0.1,
+      b: (rnd() - 0.5) * 0.1,
+      s: rnd(),
+      nic: rnd() < 0.24,
+      g: k,
+    });
+  for (let k = 0; k < c * c; k++) {
+    const r = rnd();
+    if (r < 0.32) st[k].g = st[(k % c ? k : k + c) - 1].g;
+    else if (r < 0.5) st[k].g = st[(k + c * c - c) % (c * c)].g;
+  }
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      /* zvlnění okrajů (periodické na dlaždici) */
+      const u = (x / n) * V,
+        w = (y / n) * V,
+        X = x + 7 * Math.sin(3 * w + f[0] + Math.sin(2 * u + f[1])) + 3.2 * Math.sin(11 * w + 5 * u + f[2]),
+        Y = y + 7 * Math.sin(3 * u + f[3] + Math.sin(2 * w + f[4])) + 3.2 * Math.sin(10 * u - 6 * w + f[5]),
+        ci = Math.floor(X / m),
+        cj = Math.floor(Y / m),
+        kand = [];
+      for (let j = -2; j <= 2; j++)
+        for (let i = -2; i <= 2; i++) {
+          const a = (((ci + i) % c) + c) % c,
+            b = (((cj + j) % c) + c) % c,
+            q = st[b * c + a],
+            dx = X - q.x - (ci + i - a) * m,
+            dy = Y - q.y - (cj + j - b) * m;
+          kand.push([Math.hypot(dx, dy * 1.25), q, dx, dy]);
+        }
+      let p = kand[0];
+      for (const q of kand) if (q[0] < p[0]) p = q;
+      const G = st[p[1].g];
+      let d2 = 1e9;
+      for (const q of kand) if (q[1].g !== p[1].g && q[0] < d2) d2 = q[0];
+      const k = y * n + x,
+        o = d2 - p[0],
+        e = Math.max(0, Math.min(1, (o - 3.5) / 4)),
+        t = G.nic ? 0 : e * e * (3 - 2 * e),
+        hr = h[k];
+      h[k] = hr * (1 - 0.45 * t) + t * (3 + 6 * G.v + G.a * p[2] + G.b * p[3]);
+      sv[k] =
+        (sv[k] - 0.5) * 2.6 +
+        0.012 * hr +
+        (t > 0 ? t * (0.66 + 0.16 * G.s) : 0) +
+        (1 - t) * (0.4 - 0.3 * Math.exp(-o / 5)) -
+        0.05 * t * Math.exp(-(o - 5) / 5);
+    }
 }
 /* normála: sklony z dlaždice ve dvou měřítkách, s dálkou mizí (bod obrazu je tam větší než kráterek) */
 export const PUDA_NORM = `

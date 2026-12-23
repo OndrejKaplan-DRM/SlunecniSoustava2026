@@ -39,7 +39,7 @@ Koeficienty rozptylu v km⁻¹ u povrchu, výškové škály v km. Jas oblohy vy
 | Těleso          | Plyn (Rayleigh)                                                                     | Prach / opar (Mie)                                               | Zdroj čísel                                                                       |
 | --------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | Země            | 5,8 / 13,6 / 33,1 ·10⁻³, H = 8 km; ozon 1,2 / 1,88 / 0,085 ·10⁻³ ve vrstvě 10–40 km | 4,0·10⁻³, H = 1,2 km, g = 0,8                                    | Bruneton & Neyret 2008 (ozon v kanálu R zvýšený – viz rozhodnutí)                 |
-| Mars            | CO₂ 6,4 hPa, 210 K → 0,86 % hustoty Země, CO₂ rozptyluje 2,4× víc než vzduch        | prach τ ≈ 0,5, H = 11 km; pohlcuje modrou; g = 0,6 / 0,72 / 0,88 | tlak a teplota NSSDCA; prach kalibrovaný na snímky Curiosity (PIA21842, PIA19400) |
+| Mars            | CO₂ 6,4 hPa, 210 K → 0,86 % hustoty Země, CO₂ rozptyluje 2,4× víc než vzduch        | prach τ ≈ 0,5, H = 11 km; pohlcuje modrou; g = 0,6 / 0,66 / 0,78 | tlak a teplota NSSDCA; prach kalibrovaný na snímky Curiosity (PIA21842, PIA19400), viz oddíl 14 |
 | Titan           | N₂ 1,5 baru, 94 K, H = 20 km                                                        | oranžový opar τ 4–10                                             | Huygens DISR (Tomasko a kol. 2005 – z paměti, neověřeno); pod oparem „zataženo“   |
 | Jupiter, Saturn | H₂ (0,23× rozptyl vzduchu), pozorovatel nad oblaky u ~1 baru                        | slabý opar                                                       | odhad – oblohu zevnitř nikdo nevyfotil                                            |
 | Uran, Neptun    | H₂ + metan pohlcuje červenou (obloha modrozelená / modrá)                           | slabý opar                                                       | odhad                                                                             |
@@ -200,3 +200,21 @@ Mřížka 12 pohledů: `docs/ref/krajina_snimky.jpg`. Verze 2.2b: `docs/ref/kraj
   sklon z textury půdy, do 40 m.
 - **Dosednutí:** `S.krajina.vyhled` vybere na dráze příletu bod nejvýš nad terénem před sebou.
 - Mřížka v písečném moři 448 × 250 bodů (jinde 384 × 170).
+
+## 14. Povrchy bez vzduchu, Mars, Venuše a sníh (3.2, `src/render/puda.js`)
+
+- **Drobný reliéf půdy** (`pudaTex`): dlaždice 512 × 512 spočítaná při prvním přistání. Kráterky mají četnost N(> D) ~ D^-2 (nasycený
+  povrch), starší jsou mělčí a bez valu, mezi nimi hrudky prachu. Ukládá se světlost a sklon ve dvou směrech; shader ji čte ve dvou
+  měřítkách (2,8 m a 14 m) a jen natočí normálu, síť terénu se nemění. Síla: Měsíc, Merkur a planetky 0,66, komety 1,1, led 0,42,
+  Io 0,5 (bez kráterků – na Io se žádný dopadový kráter nenašel). Tvar a počty jsou ilustrace podle snímků z Apolla, ne měření.
+- **Venuše:** stejný postup, ale místo kráterků rozpukané desky (Voroného buňky spojené do nepravidelných desek, zvlněné okraje).
+  Bez přímého Slunce normála skoro nic nedělá, proto je mírné osvětlení z boku a tmavé kouty už ve světlosti.
+- **Záře kolem Slunce na Marsu:** asymetrie rozptylu 0,6 / 0,66 / 0,78 (červená, zelená, modrá) vychází z barev snímku PIA19400: těsně
+  u Slunce je modrá proti červené asi 1,9×, deset stupňů od něj 1,25× (barvy převedené na lineární jas; snímek má šířku asi 15°).
+  Dřívější 0,6 / 0,72 / 0,88 dávalo mezi modrou a žlutou tyrkysový a limetkový kruh. Že je záře modrá kvůli rozptylu dopředu, a ne
+  kvůli zčervenání: Ehlers, Chakrabarty a Moosmüller 2014, Appl. Opt. 53, 1808. Denní obloha je mezi PIA16769 (surové barvy, olivová)
+  a PIA24546 a PIA23240 (přirozené barvy, žlutohnědá). U obzoru slabší mnohonásobný rozptyl (jinak by obloha dál od Slunce žloutla).
+- **Expozice:** `svetlaZem` ubere u světlé půdy (průměrné albedo nad 0,4: sníh, Io), `svetlySvah` odhadne jas 30 míst terénu v záběru
+  stejným vzorcem jako shader (Lommel–Seeliger) a ubere, když se dívá na svah přivrácený ke Slunci.
+- **Sníh a led na Zemi:** žádné kameny, čeřiny od větru jako v písku a sastrugi do 24 cm; barva s nádechem modré.
+- **Io:** síra podle mapy, bílá jinovatka oxidu siřičitého v prohlubních, oranžové polysulfidy a tmavý popel ve skvrnách 5–150 m.

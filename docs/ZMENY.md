@@ -38,6 +38,9 @@ Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amat�
 - Telefon na výšku: vždy celé těleso (Saturn s prstenci), i ve výpravách a příbězích; popisky útvarů, šipek a prstenců bez překryvů.
 - Města a vesnice z povrchu: skutečně vypadající fasády, střechy, ulice, náměstí s chrámem, noční okna a lampy; přílet nad střechami.
 - Písečná moře: duny z výpočtu větru a písku, čeřiny, teplé stíny; přistání na hřebeni. Led jen v chladném podnebí.
+- Povrchy bez vzduchu mají drobné kráterky a hrudky jako na snímcích z Apolla; Mars žlutohnědou oblohu a modrý západ podle Curiosity;
+  Venuše rozpukané desky; Io skvrny síry a jinovatky; Grónsko sníh bez kamenů.
+- Sledované těleso za domy: pohled se zvedne nad střechy.
 - Soupis všech změn „dřív → teď“: `docs/KVALITA_3_2.md`; původ obrazů `zdroje/ILUSTRACE.md`.
 
 ## 2.5 až 3.1 – zkušební (5.–22. 12. 2026)

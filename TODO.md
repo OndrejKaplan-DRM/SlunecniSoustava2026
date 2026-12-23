@@ -30,6 +30,7 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
 - [x] P16 na telefonu: vložka zlata a další popisky; závěr dílu nad skutečnou Sluneční soustavou.
 - [x] Příběhy v podsložkách `src/render/pribehy/` a `src/ui/pribehy/`.
 - [x] Města a vesnice z povrchu (`budovy.js`, `fasady.js`), písečná moře (`duny.js`), přílet nad střechami; zkouška `t_mesta`.
+- [x] Povrchy těles: drobný reliéf (`puda.js`), obloha Marsu podle snímku, Venuše, Io, sníh; vyhlídka nad střechami.
 ### Zbývá
 - [ ] Zbylé dopady 3.2 na velikost: `dist/obr/` a mapy, celá složka viz `docs/ZMENY.md`.
 - [ ] Tvar archeona podle Imachi a kol. (2020) mám z paměti – ověřit v článku.

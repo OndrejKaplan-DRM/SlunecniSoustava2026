@@ -258,3 +258,18 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 211. Kolem kotouče nízkého Slunce zbyl tmavý kroužek a kotouč splýval se září → čistý jasný kotouč, výš světlejší, u obzoru oranžový.
 212. Zeď kostela prosvítala okapem čárkovanou čarou → střecha sedí o pár centimetrů výš.
 213. P02 na telefonu: titulek přes tlačítka druhů neutrin, když se ukázalo ovládání → tlačítka výš.
+
+## Povrchy ostatních těles (23. 12. večer)
+
+214. Měsíc zblízka hladký jako sádra → drobné kráterky a hrudky ve dvou velikostech, jak je ukazují snímky z Apolla (i Merkur, planetky
+     a ledové měsíce).
+215. Rozmazané popředí na Měsíci → ostré už od 2,6 m, jako na fotkách z Apolla.
+216. Svah přivrácený k nízkému Slunci byl jedna bílá plocha (Tycho ráno) → oko se přizpůsobí tomu, kam se dívá.
+217. Mars: kolem Slunce modrý, tyrkysový, limetkový a žlutý kruh → ve dne bílá záře, při západu modrá, podle snímku Curiosity.
+218. Mars: olivová obloha → žlutohnědá, jako na snímcích vozítek v přirozených barvách.
+219. Mars, Olympus Mons: půda svítila jako pomeranč → tlumená hnědá.
+220. Io: žlutá plocha jako máslo → skvrny síry, bílé jinovatky a popela, mírně zvlněný terén.
+221. Grónsko: tmavé kameny na ledovci a žlutý lesk přes půl obrazu → sníh s čeřinami od větru, žádné kameny.
+222. Sníh a síra přepálené do bílé → expozice bere ohled na světlou půdu.
+223. Venuše: hnědá plocha s pár kameny → rozpukané desky lávy a mezi nimi půda, jako na snímcích Venery 13 a 14.
+224. Náměstí v poušti s čistou dlažbou → navátý písek.

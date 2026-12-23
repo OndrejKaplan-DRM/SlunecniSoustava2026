@@ -1276,7 +1276,7 @@ export function createKrajina(S, renderer) {
     visKey = null;
     U.uDet.value = fotoDet(T.typ) || pudaTex(T.typ) || detailTex(T.typ);
     U.uReg.value = silaPudy(T.typ);
-    U.uDetK.value = T.typ === 'mraky' ? 0 : T.typ === 'mars' ? 0.7 : 0.55;
+    U.uDetK.value = T.typ === 'mraky' ? 0 : T.typ === 'mars' ? 0.7 : T.typ === 'venuse' ? 0.95 : 0.55;
     /* Mars: dlaždice z fotografie Curiosity má asi 2,5 m */
     U.uDetS.value = T.typ === 'zeme' ? 0.9 : T.typ === 'mars' ? 0.4 : silaPudy(T.typ) ? 0.36 : 0.45;
     U.uDetR.value = T.typ === 'mars' ? 0.9 : 1.6;
