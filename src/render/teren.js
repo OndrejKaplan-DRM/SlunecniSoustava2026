@@ -331,7 +331,8 @@ export function* buildTerenGen(o) {
       h +=
         T.mid *
         (1 - 0.8 * er) *
-        ((me < 1 ? (1 - me) * fbm(x / 600, y / 600, seed + 5, 5) : 0) + (me > 0 ? 0.7 * me * fbm(x / 900, y / 900, seed + 5, 2) : 0));
+        ((me < 1 ? (1 - me) * fbm(x / 600, y / 600, seed + 5, 5) : 0) +
+          (me > 0 ? 0.7 * me * fbm(x / 900, y / 900, seed + 5, 2) : 0));
     if (T.near && me < 1) h += (1 - me) * T.near * fbm(x / 7, y / 7, seed + 11, 4);
     if (T.duny) {
       /* lineární duny ve směru západ–východ (Titan: výška asi 100 m, rozestup 2–3 km) */

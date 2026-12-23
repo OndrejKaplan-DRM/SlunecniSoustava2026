@@ -228,3 +228,28 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 184. P02 na telefonu: štítek přes roh hledáčku a osamocené slovo „měří“ → štítek uvnitř rohu, poznámka na jeden řádek.
 185. Výpravy: titulky v obraze → v dolním pruhu kina, stejně jako v příbězích.
 186. Výprava při pauze: ovládání přes lištu planet, na telefonu přes kartu a mimo displej → nad lištou, na telefonu nahoře.
+
+## Města, vesnice a poušť z povrchu (23. 12. večer)
+
+187. Praha z povrchu: kvádry s černými čtverci → činžovní domy s římsami, výlohami, vchody a taškovými střechami kolem dvorů.
+188. Domy stály pootočené proti ulicím (opačné znaménko úhlu) → ulice, chodníky i průčelí v jedné síti.
+189. Pod domy jen šedá louka → vozovka, dlažba z kostek, obrubníky, přechody a náměstí s pruhy.
+190. Kamera na konci přistání proletěla domy a chodec mohl začít uvnitř → přílet nad střechami, dosednutí na náměstí.
+191. Náměstí bez orientačního bodu → na rohu, kam kamera míří, stojí chrám s věží (nebo dvěma).
+192. Noc ve městě: stejně bílá okna → asi třetina oken v různě teplém světle, výlohy, lampy s kalužemi světla, nasvícený chrám.
+193. Rozsvícená okna v noci zbělela (noční vidění bralo barvu i jim) → co svítí, svou barvu si nechá.
+194. Oslnění Sluncem svítilo skrz domy → za domem nic, u hrany střechy se vynoří.
+195. Jména hvězd a planet přes fasády → skrytá za obrysem domů.
+196. Zdí se dalo projít → chodec se zastaví a sklouzne podél ní.
+197. Vesnice: domy náhodně přes sebe na louce → hlavní silnice a příčné ulice, parcely, valby, kůlny, uprostřed kostel.
+198. Amerika a východní Asie: stejná města jako u nás → ploché střechy a skleněné věže, které odrážejí oblohu.
+199. Suché kraje: kvádry → hliněné domy s modrými okenicemi.
+200. Kameny ležely i na silnici a v domech → jen vedle.
+201. Touggourt (Alžírsko) stál na ledovci: světlý písek a sůl se kreslily jako led → led jen v chladném podnebí.
+202. Sahara byla rovina: duny nízké a skoro neviditelné → skutečný tvar dun z výpočtu větru a sypkého písku (Werner 1995).
+203. Duny i tam, kde nejsou, a naopak → písečná moře podle mapy a seznamu 29 známých (Namib, Erg Chebbi, Badain-Džaran…).
+204. V písku nebyly vidět čeřiny → vlnky po 10 cm s reliéfem, při nízkém Slunci vrhají stín.
+205. Stinné svahy dun šedozelené → teplé, osvětlené odrazem od okolního písku.
+206. Hranice stínu kopců a dun měla schody → hladká čára.
+207. Přistání v poušti v dolíku bez výhledu → na hřebeni duny.
+208. P02 na telefonu: poznámka „mionová a tauonová napůl“ přes titulek → nad tlačítky.

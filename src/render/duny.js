@@ -4,7 +4,7 @@
 import { AS } from '../core/asset.js';
 
 const N = 512,
-  A = 5 /* m na bod */;
+  A = 5; /* m na bod */
 let M = null,
   slib = null;
 /* mapa výšek (R = vyšší, G = nižší byte, 65535 = maximum v metrech v modrém kanálu prvního bodu… viz tools/krajina/duny.py) */
@@ -32,7 +32,11 @@ export function nactiDuny() {
         for (let y = 0; y < n; y++)
           for (let x = 0; x < n; x++)
             o[y * n + x] =
-              (p[y * 2 * n * 2 + x * 2] + p[y * 2 * n * 2 + x * 2 + 1] + p[(y * 2 + 1) * n * 2 + x * 2] + p[(y * 2 + 1) * n * 2 + x * 2 + 1]) / 4;
+              (p[y * 2 * n * 2 + x * 2] +
+                p[y * 2 * n * 2 + x * 2 + 1] +
+                p[(y * 2 + 1) * n * 2 + x * 2] +
+                p[(y * 2 + 1) * n * 2 + x * 2 + 1]) /
+              4;
         M.push(o);
       }
       return true;
@@ -70,7 +74,8 @@ function vzorek(x, y, d) {
   const l = Math.max(0, Math.min(M.length - 1.001, Math.log2(Math.max(1, d / (1.6 * A))))),
     k = Math.floor(l),
     t = l - k,
-    s = (i) => spline(M[i], N >> i, x / (A * (1 << i)) - 0.5 + 0.5 / (1 << i), y / (A * (1 << i)) - 0.5 + 0.5 / (1 << i));
+    s = (i) =>
+      spline(M[i], N >> i, x / (A * (1 << i)) - 0.5 + 0.5 / (1 << i), y / (A * (1 << i)) - 0.5 + 0.5 / (1 << i));
   return t < 0.02 ? s(k) : s(k) * (1 - t) + s(k + 1) * t;
 }
 /* pasát: vítr vane k jihozápadu (na jižní polokouli k severozápadu); osa u = po větru */

@@ -62,6 +62,7 @@ npm run test:sceny                    # referenční scény (přechody Phobosu a
 node tools/test/t_krajina.mjs /tmp/tk # krajina a obloha z povrchu (2.2): režimy, výškové mapy, barvy oblohy, moře → pevnina
 node tools/test/krajina_snimky.mjs /tmp/kraj [jméno,…]   # 25 pohledů z povrchu (den, západ, noc, Grónsko v noci, Mars, Měsíc, obři…)
 node tools/test/pristani_snimky.mjs /tmp/pr            # tok přistání v 5 snímcích (karta, míření, sestup, povrch, vzlet kolečkem)
+node tools/test/t_mesta.mjs /tmp/tm                     # 3.2: města, vesnice, duny – půdorys 120 měst bez prohlížeče, pak v aplikaci
 node tools/test/t_23.mjs /tmp/t23                       # 2.3: úvod, řada karty, dvojklik, sestup, zajímavosti, chůze, oblaka, prstence
 node tools/test/t_24.mjs /tmp/t24                       # 2.4: předání kamer, žádný odlet omylem, dvojí Esc, let napodruhé, oslnění, Měsíc v noci
 node tools/test/t_nahravani.mjs /tmp/tn                 # 2.6: Screenshoter 0.3 z ☰ (WebP+XMP, svg, série, 5 cyklů), pás úplného zatmění
@@ -138,6 +139,8 @@ Repo je připojené ke skillu sw-standardy (github.com/OndrejKaplan-DRM/STANDARD
 se dá dál sestavovat. Příběh na telefonu `MOB=1 OKNO=390x844 RYCHLE=1 t_pribeh` asi 8 minut, na počítači 8–10 minut.
 
 ## Pasti (stály čas)
+- Město (3.2): zem (`ulice()` ve `fasady.js`) a domy (`budovy.js`) mají stejnou síť – rozteč 70 m a okraj `mestoDc` měnit na obou
+  místech. Konstantní přechody mezi vrcholy a body (`vBud`, `vBu2`) musí být `flat`, jinak náhoda ve fasádě zrní.
 - Obraz příběhu (3.2): dřív než vlastní model hledej předlohu (`tools/predlohy/hledej.py`, Poly Haven, Smithsonian, PhyloPic) a deník STANDARDS.
   Pózu lidské ruky nikdy od oka. Nový obraz = řádek v `src/data/obrazy.js`, jinak `test:pribehy` neprojde.
 - Mezipaměť světla v krajině (`hemi`) musí mít v klíči i výšku pozorovatele; přestavba krajiny pod chodcem musí hned posunout oči (`walk.nova`).

@@ -196,7 +196,7 @@ export function buildBudovy(o, ter) {
   /* seznamy instancí: [x, y, z, natočení, w, h, d, r, styl, valba] */
   const L = { zed: [], strecha: [], kvartal: [], lampa: [] },
     obrys = new Map() /* půdorysy blízkých domů pro chodce (buňky 16 m) */,
-    plne = new Set() /* buňky 10 m s domem: nerostou v nich stromy ani tráva */;
+    plne = new Set(); /* buňky 10 m s domem: nerostou v nich stromy ani tráva */
   let domy = 0;
   /* výška viditelné mřížky (jemný reliéf v dálce mřížka nemá) */
   const yG = (a, b) => {
@@ -328,7 +328,8 @@ export function buildBudovy(o, ter) {
         continue;
       }
       const t = H(i, j, 604),
-        vez = urb > 0.6 && odLetu(x0, z0) > 62 && t < vezi * Math.min(0.55, (urb - 0.5) * 1.5) * Math.max(0, 1 - dc * 2.2),
+        vez =
+          urb > 0.6 && odLetu(x0, z0) > 62 && t < vezi * Math.min(0.55, (urb - 0.5) * 1.5) * Math.max(0, 1 - dc * 2.2),
         panel = !vez && q2 > 10 && dc > (evropa ? 0.6 : 0.4) && H(i, j, 605) < (sucho ? 0.25 : 0.5),
         plocha = sucho || !evropa,
         patra = (sucho ? 1 : evropa ? 3 : 4) + Math.floor(H(i, j, 606) * (sucho ? 2.4 : 2.2) + 0.8 * (1 - dc)),
@@ -474,7 +475,8 @@ export function buildBudovy(o, ter) {
             z = sz + s * m + c * off;
           t += sir + mez;
           /* ne přes jinou silnici, kostel, vodu ani na pozorovateli */
-          if (!ci && cesty.slice(1).some(([ax2, az2]) => Math.abs((ax2 - sx) * c + (az2 - sz) * s - m) < sir / 2 + 5)) continue;
+          if (!ci && cesty.slice(1).some(([ax2, az2]) => Math.abs((ax2 - sx) * c + (az2 - sz) * s - m) < sir / 2 + 5))
+            continue;
           if (ci && Math.abs((x - cx) * -sa + (z - cz) * ca) < 22 + hl / 2) continue;
           if (obsaz.some(([a, b, q]) => Math.hypot(a - x, b - z) < q + sir / 2)) continue;
           if (odsud(x, z) < 42 + sir / 2 || !pevnina(x, z)) continue;
@@ -486,7 +488,18 @@ export function buildBudovy(o, ter) {
             vys = sucho ? 0.6 + 3 * pat : 0.45 + 2.9 * pat,
             hr = d * (0.36 + 0.1 * h(8)),
             bl = odsud(x, z) < 700;
-          const y = dum(x, z, w, vys, d, rot, rr, sucho ? 1 : 3, sucho ? null : { hr, valba: h(9) < 0.22 ? 0.3 : 0, ox: 0.3, oz: 0.45 }, bl);
+          const y = dum(
+            x,
+            z,
+            w,
+            vys,
+            d,
+            rot,
+            rr,
+            sucho ? 1 : 3,
+            sucho ? null : { hr, valba: h(9) < 0.22 ? 0.3 : 0, ox: 0.3, oz: 0.45 },
+            bl
+          );
           domy++;
           if (bl && !sucho) nastavba(x, z, rot, w * 0.22, -0.5, y + vys + hr - 1.3, 0.6, 2.2, 0.6);
           /* kůlna nebo garáž za domem */
@@ -600,7 +613,17 @@ export function buildBudovy(o, ter) {
     PU = [L.zed, L.strecha, L.kvartal].flatMap((sez, j) =>
       sez
         .filter(([x, , z]) => odsud(x, z) < 900)
-        .map(([x, y, z, rot, w, h, d]) => [x, z, Math.cos(rot), Math.sin(rot), w / 2, d / 2, y + h, j === 1 ? h : 0, Math.sqrt(w * w + d * d) / 2])
+        .map(([x, y, z, rot, w, h, d]) => [
+          x,
+          z,
+          Math.cos(rot),
+          Math.sin(rot),
+          w / 2,
+          d / 2,
+          y + h,
+          j === 1 ? h : 0,
+          Math.sqrt(w * w + d * d) / 2,
+        ])
     );
   const obzor = (ox, oy, oz, out) => {
     /* v průběhu tangenty úhlů, nakonec převod; domy jsou seřazené od nejbližších, takže vzdálené většinou jen neprojdou testem */
@@ -641,5 +664,16 @@ export function buildBudovy(o, ter) {
     for (let i = 0; i < N; i++) out[i] = out[i] < -8 ? -2 : Math.atan(out[i]);
     return out;
   };
-  return { meshes, nechat, zed, obzor, silnice, mesto: M, n: domy, domy, bloky, kusy: Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v.length])) };
+  return {
+    meshes,
+    nechat,
+    zed,
+    obzor,
+    silnice,
+    mesto: M,
+    n: domy,
+    domy,
+    bloky,
+    kusy: Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v.length])),
+  };
 }

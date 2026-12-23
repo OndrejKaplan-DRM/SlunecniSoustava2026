@@ -80,7 +80,10 @@ Stav k 23. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 dopln�
   `dist/krajina/stromy_a.webp` a `stromy_n.webp` (1,8 MB). Palma: vlastní generátor (`tools/krajina/stromy/bake_main.js`).
 - **Města a vesnice (3.2):** fasády (okna, vchody, výlohy, lodžie, římsy) jsou vlastní modely vykreslené v Blenderu
   (`tools/krajina/fasady.py`); střešní tašky „Roofing Tiles 011 A“, dlažba „Paving Stones 070“ a asfalt „Road 012 A“ z ambientCG.com
-  (Lennart Demes, licence CC0 1.0). Rozmístění domů a ulic je ilustrace, hustota zástavby podle nočních světel NASA Black Marble.
+  (Lennart Demes, licence CC0 1.0; ambientcg.com/a/RoofingTiles011A, /PavingStones070, /Road012A). Rozmístění domů a ulic je ilustrace, hustota zástavby podle nočních světel NASA Black Marble.
+- **Písečné duny (3.2):** vlastní výpočet podle Werner, B. T. (1995), Eolian dunes: Computer simulations and attractor interpretation,
+  Geology 23(12), 1107–1110, a Momiji, H. a kol. (2000), Simulation of the effect of wind speedup in the formation of transverse dune
+  fields, Earth Surface Processes and Landforms 25(8), 905–918 (`tools/krajina/duny.c`).
 - **Podnebí pro skladbu lesa:** Köppen-Geigerova mapa Beck a kol. (2018), Scientific Data 5:180214, doi:10.1038/sdata.2018.214,
   CC BY 4.0, data figshare doi:10.6084/m9.figshare.6396959 – mapa 1980–2016 (1/12°) zmenšená na 1/6° (`dist/krajina/koppen.png`,
   87 kB, `tools/data/koppen.py`, legenda a citace v `zdroje/koppen/`).

@@ -182,3 +182,18 @@ Mřížka 12 pohledů: `docs/ref/krajina_snimky.jpg`. Verze 2.2b: `docs/ref/kraj
 - **Obrys domů** nad obzorem po půl stupni (`obzor` → `hBud` v `krajina.js`): za domem neoslňuje Slunce a neukazují se jména hvězd.
 - **Chodec** neprojde zdí (`zed`), klouže podél ní.
 - Rozpočet: nejvýš 3 600 zdí (telefon 1 100), v Praze asi 105 tisíc trojúhelníků v pěti kresleních.
+
+## 13. Písečná moře (3.2, `src/render/duny.js`)
+
+- **Tvar dun:** `tools/krajina/duny.c` – buněčný automat B. T. Wernera (1995, Geology 23, 1107–1110): vítr odebírá destičky písku, nese
+  je po skocích a ukládá v závětří, svahy nad úhlem sypání se sesypou; delší skoky nad hřbety podle H. Momijiho a kol. (2000, Earth
+  Surf. Process. Landforms 25, 905–918). 512 × 512 bodů po 5 m, 800 kroků, tři střídající se směry větru ±22°, asi 2 minuty
+  výpočtu. `tools/krajina/duny.py` z toho udělá `dist/krajina/duny.png` (16 bitů výšky, 464 kB).
+- **Skládání:** malé duny (do ~25 m, hřbety po ~250 m) na velkých hřbetech z téže dlaždice 5,2× větší; mohutnost podle místa (Namib 3,
+  Karakum 0,7). Vítr k jihozápadu, na jižní polokouli k severozápadu. Hladké svahy dává kubická B-spline, dálka zmenšené verze.
+- **Kde:** `ergV` – seznam 29 známých písečných moří (zaokrouhlené středy a rozsahy, z paměti), jinde jasný žlutý jednolitý povrch mapy
+  v horké poušti (Köppen BWh). Mezi dunami místy štěrkové pláně (`ergMaska` v `teren.js`).
+- **Světlo:** `uOdraz` = odraz od osvětlených svahů do stínu (kolmé světlo Slunce × barva písku × 0,25 výhledu); čeřiny `CERINY` mají
+  sklon z textury půdy, do 40 m.
+- **Dosednutí:** `S.krajina.vyhled` vybere na dráze příletu bod nejvýš nad terénem před sebou.
+- Mřížka v písečném moři 448 × 250 bodů (jinde 384 × 170).

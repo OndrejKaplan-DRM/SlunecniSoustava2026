@@ -314,7 +314,8 @@ export function createPovrch(S, A, ui) {
           ? S.descU
           : d.f
             ? d.uH +
-              (1 - d.uH) * (1 - Math.pow(Math.max(0, 1 - (performance.now() - d.tH) / 1000 / (d.T * (1 - d.uH) * d.f)), d.f))
+              (1 - d.uH) *
+                (1 - Math.pow(Math.max(0, 1 - (performance.now() - d.tH) / 1000 / (d.T * (1 - d.uH) * d.f)), d.f))
             : (performance.now() - d.t0) / 1000 / d.T; /* S.descU: zkoušky (pevný okamžik sestupu) */
     if (u >= 1) {
       if (d.gD) glide(q, d, 1);

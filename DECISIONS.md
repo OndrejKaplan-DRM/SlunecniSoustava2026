@@ -574,4 +574,16 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
 - **Složky:** 64 souborů v `src/render` bylo na hledání moc; scény a přístroje příběhů mají podsložky `pribehy`. Přesun s přepočtem importů
   skriptem, bez změny chování.
 - **Zkoušky ve zmrazené kopii** (`git worktree` do `/tmp`): dlouhý řetěz běží na uložené verzi, zatímco se v repu pracuje dál.
-
+- **Města: jedna síť ulic pro zem i domy, pozorovatel na náměstí.** Volný kruh 45 m byl dřív kolem místa přistání, ale kamera po
+  klouzavém příletu dosedá 60–1 500 m jinde – chodec mohl začít v domě. Teď se síť posune tak, aby místo dosednutí bylo středem
+  prázdného bloku. Nad zástavbou je klouzání kratší (420 m), vede 44 m nad zemí a zbytek sestupu trvá 1,9× déle – vlastní výklad
+  Ondřejova „snést se a chvilku klouzat“.
+- **Fasády jako dlaždice „okno × patro“ z Blenderu**, ne modely domů: 16 dlaždic a tři hotové povrchy (0,64 MB) dají tisíce různých
+  domů, zdálky se samy zmenší (mipmapy) a večer jim jde rozsvítit okna. Zavrženo: kreslené ve shaderu (černé čtverce), modely domů
+  z volných sbírek (stovky MB a americký vzhled).
+- **Rozmístění domů je ilustrace, ne mapa.** Skutečné půdorysy z OpenStreetMap by znamenaly data pro každé místo na Zemi; hustotu dávají
+  noční světla NASA. Evropa, suché kraje a zbytek světa se liší jen stylem.
+- **Duny z buněčného automatu (Werner 1995, zrychlení větru podle Momijiho a kol. 2000)** místo sinusů a šumu: hřebeny se samy vlní,
+  spojují a končí jako na leteckých snímcích. Jedna dlaždice 2,56 km ve dvou měřítkách. Kde písek je, určuje barva mapy v horké poušti
+  a seznam známých písečných moří; středy a rozsahy v seznamu jsou zaokrouhlené z paměti (neověřeno).
+- **Stín terénu**: do vrcholů se ukládá úhlová vůle paprsku a na světlo ji převádí až shader – hranice stínu je hladká i na řídké mřížce.

@@ -487,7 +487,10 @@ export function createKrajina(S, renderer) {
                diffuseColor.rgb *= mix(1.0, (0.55 + 0.9 * t1) * (0.8 + 0.4 * t2), fd); }${zeme ? ULICE_BARVA : ''}`
                 : '#include <color_fragment>'
         )
-        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${deck ? DECK_BUMP : zeme ? CERINY + ULICE_NORM : ''}`)
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>${deck ? DECK_BUMP : zeme ? CERINY + ULICE_NORM : ''}`
+        )
         .replace(
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>${vis ? '\n reflectedLight.directDiffuse *= mix(1.0, smoothstep(-0.004, 0.016, vVis), uSunFrac);' : ''}${deck ? DECK_LIGHT : ''}${water ? WATER_LIGHT : ''}
@@ -1068,7 +1071,7 @@ export function createKrajina(S, renderer) {
       s = [0, 0, 0];
     for (let j = -2; j <= 2; j++)
       for (let i = -2; i <= 2; i++) {
-        const k = (Math.max(0, Math.min(m.h - 1, y0 + j)) * m.w + (((x0 + i) % m.w) + m.w) % m.w) * 4;
+        const k = (Math.max(0, Math.min(m.h - 1, y0 + j)) * m.w + ((((x0 + i) % m.w) + m.w) % m.w)) * 4;
         for (let c = 0; c < 3; c++) s[c] += m.d[k + c] / 25;
       }
     return s;
@@ -1725,7 +1728,10 @@ export function createKrajina(S, renderer) {
       const er = lastO && b.id === 'earth' && lastO.erg ? Math.min(1, 0.6 + 0.2 * lastO.erg) : 0,
         co = ter && er ? ter.geo.attributes.color : null,
         n = Math.max(0, sz) + 0.3 * Math.sqrt(Math.max(0, 1 - sz * sz)) * Math.min(1, Math.max(0, sz) * 12);
-      if (co) U.uOdraz.value.set(co.getX(0) * Edir[0], co.getY(0) * Edir[1], co.getZ(0) * Edir[2]).multiplyScalar(0.25 * er * n * K);
+      if (co)
+        U.uOdraz.value
+          .set(co.getX(0) * Edir[0], co.getY(0) * Edir[1], co.getZ(0) * Edir[2])
+          .multiplyScalar(0.25 * er * n * K);
       else U.uOdraz.value.set(0, 0, 0);
     }
     /* noční vidění: chybějící světlo do jasu NIGHT_B doplní namodralé „okolní světlo“ (oko přivyklé tmě) */
@@ -2171,7 +2177,12 @@ export function createKrajina(S, renderer) {
     /* 3.0b: atlas stromů načíst už při přípravě přistání na Zemi (ve složce z file:// trvá dekódování pár sekund) */
     if (i >= 0 && B[i] && B[i].id === 'earth') stromyTex(() => S.wake && S.wake());
     if (i >= 0 && B[i] && B[i].id === 'mars') fotoDet('mars');
-    if (i >= 0 && B[i]) return Promise.all([loadMap(B[i].id), loadDem(B[i].id), ...(B[i].id === 'earth' ? [nactiFasady(uspora()), nactiDuny()] : [])]);
+    if (i >= 0 && B[i])
+      return Promise.all([
+        loadMap(B[i].id),
+        loadDem(B[i].id),
+        ...(B[i].id === 'earth' ? [nactiFasady(uspora()), nactiDuny()] : []),
+      ]);
     return Promise.resolve(null);
   }
   return {

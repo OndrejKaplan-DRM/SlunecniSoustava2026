@@ -36,6 +36,8 @@ Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amat�
 - Země má skutečnou oblačnost se stíny, srovnané barvy pevniny a čistý okraj; malá mapa (telefon) se dělá z velké.
 - Povrch: světlo oblohy se po sestupu přepočítá (stíny byly černé), kamera zůstává nad terénem, okna stojí vedle sebe.
 - Telefon na výšku: vždy celé těleso (Saturn s prstenci), i ve výpravách a příbězích; popisky útvarů, šipek a prstenců bez překryvů.
+- Města a vesnice z povrchu: skutečně vypadající fasády, střechy, ulice, náměstí s chrámem, noční okna a lampy; přílet nad střechami.
+- Písečná moře: duny z výpočtu větru a písku, čeřiny, teplé stíny; přistání na hřebeni. Led jen v chladném podnebí.
 - Soupis všech změn „dřív → teď“: `docs/KVALITA_3_2.md`; původ obrazů `zdroje/ILUSTRACE.md`.
 
 ## 2.5 až 3.1 – zkušební (5.–22. 12. 2026)

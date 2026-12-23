@@ -1,0 +1,267 @@
+// 3.2: města, vesnice a písečná moře. Nejdřív bez prohlížeče (půdorys pro 120 náhodných měst: náměstí a ulice volné, přílet nad
+// střechami, náraz do zdi), pak v aplikaci (Praha, Touggourt, Rub al-Chálí, štěrková poušť). node tools/test/t_mesta.mjs [složka]
+import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
+import { buildBudovy, mestoKruh, mestoDc } from '../../src/render/budovy.js';
+import { ergV } from '../../src/render/duny.js';
+let n = 0,
+  bad = 0;
+const ok = (c, t) => {
+  n++;
+  if (!c) bad++;
+  console.log(`  ${c ? 'ok   ' : 'CHYBA'} ${t}`);
+};
+console.log('== půdorys (bez prohlížeče)');
+const ter = { gridY: () => 0, yAt: () => 0, kindAt: () => 2 },
+  rnd = (
+    (s) => () =>
+      (s = (s * 16807) % 2147483647) / 2147483647
+  )(4711),
+  S01 = (k) => k * k * (3 - 2 * k);
+let nam = 0,
+  uli = 0,
+  let_ = 0,
+  zdi = 0,
+  zeb = 0,
+  mx = 0,
+  mxl = 0,
+  pokusu = 0,
+  bezFasady = 0;
+const MIST = [
+  [50.09, 14.42, 15],
+  [40.75, -73.98, 14],
+  [30.05, 31.25, 4],
+  [35.68, 139.77, 14],
+];
+for (let k = 0; k < 120; k++) {
+  const [lat, lon, kg] = MIST[k % 4],
+    seed = Math.floor(rnd() * 1e6),
+    urb = 0.31 + 0.69 * rnd(),
+    a = rnd() * 6.283,
+    d = 420 * (k % 5 ? 1 : 0),
+    stan = [Math.sin(a) * d, -Math.cos(a) * d],
+    lite = k % 3 === 0,
+    M = mestoKruh(seed, urb, stan),
+    b = buildBudovy({ seed, lat, lon, kg, urb, lite, mesto: M, stan }, ter),
+    c = Math.cos(M.ax),
+    s = Math.sin(M.ax),
+    ven = (u, v) => [M.cx + c * u - s * v, M.cz + s * u + c * v];
+  if (lite) mxl = Math.max(mxl, b.kusy.zed);
+  else mx = Math.max(mx, b.kusy.zed);
+  /* náměstí volné do 24 m, fasáda aspoň na třech stranách do 52 m */
+  for (let q = 0; q < 24; q++)
+    for (const r of [3, 12, 24]) if (b.zed(stan[0] + r * Math.cos(q), stan[1] + r * Math.sin(q), 0)) nam++;
+  let f = 0;
+  for (let q = 0; q < 4; q++)
+    for (let r = 25; r < 52; r += 1) {
+      const [x, z] = ven(M.ni * 70 + Math.cos((q * Math.PI) / 2) * r, M.nj * 70 + Math.sin((q * Math.PI) / 2) * r);
+      if (b.zed(x, z, 0)) {
+        f++;
+        break;
+      }
+    }
+  if (f < 3) bezFasady++;
+  /* osy ulic volné do 300 m */
+  for (let i = -4; i < 4; i++)
+    for (let t = -300; t <= 300; t += 7) {
+      if (b.zed(...ven(M.ni * 70 + 35 + 70 * i, M.nj * 70 + t), 4.5)) uli++;
+      if (b.zed(...ven(M.ni * 70 + t, M.nj * 70 + 35 + 70 * i), 4.5)) uli++;
+    }
+  /* přílet: kamera letí od místa přistání k místu dosednutí ve výšce 44 m, posledních 60 m klesá; nic jí nestojí v cestě */
+  if (d)
+    for (const m of b.meshes) {
+      const jm = m.material.userData.budova;
+      if (jm === 'lampa') continue;
+      const e = m.instanceMatrix.array,
+        g = m.geometry.attributes.aBud.array;
+      for (let j = 0; j < m.count; j++) {
+        const x = e[j * 16 + 12],
+          z = e[j * 16 + 14],
+          t = (x * stan[0] + z * stan[1]) / (d * d),
+          odb = Math.hypot(x - stan[0] * t, z - stan[1] * t),
+          r = 0.5 * Math.min(g[j * 4 + 1], g[j * 4 + 3]);
+        if (t < 0.35 || t > 1.02 || odb > r) continue;
+        if (e[j * 16 + 13] + g[j * 4 + 2] > 44 * S01(Math.min(1, ((1 - t) * d) / 60)) + 1.7) let_++;
+      }
+    }
+  /* náraz: bod uvnitř domu se vystrčí ven, vždy aspoň na okraj zvětšeného půdorysu */
+  for (let q = 0; q < 200; q++) {
+    const x = stan[0] + (rnd() - 0.5) * 300,
+      z = stan[1] + (rnd() - 0.5) * 300,
+      o = b.zed(x, z, 0.45);
+    if (!o) continue;
+    pokusu++;
+    if (Math.hypot(o[2], o[3]) < 0.999 || Math.hypot(o[0] - x, o[1] - z) > 26) zdi++;
+    if (mestoDc(M, x, z) > 1.3) zeb++;
+  }
+}
+ok(!nam, `náměstí je volné (${nam} zásahů domu do 24 m od chodce ve 120 městech)`);
+ok(bezFasady <= 4, `náměstí má domy kolem sebe (méně než tři strany: ${bezFasady} ze 120)`);
+ok(!uli, `ulice jsou volné (${uli} zásahů na osách ulic)`);
+ok(!let_, `přílet nad střechami nic neprorazí (${let_} staveb v cestě)`);
+ok(!zdi && pokusu > 2000, `náraz do zdi vrací bod venku a jednotkovou normálu (${zdi} chyb z ${pokusu})`);
+ok(!zeb, 'domy města nestojí daleko za jeho okrajem');
+ok(mx <= 6200 && mxl <= 1900, `počet zdí: počítač nejvýš ${mx} (mez 6200), telefon ${mxl} (mez 1900)`);
+ok(
+  ergV(20.5, 50, 4, null) > 1.5 &&
+    ergV(-24.73, 15.35, 4, null) > 2.5 &&
+    ergV(28.3, 2.5, 4, [196, 156, 122]) === 0 &&
+    ergV(50, 14, 15, [240, 200, 150]) === 0,
+  'písečná moře: Rub al-Chálí a Namib ano, štěrkový Tademaït a Praha ne'
+);
+
+/* --- v aplikaci --- */
+const out = process.argv[2] || '/tmp/t_mesta';
+fs.mkdirSync(out, { recursive: true });
+const MIME = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.webp': 'image/webp',
+  '.json': 'application/json',
+  '.png': 'image/png',
+};
+const srv = http
+  .createServer((q, r) => {
+    const f = path.join('dist', decodeURIComponent(q.url.split('?')[0] === '/' ? '/index.html' : q.url.split('?')[0]));
+    fs.readFile(f, (e, d) => {
+      if (e) {
+        r.writeHead(404);
+        r.end();
+      } else {
+        r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
+        r.end(d);
+      }
+    });
+  })
+  .listen(0);
+const browser = await chromium.launch({
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
+const page = await browser.newPage({ viewport: { width: 960, height: 540 } }),
+  errs = [];
+page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
+page.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 300)));
+await page.goto(`http://localhost:${srv.address().port}/`);
+await page.waitForFunction(() => window.S200 && window.S200.S, null, { timeout: 60000 });
+await page.evaluate(() => document.querySelector('#sp-go').click());
+await page.waitForTimeout(1500);
+/* přistání se sestupem; Slunce ve výšce el, pohled o odklon od něj */
+async function na(jm, lat, lon, den, el, odklon, skl = 2) {
+  await page.evaluate(
+    async ([lat, lon, den, el, odklon, skl]) => {
+      const { S, sim, povrch } = window.S200,
+        i = sim.idx.get('earth'),
+        D = Math.PI / 180;
+      if (S.surf) povrch.exit({ now: true });
+      S.paused = true;
+      document.body.classList.add('cine');
+      await S.krajina.prep(i);
+      const j0 = new Date(den + 'T00:00:00Z').getTime() / 864e5 + 2440587.5;
+      let n = null;
+      for (let k = 0; k < 288; k++) {
+        const e = window.S200.misto.elevAt(i, lat, lon, 0, j0 + k / 288) / D;
+        if (!n || Math.abs(e - el) < Math.abs(n[1] - el)) n = [j0 + k / 288, e];
+      }
+      S.jd = n[0];
+      sim.updateAll(S.jd);
+      povrch.enter(i, lat, lon, { track: -1, landed: true, el: skl });
+    },
+    [lat, lon, den, el, odklon, skl]
+  );
+  await page.waitForFunction(() => window.S200.S.surf && !window.S200.S.trans, null, { timeout: 90000 });
+  await page.evaluate(
+    ([odklon, skl]) => {
+      const { S } = window.S200;
+      S.surf.track = -1;
+      S.surf.az = S.surfDir(0).az + (odklon * Math.PI) / 180;
+      S.surf.el = (skl * Math.PI) / 180;
+      S.wake();
+    },
+    [odklon, skl]
+  );
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: `${out}/${jm}.jpg`, type: 'jpeg', quality: 86 });
+  return page.evaluate(() => {
+    const { S, chuze } = window.S200,
+      s = S.krajina.state(),
+      w = chuze.state(),
+      D = 180 / Math.PI,
+      d = S.surfDir(0);
+    return {
+      bud: s.budovy,
+      erg: s.erg,
+      glare: s.glare,
+      w,
+      el: d.el * D,
+      obz: S.krajina.horizonEl(d.az) * D,
+      vDome: !!S.krajina.zed(w.x, w.z, 0.3),
+    };
+  });
+}
+console.log('== v aplikaci');
+let q = await na('praha', 50.09, 14.42, '2026-06-21', 9, 0);
+ok(q.bud && q.bud.kusy.zed > 1500 && q.bud.kusy.lampa > 100, `Praha je město (${JSON.stringify(q.bud && q.bud.kusy)})`);
+ok(!q.vDome, 'chodec po příletu nestojí v domě');
+/* za domem Slunce neoslňuje, nad ulicí ano: hledá se výška Slunce podle skutečného obrysu */
+ok(q.obz > 3, `obrys domů je v obzoru (${q.obz.toFixed(1)}° ve směru Slunce ${q.el.toFixed(1)}°)`);
+ok(q.obz > q.el + 0.6 ? q.glare[0] < 0.03 : q.glare[0] > 0.03, `oslnění odpovídá obrysu (síla ${q.glare[0]})`);
+/* chůze do zdi: postavit 1,5 m před fasádu a jít proti ní */
+const zed = await page.evaluate(async () => {
+  const { S, chuze } = window.S200,
+    w = chuze.state();
+  let m = null;
+  for (let k = 0; k < 360 && !m; k += 3)
+    for (let r = 20; r < 60; r += 0.5) {
+      const x = w.x + r * Math.sin((k * Math.PI) / 180),
+        z = w.z - r * Math.cos((k * Math.PI) / 180),
+        o = S.krajina.zed(x, z, 0);
+      if (o) {
+        m = o;
+        break;
+      }
+    }
+  /* bod venku 1,5 m od zdi a pohled proti ní */
+  chuze.skoc(m[0] + m[2] * 1.5, m[1] + m[3] * 1.5);
+  S.surf.az = Math.atan2(-m[2], m[3]);
+  chuze.key('KeyW', true);
+  await new Promise((r) => setTimeout(r, 9000));
+  chuze.key('KeyW', false);
+  const v = chuze.state();
+  return { vz: (v.x - m[0]) * m[2] + (v.z - m[1]) * m[3], dom: !!S.krajina.zed(v.x, v.z, 0.4) };
+});
+ok(zed.vz > 0.3 && zed.vz < 0.9 && !zed.dom, `do zdi se nedá vejít: chodec stojí ${zed.vz.toFixed(2)} m od ní`);
+q = await na('praha_noc', 50.09, 14.42, '2026-06-21', -14, 40);
+ok(q.glare[0] < 0.02, 'v noci bez oslnění');
+q = await na('touggourt', 33.1, 6.06, '2026-03-21', 30, 120);
+ok(q.bud && q.bud.n > 100, `Touggourt stojí na písku, ne na ledu, a má domy (${q.bud && q.bud.n})`);
+q = await na('rub_al_chali', 20.5, 50, '2026-03-21', 14, 40, -5);
+const r = await page.evaluate(() => {
+  const { S, chuze } = window.S200,
+    w = chuze.state(),
+    g = (r, a) => S.krajina.ground(w.x + r * Math.sin(a), w.z - r * Math.cos(a));
+  let lo = 1e9,
+    hi = -1e9,
+    pr = 0;
+  for (let k = 0; k < 36; k++)
+    for (let d = 20; d <= 600; d += 20) {
+      const h = g(d, (k * Math.PI) / 18);
+      lo = Math.min(lo, h);
+      hi = Math.max(hi, h);
+    }
+  /* výhled dopředu ve směru, kterým kamera přiletěla */
+  const a = Math.atan2(w.x, -w.z);
+  for (const d of [40, 90, 160, 260, 400]) pr += g(d, a) / 5;
+  return { roz: hi - lo, vyh: g(0, 0) - pr };
+});
+ok(q.erg > 1.5, `Rub al-Chálí je písečné moře (mohutnost ${q.erg})`);
+ok(r.roz > 25 && r.roz < 260, `duny do 600 m mají převýšení ${r.roz.toFixed(0)} m`);
+ok(r.vyh > 4, `chodec dosedl na hřeben: ${r.vyh.toFixed(1)} m nad terénem před sebou`);
+q = await na('tademait', 28.3, 2.5, '2026-03-21', 20, 90, -5);
+ok(q.erg === 0, 'štěrková plošina Tademaït je bez dun');
+ok(!errs.length, errs.length ? [...new Set(errs)].slice(0, 4).join(' | ') : 'konzole bez chyb');
+console.log(`${n} kontrol, ${bad} chyb`);
+await browser.close();
+srv.close();
+process.exit(bad ? 1 : 0);

@@ -29,8 +29,8 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
 - [x] Povrch: světlo oblohy po sestupu (stíny nebyly černé kvůli fyzice, ale kvůli mezipaměti), kamera nad terénem, okna vedle sebe.
 - [x] P16 na telefonu: vložka zlata a další popisky; závěr dílu nad skutečnou Sluneční soustavou.
 - [x] Příběhy v podsložkách `src/render/pribehy/` a `src/ui/pribehy/`.
+- [x] Města a vesnice z povrchu (`budovy.js`, `fasady.js`), písečná moře (`duny.js`), přílet nad střechami; zkouška `t_mesta`.
 ### Zbývá
-- [ ] Duny a města z povrchu (starší body v oddílu Chyby) – samostatná iterace krajiny.
 - [ ] Zbylé dopady 3.2 na velikost: `dist/obr/` a mapy, celá složka viz `docs/ZMENY.md`.
 - [ ] Tvar archeona podle Imachi a kol. (2020) mám z paměti – ověřit v článku.
 - [ ] Jazyková kontrola nenamluvených textů (karty, Průvodce) přes Gemini, až bude Atelier.
@@ -134,7 +134,8 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
 ## Chyby a připomínky (nezapomenout; nejvýš 20–30 % sešny, každá se zkouškou)
 - [x] Cesta po hladině u nízkého Slunce bělavá, ne zlatá – opraveno 17. 12. (3.1), sonda `sonda_povrch.mjs`.
 - [x] Zlatá hodina proti Slunci: krajina skoro černá silueta – opraveno 17. 12. (3.1).
-- [ ] Duny ve stínu šedohnědé, poušť z dálky stále jednotvárná; města hrubá (bloky, dlažba) – 17. 12. (můj zápis po snímcích).
+- [x] Duny ve stínu šedohnědé, poušť jednotvárná; města hrubá (bloky, dlažba) – 17. 12.; opraveno ve 3.2 (23. 12.), `t_mesta`.
+      Neověřeno: středy a rozsahy písečných moří v `src/render/duny.js` jsou zaokrouhlené z paměti, tvar dun je všude týž model.
       Sonda 18. 12. (`sonda_povrch`, Slunce 6–15°): na skutečných ergech (Erg Chebbi 31,15/−3,98, Velký východní erg 30,5/7,5,
       Rub al-Chálí 20,5/50, Namib −24,73/15,35) duny skoro nejsou vidět. Maska ergů je náhodný šum (9 km), ne mapa; duny 10–15 m
       na 280 m a ráno skoro rovnoběžně se Sluncem bez stínů; Erg Chebbi a Namib vyšly jako štěrková pláň. Návrh (K): ergy z mapy
