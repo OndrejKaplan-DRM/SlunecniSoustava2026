@@ -32,7 +32,7 @@ export const BODY_FS = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_fragment>
 uniform sampler2D tMap; uniform sampler2D tAux; uniform sampler2D tRing; uniform sampler2D tHi; uniform float uHi;
-uniform sampler2D tL2; uniform sampler2D tL2i; uniform vec4 uL2; uniform vec2 uL2s; uniform sampler2D tLights; uniform float uLights; uniform sampler2D tRel; uniform float uRel;
+uniform sampler2D tL2; uniform sampler2D tL2i; uniform vec4 uL2; uniform vec2 uL2s; uniform sampler2D tLights; uniform float uLights; uniform sampler2D tRel; uniform float uRel; uniform sampler2D tCl; uniform float uClH;
 uniform float uHasMap; uniform float uHasAux; uniform float uCity; uniform float uRed; uniform float uKind; uniform float uDet; uniform float uSeed; uniform float uFill; uniform float uGam;
 uniform float uAtmK; uniform float uSunR; uniform float uRad; uniform float uTime;
 uniform vec3 uCol; uniform vec3 uSun; uniform vec3 uAtmCol; uniform vec3 uPole; uniform vec3 uCtr; uniform vec3 uRingSh; uniform mat3 uRot;
@@ -88,10 +88,22 @@ void main(){
   if (uRingSh.z > 0.0) { float dn = dot(L, uPole); float tt = -dot(vP, uPole) / dn; if (tt > 0.0) { float r = length(vP + L * tt) / uRad, x = (r - uRingSh.x) / (uRingSh.y - uRingSh.x); if (x > 0.0 && x < 1.0) sh *= 1.0 - 0.9 * texture2D(tRing, vec2(x, 0.5)).a * uRingSh.z; } }
   float lit; vec3 add = vec3(0.0);
   if (uKind > 3.5) { // Země: mraky, oceán, noční světla, modrý opar
-    vec3 aux = uHasAux > 0.5 ? texture2D(tAux, uv + vec2(uTime, 0.0)).rgb : vec3(0.0); vec3 aux0 = uHasAux > 0.5 ? texture2D(tAux, uv).rgb : vec3(0.0);
-    float cl = aux.r * (1.0 - 0.45 * uHi) * (1.0 - 0.5 * l2w); /* mraky jsou jen 2048 px – nad podrobnou pevninou se ještě ztenčí */ /* zblízka (s podrobnou mapou) mraky zřídnou, ať je vidět povrch */ lit = clamp((mu0 + 0.06) / 1.06, 0.0, 1.0);
-    vec3 H = normalize(L + V); float sp = pow(max(dot(N, H), 0.0), 70.0) * aux0.g * (1.0 - cl) * 0.7;
-    alb = mix(alb, vec3(0.93), cl * 0.92);
+    vec3 aux0 = uHasAux > 0.5 ? texture2D(tAux, uv).rgb : vec3(0.0); lit = clamp((mu0 + 0.06) / 1.06, 0.0, 1.0);
+    /* 3.2: skutečná oblačnost (NASA Blue Marble) místo rozmazaných skvrn. Mrak stojí nad zemí, takže jeho stín padá o kousek dál
+       od Slunce; stejný posun ukáže, která strana mraku je přivrácená (plastičnost). Výška je pro oko asi dvakrát zvětšená. */
+    vec2 uc = uv + vec2(uTime, 0.0);
+    vec3 oL = L * uRot, tL = (oL - o * dot(oL, o)) * (0.0026 / max(mu0, 0.22)), oE = normalize(vec3(-o.y, o.x, 1e-5));
+    vec2 du = vec2(dot(tL, oE) / max(cos(lat), 0.06) * 0.15915494, dot(tL, cross(o, oE)) * 0.31830989);
+    float c0 = texture2D(tCl, uc).r, c1 = texture2D(tCl, uc + du).r;
+    float zblizka = 1.0 - (0.22 - 0.10 * uClH) * uHi - 0.30 * l2w; /* zblízka mraky zřídnou, ať je vidět povrch */
+    float cl = smoothstep(0.10, 0.82, c0) * zblizka, clS = smoothstep(0.10, 0.82, c1) * zblizka;
+    /* hory a pouště Blue Marble mají růžový nádech: zelená se srovná k průměru červené a modré (stejně tools/maps/earth_mala.py) */
+    float mg = max(0.0, 0.5 * (alb.r + alb.b) - alb.g) * (1.0 - aux0.g);
+    alb = vec3(alb.r - 0.1 * mg, alb.g + 0.55 * mg, max(alb.b - 1.15 * mg, 0.4 * alb.b));
+    alb *= 1.0 - 0.42 * clS;
+    /* odlesk Slunce na vlnách: široká slabá skvrna podle sklonů vln a užší jádro, mrak ji zakryje */
+    vec3 H = normalize(L + V); float nh = max(dot(N, H), 0.0), sp = (pow(nh, 34.0) * 0.11 + pow(nh, 190.0) * 0.13) * aux0.g * (1.0 - cl) * (1.0 - 0.6 * clS);
+    alb = mix(alb, vec3(1.0, 1.015, 1.03) * (1.02 + clamp((c0 - c1) * 0.6, -0.26, 0.14)), cl * 0.96);
     alb = mix(alb, vec3(0.35, 0.55, 1.0), pow(1.0 - mu, 2.5) * 0.55);
     add += vec3(1.0, 0.92, 0.8) * sp * sh * step(0.0, mu0);
     float city = uLights > 0.0 ? texture2D(tLights, uv).r : aux0.b; /* noční světla: zblízka 8192 px (Black Marble), jinak z pomocné mapy */
@@ -423,7 +435,7 @@ varying vec3 vW;
 void main(){
   #include <logdepthbuf_fragment>
   vec3 d = normalize(vW); float tc = dot(uCtr, d); vec3 q = d * tc - uCtr; float b = length(q) / uRad;
-  float t = (b - 1.0) / uH; if (t < 0.0 || t > 1.0 || tc < 0.0) discard;
+  float t = (b - 1.0) / uH; if (t > 1.0 || tc < 0.0) discard; t = max(t, 0.0); /* kotouč z trojúhelníků je u okraje o vlas menší: záře musí začít hned u něj, jinak je mezi nimi černá přerušovaná čára */
   float day = smoothstep(-0.22, 0.35, dot(q / (b * uRad), uSun));
   float a = exp(-t * 4.5) * (1.0 - t) * uK * (day + uFill * 0.6);
   vec3 c = mix(uC, vec3(1.0, 0.5, 0.25), (1.0 - smoothstep(0.0, 0.5, day)) * 0.6 * step(0.01, day));

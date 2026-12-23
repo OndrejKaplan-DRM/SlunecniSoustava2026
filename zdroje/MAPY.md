@@ -52,8 +52,21 @@ Přehled autorů a licencí všech map (i malých, převzatých ze Stellaria) je
   Adresa: https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography/july/world.topo.200407.3x5400x2700.jpg
 - Výroba: `python3 -I tools/maps/make_earth.py <soubor>` → `dist/maps/hi/earth.webp` (4096 × 2048, 687 kB). Pevnina a led z NASA, barva v hrubých
   rysech vyrovnaná s malou mapou; moře má NASA v této verzi skoro černé, proto barva moře zůstává ze stávající malé mapy. Malá mapa beze změny.
-- Vrstva mraků `earth_aux.webp`: vyčištěna od stop pobřeží (`tools/maps/clean_earth_aux.py`), uložena bezeztrátově (1,35 MB).
+- Pomocná mapa `earth_aux.webp`: G = moře (odlesk), B = noční světla zdálky, bezeztrátově (1,08 MB). Červený kanál se starou oblačností
+  je od verze 3.2 prázdný (dřív vyčištěn `tools/maps/clean_earth_aux.py`).
+- **Malá mapa** `dist/maps/earth.webp` (233 kB) se od verze 3.2 dělá z velké: `python3 -I tools/maps/earth_mala.py`. Původní měla fialový
+  prales a telefon jinou nenačítá. Růžový nádech hor a pouští (zelená níž než průměr červené a modré) srovnává stejný výpočet
+  ve skriptu i ve shaderu; na mapách ho dělá zdroj, ne naše úprava.
 - Zkoušené a zamítnuté: verze s reliéfem mořského dna (na glóbu vypadá nevěrohodně), náhrada celé mapy verzí NASA (moře skoro černé).
+
+## Země – oblačnost (verze 3.2, 23. 12. 2026)
+- Zdroj: Solar System Scope (INOVE), „Earth Clouds“ 8K (8192 × 4096), https://www.solarsystemscope.com/textures/, licence CC BY 4.0
+  uvedená na téže stránce; podle ní textury vycházejí ze snímků a výškových dat NASA. Snímek jednoho okamžiku to není, je to složenina.
+- Výroba: stupně šedi; od 76° j. š. k pólu ztlumeno na čtvrtinu (souvislá šedá plocha tam není oblačnost, ale led a doplněná data).
+  `dist/maps/earth_clouds.webp` (2048 × 1024, 523 kB) a `dist/maps/hi/earth_clouds.webp` (8192 × 4096, 4,9 MB, jeden kanál R8; načítá se
+  jen zblízka a telefon ji nenačítá).
+- Ve shaderu (BODY_FS, větev Země) mrak vrhá na zem stín posunutý od Slunce a má osvětlenou a odvrácenou stranu; výška je pro oko
+  asi dvakrát zvětšená.
 
 ## Úroveň 2 – dlaždice zblízka (verze 1.8m, 19. 11. 2026)
 Třetí úroveň map: **pyramida** dlaždic 1024 px (+1 px okraje, tedy 1026 × 1026). Stupeň z má (8 · 2^z) × (4 · 2^z) dlaždic:
@@ -135,5 +148,5 @@ mezi dlaždicí a zvětšenou L1 ve výřezu s nejvíc kresbou (Merkur 25, Venu�
 - Saturn – vynecháno podle Ondřeje (19. 11. 2026). Titan – dřívější dohoda (haze, mapa ukazuje povrch v infračerveném).
 - Jupiter – Hubble OPAL má stejné rozlišení 0,1° (3600 px) jako náš Cassini PIA07782; žádná větší globální mapa s jasnou licencí.
 - Uran, Neptun – globální mapa neexistuje. Měsíce Uranu – Voyager 2, 1440 px, jen jižní polokoule.
-- Solar System Scope (CC BY 4.0) – 8k textury s „vymyšleným terénem“ v mezerách a přisycenými barvami: méně poctivé a ne ostřejší než primární zdroje výše.
+- Solar System Scope (CC BY 4.0) – 8k textury **povrchů** s „vymyšleným terénem“ v mezerách a přisycenými barvami: méně poctivé a ne ostřejší než primární zdroje výše. (Oblačnost Země z téhož zdroje se od 3.2 používá, viz výše.)
 - Mraky Země ve vyšším rozlišení – archiv NASA NEO (`neo.gsfc.nasa.gov/archive/bluemarble/`) byl přesunut, soubory nejsou dostupné. (Noční světla viz výše – Black Marble 2016.)

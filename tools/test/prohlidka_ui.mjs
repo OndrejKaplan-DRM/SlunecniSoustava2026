@@ -75,8 +75,13 @@ const KROKY = [
   ['stroj', akce('tm'), 1200],
   ['porovnani', akce('cmp'), 2000],
   ['pruvodce', akce('vypravy'), 2500],
-  ['nitro', akce('nitro'), 5000],
-  ['superkarta', `${U}.closePops(); window.S200.sk.open(window.S200.sim.idx.get('mars'))`, 2500],
+  /* Průvodce zakrývá vše: nejdřív ho zavřít */
+  ['nitro', `document.querySelector('#vy-vyber .x').click(); ${akce('nitro')}`, 5000],
+  [
+    'superkarta',
+    `document.querySelector('#nitro .x, #nitro [data-n="x"]')?.click(); ${U}.closePops(); window.S200.sk.open(window.S200.sim.idx.get('mars'))`,
+    2500,
+  ],
   ['soustava', `${U}.closePops(); window.S200.S.home()`, 5000],
 ];
 for (const [jm, kod, cekej] of KROKY) {

@@ -218,7 +218,7 @@ export function createPovrchInfo(S, A, ui, P0) {
       pl = places(q.i);
     lastKey = q.i + '';
     pan.innerHTML =
-      `<button class="x" data-p="close" title="Zavřít panel">×</button><h3>📋 Obloha odsud: ${b.cs}</h3>` +
+      `<button class="x" data-p="close" title="Zavřít panel">✕</button><h3>📋 Obloha odsud: ${b.cs}</h3>` +
       `<div class="sp-sec"><label>📍 Místo <select data-p="place"><option value="">vybrat místo…</option>${pl.map((p, k) => `<option value="${k}">${p[0]}</option>`).join('')}<option value="sun">☀ Slunce v nadhlavníku (teď)</option><option value="term">🌅 Východ Slunce (teď)</option></select></label>` +
       (kid()
         ? ''

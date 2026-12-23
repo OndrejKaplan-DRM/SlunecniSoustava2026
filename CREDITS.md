@@ -204,7 +204,8 @@ Ze 201 těles má **44 skutečnou mapu** ze snímků sond (na kartě 📷). Zbyl
 | Slunce | NASA Solar Dynamics Observatory, AIA 171 Å (jen pro ikonu a rozmístění aktivních oblastí; kotouč je počítaný) | volné dílo NASA, uvádět NASA/SDO | – |
 | Merkur | USGS – MESSENGER MDIS Basemap (velká mapa); barva z mapy Stellaria (O. Pluton) | volné dílo (NASA / USGS), žádá se uvedení zdroje | ano |
 | Venuše | USGS – Magellan C3-MDIR (radar, velká mapa); oblačnost: Stellarium (O. Pluton) | volné dílo (NASA / USGS), žádá se uvedení zdroje | ano |
-| Země | J. Hastings-Trew, Planetary Pixel Emporium (denní mapa, oblačnost, odlesk, noční světla; převzato z ukázek Three.js) | © J. Hastings-Trew – užití v programech a vizualizacích povoleno, samotné mapy se nesmí šířit jako sbírka | – |
+| Země – oblačnost (od verze 3.2) | Solar System Scope (INOVE), „Earth Clouds“ 8K, https://www.solarsystemscope.com/textures/, podle snímků NASA; upraveno (stupně šedi, ztlumený jižní pól, dvě velikosti) | CC BY 4.0 | ano |
+| Země – barva moře, maska moře pro odlesk a noční světla zdálky | J. Hastings-Trew, Planetary Pixel Emporium (převzato z ukázek Three.js; pevnina od verze 3.2 z NASA Blue Marble) | © J. Hastings-Trew – užití v programech a vizualizacích povoleno, samotné mapy se nesmí šířit jako sbírka | – |
 | Země – podrobná mapa (pevnina a led) | NASA Blue Marble Next Generation, červenec 2004 (R. Stöckli, NASA Earth Observatory), verze s reliéfem pevniny; barva moře zůstává z malé mapy | volné dílo (NASA), žádá se uvedení zdroje | ano |
 | Měsíc | NASA Scientific Visualization Studio – CGI Moon Kit (LROC WAC) | volné dílo (NASA / USGS), žádá se uvedení zdroje | ano |
 | Mars | USGS Astrogeology – Viking Colorized Global Mosaic (velká mapa); malá mapa: J. Hastings-Trew, Planetary Pixel Emporium | volné dílo (NASA / USGS), žádá se uvedení zdroje; malá mapa © J. Hastings-Trew (užití v programu povoleno) | ano |

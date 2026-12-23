@@ -177,3 +177,24 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 148. `tools/pribehy/plakaty.mjs`: plakáty z vlastních scén dílů.
 149. `tools/ikony/build.py`: ikonové písmo z předloh.
 150. Repo Atelier: zadání pro ChatGPT a Gemini s předlohami (čeká na založení).
+
+## Dodatky z 23. 12. odpoledne
+151. Země: řídké hranaté skvrny místo mraků → skutečná oblačnost podle snímků NASA, s vlastními stíny na zemi i na moři.
+152. Odlesk Slunce na moři jako lampa → široká slabá skvrna, kterou mraky zakryjí.
+153. Černá přerušovaná čára kolem kotouče Země → záře ovzduší začíná hned u okraje.
+154. Fialový prales na malé mapě (telefon jinou nemá) → zelený; barvy se při přiblížení už nemění skokem.
+155. Růžové Andy, Tibet a pouště → hnědé a pískové.
+156. Telefon: Země se nevešla na šířku a Saturnu chyběly konce prstenců → vždy je vidět celé těleso.
+157. Jméno vybraného tělesa uříznuté okrajem obrazovky → zůstane celé.
+158. Popisky na Měsíci přes sebe (Koperník, Apollo 11, Moře klidu) → každý si najde volné místo; kde není, zůstane kroužek.
+159. „Země 0,98 AU“ přes kotouč Slunce slité → čitelné na tmavém štítku.
+160. Od Měsíce k Zemi „0,002 AU“ → „357 tis. km“.
+161. „prstence“ přes „Epimetheus“ → popisek se posune.
+162. Pás měsíců: smáčklé ikony a uříznutá jména → celé, okraje se vytrácejí, vybraný měsíc se sám posune do pohledu.
+163. Uran v liště větší než ostatní → srovnaný.
+164. Křížky na zavření mimo střed kroužku → všude stejný a vystředěný.
+165. Panel Nitro Slunce zůstával otevřený po odletu jinam → sám se zavře.
+166. P16, závěr: schéma na černém plátně → atom přes skutečnou Sluneční soustavu, nakonec se dráhy rozplynou v elektronový mrak.
+167. P16 na telefonu: popisky pod obrazem a přes sebe → vlastní obrazy na výšku a popisky u toho, k čemu patří.
+168. Plakáty P01, P02, P14 a P16: snímek z dílu → vlastní obraz (zlaté ráno, detektor, slza v Kasiopeje, atom).
+

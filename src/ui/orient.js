@@ -157,9 +157,18 @@ export function createOrient(S, A, ui) {
         tx = Math.max(6, Math.min(W - w - 6, p[0] - Math.cos(p[3]) * 16 - (Math.cos(p[3]) > 0 ? w : 0))),
         ty = p[1] - Math.sin(p[3]) * 14;
       if (free(tx, ty, w)) {
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = 'rgba(0,0,0,0.75)';
-        ctx.strokeText(txt, tx, ty);
+        /* 3.2: přes jasný kotouč (Slunce, Měsíc) popisek na tmavém štítku, poloprůhledné písmo s obrysem by se slilo */
+        if (hid(tx, ty) || hid(tx + w, ty) || hid(tx + w / 2, ty)) {
+          ctx.globalAlpha = Math.max(a, 0.92);
+          ctx.fillStyle = 'rgba(8,12,24,0.72)';
+          ctx.beginPath();
+          ctx.roundRect(tx - 7, ty - 11, w + 14, 22, 11);
+          ctx.fill();
+        } else {
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+          ctx.strokeText(txt, tx, ty);
+        }
         ctx.fillStyle = col;
         ctx.fillText(txt, tx, ty);
       }

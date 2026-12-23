@@ -29,7 +29,7 @@ const ok = (c, m) => {
 const { PRIBEHY } = await nacti('src/data/pribehy/index.js'),
   { ZDROJE } = await nacti('src/data/vypravy/zdroje.js'),
   { vzorek, CLOVEK, BAZEN_J, R_KM } = await nacti('src/core/slunce_nitro.js'),
-  { SCENY } = await nacti('src/ui/pribehy/stinohra.js'),
+  { SCENY } = await nacti('src/ui/pribehy/stinohra_obrazy.js'),
   FN = JSON.parse(fs.readFileSync('tools/pribehy/funkce.json', 'utf8'));
 const { SCENY: AKCE_P14 } = await nacti('src/ui/pribehy/pribeh_slza.js');
 const { SCENY: AKCE_P02 } = await nacti('src/ui/pribehy/pribeh_neutrina.js');

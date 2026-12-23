@@ -1002,7 +1002,7 @@ export function createUdalosti(S, A, ui) {
       /* nic */
     }
     if (mini) {
-      card.innerHTML = `<button data-u="max" title="Rozbalit kartu úkazu">${e.ikona} ${e.nazev} ▸</button><button class="x" data-u="close" title="Zavřít kartu" aria-label="Zavřít kartu">×</button>`;
+      card.innerHTML = `<button data-u="max" title="Rozbalit kartu úkazu">${e.ikona} ${e.nazev} ▸</button><button class="x" data-u="close" title="Zavřít kartu" aria-label="Zavřít kartu">✕</button>`;
       return;
     }
     const L = vis(),
@@ -1044,7 +1044,7 @@ export function createUdalosti(S, A, ui) {
               .join('')}</div>`
           : '';
     card.innerHTML =
-      `<button class="x" data-u="close" title="Zavřít kartu" aria-label="Zavřít kartu">×</button><button class="x mn" data-u="min" title="Sbalit kartu (úkaz zůstane otevřený)" aria-label="Sbalit kartu">–</button>` +
+      `<button class="x" data-u="close" title="Zavřít kartu" aria-label="Zavřít kartu">✕</button><button class="x mn" data-u="min" title="Sbalit kartu (úkaz zůstane otevřený)" aria-label="Sbalit kartu">–</button>` +
       `<div class="uk-nav"><button data-u="prev" aria-label="Předchozí úkaz">‹</button><span>${k + 1} / ${L.length}${seen.includes(e.id) ? ' · ✓ viděno' : ''}</span><button data-u="next" aria-label="Další úkaz">›</button></div>` +
       `<h3>${e.ikona} ${e.nazev}</h3><p class="uk-sub">${e.podtitul}</p>` +
       `<p class="uk-when"><b>${e.datum}</b> · ${e.misto}<br><small>${e.cas}${e.datumJul ? `<br>podle juliánského kalendáře ${e.datumJul}` : ''}</small></p>` +

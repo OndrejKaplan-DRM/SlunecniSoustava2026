@@ -213,6 +213,10 @@ const prekryvy = () =>
       } else if (q === '#vy-pill') {
         if (r.bottom > innerHeight + 2 || r.left < -2 || r.right > innerWidth + 2)
           o.push('ovládání příběhu vyčnívá z obrazovky');
+      } else if (q === '#vy-tit' && document.body.classList.contains('pb-ui')) {
+        /* P01: rozhraní se vrátilo, aby se mohlo vypařit – titulky pak stojí nad spodní lištou */
+        const d = document.querySelector('#dock').getBoundingClientRect();
+        if (d.height > 2 && r.bottom > d.top + 2) o.push('titulky leží přes spodní lištu');
       } else if (
         q === '#vy-tit' &&
         document.body.classList.contains('vy-klid') &&

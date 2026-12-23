@@ -69,6 +69,8 @@ export const fmtDist = (km) =>
         : km < 0.02 * AU
           ? sig(km / 1e6) + ' mil. km'
           : sig(km / 1e6) + ' mil. km (' + sig(km / AU) + ' AU)';
+// krátká vzdálenost do řádku údajů: Měsíc v kilometrech (0,002 AU nikomu nic neřekne), planety v AU
+const kratka = (km) => (km < 0.02 * AU ? nf(Math.round(km / 1000)) + '\u00a0tis.\u00a0km' : sig(km / AU) + '\u00a0AU');
 // délka v lidských jednotkách: 0,018 m → 1,8 cm
 const fmtLen = (m) =>
   m < 0.01 ? sig(m * 1000) + ' mm' : m < 1 ? sig(m * 100) + ' cm' : m < 1000 ? sig(m) + ' m' : sig(m / 1000) + ' km';
@@ -118,7 +120,8 @@ export const icoDia = (b, base) =>
 const ico = (i, base, fit) => {
   const b = B[i],
     comet = b.type === 'comet' || b.coma,
-    sz = Math.round(comet ? base * 0.72 : icoDia(b, base) / (FRAC[b.id] || 0.94));
+    /* prstence Uranu stojí svisle a sahaly by do jména pod ikonou */
+    sz = Math.round((comet ? base * 0.72 : icoDia(b, base) / (FRAC[b.id] || 0.94)) * (b.id === 'uranus' ? 0.84 : 1));
   return `<i class="ic" style="width:${sz}px;height:${sz}px;${fit && sz > fit ? `margin:${-Math.ceil((sz - fit) / 2)}px 0;` : ''}background-size:${ICOLS * sz}px auto;background-position:-${(i % ICOLS) * sz}px -${Math.floor(i / ICOLS) * sz}px"></i>`;
 };
 const icoD = (i, dia) => {
@@ -889,6 +892,10 @@ export function createUI(S, A) {
     e.innerHTML = ks.map((i) => icon(i, true)).join('');
     e.querySelectorAll(`.it[data-i="${S.sel}"]`).forEach((x) => x.classList.add('sel'));
     markSeen();
+    /* vybraný měsíc zůstane na očích */
+    const v = e.querySelector('.it.sel');
+    if (v) e.scrollLeft = Math.max(0, v.offsetLeft - e.offsetLeft - e.clientWidth / 2 + v.offsetWidth / 2);
+    okraje(e);
   }
   function markSeen() {
     document.querySelectorAll('.it[data-i]').forEach((e) => e.classList.toggle('seen', !!G.seen[B[+e.dataset.i].id]));
@@ -901,7 +908,15 @@ export function createUI(S, A) {
   };
   $('#dock').addEventListener('click', goBtn);
   $('#sub').addEventListener('click', goBtn);
-  for (const id of ['#dock', '#sub'])
+  /* kde lišta pokračuje za okraj, tam se rozplyne (třídy vl, vp) */
+  const okraje = (e) => {
+    const d = typeof e === 'string' ? $(e) : e;
+    d.classList.toggle('vl', d.scrollLeft > 6);
+    d.classList.toggle('vp', d.scrollLeft + d.clientWidth < d.scrollWidth - 6);
+  };
+  for (const id of ['#dock', '#sub']) {
+    $(id).addEventListener('scroll', () => okraje(id), { passive: true });
+    new ResizeObserver(() => okraje(id)).observe($(id));
     $(id).addEventListener(
       'wheel',
       (e) => {
@@ -913,6 +928,7 @@ export function createUI(S, A) {
       },
       { passive: false }
     ); // kolečko posouvá dlouhou lištu do stran
+  }
 
   // ---------- seznam všech těles ----------
   function drawList(f = '') {
@@ -1027,7 +1043,7 @@ export function createUI(S, A) {
     const inf = S.info(S.focus),
       b = B[S.focus];
     $('#alt').innerHTML =
-      `<b>${b.cs}</b><br><span>${K() ? 'jsi ' : 'výška '}${fmtDist(inf.alt).replace(/ \(.*/, '')}${K() ? ' nad povrchem' : ''}</span><br><span class="hw">${K() ? (S.focus === EARTH ? '☀ od Slunce ' + fmtDist(inf.sun).replace(/ \(.*/, '') : '🌍 od Země ' + fmtDist(inf.earth).replace(/ \(.*/, '')) : (S.focus === SUN ? '' : '☀ ' + sig(inf.sun / AU) + ' AU') + (S.focus === SUN || S.focus === EARTH ? '' : ' · ') + (S.focus === EARTH ? '' : '🌍 ' + sig(inf.earth / AU) + ' AU')}</span>`;
+      `<b>${b.cs}</b><br><span>${K() ? 'jsi ' : 'výška '}${fmtDist(inf.alt).replace(/ \(.*/, '')}${K() ? ' nad povrchem' : ''}</span><br><span class="hw">${K() ? (S.focus === EARTH ? '☀ od Slunce ' + fmtDist(inf.sun).replace(/ \(.*/, '') : '🌍 od Země ' + fmtDist(inf.earth).replace(/ \(.*/, '')) : (S.focus === SUN ? '' : '☀\u00a0' + kratka(inf.sun)) + (S.focus === SUN || S.focus === EARTH ? '' : ' · ') + (S.focus === EARTH ? '' : '🌍\u00a0' + kratka(inf.earth))}</span>`;
     let km = inf.kmPerPx * 120,
       p = Math.pow(10, Math.floor(Math.log10(km))),
       n = km / p >= 5 ? 5 : km / p >= 2 ? 2 : 1;

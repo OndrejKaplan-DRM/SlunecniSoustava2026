@@ -172,8 +172,9 @@ const waitHi = (page, id) =>
         const S = S200.S,
           j = S200.sim.idx.get(id),
           t0 = performance.now();
-        while (performance.now() - t0 < 20000 && S.R[j].xt !== 2) await new Promise((r) => setTimeout(r, 200));
-        return S.R[j].xt;
+        while (performance.now() - t0 < 20000 && !(S.R[j].xt || []).includes(2))
+          await new Promise((r) => setTimeout(r, 200));
+        return (S.R[j].xt || []).includes(2) ? 2 : (S.R[j].xt || [0])[0];
       }, id);
       T(id + ': noční světla 8192 px načtená', li === 2, 'xt=' + li);
     }

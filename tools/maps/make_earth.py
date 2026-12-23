@@ -4,7 +4,8 @@ Použití: python3 -I tools/maps/make_earth.py <world.topo.200407.3x5400x2700.jp
 Zdroj: https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography/july/world.topo.200407.3x5400x2700.jpg
 - Pevnina a led: kresba z NASA, barva a jas v hrubých rysech (asi 50 px) vyrovnané se stávající malou mapou, aby prolnutí neblikalo.
 - Moře: NASA má v této verzi moře skoro černé, proto zůstává barva moře ze stávající mapy (zvětšená); pobřeží je ostré podle NASA.
-- Malá mapa dist/maps/earth.webp se nemění."""
+- Malá mapa dist/maps/earth.webp se od verze 3.2 dělá z téhle velké: tools/maps/earth_mala.py. Moře se bere ze staré malé mapy
+  (větev main, 2.4b), při novém výpočtu ji nejdřív vrať."""
 import sys, os, numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter as gf

@@ -53,7 +53,7 @@ u každé kapitoly.
 | povrch Slunce zblízka (dist/maps/granule_*.webp) | – | p01.zpatky, p01.zvon, p01.dolu | Povrch Slunce: film dalekohledu Inouye (DKIST) z 10. 12. 2019, NSO/AURA/NSF | `tools/slunce/granulace.py` |
 | zimní noc za oknem | `pano_noc` | p02.pulnoc, p02.snimek, p16.dlan, p16.prazdno, p16.nahoru | Panorama Snowy Hillside, Andreas Mischok, Poly Haven; na noc přesvícené | `tools/ilustrace/noc.py` |
 | Slunce skrz Zemi | `p02_slunce` | p02.pulnoc, p02.zeme, p02.podezreli, p02.kanada | Koróna Slunce 23. 12. 2026 ve 13:06 UT (17,1 nm): NASA/SDO a vědecké týmy AIA, EVE a HMI | `tools/ilustrace/foto.py slunce_sdo` |
-| Země v řezu podle modelu PREM | `p02_rez` `p02_rez_mista` | p02.zeme, p02.snimek | Země: NASA Blue Marble Next Generation, R. Stöckli, NASA Earth Observatory | `tools/ilustrace/neutrina.py rez` |
+| Země v řezu podle modelu PREM | `p02_rez` `p02_rez_mista` | p02.zeme, p02.snimek | Země: NASA Blue Marble Next Generation, R. Stöckli, NASA Earth Observatory | `tools/ilustrace/neutrina_zeme.py rez` |
 | hora Ikenojama v řezu s nádrží | `p02_hora` | p02.detektor | Výšky hory Ikenojama: AWS Terrain Tiles (Mapzen, SRTM a další) | `tools/ilustrace/nastenka.py hora` |
 | zimní krajina za oknem | `p14_zima` `p14_zima_m` `p14_obloha` | p14.pohreb, p14.domov | Panorama Stierberg Sunrise, Grzegorz Wronkowski, Poly Haven | `tools/ilustrace/foto.py zima` |
 | slza a rosa na skle | `p14_kapka` `p14_kapky` | p14.pohreb, p14.lupa, p14.odpoved, p14.domov | Panorama Stierberg Sunrise, Grzegorz Wronkowski, Poly Haven | `tools/ilustrace/slza.py kapka, kapky` |
@@ -95,10 +95,10 @@ Modely v Blenderu (bpy, Cycles) nebo kresba na plátně. Jsou to ilustrace podle
 | molekuly vody | `p14_voda` `p14_voda_m` `p14_hrdina` | p14.lupa, p14.odpoved | vlastní model a kresba | `tools/ilustrace/slza.py voda, deuterium` |
 | hmotná hvězda v řezu | `p14_hvezda` | p14.hvezda | vlastní model a kresba | `tools/ilustrace/slza.py hvezda` |
 | zrna prachu v ledu | `p14_zrna` `p14_zrna0` | p14.otisk | vlastní model a kresba | `tools/ilustrace/slza.py zrna` |
-| kůže prstu a dělení buňky | `p15_kuze` `p15_bricho` `p15_mitoza` | p15.prst, p15.virchow, p15.pointa | vlastní model a kresba | `tools/ilustrace/kuze.py, zivot.py bricho, zivot_bunky.py mitoza` |
-| rybka z kambria, nejstarší stopy, sněhová Země | `p15_prst` `p15_stopy` `p15_koule` `p15_podled` | p15.zpet, p15.vpred | vlastní model a kresba | `tools/ilustrace/zivot.py, podled.py` |
+| kůže prstu a dělení buňky | `p15_kuze` `p15_bricho` `p15_mitoza` | p15.prst, p15.virchow, p15.pointa | vlastní model a kresba | `tools/ilustrace/kuze.py, zivot_breh.py bricho, zivot_bunky.py mitoza` |
+| rybka z kambria, nejstarší stopy, sněhová Země | `p15_prst` `p15_stopy` `p15_koule` `p15_podled` | p15.zpet, p15.vpred | vlastní model a kresba | `tools/ilustrace/zivot.py, zivot_breh.py, podled.py` |
 | buňky předků | `p15_bunka` `p15_archeon` `p15_bakterie` `p15_mito` `p15_sinice` `p15_luca` | p15.zpet, p15.koren, p15.strom | vlastní model a kresba | `tools/ilustrace/zivot_bunky.py` |
-| mořské dno a mělčina se stromatolity | `p15_voda` `p15_breh0` `p15_breh1` `p15_breh2` `p15_breh3` | p15.zpet | vlastní model a kresba | `tools/ilustrace/zivot.py` |
+| mořské dno a mělčina se stromatolity | `p15_voda` `p15_breh0` `p15_breh1` `p15_breh2` `p15_breh3` | p15.zpet | vlastní model a kresba | `tools/ilustrace/zivot_breh.py` |
 | mladá Země, srážka a vznik Měsíce | `p15_lava` `p15_ocean` `p15_srazka` `p15_zhava` `p15_zirkon` `p15_mesic` | p15.koren, p02.zeme, p02.snimek | vlastní model a kresba | `tools/ilustrace/zivot.py` |
 | buňky kůže a bakterie | `p16_bunky` `p16_bakterie` | p16.rady, p16.prazdno | vlastní model a kresba | `tools/ilustrace/mikro.py bunky, predmety.py bakterie` |
 | Thomsonův atom a laboratoř se zlatou fólií | `p16_thomson` `p16_lab` | p16.folie | vlastní model a kresba | `tools/ilustrace/predmety.py` |

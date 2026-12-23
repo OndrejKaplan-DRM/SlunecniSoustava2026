@@ -199,7 +199,7 @@ export function createObloha(S, A, ui) {
   const elL = mk(
       'ds',
       'panel pop',
-      '<button class="x" data-c="x" aria-label="Zavřít">×</button><h3>🌌 Objekty na obloze</h3>' +
+      '<button class="x" data-c="x" aria-label="Zavřít">✕</button><h3>🌌 Objekty na obloze</h3>' +
         '<p class="ds-note" style="margin-top:0">Výrazné hvězdy, mlhoviny, hvězdokupy a galaxie na obloze za planetami. Do Sluneční soustavy nepatří: leží čtyři až miliardy světelných let daleko.</p>' +
         '<div class="ds-mode"><button data-m="0">Vypnuto</button><button data-m="1" title="Kroužky se ukážou se souhvězdími; jinak se objekt prozradí, až na něj najedeš ukazatelem">Nenápadně</button><button data-m="2">Stále vidět</button></div>' +
         '<input id="ds-q" type="search" placeholder="Hledat: jméno, M 42, NGC, souhvězdí…" autocomplete="off" spellcheck="false" aria-label="Hledat objekt">' +

@@ -11,7 +11,7 @@ const CSS = `
 #nb.on { display: block; }
 #nb .hl { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 2px 8px; } #nb .hl b { font-size: 16.5px; color: #ffdf9e; font-weight: 600; }
 #nb [hidden] { display: none !important; } #nb .po i { font-style: normal; }
-#nb .x { width: 30px; height: 30px; padding: 0; border-radius: 50%; }
+#nb button.x { width: 34px; height: 34px; padding: 0; border-radius: 50%; justify-content: center; font-size: 17px; line-height: 1; }
 #nb .rd { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
 #nb button { font: inherit; color: inherit; cursor: pointer; border-radius: 13px; padding: 8px 14px; border: 1px solid rgba(255, 220, 160, 0.28); background: rgba(255, 214, 140, 0.09); display: inline-flex; align-items: center; gap: 8px; }
 #nb button:hover { background: rgba(255, 190, 90, 0.26); } #nb button.on { background: #ffc35a; color: #2b1200; border-color: #ffc35a; } #nb button.hlv { background: rgba(255, 170, 60, 0.32); border-color: rgba(255, 200, 110, 0.75); } #nb button:disabled { opacity: 0.4; cursor: default; }
@@ -94,7 +94,7 @@ export function createNitroPanel(S, A, ui, pb) {
     H = pb.H,
     e = document.createElement('div');
   e.id = 'nb';
-  e.innerHTML = `<div class="hl"><b>Nitro Slunce</b><button class="x" data-n="x" aria-label="Zavřít">×</button></div>
+  e.innerHTML = `<div class="hl"><b>Nitro Slunce</b><button class="x" data-n="x" aria-label="Zavřít">✕</button></div>
 <div class="rd vn"><button data-n="rez">${IKONY.rez}Rozkrojit</button><button data-n="zvuk">${IKONY.zvuk}Poslechnout</button><button class="hlv" data-n="dovnitr">${IKONY.ponor}Ponořit se dovnitř</button><button data-n="pribeh">▶ Příběh</button></div>
 <div class="uv"><div class="po"><input type="range" min="0" max="1000" value="0" aria-label="Hloubka"><span style="left:14%"><i class="do">konvektivní zóna</i><i class="dt">tady to vře</i></span><span style="left:52%"><i class="do">zářivá zóna</i><i class="dt">tady to jen září</i></span><span style="left:88%">jádro</span></div>
 <div class="ud"><div><b class="t"></b><small>teplota</small></div><div><b class="h"></b><small>hloubka</small></div><div><b class="p"></b><small>tlak</small></div><div><b class="s"></b><small>tolik uletí světlo mezi dvěma srážkami</small></div></div>
@@ -323,5 +323,8 @@ export function createNitroPanel(S, A, ui, pb) {
   /* odlet jinam nebo přistání panel zavře – nástroje patří ke Slunci */
   S.bus.on('fly', (j) => U.on && j !== SUN && P.zavri());
   S.bus.on('surf', (s) => s && U.on && P.zavri());
+  /* jiné okno nebo pohled na celou soustavu: panel by jen zakrýval */
+  S.bus.on('panel', (sel, v) => v && U.on && !N.uvnitr() && P.zavri());
+  S.ticks.push(() => U.on && !N.uvnitr() && S.cam.altT > 25 * 695700 && P.zavri());
   return P;
 }

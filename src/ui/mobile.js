@@ -127,7 +127,7 @@ export function createMobile(S, A, ui) {
       d.innerHTML =
         (M.mob
           ? `<button data-mc="open" title="Rozbalit / sbalit">${card.classList.contains('open') ? '⌄' : '⌃'}</button>`
-          : '') + '<button data-mc="x" title="Zavřít">×</button>';
+          : '') + '<button data-mc="x" title="Zavřít">✕</button>';
       card.appendChild(d);
     }
     if (!(M.mob || M.tab)) return;

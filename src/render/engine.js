@@ -710,6 +710,8 @@ export function createEngine(canvas, overlay) {
       uLights: { value: 0 },
       tRel: { value: blank },
       uRel: { value: 0 },
+      tCl: { value: blank } /* Země: oblačnost (NASA Blue Marble), uClH = podrobná 8192 px */,
+      uClH: { value: 0 },
       uRed: { value: i === MOON ? 1 : 0 },
       tRing: { value: blank },
       uHasMap: { value: 0 },
@@ -1061,7 +1063,7 @@ export function createEngine(canvas, overlay) {
       r.U.uHasMap.value = 0.001;
       r.mw = t.image.width || 512;
     });
-    if (i === EARTH)
+    if (i === EARTH) {
       loadTex(
         'earth_aux',
         (t) => {
@@ -1072,6 +1074,16 @@ export function createEngine(canvas, overlay) {
         },
         false
       );
+      loadTex(
+        'earth_clouds',
+        (t) => {
+          if (!t) return;
+          r.mraky = t;
+          if (!r.U.uClH.value) r.U.tCl.value = t;
+        },
+        false
+      );
+    }
   }
   // Velké mapy (maps/hi/<id>.webp, seznam src/hi.json): stahují se až zblízka po příletu, dekódují se mimo hlavní vlákno (createImageBitmap)
   // a prolnou se přes malou mapu. V paměti nejvýš HI_MAX; na telefonu a tabletu a při snížené kvalitě (S.quality 0) se nenačítají.
@@ -1093,19 +1105,27 @@ export function createEngine(canvas, overlay) {
     (S.hiTab || !/\btab\b/.test(document.body.className));
   /* Doplňkové mapy k velké mapě (verze 1.8m), jeden kanál (R8), načítají se po velké mapě tělesa a zahazují se s ní:
      - Země: noční světla, NASA Black Marble 2016 (3 km), 8192 × 4096 (43 MB v grafice se zmenšeninami); bez nich zůstávají
-       světla z malé pomocné mapy (2048 px);
+       světla z malé pomocné mapy (2048 px); 3.2: oblačnost NASA Blue Marble 8192 × 4096 (bez ní 2048 px);
      - Měsíc: reliéf (pokus) – sklony terénu k východu a k severu z výškové mapy LOLA (LRO), 5760 × 2880 každý, nad sebou
        v jednom obrázku 5760 × 5760 (44 MB); shader podle nich nakloní normálu, takže osvětlení terénu odpovídá skutečnému
        Slunci (u terminátoru krátery a pohoří). */
   const EXTRA = {
-    earth: { url: 'maps/hi/earth_lights.webp', tex: 'tLights', on: 'uLights' },
-    moon: { url: 'maps/hi/moon_relief.webp', tex: 'tRel', on: 'uRel' },
+    earth: [
+      { url: 'maps/hi/earth_clouds.webp', tex: 'tCl', on: 'uClH', zpet: 'mraky' },
+      { url: 'maps/hi/earth_lights.webp', tex: 'tLights', on: 'uLights' },
+    ],
+    moon: [{ url: 'maps/hi/moon_relief.webp', tex: 'tRel', on: 'uRel' }],
   };
-  function needExtra(i) {
+  /* r.xt[k]: 0 = ne, 1 = stahuje se, 2 = v grafice, −1 = nejde; další mapa až po předchozí */
+  function needExtra(i, k = 0) {
     const r = R[i],
-      e = EXTRA[B[i].id];
-    if (!e || r.xt || (typeof window !== 'undefined' && window.S200_ASSETS && !window.S200_ASSETS[e.url])) return;
-    r.xt = 1;
+      e = (EXTRA[B[i].id] || [])[k],
+      X = r.xt || (r.xt = []);
+    if (!e) return;
+    const dal = () => needExtra(i, k + 1);
+    if (X[k]) return;
+    if (typeof window !== 'undefined' && window.S200_ASSETS && !window.S200_ASSETS[e.url]) return dal();
+    X[k] = 1;
     fetch(AS(e.url))
       .then((q) => {
         if (!q.ok) throw new Error('http');
@@ -1115,9 +1135,9 @@ export function createEngine(canvas, overlay) {
         createImageBitmap(bl, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
       )
       .then((bm) => {
-        if (r.hi !== 2 || r.xt !== 1) {
+        if (r.hi !== 2 || X[k] !== 1) {
           bm.close();
-          if (r.xt === 1) r.xt = 0;
+          if (X[k] === 1) X[k] = 0;
           return;
         }
         const t = new THREE.Texture(bm);
@@ -1134,27 +1154,30 @@ export function createEngine(canvas, overlay) {
         }
         r.U[e.tex].value = t;
         r.U[e.on].value = 1;
-        r.xt = 2;
-        r.xpx = bm.width * bm.height;
+        X[k] = 2;
+        r.xpx = (r.xpx || 0) + bm.width * bm.height;
         wake();
+        dal();
       })
       .catch(() => {
-        r.xt = -1;
+        X[k] = -1;
+        dal();
       });
   }
   function dropExtra(i) {
-    const r = R[i],
-      e = EXTRA[B[i].id];
-    if (r.xt !== 2) {
-      if (r.xt === 1) r.xt = 0;
-      return;
-    }
-    const t = r.U[e.tex].value;
-    r.U[e.tex].value = blank;
-    r.U[e.on].value = 0;
-    r.xt = 0;
-    t.dispose();
-    if (t.image && t.image.close) t.image.close();
+    const r = R[i];
+    (EXTRA[B[i].id] || []).forEach((e, k) => {
+      const X = r.xt || [];
+      if (X[k] === 2) {
+        const t = r.U[e.tex].value;
+        r.U[e.tex].value = (e.zpet && r[e.zpet]) || blank;
+        r.U[e.on].value = 0;
+        t.dispose();
+        if (t.image && t.image.close) t.image.close();
+      }
+      if (X[k] > 0) X[k] = 0;
+    });
+    r.xpx = 0;
   }
   function dropHi(i) {
     const r = R[i];
@@ -1322,7 +1345,14 @@ export function createEngine(canvas, overlay) {
     Y = new THREE.Vector3(0, 1, 0),
     mm = new THREE.Matrix4();
   const minAlt = (i) => Math.max(shape[i].rmax * 0.015, 1e-4),
-    arriveAlt = (i) => shape[i].rmax * (RINGS[B[i].id] && B[i].id === 'saturn' ? 6.5 : i === SUN ? 4 : 3.4);
+    arriveAlt = (i) => {
+      const sat = B[i].id === 'saturn' && RINGS.saturn,
+        zakl = shape[i].rmax * (sat ? 6.5 : i === SUN ? 4 : 3.4);
+      if (W >= H) return zakl;
+      /* 3.2: obrazovka na výšku (telefon) – o výšce rozhoduje šířka, ať je vidět celý kotouč (Saturn i s prstenci) */
+      const r = shape[i].rmax * (sat ? 2.33 : 1);
+      return Math.max(zakl, r * Math.hypot(1, F / (0.455 * W)) - shape[i].rmax);
+    };
   const dirOf = (yaw, pitch, out) =>
     out.set(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw));
   let lastInput = performance.now(),
@@ -2682,10 +2712,12 @@ export function createEngine(canvas, overlay) {
       const name = b.cs,
         w = ctx.measureText(name).width,
         off = it.pr > 3.5 ? Math.min(it.pr, 220) * 0.72 + 7 : 9,
-        x = it.sx + off,
         y = it.sy - (it.pr > 3.5 ? Math.min(it.pr, 220) * 0.72 : 0) - 1;
+      let x = it.sx + off;
       if (x + w > W - 4 || y < 10 || y > H - 10) {
         if (!hot) continue;
+        if (it.sx > 0 && it.sx < W)
+          x = Math.max(8, Math.min(x, W - w - 10)); /* jméno vybraného tělesa okraj neuřízne */
       }
       let clash = false;
       for (const q of rects)
@@ -2789,7 +2821,7 @@ export function createEngine(canvas, overlay) {
       const r = R[i];
       if (r.tex === 2) px += ((r.mw || 512) * (r.mw || 512)) / 2;
       if (r.hi === 2) px += ((r.hw || 4096) * (r.hw || 4096)) / 2;
-      if (r.xt === 2) px += r.xpx / 4; /* jeden kanál místo čtyř */
+      if (r.xpx) px += r.xpx / 4; /* jeden kanál místo čtyř */
     }
     return (px * 4 * 1.33) / 1048576 + l2.mem();
   };

@@ -245,6 +245,13 @@ export function createExtras(S, A, api) {
         vz = C[2] - cz,
         vl = Math.hypot(vx, vy, vz),
         al = Math.min(1, (rf.pr - 110) / 80);
+      /* 3.2: popisky útvarů se navzájem nepřekrývají ani nelezou přes jména těles, šipky a okna; kde není místo, zůstane kroužek */
+      const obsazeno = [
+          ...(S.labRects || []),
+          ...(S.sipRects || []).map(([x, y, w]) => [x - 5, y - 9, x + w + 5, y + 9]),
+          ...(S.okna ? S.okna() : []),
+        ],
+        pismo = (kid ? '600 13px ' : '12px ') + '"S200 Ikony", system-ui, sans-serif';
       for (const f of fs) {
         const la = f[1] * DEG,
           lo = f[2] * DEG,
@@ -263,16 +270,31 @@ export function createExtras(S, A, api) {
         ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.arc(p[0], p[1], 4, 0, 6.2832);
-        ctx.moveTo(p[0] + 4, p[1] - 4);
-        ctx.lineTo(p[0] + 14, p[1] - 14);
+        const nm = (kid ? '📍 ' : '') + f[0];
+        ctx.font = pismo;
+        const sir = ctx.measureText(nm).width,
+          misto = (k) => {
+            const sx = k & 1 ? -1 : 1,
+              sy = k & 2 ? 1 : -1,
+              x = sx > 0 ? p[0] + 17 : p[0] - 17 - sir,
+              y = p[1] + 16 * sy,
+              q = [x - 4, y - 9, x + sir + 4, y + 9];
+            if (q[0] < 4 || q[2] > W - 4) return null;
+            return obsazeno.some((r) => q[0] < r[2] && q[2] > r[0] && q[1] < r[3] && q[3] > r[1])
+              ? null
+              : { sx, sy, x, y, q };
+          };
+        /* minulé místo má přednost, ať popisek při otáčení neposkakuje */
+        const k = [f.misto || 0, 0, 1, 2, 3].find((n) => misto(n)),
+          m = k === undefined ? null : misto(k);
+        if (m) {
+          f.misto = k;
+          obsazeno.push(m.q);
+          ctx.moveTo(p[0] + 4 * m.sx, p[1] + 4 * m.sy);
+          ctx.lineTo(p[0] + 14 * m.sx, p[1] + 14 * m.sy);
+        }
         ctx.stroke();
-        text(
-          (kid ? '📍 ' : '') + f[0],
-          p[0] + 17,
-          p[1] - 16,
-          kid ? '#ffe27a' : '#f3f6ff',
-          (kid ? '600 13px ' : '12px ') + '"S200 Ikony", system-ui, sans-serif'
-        );
+        if (m) text(nm, m.x, m.y, kid ? '#ffe27a' : '#f3f6ff', pismo);
       }
       ctx.globalAlpha = 1;
     }
@@ -313,18 +335,22 @@ export function createExtras(S, A, api) {
           ctx.lineWidth = 1.3;
           ctx.beginPath();
           ctx.arc(best[0], best[1], 5, 0, 6.2832);
-          ctx.moveTo(best[0] + 4, best[1] + 4);
-          ctx.lineTo(best[0] + 14, best[1] + 14);
+          const pismo = (kid ? '600 13px ' : '12px ') + '"S200 Ikony", system-ui, sans-serif';
+          ctx.font = pismo;
+          /* 3.2: popisek nad kroužek, když ho dole kryje jméno měsíce */
+          const w = ctx.measureText(lab).width,
+            koliduje = (d) =>
+              (S.labRects || []).some(
+                (r) =>
+                  best[0] + 12 < r[2] && best[0] + 20 + w > r[0] && best[1] + d - 9 < r[3] && best[1] + d + 9 > r[1]
+              ),
+            sm = koliduje(18) && !koliduje(-18) ? -1 : 1;
+          ctx.moveTo(best[0] + 4, best[1] + 4 * sm);
+          ctx.lineTo(best[0] + 14, best[1] + 14 * sm);
           ctx.stroke();
-          text(
-            lab,
-            best[0] + 16,
-            best[1] + 18,
-            kid ? '#ffe27a' : '#efe2c8',
-            (kid ? '600 13px ' : '12px ') + '"S200 Ikony", system-ui, sans-serif'
-          );
+          text(lab, best[0] + 16, best[1] + 18 * sm, kid ? '#ffe27a' : '#efe2c8', pismo);
           ctx.globalAlpha = 1;
-          X.ringHot = { i: fi, x: best[0], y: best[1], w: 16 + ctx.measureText(lab).width };
+          X.ringHot = { i: fi, x: best[0], y: best[1], w: 16 + w };
         }
       }
     }
