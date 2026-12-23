@@ -3,7 +3,8 @@
 // rozptylu (řada mocnin podle Wrenningeho), světlo oblohy podle zastínění. Metoda: A. Schneider, „Nubis“ (Guerrilla Games,
 // 2015–2023); kód vlastní. Měřítka podle Juno (PIA21647, PIA24303): bouřkové věže asi 50 km, mezi nimi hlubší barevné vrstvy.
 // gcc -O3 -march=native -ffast-math -fopenmp oblaka.c -o oblaka -lm
-// ./oblaka <planeta 0–3> <šířka> <výška> <výstup> [az0 az1 el0 el1]   → 4 bajtové float roviny: alfa, obloha, barva, dálka, 5× Slunce
+// ./oblaka <planeta 0–3> <šířka> <výška> <výstup> [az0 az1 el0 el1]   → 4bajtové float roviny: alfa, obloha, barva, dálka, 5× Slunce
+// ./oblaka 3 2048 1024 <výstup> r                                    → dlaždice řas: pásy, vlákna
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -29,15 +30,14 @@ typedef struct {
   float soft;         /* měkkost okraje, m */
   float sig;          /* zeslabení na metr */
   float hladka;       /* 0 = všude kupy, 1 = skoro hladko */
-  int vezi;
-  float cir, zc;      /* řasy nad mořem: krytí, výška */
+  int vezi;           /* 1 = stojí tu bouřkové věže */
   unsigned seed;
 } Pl;
 static const Pl PL[4] = {
-  {71492e3f, 1500, {420, 260, 150}, 0.30f, 5200, 1.25f, 24, 1 / 50.f, 0.15f, 7, 0.16f, 45e3f, 11},
-  {60268e3f, 1500, {420, 260, 140}, 0.17f, 6400, 2.4f, 60, 1 / 80.f, 0.50f, 2, 0.22f, 60e3f, 23},
-  {25559e3f, 1500, {300, 200, 100}, 0.10f, 6000, 2.2f, 90, 1 / 110.f, 0.75f, 0, 0.14f, 45e3f, 37},
-  {24764e3f, 1500, {380, 240, 120}, 0.13f, 5600, 3.0f, 70, 1 / 100.f, 0.6f, 0, 0.60f, 42e3f, 41},
+  {71492e3f, 1500, {420, 260, 150}, 0.30f, 5200, 1.25f, 24, 1 / 50.f, 0.15f, 1, 11},
+  {60268e3f, 1500, {420, 260, 140}, 0.17f, 6400, 2.4f, 60, 1 / 80.f, 0.50f, 1, 23},
+  {25559e3f, 1500, {300, 200, 100}, 0.10f, 6000, 2.2f, 90, 1 / 110.f, 0.75f, 0, 37},
+  {24764e3f, 1500, {380, 240, 120}, 0.13f, 5600, 3.0f, 70, 1 / 100.f, 0.6f, 0, 41},
 };
 static Pl P;
 
@@ -275,19 +275,20 @@ static float barvaVzor(float x, float y) {
   return 0.55f * sinf(b * 34 + 4 * bi(GH[1], a * 1.2f, b * 2.2f)) + 0.8f * bi(GH[0], a * 2, b * 6);
 }
 
-/* řasy vysoko nad mořem (Neptun: bílé pruhy metanového ledu, PIA00058): tenká vrstva vláken protažených větrem */
-static float rasy(float x, float y) {
-  float X = x * 0.94f - y * 0.34f, Y = x * 0.34f + y * 0.94f;
-  Y += bi(GH[0], X / 1300e3f, Y / 1300e3f) * 45e3f;
-  /* kde řasy jsou: dlouhé pásy; uvnitř vlákna ve třech tloušťkách, každé pootočené o pár stupňů, okraje se rozplývají */
-  float pas = sst(0.42f - 0.62f * P.cir, 1.05f - 0.55f * P.cir, bi(GH[1], X / 3000e3f + 0.2f, Y / 640e3f) + 0.45f * bi(GH[0], X / 1100e3f, Y / 230e3f + 0.4f));
-  float v = 0;
-  for (int i = 0; i < 3; i++) {
-    float c = cosf(0.05f * (i - 1)), sn = sinf(0.05f * (i - 1)), f = 1 << i, a = X * c - Y * sn, b = X * sn + Y * c;
-    v += (0.5f + 1.1f * bi(GH[i & 1], a * f / 1500e3f + 0.31f * i, b * f / 90e3f)) / (1 + 0.7f * i);
-  }
-  v = clampf(v / 2.0f, 0, 1.2f);
-  return pas * v * v * 1.5f;
+/* Dlaždice řas (bílé pruhy metanového ledu na Neptunu, PIA00058) – ve všech směrech periodická. Do panoramatu nepatří: řasy
+   jsou vysoko nad mořem, táhnou se i nad hlavou a pohybují se jinak než moře, proto je skládá až aplikace.
+   Rovina 0 = kde řasy jsou (široké pásy), 1 = vlákna. Souřadnice 0–1, celočíselné násobky drží návaznost okrajů. */
+static void rasy(float *o, int W, int H) {
+#pragma omp parallel for
+  for (int j = 0; j < H; j++)
+    for (int i = 0; i < W; i++) {
+      float x = (i + 0.5f) / W, y = (j + 0.5f) / H;
+      float X = x + 0.035f * bi(GH[1], x, y), Y = y + 0.050f * bi(GH[0], x, y) + 0.004f * bi(GH[1], x * 4, y * 3);
+      float pas = bi(GH[1], X, Y * 3 + 0.2f) + 0.5f * bi(GH[0], X * 2, Y * 7 + 0.4f), v = 0;
+      for (int k = 0; k < 4; k++) { int f = 1 << k; v += (0.5f + 0.95f * bi(GH[k & 1], X * f + 0.37f * k, Y * 8 * f + 0.3f * k)) / (1 + 0.9f * k); }
+      v += 0.10f * bi(G2[2], X * 6, Y * 40);
+      o[j * W + i] = clampf(0.5f + 0.5f * pas, 0, 1); o[(size_t)W * H + j * W + i] = clampf(v / 2.0f * 1.05f, 0, 1);
+    }
 }
 int main(int argc, char **argv) {
   int pl = atoi(argv[1]), W = atoi(argv[2]), H = atoi(argv[3]);
@@ -297,6 +298,10 @@ int main(int argc, char **argv) {
   W3 = malloc(4 * NV * NV * NV); W3b = malloc(4 * NV * NV * NV); worley(W3, 8); worley(W3b, 8);
   for (int i = 0; i < 4; i++) { G2[i] = malloc(4 * N2 * N2); gen2(G2[i], 7); }
   for (int i = 0; i < 2; i++) { GH[i] = malloc(4 * N2 * N2); gen2(GH[i], 3); }
+  if (argc == 6 && argv[5][0] == 'r') { /* oblaka 3 2048 1024 rasy.raw r */
+    float *o = malloc((size_t)W * H * 8); rasy(o, W, H);
+    FILE *f = fopen(argv[4], "wb"); fwrite(o, 4, (size_t)W * H * 2, f); fclose(f); return 0;
+  }
   /* oktáva 0 (dvojnásobná kupa) jen na věžích */
   float l = P.lamMax * 2.1f; SUMA = 0;
   for (int i = 0; i < OKT; i++) { LAM[i] = l; AMP[i] = l * P.ampD * (i == 0 ? 0.8f : 1); if (i) SUMA += AMP[i]; l *= i == 0 ? 1 / 2.1f : 0.43f; }
@@ -362,15 +367,6 @@ int main(int argc, char **argv) {
           D += w * log2f(t / 60); S += w;
         }
         T *= dT; t += ds;
-      }
-      if (el > 0.2f && T > 0.02f && P.cir > 0) {
-        float zc = P.zc, b2 = se * P.R, tc = -b2 + sqrtf(b2 * b2 + 2 * P.R * zc), tau = P.cir * 1.5f * rasy(d.x * tc, d.y * tc) / fmaxf(se + 0.05f, 0.08f) * sst(0.2f, 5.0f, el);
-        float ac = (1 - expf(-tau * 0.55f)) * 0.92f, w = T * ac;
-        for (int n = 0; n < NS; n++) {
-          float se1 = SUN_EL[n] * PI / 180, c = d.y * cosf(se1) + d.z * sinf(se1);
-          L[n] += w * (0.55f + 0.55f * powf(clampf(c, 0, 1), 6) + 0.10f * c * c) * (0.8f + 0.25f * expf(-tau));
-        }
-        A += w; C += w; D += w * log2f(tc / 60); S += w; T *= 1 - ac;
       }
       float *o = out + ((size_t)j * W + i);
       size_t N = (size_t)W * H;

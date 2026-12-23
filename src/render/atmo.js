@@ -31,9 +31,11 @@ function dens(a, h, o) {
   o[2] = a.oz ? Math.max(0, 1 - Math.abs(h - 25) / 15) : 0;
   return o;
 }
-/* koeficient zeslabení (km⁻¹) pro barvu k při hustotách d */
+/* koeficient zeslabení (km⁻¹) pro barvu k při hustotách d; a.vr = podíl rozptýleného světla, který se dalšími rozptyly vrátí
+   do paprsku (náhrada mnohonásobného rozptylu v silné vrstvě vodíku obrů: bez ní by u obzoru zmizela modrá a zbyla zelená) */
 function ext(a, d, k) {
-  return a.bR[k] * d[0] + (a.bM[k] + a.aM[k]) * d[1] + (a.oz ? a.oz[k] * d[2] : 0) + (a.ab ? a.ab[k] * d[0] : 0);
+  const z = 1 - (a.vr || 0);
+  return a.bR[k] * z * d[0] + (a.bM[k] * z + a.aM[k]) * d[1] + (a.oz ? a.oz[k] * d[2] : 0) + (a.ab ? a.ab[k] * d[0] : 0);
 }
 const dd = [0, 0, 0];
 /* propustnost z bodu p (km od středu) ke Slunci ve směru s; 0 ve stínu tělesa */
@@ -166,7 +168,8 @@ export function hemi(a, R, h0, s) {
 }
 /* zeslabení u země (km⁻¹) – mlha na vzdálené krajině */
 export function groundExt(a) {
-  return [0, 1, 2].map((k) => a.bR[k] + a.bM[k] + a.aM[k] + (a.ab ? a.ab[k] : 0) + (a.oz ? 0 : 0));
+  const z = 1 - (a.vr || 0);
+  return [0, 1, 2].map((k) => (a.bR[k] + a.bM[k]) * z + a.aM[k] + (a.ab ? a.ab[k] : 0));
 }
 /* podíl rozptylu na zeslabení (jednonásobné albedo) u země */
 export function ssa(a) {

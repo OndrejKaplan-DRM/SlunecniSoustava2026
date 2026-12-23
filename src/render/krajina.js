@@ -6,13 +6,24 @@
 // planety (popel), se vzdušnou perspektivou z téže oblohy. Expozice se přizpůsobí světlu jako oko (poledne, soumrak, noc).
 // Tělesa bez atmosféry: obloha černá, jen krajina. Venuše a Titan pod oblaky: zatažená obloha bez Slunce a hvězd.
 import * as THREE from 'three';
-import { B, P, SUN, par, kids, AU, MOON, EARTH } from '../core/sim.js';
+import { B, P, SUN, par, kids, AU, MOON, EARTH, basis } from '../core/sim.js';
 import { AS } from '../core/asset.js';
 import { ATM, ATM_NAD, OVERCAST, OBRI, krajinaMista, KR } from '../data/krajiny.js';
 import { skyDir, sunAt, hemi, groundExt, ssa } from './atmo.js';
 import { buildTeren, buildTerenGen, buildTrees, seedOf, biome, fbm, svit } from './teren.js';
 import { buildRocks, nearRocks, rockGeos, rockMat, usadit, zem } from './kameny.js';
 import { createTrava } from './trava.js';
+import { createOblaka } from './oblaka.js';
+import {
+  PRSTENCE_GLSL,
+  maPrstence,
+  prstenceGeo,
+  prstenceNastav,
+  prstencePropust,
+  prstenceSvit,
+  prstenceUniformy,
+  prstenceZar,
+} from './prstence.js';
 import { buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi, snih, travaBarva } from './stromy.js';
 import { buildBudovy, nactiSvetla, zastavenost, mestoKruh, ZADNE } from './budovy.js';
 import { pudaTex, silaPudy, PUDA_NORM } from './puda.js';
@@ -64,12 +75,12 @@ layout(location = 0) out vec4 oL;
 layout(location = 1) out vec4 oT;
 uniform vec3 uRt, uUp, uFw, uS, uBR, uBM, uAM, uOZ, uAB, uG, uOcC;
 uniform vec2 uTan;
-uniform float uPR, uTop, uH0, uHR, uHM, uMode, uOcGlow, uPre;
+uniform float uPR, uTop, uH0, uHR, uHM, uMode, uOcGlow, uPre, uVr;
 const int NS = 20, NL = 6;
 const float PI = 3.14159265;
 vec2 sph(vec3 o, vec3 d, float r){ float b = dot(o, d), c = dot(o, o) - r * r, D = b * b - c; if (D < 0.0) return vec2(1e9, -1e9); float s = sqrt(D); return vec2(-b - s, -b + s); }
 vec3 dens(float h){ return vec3(exp(-h / uHR), exp(-h / uHM), max(0.0, 1.0 - abs(h - 25.0) / 15.0)); }
-vec3 ext(vec3 d){ return uBR * d.x + (uBM + uAM) * d.y + uOZ * d.z + uAB * d.x; }
+vec3 ext(vec3 d){ return uBR * (1.0 - uVr) * d.x + (uBM * (1.0 - uVr) + uAM) * d.y + uOZ * d.z + uAB * d.x; }
 vec3 sunT(vec3 p){
   if (sph(p, uS, uPR * 0.99999).y > 0.0) return vec3(0.0);
   float L = max(0.0, sph(p, uS, uPR + uTop).y), dt = L / float(NL);
@@ -114,10 +125,11 @@ out vec4 oC;
 uniform sampler2D tScene, tL, tT;
 uniform vec3 uRt, uUp, uFw, uMs, uNG;
 uniform vec2 uTan;
-uniform float uExp, uRefK, uMask, uOpq, uSat, uSunR, uFov, uMoR, uMoA;
+uniform float uExp, uRefK, uMask, uOpq, uSat, uSunR, uSunB, uFov, uMoR, uMoA;
 uniform vec3 uS, uMo, uMoC;
 uniform vec4 uAur;
 ${TONE}
+${PRSTENCE_GLSL}
 void main(){
   vec2 nd = vUv * 2.0 - 1.0;
   vec3 d = normalize(uFw + nd.x * uTan.x * uRt + nd.y * uTan.y * uUp), dTrue = d;
@@ -135,9 +147,12 @@ void main(){
       dTrue = dt;
     }
   }
-  vec3 s = pow(texture(tScene, uv).rgb, vec3(2.2));
+  /* 3.2: oblouk prstenců Saturnu – za vzduchem, před hvězdami a měsíci */
+  float px = 2.0 * uTan.y * abs(dFdy(vUv.y));
+  vec4 rg = uRgK.z > 0.0 && dTrue.z > -0.02 ? prstence(dTrue, px) : vec4(0.0);
+  vec3 s = pow(texture(tScene, uv).rgb, vec3(2.2)) * (1.0 - rg.a);
   vec3 Tt = texture(tT, vUv).rgb;
-  vec3 Lr = texture(tL, vUv).rgb + uMs * (1.0 - Tt);
+  vec3 Lr = texture(tL, vUv).rgb + uMs * (1.0 - Tt) + rg.rgb * Tt;
   vec3 L = kTone(Lr * uExp);
   float lb = dot(L, vec3(0.2126, 0.7152, 0.0722));
   L = max(vec3(0.0), mix(vec3(lb), L, uSat));
@@ -155,14 +170,14 @@ void main(){
   vec3 warm = mix(vec3(1.0, 0.62, 0.30), vec3(1.0, 0.92, 0.76), smoothstep(0.02, 0.45, uS.z)) * pow(hue, vec3(0.65));
   warm = mix(warm, uAur.rgb, min(uAur.a, 1.0)); /* 3.2: Mars má záři kolem Slunce namodralou */
   float ls = dot(s, vec3(0.2126, 0.7152, 0.0722));
-  float br = smoothstep(0.04, 0.45, ls);
+  float br = max(uSunB, smoothstep(0.04, 0.45, ls)); /* 3.2: od Jupiteru dál je kotouč v obraze scény menší než tady – kreslí se celý jasný, jinak byla uprostřed záře tmavá tečka */
   /* 3.1: nízké Slunce musí být nejjasnější místo obrazu. Kotouč přičtený k zlaté obloze s ní splynul (zbyl jen tmavší
      kroužek), proto u nízkého Slunce oblohu nahradí: u obzoru oranžový, výš zlatý; bez zčervenání vzduchem skoro bílý */
   float low = 1.0 - smoothstep(0.10, 0.35, uS.z);
   vec3 zlate = mix(vec3(1.0, 0.93, 0.82), mix(mix(vec3(1.0, 0.44, 0.10), vec3(1.0, 0.80, 0.36), smoothstep(-0.005, 0.055, uS.z)), vec3(1.0, 0.95, 0.74), smoothstep(0.05, 0.16, uS.z)),
     smoothstep(0.75, 0.25, hue.b));
   zlate = mix(zlate, vec3(1.0, 0.985, 0.96), min(uAur.a, 1.0));
-  vec3 disc = mix(warm * mix(0.3, 1.0, br), zlate * br, low) * sunUp * (1.0 - uOpq);
+  vec3 disc = mix(warm * mix(0.3, 1.0, br), zlate * br, low) * sunUp * (1.0 - uOpq) * (1.0 - rg.a);
   float kryt = low * sm * br * sunUp * (1.0 - uOpq);
   st = mix(st, disc, sm);
   float c = dot(st, vec3(0.2126, 0.7152, 0.0722));
@@ -692,6 +707,7 @@ export function createKrajina(S, renderer) {
       uBM: v3(),
       uAM: v3(),
       uOZ: v3(),
+      uVr: { value: 0 },
       uAB: v3(),
       uG: v3(),
       uOcC: v3(),
@@ -708,6 +724,8 @@ export function createKrajina(S, renderer) {
     depthTest: false,
     depthWrite: false,
   });
+  /* 3.2: oblačná moře obrů (render/oblaka.js) – směry kamery a Slunce sdílí s oblohou */
+  const mraky = createOblaka({ renderer, U, sky: skyMat.uniforms, TONE, tri, wake: () => S.wake && S.wake() });
   const compMat = new THREE.RawShaderMaterial({
     glslVersion: THREE.GLSL3,
     vertexShader: VS,
@@ -727,6 +745,7 @@ export function createKrajina(S, renderer) {
       uOpq: { value: 0 },
       uSat: { value: 1 },
       uAur: { value: new THREE.Vector4(1, 1, 1, 0) },
+      uSunB: { value: 0 },
       uSunR: { value: 0.0047 },
       uFov: { value: 68 },
       uMo: { value: new THREE.Vector3(0, 0, 1) },
@@ -735,6 +754,7 @@ export function createKrajina(S, renderer) {
       uMoA: { value: 0.7 },
       uNG: { value: new THREE.Vector3() },
       uS: skyMat.uniforms.uS,
+      ...prstenceUniformy(),
     },
     depthTest: false,
     depthWrite: false,
@@ -1067,6 +1087,7 @@ export function createKrajina(S, renderer) {
     nearR = null;
     trava.nova(null);
     if (!terScene) return;
+    terScene.remove(mraky.mesh);
     terScene.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
     });
@@ -1214,6 +1235,8 @@ export function createKrajina(S, renderer) {
     terScene = new THREE.Scene();
     terScene.add(ground, sunL, sunL.target, psL, psL.target, hemL);
     trava.nova(terScene);
+    /* 3.2: obři a pohled nad oblaky: panoráma oblačného moře; než se načte, zastoupí ho zvlněná mřížka */
+    if (ter.deck && mraky.umi(b.id)) terScene.add(mraky.mesh);
     /* kameny: barva podle půdy v místě (tmavší, méně prachu); stromy jen na Zemi */
     const c0 = [ter.geo.attributes.color.getX(0), ter.geo.attributes.color.getY(0), ter.geo.attributes.color.getZ(0)];
     /* kameny: na Marsu tmavý čedič s prachem, jinde podle půdy */
@@ -1441,6 +1464,9 @@ export function createKrajina(S, renderer) {
   const sE = [0, 0, 0],
     pE = [0, 0, 0],
     tmp = [0, 0, 0];
+  const rgM = new Array(9).fill(0);
+  let rgE = 0,
+    rgKey = null;
   let visKey = null,
     visT = 0,
     rockMeshes = [];
@@ -1485,6 +1511,7 @@ export function createKrajina(S, renderer) {
   }
   /* 3.2: výška obzoru v azimutu az (rad): terén a domy; bez krajiny null */
   function obzorV(az) {
+    if (deckOn && mraky.hotovo()) return mraky.obzor(az, Math.atan2(sE[0], sE[1]));
     if (!hProf) return null;
     const a = ((((az * 180) / Math.PI) % 360) + 360) % 360,
       b = a * 2,
@@ -1651,7 +1678,14 @@ export function createKrajina(S, renderer) {
     let cov = 0;
     for (const j of NB) cov = Math.max(cov, cover(j));
     if (q.i === MOON) cov = Math.max(cov, cover(EARTH));
-    const toa = (AU / dS) ** 2 * (1 - cov),
+    /* 3.2: prstence Saturnu nad pozorovatelem; na zimní polokouli Slunce svítí skrz ně */
+    let rgG = null;
+    if (maPrstence(b.id) && md === 'jasno') {
+      basis(q.i, S.jd, rgM);
+      const o = [0, 1, 2].map((k) => (C[k] - P[q.i * 3 + k]) / b.R);
+      rgG = prstenceGeo(b.id, b.R, enu(o, f, [0, 0, 0]), enu([rgM[6], rgM[7], rgM[8]], f, [0, 0, 0]), sE);
+    }
+    const toa = (AU / dS) ** 2 * (1 - cov) * (rgG ? prstencePropust(rgG, sE) : 1),
       sz = sE[2];
     /* pozorovatel ve výšce: na obrech nad oblaky, nad oblaky Venuše a Titanu výš */
     const h0 = md === 'nad' ? (b.id === 'venus' ? 0.5 : 2) : hObs + vyska(q) / 1000;
@@ -1722,8 +1756,15 @@ export function createKrajina(S, renderer) {
       const k = toa * oc.podil * Math.max(0, Math.min(1, (sz + 0.12) / 0.5)) ** 1.3;
       Eoc = oc.col.map((c) => c * k);
     }
+    /* 3.2: světlo prstenců (na noční straně hlavní zdroj); přepočet s oblohou */
+    if (rgG && rgKey !== lastHemiKey) {
+      rgKey = lastHemiKey;
+      const ex = atm ? groundExt(atm)[1] * (atm.hR || 40) : 0;
+      rgE = prstenceSvit(rgG, (el) => Math.exp(-ex / Math.max(0.08, Math.sin(el))));
+    }
+    const Erg = rgG ? (AU / dS) ** 2 * rgE : 0;
     const Edir = Tsun.map((t) => (oc ? 0 : t * toa)),
-      Eh = [0, 1, 2].map((k) => Edir[k] * Math.max(0, sz) + Esky[k] * toa + Epl[k] * plUp + Eoc[k]),
+      Eh = [0, 1, 2].map((k) => Edir[k] * Math.max(0, sz) + Esky[k] * toa + Epl[k] * plUp + Eoc[k] + Erg * [1, 0.93, 0.82][k]),
       E = lum(Eh),
       Xg =
         (brightOf(E) / (0.2 * Math.max(E, 3e-6))) *
@@ -1762,7 +1803,16 @@ export function createKrajina(S, renderer) {
               })
             ) * 0.9
           : 0,
-        Lv = Math.max(l1, l2, l3, l4) * toa * (atm.gain || 1),
+        /* 3.2: osvětlené prstence v záběru (v noci hlavní světlo) */
+        l5 = rgG
+          ? Math.max(
+              ...[-22, 0, 22].map((u) => {
+                const a = Math.asin(Math.max(-1, Math.min(1, tmp[2]))) + u * DEG;
+                return prstenceZar(rgG, [hz[0] * Math.cos(a), hz[1] * Math.cos(a), Math.sin(a)]);
+              })
+            )
+          : 0,
+        Lv = Math.max(Math.max(l1, l2, l3, l4) * toa * (atm.gain || 1), 0.75 * l5 * (AU / dS) ** 2),
         Xs = 0.5 / (Math.PI * Math.max(1e-14, Lv));
       X = Xg * Math.pow(Math.min(1, Xs / Xg), 0.78);
       /* 3.1: oko se přizpůsobuje i místně – při pohledu proti nízkému Slunci vidí zároveň barevnou oblohu i louku pod ní.
@@ -1817,7 +1867,7 @@ export function createKrajina(S, renderer) {
     psL.intensity = bestJ >= 0 ? 1 : 0;
     psL.position.set(pE[0] * 800, pE[2] * 800, -pE[1] * 800);
     /* světlo oblohy: polokoule (three dělí π stejně jako u přímého světla) */
-    const sky = [0, 1, 2].map((k) => (Esky[k] * toa + Eoc[k]) * K),
+    const sky = [0, 1, 2].map((k) => (Esky[k] * toa + Eoc[k] + Erg * [1, 0.93, 0.82][k]) * K),
       gr = Eh.map((c) => c * 0.12 * K);
     /* odraz od písku: okolní svahy přivrácené ke Slunci × odrazivost písku × podíl výhledu, který zabírají (v údolí dun asi čtvrtina) */
     {
@@ -1887,6 +1937,7 @@ export function createKrajina(S, renderer) {
       su.uAM.value.fromArray(atm.aM);
       su.uOZ.value.fromArray(atm.oz || [0, 0, 0]);
       su.uAB.value.fromArray(atm.ab || [0, 0, 0]);
+      su.uVr.value = atm.vr || 0;
       su.uG.value.fromArray(atm.g);
     }
     let expS = toa * (X / Math.sqrt(gm)) * Math.PI * G;
@@ -1899,6 +1950,9 @@ export function createKrajina(S, renderer) {
     }
     /* expozice se uplatní už v shaderu oblohy (uPre); složení a mlha krajiny pak násobí jen 1 */
     su.uPre.value = expS;
+    /* prstence osvětluje Slunce naplno (stín planety a prstenců pozorovatele se jich netýká) */
+    prstenceNastav(cu, rgG, (AU / dS) ** 2 * (X / Math.sqrt(gm)) * Math.PI);
+    stat.prstence = rgG ? { E: Erg, lic: rgG.lic, B: rgG.B } : null;
     /* 3.1: zář kotouče nejjasnějšího tělesa v jednotkách obrazu oblohy: (albedo / π) · ozáření Sluncem u tělesa · expozice
        oblohy (expS je na ozáření u pozorovatele, proto / toa); barva podle katalogu */
     if (bestJ >= 0 && compMat.uniforms.uMoR.value > 0) {
@@ -1915,6 +1969,7 @@ export function createKrajina(S, renderer) {
       /* úhlový poloměr Slunce (min. ~0,07°, ať je vidět i z Pluta); 2.6: zvětšený jako kotouč v obraze scény */
       const a = Math.max(0.0012, Math.atan(RS / dS));
       cu.uSunR.value = a * (S.diskM ? S.diskM(a) : 1);
+      cu.uSunB.value = Math.atan(RS / dS) < 0.0012 ? 1 : 0;
       cu.uFov.value = v && v.fov ? v.fov : 68;
     }
     cu.uSat.value = atm ? atm.sat || 1 : 1;
@@ -1948,6 +2003,24 @@ export function createKrajina(S, renderer) {
     U.uHobs.value = atm && h0 > 0.01 ? h0 : 0;
     U.uHsc.value = atm ? atm.hM || atm.hR || 8 : 8;
     U.uExt.value.set(ex[0], ex[1], ex[2]);
+    if (deckOn && mraky.umi(b.id)) {
+      const J = X * kL,
+        Tv = atm ? sunAt(atm, b.R, h0 + 45, sE, [0, 0, 0]) : Tsun,
+        svit = sz > -0.05 && !oc ? 1 : 0;
+      groundMesh.visible = !mraky.nastav({
+        id: b.id,
+        R: b.R * 1000,
+        vys: eyeOf(q) + vyska(q),
+        vyska: Math.asin(Math.max(-1, Math.min(1, sz))) / DEG,
+        azS: Math.atan2(sE[0], sE[1]),
+        sl: Edir.map((x) => (sunUp ? x * J : 0)),
+        sv: Tv.map((x) => x * toa * J * svit),
+        nb: [hemL.color.r, hemL.color.g, hemL.color.b].map((x, k) => x / Math.PI + 0.5 * Epl[k] * J * plUp),
+        vitr: U.uWind.value.x,
+        usporna: uspora(),
+      });
+      stat.mraky = mraky.hotovo() ? 1 : 0;
+    }
     /* hvězdy: přes den je přesvítí obloha; bez vzduchu je přezáří osvětlená krajina (oko je oslněné) */
     const Lzd = lum(Lz) * expS,
       yh = 0.5 + (0.5 * (v.fwd.dot(v.n) / Math.max(1e-3, v.up.dot(v.n)))) / ty,
@@ -2277,18 +2350,22 @@ export function createKrajina(S, renderer) {
     if (q) return;
     renderer.shadowMap.enabled = false;
     renderer.shadowMap.autoUpdate = true;
+    mraky.uklid();
     S.skyDim = 0;
   });
   function prep(i) {
     /* 3.0b: atlas stromů načíst už při přípravě přistání na Zemi (ve složce z file:// trvá dekódování pár sekund) */
     if (i >= 0 && B[i] && B[i].id === 'earth') stromyTex(() => S.wake && S.wake());
     if (i >= 0 && B[i] && B[i].id === 'mars') fotoDet('mars');
+    /* 3.2: oblačná moře obrů načíst už při zaměřování; výška Slunce v místě se teprve ukáže, začne se střední */
+    const mo = i >= 0 && B[i] && OBRI.has(B[i].id) ? mraky.priprav(B[i].id, 20, uspora()) : null;
     /* 3.2: dlaždice drobného reliéfu spočítat už při zaměřování (0,1 s), ne až v okamžiku přistání */
     if (i >= 0 && B[i] && !OBRI.has(B[i].id)) setTimeout(() => pudaTex(krajinaMista(B[i], 0).typ), 350);
     if (i >= 0 && B[i])
       return Promise.all([
         loadMap(B[i].id),
         loadDem(B[i].id),
+        mo,
         ...(B[i].id === 'earth' ? [nactiFasady(uspora()), nactiDuny()] : []),
       ]);
     return Promise.resolve(null);
@@ -2300,6 +2377,7 @@ export function createKrajina(S, renderer) {
     adjust,
     on: () => !!S.surf && !S.surf.quiet && S.krajinaOn !== false,
     state: () => ({ ...stat, key, trava: trava.stat() }),
+    mraky,
     /* zkoušky: stromy do r metrů od středu krajiny (úsporná verze musí mít blízko tytéž) */
     stromyDo: (r) => {
       const out = [];
