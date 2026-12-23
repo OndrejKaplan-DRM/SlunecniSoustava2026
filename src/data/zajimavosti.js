@@ -45,7 +45,7 @@ export function slunce(c) {
   if (c.id === 'earth')
     return c.kid
       ? `☀ Slunce má na obloze asi půl stupně – stejně jako Měsíc. Proto ho Měsíc umí přesně zakrýt.`
-      : `☀ Slunce: ${angS(c.sunDeg)} na obloze (Měsíc skoro stejně, proto úplná zatmění). Nad atmosférou dopadá ${Wt} W/m² – sluneční konstanta.`;
+      : `☀ Slunce tu na obloze měří ${angS(c.sunDeg)}, skoro přesně jako Měsíc – proto vídáme úplná zatmění. Nad ovzduší dopadá ${Wt} W/m² (sluneční konstanta).`;
   if (c.kid) {
     if (r > 1.05) return `☀ Slunce je odsud ${sig(r)}× větší než u nás doma a svítí a hřeje ${sig(r * r)}× víc!${pod}`;
     if (r < 0.95)
@@ -57,13 +57,11 @@ export function slunce(c) {
     k = big ? r : 1 / r,
     a = k * k;
   return (
-    `☀ Slunce odsud: ${angS(c.sunDeg)}` +
-    (big
-      ? ` – ${sig(k)}× širší kotouč než ze Země, plochou ${sig(a)}× větší. O tolik víc světla a tepla: ${Wt} W/m²${rng} proti 1 361 u Země.`
-      : small
-        ? ` – ${sig(k)}× užší kotouč než ze Země, plochou ${a >= 100 ? cz(a, 0) : sig(a)}× menší. O tolik méně světla a tepla: ${Wt} W/m²${rng} proti 1 361 u Země.`
-        : ` – stejně jako ze Země, ${Wt} W/m²${rng}.`) +
-    (c.sunDeg < 2 ? ' V širokém zorném poli je to jen pár bodů obrazu – kolečkem ho přiblížíš.' : '') +
+    `☀ Slunce odsud měří ${angS(c.sunDeg)}` +
+    (big || small
+      ? ` – průměr ${sig(k)}× ${big ? 'větší' : 'menší'} než ze Země, plocha ${a >= 100 ? cz(a, 0) : sig(a)}× ${big ? 'větší' : 'menší'}. Přesně tolikrát ${big ? 'víc' : 'míň'} sem dopadá světla a tepla: ${Wt} W/m²${rng}, na Zemi 1 361.`
+      : `, stejně jako ze Země. Dopadá sem ${Wt} W/m²${rng}.`) +
+    (c.sunDeg < 2 ? ` V širokém pohledu je to jen pár bodů, ${c.dotyk ? 'dvěma prsty' : 'kolečkem'} ho přiblížíš.` : '') +
     pod
   );
 }

@@ -214,3 +214,6 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 170. Po přistání na chvíli létaly kameny nad obzorem (kamera pod zemí, než se dočetla výšková mapa) → oči jsou hned nad terénem.
 171. Povrch: okno „Co je tu jinak“ a ovládání pohledu přes sebe → stojí vedle sebe, po zasunutí okna se ovládání vrátí doprostřed.
 172. Povrch v malém okně: zajímavosti zakrývaly druhou řadu tlačítek → začínají pod ní.
+173. Telefon na šířku: okno zajímavostí přes ovládání pohledu → vedle sebe; zkouška oken teď měří i povrch.
+174. „1,6× užší kotouč než ze Země, plochou 2,7× menší. O tolik méně světla“ → věta, která se dá přečíst nahlas.
+175. Telefon a tablet: „kolečkem ho přiblížíš“ → „dvěma prsty“.

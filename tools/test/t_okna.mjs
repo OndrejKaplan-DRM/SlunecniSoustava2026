@@ -74,7 +74,7 @@ const MERENI = () => {
     H = innerHeight,
     touch = document.body.classList.contains('touch') || document.body.classList.contains('mob');
   const SEL =
-    '#top #tools #mission #card #cardtab #minfo #list #gamebox #help #more #album #uk #ukc #tm #cmp #dev #sk #ds #dsb #dss #mini #guide #hud #dock #sub #sunchip #tut'.split(
+    '#top #tools #mission #card #cardtab #minfo #list #gamebox #help #more #album #uk #ukc #tm #cmp #dev #sk #ds #dsb #dss #mini #guide #hud #dock #sub #sunchip #tut #surf #landfacts'.split(
       ' '
     );
   const vis = (e) => {
@@ -240,8 +240,31 @@ const OKNA = [
       }),
     1,
   ],
+  /* 3.2: pohled z povrchu se zajímavostmi po přistání (ovládání a „Co je tu jinak“ stály přes sebe) */
+  [
+    'povrch',
+    () =>
+      new Promise((r) => {
+        S200.S.paused = true;
+        S200.povrch.enter(S200.sim.idx.get('mars'), -4.6, 137.4, { landed: true });
+        const t0 = performance.now(),
+          t = setInterval(() => {
+            const q = S200.S.surf;
+            if ((q && !q.desc && document.querySelector('#landfacts.on')) || performance.now() - t0 > 25000) {
+              clearInterval(t);
+              setTimeout(r, 900);
+            }
+          }, 100);
+      }),
+    0,
+  ],
 ];
 const zavriVse = () => {
+  if (S200.S.surf) {
+    S200.povrch.exit({ now: true });
+    S200.S.paused = false;
+    S200.S.jump(S200.sim.idx.get('saturn'));
+  }
   for (const s of ['#help', '#gamebox', '#list', '#album', '#tm', '#cmp', '#dev', '#more', '#zv', '#uk', '#sk', '#ds'])
     if (document.querySelector(s).classList.contains('on')) S200.ui.toggle(s, false);
   if (S200.obloha) {

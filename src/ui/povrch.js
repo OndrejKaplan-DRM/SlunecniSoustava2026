@@ -445,6 +445,7 @@ export function createPovrch(S, A, ui) {
         vesc: b.vesc || 0,
         atm: slozeniOf(b).atm,
         sunDeg: angOf(SUN),
+        dotyk: touch(),
         sunE: (AU / dS) ** 2,
         sunRange: sunRange(i),
         podil: OVERCAST[b.id] ? OVERCAST[b.id].podil : 0,

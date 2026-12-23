@@ -64,7 +64,7 @@ export function createPristani(S, A, ui, P0) {
       pl = PLACES[b.id] || [];
     pan.innerHTML =
       `<div class="pk-h">${kid() ? '🛬 Kam přistaneme?' : '🛬 Vyber místo přistání'} – ${b.cs}</div>` +
-      `<p class="pk-t">${kid() ? 'Klikni na místo, kde chceš přistát. Táhnutím planetu otočíš.' : 'Klikni na místo přistání – křížek ukazuje přesně kam. Tahem těleso otočíš, kolečkem přiblížíš.'}</p>` +
+      `<p class="pk-t">${kid() ? 'Klikni na místo, kde chceš přistát. Táhnutím planetu otočíš.' : `Klikni na místo přistání – křížek ukazuje přesně kam. Tahem těleso otočíš, ${document.body.classList.contains('touch') ? 'dvěma prsty' : 'kolečkem'} přiblížíš.`}</p>` +
       `<p class="pk-ll"></p>` +
       `<div class="pk-b"><button class="pk-go" data-k="go" title="Přistát na místě uprostřed obrazu (Enter)">✅ Přistát uprostřed</button>` +
       (pl.length
