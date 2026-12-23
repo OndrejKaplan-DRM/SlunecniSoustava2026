@@ -40,7 +40,7 @@ const VEK = 13.787e9,
 const CSS = `
 #sl-ilu { right: calc(6vw + 12px); top: calc(9vh + 26px); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
 #sl-ilu.on { opacity: 0.7; }
-body.mob #sl-ilu { font-size: 11px; letter-spacing: 0.05em; right: 16px; text-align: right; }
+body.mob #sl-ilu { font-size: 11px; line-height: 1.35; letter-spacing: 0.05em; right: 16px; text-align: right; max-width: 48vw; }
 #sl-tt { left: calc(6vw + 18px); bottom: calc(9vh + 96px); font-size: 15px; opacity: 0; padding: 3px 11px 4px; border-radius: 11px; background: rgba(4, 8, 18, 0.5); } #sl-tt.on { opacity: 0.9; }
 /* na počítači je tip v dolním pruhu kina, ať nezakrývá obraz ani popisky */
 body:not(.mob) #sl-tt { left: 6vw; bottom: calc(4.5vh - 12px); padding: 0; background: none; font-size: 14px; } body:not(.mob) #sl-tt.on { opacity: 0.72; }

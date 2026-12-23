@@ -101,7 +101,7 @@ a volají jeho funkce (`flyTo`, `jump`, `setSunMode`…); zpět dostávají udá
 | `ui/vyprava.js` | přehrávač výprav i příběhů; `dil(c)`: číslo = výprava ze skladače, `pNN` = příběh; titulní karta, kapitoly, klid |
 | `ui/pribehy/pribeh_akce.js` | akce příběhů (`zpet`, `rez`, `ponor`, `nit`, `sklenice`, `mikro`, `stin`, `cesta`…), každá i rychle; úklid `cisto()` |
 | `ui/pribehy/pribeh_hud.js` | přístroje příběhu: hodiny, hloubkoměr, tipy, popisky, počítadlo, záblesk, odpaření rozhraní (třída `.pb`) |
-| `ui/stinohra.js` | stínohra: šest scén z vlastní kresby (SVG z kódu) |
+| `ui/pribehy/stinohra.js` | stínohra: šest obrazů (od 3.2 loutky z lidských těl a předloh, dřív SVG z kódu) |
 | `ui/nitro.js` | panel Nitro Slunce (`S200.nitro`): řez, zvuk, ponor, vzorek z libovolné hloubky, mikroskop |
 | `core/slunce_nitro.js`, `data/slunce_model.js` | Model S: `nitro(r)`, `vzorek(r)`; tabulku vyrábí `tools/data/slunce_model_build.py` |
 | `render/nitro.js` | řídicí modul (`S.nitro`): stav řezu a ponoru, `zahrej()` = překlad shaderů po krocích, pořadí kreslení |
@@ -112,6 +112,26 @@ a volají jeho funkce (`flyTo`, `jump`, `setSunMode`…); zpět dostávají udá
 | `render/trava.js` | tráva kolem chodce: trsy stébel v buňkách 3 × 3 m, dvě úrovně (12 a 42 m) × 8 výsečí, stavba po kouscích; `S.krajina.travaKontrola()` pro zkoušky |
 
 Když je kamera uvnitř (`S.nitro.uvnitr()`), engine nekreslí scénu ani popisky a vstup (tah, kolečko) jde do `S.nitro`.
+
+## Moduly přidané ve verzi 3.2 (obrazy příběhů, Průvodce, okna)
+| Modul | Co dělá |
+|---|---|
+| `render/pribehy/sprava_scen.js` | jedno celoobrazové 2D plátno pro díl: střídání scén s prolnutím, paralaxa, načtení obrazů předem, úklid paměti; `createSprava({ id, REZ, predpona, obrazy, uklid })` |
+| `render/pribehy/dio.js`, `bunka_kresba.js`, `obrazky.js`, `panorama.js` | kreslicí sady: dioráma z vrstev a siluet; záře, texty a štítky; obrázky `dist/obr/` s kamerou z `data/ilustrace.json`; skutečné panorama s vypočtenou oblohou |
+| `render/pribehy/svit_okno.js` | P01: okno se svítáním |
+| `render/pribehy/neu_*.js` | P02: okno, Země, nádrž, koule SNO, snímek z teček, nástěnka (`neu_scena.js` je rozcestník) |
+| `render/pribehy/slza_*.js` | P14: okno, slza a voda, rok vesmíru, pec, hvězda, mračno, koloběh, odpověď (`slza_scena.js`) |
+| `render/pribehy/cesta_*.js`, `kuze_scena.js`, `pocatek_scena.js`, `strom_zivota.js`, `jaro_scena.js` | P15: cesta po niti (`bunka_cesta.js`), mikroskop, mladá Země, strom života, jaro (`bunka_scena.js`) |
+| `render/pribehy/atom_*.js`, `oblak.js` | P16: okno, řády, laboratoř, náměstí, cukr a dotek, závěr nad Sluneční soustavou, elektronový oblak (`atom_scena.js`) |
+| `ui/pribehy/` | akce dílů (`pribeh_*.js`), přístroje (`*_hud.js`), otázka posluchači (`tip.js`), stínohra (`stinohra*.js`) |
+| `ui/pruvodce.js` | Průvodce s plakáty, titulní a závěrečná karta |
+| `ui/okna.js` | obdélníky oken rozhraní pro kreslicí vrstvy (`S.okna()`), aby se jim popisky vyhnuly |
+| `render/pruhledna_zeme.js` | tlačítko „Průhledná Země“ na kartě Země (`S.pruhledna`) |
+| `render/granulace.js` | zrna Slunce ze skutečného filmu (bezešvá dlaždice) |
+| `data/obrazy.js` | jediný seznam obrazů příběhů a jejich původu (`npm run obrazy` → `zdroje/ILUSTRACE.md`) |
+
+Obrazy vyrábějí `tools/ilustrace/` (Blender `bpy`, panoramata, fotky), postavy `tools/postavy/`, předlohy hledá `tools/predlohy/hledej.py`,
+ikony `tools/ikony/build.py`, plakáty `tools/pribehy/plakaty.mjs`. Náhled scény bez aplikace: `tools/test/scena2d.mjs`.
 
 ## Co je velké a zaslouží rozdělit
 `render/engine.js` (1850 řádků), `ui/ui.js` (1805) a `audio/audio.js` (1453) jsou každý jedna velká funkce se sdíleným vnitřním stavem.

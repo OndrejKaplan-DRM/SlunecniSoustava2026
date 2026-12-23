@@ -993,7 +993,7 @@ export function createEngine(canvas, overlay) {
     S.autoRot = false;
     cam.yaw = Math.atan2(vz, vx);
     cam.pitch = Math.asin(Math.max(-1, Math.min(1, vy)));
-    if (vys) cam.altT = vys * shape[SUN].rmax;
+    if (vys) cam.altT = celeAlt(SUN, vys * shape[SUN].rmax);
     return true;
   };
   /* koronograf: přilbové paprsky v soustavě Slunce [šířka °, délka °, šířka rad, síla] – ilustrace, rozložení jako kolem maxima cyklu */
@@ -1345,14 +1345,18 @@ export function createEngine(canvas, overlay) {
     Y = new THREE.Vector3(0, 1, 0),
     mm = new THREE.Matrix4();
   const minAlt = (i) => Math.max(shape[i].rmax * 0.015, 1e-4),
-    arriveAlt = (i) => {
-      const sat = B[i].id === 'saturn' && RINGS.saturn,
-        zakl = shape[i].rmax * (sat ? 6.5 : i === SUN ? 4 : 3.4);
-      if (W >= H) return zakl;
-      /* 3.2: obrazovka na výšku (telefon) – o výšce rozhoduje šířka, ať je vidět celý kotouč (Saturn i s prstenci) */
-      const r = shape[i].rmax * (sat ? 2.33 : 1);
-      return Math.max(zakl, r * Math.hypot(1, F / (0.455 * W)) - shape[i].rmax);
-    };
+    /* 3.2: obrazovka na výšku (telefon) – o výšce rozhoduje šířka, ať je vidět celý kotouč (Saturn i s prstenci). Záběr, ve kterém se
+       těleso nevejde ani na výšku, je detail a zůstává beze změny */
+    celeAlt = (i, alt) => {
+      if (W >= H || !(alt > 0)) return alt;
+      const R0 = shape[i].rmax,
+        r = R0 * (B[i].id === 'saturn' ? 2.33 : 1),
+        k = (R0 + alt) / r;
+      if (k <= 1 || F / Math.sqrt(k * k - 1) > H / 2) return alt;
+      return Math.max(alt, r * Math.hypot(1, F / (0.455 * W)) - R0);
+    },
+    arriveAlt = (i) =>
+      celeAlt(i, shape[i].rmax * (RINGS[B[i].id] && B[i].id === 'saturn' ? 6.5 : i === SUN ? 4 : 3.4));
   const dirOf = (yaw, pitch, out) =>
     out.set(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw));
   let lastInput = performance.now(),
@@ -1438,6 +1442,7 @@ export function createEngine(canvas, overlay) {
   S.flying = () => !!cam.fly;
   S.cil = () => (cam.fly && cam.fly.to !== undefined ? cam.fly.to : S.focus); /* 3.0b: kam se právě letí (výpravy) */
   S.arriveAlt = (i) => arriveAlt(i);
+  S.celeAlt = celeAlt;
   S.trans = false; /* 2.4: probíhá přistání nebo vzlet (vstup myši a kolečka se ignoruje) */
   S.cons = cons;
   S.lookSky = (c) => {

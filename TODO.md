@@ -10,6 +10,31 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] zvuk a výkon ověřit na skutečných zařízeních (Lenovo T460, telefon, tablet, televize);
 - [ ] položku ☰ „📷 Zapnout Screenshoter“ schovat (jen `?nahravani` / tajné menu) – je pro testování, ne pro děti.
 
+## Iterace 34 → verze 3.2 (větev `iterace-34` z `iterace-33`, 23. 12. 2026)
+Zadání (Ondřej): 0:41 iterace kvality, asi 150 drobných oprav, „uhrančivé, odzbrojující“; 2:15 ruce a mamut podle skutečných předloh
+a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné repo. Přehled všech změn: `docs/KVALITA_3_2.md`.
+### Čeká na Ondřeje
+- [ ] **Vyzkoušet 3.2** (složka a zip): hlavně P16, potom P15, P14, P02, P01. Zvuk ani skutečné zařízení v sandboxu ověřit nejde:
+      plynulost obrazů na T460, telefon a tablet, poslech.
+- [ ] **Kostra A2 „Elektron není kulička“** (`docs/pribehy/A2_kostra.md`): schválit nebo upravit, čtyři rychlé volby.
+- [ ] **Repo Atelier** pro ChatGPT a Gemini: založit podle `NAVOD_ONDREJ.md` (zip poslán 23. 12.) a napsat „repo je“; pak ho naplním.
+- [ ] Sloučení do `main` a web jen s výslovným „ano“.
+### Hotovo
+- [x] Všech pět příběhů má vlastní velké obrazy (Blender, skutečná panoramata, skeny, snímky ESA/Webb a NASA); namluvený text beze změny.
+- [x] Ruce ze skenů skutečných rukou, mamut podle naskenované kostry, lidé podle snímaného pohybu.
+- [x] Průvodce, úvod, titulní a závěrečné karty s plakáty; titulky v dolním pruhu kina; otázky jedním modulem (`tip.js`).
+- [x] Vlastní písmo ikon místo emoji; jeden křížek všude; okna a popisky se navzájem vyhýbají (`ui/okna.js`).
+- [x] Texty karet 80 těles a ukázka ovládání v celých větách.
+- [x] Země: skutečná oblačnost se stíny, barvy pevniny, okraj; telefon ukáže celé těleso i s prstenci.
+- [x] Povrch: světlo oblohy po sestupu (stíny nebyly černé kvůli fyzice, ale kvůli mezipaměti), kamera nad terénem, okna vedle sebe.
+- [x] P16 na telefonu: vložka zlata a další popisky; závěr dílu nad skutečnou Sluneční soustavou.
+- [x] Příběhy v podsložkách `src/render/pribehy/` a `src/ui/pribehy/`.
+### Zbývá
+- [ ] Duny a města z povrchu (starší body v oddílu Chyby) – samostatná iterace krajiny.
+- [ ] Zbylé dopady 3.2 na velikost: `dist/obr/` a mapy, celá složka viz `docs/ZMENY.md`.
+- [ ] Tvar archeona podle Imachi a kol. (2020) mám z paměti – ověřit v článku.
+- [ ] Jazyková kontrola nenamluvených textů (karty, Průvodce) přes Gemini, až bude Atelier.
+
 ## Iterace 33 → verze 3.1 (větev `iterace-33` z `iterace-32`, 17. 12. 2026)
 ### Čeká na Ondřeje
 - [x] **Text P01** schválen 18. 12. 2026 v 1:45 („Schvaluju - můžeš s tím do Elevenlabs“).
@@ -48,11 +73,11 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
       telefon 390 × 844 15/0, se skutečným hlasem (`BEZ=1 HLAS=1`) 19/0 – 74/74 nahrávek, každá dohrála (nejkratší 1,004×).
       Regrese po zarovnání se standardy (I4 `h()`, E5 písmo, 22. 12. 23:20 → 23. 12. 00:20): `tut` bez chyb (14/14, 10/10, 14/14), `t_cekam`
       24/24, `t_pribeh` P14 15/0 a P15 15/0, `t_dosah` 28/0; HTML přístrojů P14–P16 a lišty Počkám po přepisu znak po znaku stejné.
-- [ ] **P16 na telefonu – vložka zlata přes popisky (najdeno 23. 12.):** při `namesti:zlato` (kapitola 4, replika 7) na úzkém
+- [x] **P16 na telefonu – vložka zlata přes popisky (opraveno 23. 12. ve 3.2):** při `namesti:zlato` (kapitola 4, replika 7) na úzkém
       displeji píše nadpis vložky „jádro na náměstí velkém jako atom“ přes popisky „Národní muzeum“ a „ILUSTRACE“ a „zlato: asi
       4 cm“ přes „oblak elektronů“ (snímek `MOB=1 OKNO=390x844 RYCHLE=1 t_pribeh p16`, `03_06.jpg`). Vložku na telefonu posunout
       (`src/render/pribehy/atom_namesti.js`) a dát jí neprůhledné pozadí; na počítači je v pořádku.
-- [ ] **Předání P16 Ondřejovi:** po opravě vložky složka a zip (`build_slozka.mjs`, `t_slozka`), mřížka po kapitolách
+- [x] **Předání P16 Ondřejovi (23. 12. spolu s 3.2):** po opravě vložky složka a zip (`build_slozka.mjs`, `t_slozka`), mřížka po kapitolách
       (`tools/test/mrizka.mjs`), tabulka hotovo × neuděláno, vlastní výklady (DECISIONS X). Kontrola výslovnosti Whisperem –
       výsledek v předávce 23. 12.
 - [ ] **P16 na skutečném počítači:** poslech (sandbox neslyší) – jména Gajgr, Radrford, Tomson, Džej Džej, Mančestr; plánek

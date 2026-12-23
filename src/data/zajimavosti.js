@@ -61,7 +61,7 @@ export function slunce(c) {
     (big || small
       ? ` – průměr ${sig(k)}× ${big ? 'větší' : 'menší'} než ze Země, plocha ${a >= 100 ? cz(a, 0) : sig(a)}× ${big ? 'větší' : 'menší'}. Přesně tolikrát ${big ? 'víc' : 'míň'} sem dopadá světla a tepla: ${Wt} W/m²${rng}, na Zemi 1 361.`
       : `, stejně jako ze Země. Dopadá sem ${Wt} W/m²${rng}.`) +
-    (c.sunDeg < 2 ? ` V širokém pohledu je to jen pár bodů, ${c.dotyk ? 'dvěma prsty' : 'kolečkem'} ho přiblížíš.` : '') +
+    (c.sunDeg < 2 && !c.opaque ? ` V širokém pohledu je to jen pár bodů, ${c.dotyk ? 'dvěma prsty' : 'kolečkem'} ho přiblížíš.` : '') +
     pod
   );
 }

@@ -217,3 +217,6 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 173. Telefon na šířku: okno zajímavostí přes ovládání pohledu → vedle sebe; zkouška oken teď měří i povrch.
 174. „1,6× užší kotouč než ze Země, plochou 2,7× menší. O tolik méně světla“ → věta, která se dá přečíst nahlas.
 175. Telefon a tablet: „kolečkem ho přiblížíš“ → „dvěma prsty“.
+176. Telefon, příběhy a výpravy: zvonící Slunce, řez i planety uříznuté po stranách → celé těleso na šířku displeje.
+177. P01 na telefonu: štítek „skutečná krajina“ přes hodiny a sklenici → dva řádky, sklenice u pravého kraje.
+178. Nápis OKURKY přetékal ze štítku → vejde se vždycky, ať má telefon jakékoli písmo.

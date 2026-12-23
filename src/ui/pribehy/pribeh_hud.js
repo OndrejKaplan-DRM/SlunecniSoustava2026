@@ -29,6 +29,7 @@ body.pb-svetlo #pb-hl .uk .b { background: rgba(255, 255, 255, 0.72); }
 #pb-skl svg { width: 100%; height: 100%; display: block; }
 #pb-skl.stred { transform: none; }
 #pb-skl.roh { left: calc(max(26px, 2.4vw) + clamp(270px, 25vw, 430px)); top: calc(9vh + 44px); transform: scale(0.24); }
+body.mob:not(.land) #pb-skl.roh { left: calc(100vw - 40px); top: calc(9vh + 80px); } /* 3.2: na výšku u pravého kraje pod štítkem „skutečná krajina“ */
 .pb-tip { left: 50%; bottom: calc(9vh + 92px); transform: translateX(-50%); max-width: 94vw; text-align: center; }
 .pb-tip.on { pointer-events: auto; }
 .pb button { font: inherit; text-shadow: none; cursor: pointer; }
@@ -128,7 +129,7 @@ export const watty = (w) => {
 const IKO = {
   sklenice: `<svg viewBox="0 0 190 250"><defs><linearGradient id="pbg" x1="0" x2="1"><stop offset="0" stop-color="#cfe6e8" stop-opacity=".55"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".8" stop-color="#dff0f1" stop-opacity=".2"/><stop offset="1" stop-color="#a9c9cc" stop-opacity=".6"/></linearGradient></defs>
 <path d="M44 52h102v14c0 10 22 14 22 36v118c0 14-9 22-22 22H44c-13 0-22-8-22-22V102c0-22 22-26 22-36z" fill="url(#pbg)" stroke="#e9f6f6" stroke-width="4"/><rect x="38" y="20" width="114" height="34" rx="7" fill="#c9a24a" stroke="#7c5f20" stroke-width="3"/><path d="M50 22v30M66 22v30M82 22v30M98 22v30M114 22v30M130 22v30" stroke="#8f7029" stroke-width="3"/>
-<rect x="38" y="122" width="114" height="72" rx="4" fill="#f7f1de" stroke="#3d6b4a" stroke-width="4"/><text x="95" y="158" text-anchor="middle" font-size="27" font-weight="700" fill="#2f6b3f">OKURKY</text><text x="95" y="182" text-anchor="middle" font-size="18" fill="#3a3a3a">1 litr</text><path d="M36 96v112" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/></svg>`,
+<rect x="38" y="122" width="114" height="72" rx="4" fill="#f7f1de" stroke="#3d6b4a" stroke-width="4"/><text x="95" y="158" text-anchor="middle" font-size="25" font-weight="700" fill="#2f6b3f" textLength="94" lengthAdjust="spacingAndGlyphs">OKURKY</text><text x="95" y="182" text-anchor="middle" font-size="18" fill="#3a3a3a">1 litr</text><path d="M36 96v112" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/></svg>`,
   /* 3.2: předměty na ose z vlastního ikonového písma (tools/ikony/build.py) */
   dioda: '<i class="ik">\ue001</i>',
   zarovka: '<i class="ik">💡</i>',

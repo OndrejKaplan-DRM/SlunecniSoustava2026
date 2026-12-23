@@ -77,7 +77,7 @@ export function createAkce(S, A, ui, povrch, obloha, okno) {
       S.autoRot = false;
       const c = S.cam,
         [y1, p1] = f();
-      if (r) c.altT = shape[i].rmax * r;
+      if (r) c.altT = S.celeAlt(i, shape[i].rmax * r);
       if (rychle) {
         c.yaw = y1;
         c.pitch = p1;
@@ -112,7 +112,7 @@ export function createAkce(S, A, ui, povrch, obloha, okno) {
     let(x, rychle) {
       const i = id(x.a[0]),
         r = x.o.r ? +x.o.r : 0,
-        alt = r ? shape[i].rmax * r : undefined;
+        alt = r ? S.celeAlt(i, shape[i].rmax * r) : undefined;
       if (S.surf) povrch.exit({ now: true });
       if (rychle || S.focus === i) {
         if (S.focus !== i) S.jump(i);
@@ -128,7 +128,7 @@ export function createAkce(S, A, ui, povrch, obloha, okno) {
       return AK.let(x, true);
     },
     vys(x, rychle) {
-      const a = shape[S.focus].rmax * +x.a[0];
+      const a = S.celeAlt(S.focus, shape[S.focus].rmax * +x.a[0]);
       S.cam.altT = a;
       if (rychle) S.cam.alt = a;
     },

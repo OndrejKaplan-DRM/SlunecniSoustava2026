@@ -541,3 +541,37 @@ neztratí.
 - **P02 přestavěný na detektivku** (`docs/pribehy/P02_kostra.md`): posluchač fotí Slunce o půlnoci skrz Zemi, snímek skládá z neutrin
   a vyjde mu necelá polovina. Skutečná historie má napětí, které si nemusíme vymýšlet (Fowler 1972, Sudbury 2002).
 - **Odhad délky řeči** se počítá z měření 487 nahrávek (77,5 ms na znak + 351 ms na větu − 287 ms), dřív 14 znaků/s.
+
+## 3.2 (23. 12. 2026, větev `iterace-34`) – iterace kvality
+Zadání Ondřeje: „podívej na chyby a amaterismy … opravu cca 150 drobných detailů … myšlenky máš dobré, nejsou ale dotažené“; ve 2:15
+k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdřív správná předloha a nástroj. Seznam změn `docs/KVALITA_3_2.md`.
+
+- **Obrazy příběhů = vykreslená deska a živá vrstva nad ní.** Tvary, světlo a hloubku dává obraz z Blenderu (Cycles) nebo skutečná
+  fotografie, pohyb, popisky a čísla kreslí plátno stejnou kamerou (matice v `src/data/ilustrace.json`). Všechno kreslené kódem
+  vypadalo jako schéma, všechno předtočené by nešlo ovládat ani překládat. Na telefonu má scéna vlastní desku na výšku (`_v`).
+- **Skutečná předloha má přednost před vlastním modelem:** krajiny za oknem jsou panoramata Poly Haven (CC0), ruce skeny skutečných rukou
+  (CC BY 4.0), mamut podle naskenované kostry (Smithsonian, CC0), siluety PhyloPic (jen CC0 a volná díla), Praha z OpenStreetMap,
+  zrna Slunce z filmu dalekohledu DKIST. Vlastní modely zůstaly tam, kde předloha není (buňky, přístroje, řez Zemí).
+  První ruce z vlastních póz byly podle Ondřeje „zkroucené a zmrzačené“ – pózu ruky nenastavovat od oka.
+- **Co je a co není skutečnost, říká štítek v rohu** („ilustrace“, „skutečná krajina“, „skutečný snímek“) a 📚 v příběhu. Jediný seznam
+  `src/data/obrazy.js`, z něj se tvoří `zdroje/ILUSTRACE.md` a zkouška hlídá, že žádný obraz nechybí.
+- **Titulky stojí v dolním pruhu kina,** ne v obraze: obrazy mají teď kresbu až dolů. Ovládání se ukáže nad nimi jen při pohybu myši.
+- **Ikony jsou vlastní písmo** na stejných znacích, jaké v textech byly dřív (emoji): texty ani data se neměnily, vypadá to stejně ve Windows,
+  v telefonu i v obrázku Screenshoteru. Dvoutónový tvar v barvě textu, předloha Phosphor (MIT).
+- **Průvodce vede plakátem, ne seznamem:** příběh je věc, kvůli které sem člověk jde; výpravy jsou pod nimi. Plakát se vyrábí
+  z vlastní scény dílu nebo jako obraz navíc (`tools/pribehy/plakaty.mjs`), hrdina je v horní polovině a závoj jen pod textem.
+- **P16 končí nad skutečnou Sluneční soustavou.** Poslední kapitola předtím stála devět replik na tmavém obraze. Dva poměry
+  (1 : 6 500 a 1 : 63 000) se kreslí přes ni a při „Kde tedy je?“ se dráhy rozplynou v elektronový oblak. Text beze změny.
+- **Oblačnost Země je hotová mapa (CC BY 4.0),** ne šum: mrak má stín posunutý od Slunce a osvětlenou stranu. Výška mraků je pro oko
+  zhruba dvojnásobná. Zdroj Solar System Scope jsme dřív zamítli pro **povrchy** (vymyšlený terén); pro mraky to neplatí.
+- **Růžový nádech Blue Marble** (hory, pouště) se srovnává výpočtem v shaderu, stejným pro mapu i dlaždice; malá mapa se dělá
+  z velké, aby telefon viděl totéž a barvy se při přiblížení neměnily.
+- **Obrazovka na výšku:** výška příletu se počítá i ze šířky (celý kotouč, Saturn s prstenci). Na šířku beze změny.
+- **Popisky mají pořadí:** jména těles → šipky u okraje → útvary → prstence; každá další vrstva se vyhne předchozím a oknům. Kde není
+  místo, zůstane jen kroužek. Přes jasný kotouč stojí popisek šipky na tmavém štítku.
+- **Světlo oblohy na zemi** má stejné zesílení jako zobrazená obloha (2,4) a přepočítá se i při změně výšky. Kontrola proti tabulkám
+  jasného dne (CIBSE) v `docs/KRAJINA.md`, hlídá `t_krajina`.
+- **Složky:** 64 souborů v `src/render` bylo na hledání moc; scény a přístroje příběhů mají podsložky `pribehy`. Přesun s přepočtem importů
+  skriptem, bez změny chování.
+- **Zkoušky ve zmrazené kopii** (`git worktree` do `/tmp`): dlouhý řetěz běží na uložené verzi, zatímco se v repu pracuje dál.
+
