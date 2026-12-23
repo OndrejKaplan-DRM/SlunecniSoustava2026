@@ -51,7 +51,12 @@ const ROD = {
 };
 /* mladá Země: kurzor kalendáře na době obrázku */
 const POCATEK = { zeme: 4.35e9, oceany: 4.404e9, lava: 4.48e9, srazka: 4.51e9, mesic: 4.51e9 };
-export const AKCE_P15 = { ROD, POCATEK, KUZE: ['1', 'povrch', 'spodni', 'deleni', 'obnova', 'nit', '0'] };
+export const AKCE_P15 = {
+  ROD,
+  POCATEK,
+  KUZE: ['1', 'povrch', 'spodni', 'deleni', 'obnova', 'nit', '0'],
+  JARO: ['rano', 'zpatky', 'dalka', 'slapy', 'nehty', 'koral', '0'],
+};
 
 export function createBunkaAkce(S, SL) {
   const H = createBunkaHud(),
@@ -68,7 +73,7 @@ export function createBunkaAkce(S, SL) {
   };
   const scena = (rez, f, rychle) => {
       Z.zapni(rez, f, rychle);
-      K.ilu(true);
+      K.ilu(true, Z.stitek());
     },
     zhasni = (rychle) => {
       Z.vypni(rychle);
@@ -76,6 +81,12 @@ export function createBunkaAkce(S, SL) {
     };
   const DEN_ZUSTAVA = new Set(['nuda', 'jadro', 'mito']);
   const X = {
+    /* jarní okno, Měsíc ve skutečné vzdálenosti, slapy, nehty a korál */
+    jaro(x, rychle) {
+      const f = x.a[0];
+      if (f === '0') return zhasni(rychle);
+      scena('jaro', f, rychle);
+    },
     kuze(x, rychle) {
       const f = x.a[0];
       if (f === '0') return zhasni(rychle);

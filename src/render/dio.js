@@ -477,9 +477,10 @@ export function dio(K) {
         q.fillStyle = gr;
         q.fillRect(0, 0, 128, 128);
       });
-      const sw = Math.max(260, nazev.length * v * 0.62);
+      g.font = `650 ${v}px ${TITUL}`;
+      const sw = Math.max(130, g.measureText(nazev).width);
       g.globalAlpha = u * stin;
-      g.drawImage(c, x - sw * 0.3, y - v * 1.7, sw * 1.6, v * 5.2);
+      g.drawImage(c, x - sw * 0.38 - 30, y - v * 1.7, sw * 1.76 + 60, v * 5.2);
       g.globalAlpha = 1;
       D.napis(kdy.toUpperCase(), x, y - (1 - u) * 6, D.tel ? 12 : 13.5, { barva: '#b6f5d6', prost: 1.6, a: u });
       D.titul(nazev, x - 1, y + v * 0.95 + (1 - hl(sat((t - 0.55) / 1))) * 10, v, { a: hl(sat((t - 0.55) / 1)) });

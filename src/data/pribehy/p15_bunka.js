@@ -8,11 +8,8 @@
 // Posluchač bez rodu v minulém čase, Kristína v ženském rodě. Metafory dílu (bible, oddíl 6): kalendář vesmíru a nehty a Měsíc.
 const R = (t, a, x) => Object.assign({ t }, a ? { a } : {}, x || {});
 
-/* jarní ráno u téhož okna v Českém ráji jako v P01, P02 a P14; okno tentokrát k jihu. JPL Horizons pro 50,52° s. š.,
-   15,22° v. d.: 28. 5. 2027 ve 4:30 UT je Slunce 12° nad východoseverovýchodem (azimut 71°) a Měsíc v poslední čtvrti
-   (54 % osvětlený) asi 29° nad jihem (azimut 174°) – v záběru s el=12 a fov=62 je vidět nahoře */
-const OKNO = 'pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-05-27,az=175,el=12,fov=62'; /* hledá se od poledne 27. 5. → ráno 28. 5. */
-
+/* jarní ráno 28. 5. 2027 ve 4:28 světového času, Český ráj 50,52° s. š., 15,22° v. d. (JPL Horizons): Slunce 12° nad
+   východoseverovýchodem (azimut 71°), Měsíc v poslední čtvrti (54 % osvětlený) 29° nad jihem (azimut 173°), 397 700 km daleko */
 export default {
   id: 'p15',
   nazev: 'Buňka, která nikdy neumřela',
@@ -49,14 +46,14 @@ export default {
   bloky: [
     {
       id: 'p15.prst',
-      od: OKNO,
+      od: 'jaro:rano',
       nazev: 'Prst',
       cil: 'Otevřít otázku na předmětu, který má posluchač na sobě: buňka v prstu, která se právě dělí. Tip před měřením.',
       z: ['weinstein1965', 'weinstein1984'],
       fn: ['F-ZEM-03', 'F-SLU-06'],
       r: [
-        R('Je jarní ráno. Slunce je ještě nízko a nad jihem svítí Měsíc.', OKNO, {
-          o: 'Stejné okno jako v P01, P02 a P14, konec května, šťavnatě zelená krajina, Slunce nízko vlevo mimo záběr; Měsíc v poslední čtvrti nahoře nad jihem.',
+        R('Je jarní ráno. Slunce je ještě nízko a nad jihem svítí Měsíc.', 'jaro:rano', {
+          o: 'Skutečná horská louka na jaře: smrky, svěží tráva, vlaštovky. Vpravo nahoře bledý Měsíc v poslední čtvrti (fáze a natočení z 28. 5. 2027).',
         }),
         R('Podíváme se mikroskopem do kůže na tvém prstu.', 'kuze:1', {
           pauza: 1200,
@@ -90,7 +87,7 @@ export default {
     },
     {
       id: 'p15.virchow',
-      od: OKNO + '|kuze:deleni',
+      od: 'kuze:deleni',
       nazev: 'Buňka z buňky',
       cil: 'Pravidlo, na kterém díl stojí: každá buňka je z buňky. Od prstu se do minulosti táhne nit; ukáže ji kalendář vesmíru.',
       z: ['virchow1855', 'sagan1977', 'planck2018', 'cooke2018'],
@@ -133,7 +130,7 @@ export default {
     },
     {
       id: 'p15.zpet',
-      od: OKNO + '|kalendar:1|rod:kalendar',
+      od: 'kalendar:1|rod:kalendar',
       nazev: 'Po niti zpátky',
       cil: 'Rychlý běh po niti do minulosti se zastávkami: kdo byl tvůj předek a co se kolem dělo. Dvě opravy mýtů (nohy, kambrium).',
       z: [
@@ -199,7 +196,7 @@ export default {
     },
     {
       id: 'p15.koren',
-      od: OKNO + '|kalendar:1|rod:kalendar|rod:kyslik',
+      od: 'kalendar:1|rod:kalendar|rod:kyslik',
       nazev: 'Kořen',
       cil: 'Nit dojde k LUCA: poslední společný předek, ne první buňka. Za ní nevíme. Ještě dál Země bez života, oceány a vznik Měsíce.',
       z: ['moody2024', 'wilde2001', 'canup2001'],
@@ -237,7 +234,7 @@ export default {
     },
     {
       id: 'p15.vpred',
-      od: OKNO + '|kalendar:1|rod:kalendar|rod:luca',
+      od: 'kalendar:1|rod:kalendar|rod:luca',
       nazev: 'Nit se nepřetrhla',
       cil: 'Zvrat: nit zpátky k prstu přes tři místa, kde se mohla přetrhnout. Ani jednou se nepřetrhla.',
       z: ['hoffman2017', 'stanley2016', 'ics2024', 'renne2013', 'brusatte2015'],
@@ -269,7 +266,7 @@ export default {
     },
     {
       id: 'p15.strom',
-      od: OKNO + '|strom:1',
+      od: 'strom:1',
       nazev: 'Strom života',
       cil: 'Evoluce není žebřík: nit posluchače je jedna větvička z mnoha a každá dnešní větvička je stejně dlouhá.',
       z: ['hug2016', 'eme2023', 'sagan1967', 'brusatte2015'],
@@ -299,34 +296,36 @@ export default {
     },
     {
       id: 'p15.domov',
-      od: OKNO,
+      od: 'jaro:rano',
       nazev: 'Domov',
       cil: 'Návrat k oknu: Měsíc z kapitoly Kořen je dnes daleko, den se prodloužil a prodlužuje se pořád. Háček na díl Z5.',
       z: ['canup2001', 'nasa_llr', 'yaemsiri2010', 'wells1963'],
       fn: ['F-ZEM-04'],
       r: [
-        R('Vraťme se k oknu.', 'strom:0|' + OKNO, {
+        R('Vraťme se k oknu.', 'jaro:zpatky', {
           pauza: 1200,
-          o: 'Strom zmizí, je vidět okno a Měsíc nad jihem jako na začátku.',
+          o: 'Zpátky na louce: smrky, vlaštovky a Měsíc nad jihem.',
         }),
-        R('Měsíc nad jihem je dnes ráno skoro čtyři sta tisíc kilometrů daleko. Mnohem dál, než byl po svém vzniku, a pořád se vzdaluje.'),
-        R('Slapy, které na Zemi zvedá, ji pomalu brzdí. Proto se den prodlužuje.', 'den:5-24', {
+        R('Měsíc nad jihem je dnes ráno skoro čtyři sta tisíc kilometrů daleko. Mnohem dál, než byl po svém vzniku, a pořád se vzdaluje.', 'jaro:dalka', {
+          o: 'Měsíc se přiblíží přes půl obrazu a pak ustoupí na skutečný poměr: Země a Měsíc jako dvě tečky, mezi nimi 397 700 km. U Země se ukáže místo, kde Měsíc obíhal po svém vzniku.',
+        }),
+        R('Slapy, které na Zemi zvedá, ji pomalu brzdí. Proto se den prodlužuje.', 'jaro:slapy|den:5-24', {
           pauza: 900,
-          o: 'Hodiny délky dne se rozběhnou z 5 h na 24 h, zatímco kalendář běží od září k dnešku.',
+          o: 'Země od severního pólu se točí, kolem ní vzdutá voda, kterou Měsíc táhne zpátky. Hodiny délky dne běží z 5 h na 24 h a Země se otáčí čím dál pomaleji.',
         }),
         R('Z asi pěti hodin se den prodloužil na čtyřiadvacet.'),
-        R('Měsíc se vzdaluje o necelé čtyři centimetry za rok. Zhruba tak rychle, jak ti rostou nehty.', 'den:0', {
-          o: 'Detail nehtu a vedle čárka 3,8 cm na rok.',
+        R('Měsíc se vzdaluje o necelé čtyři centimetry za rok. Zhruba tak rychle, jak ti rostou nehty.', 'den:0|jaro:nehty', {
+          o: 'Ruka, vedle prstu pravítko ve skutečném měřítku. Měsíc se za rok posune o 3,8 cm a nehet doroste skoro stejně daleko.',
         }),
-        R('V korálech, které žily před skoro čtyřmi sty miliony let, se dá spočítat, kolik dní měl tehdy rok. Asi čtyři sta.', null, {
-          o: 'Kresba zkamenělého korálu s jemnými proužky.',
+        R('V korálech, které žily před skoro čtyřmi sty miliony let, se dá spočítat, kolik dní měl tehdy rok. Asi čtyři sta.', 'jaro:koral', {
+          o: 'Fotografie skutečné zkameněliny (Heliophyllum halli, Yale Peabody Museum). Světlo po ní přejíždí proužek po proužku, tak jak korál rostl.',
         }),
         R('Jak se to dá z korálu vyčíst? To je jiný příběh.', null, { pauza: 1200 }),
       ],
     },
     {
       id: 'p15.pointa',
-      od: OKNO + '|kuze:deleni',
+      od: 'kuze:deleni',
       nazev: 'Pointa',
       cil: 'Odpověď na tip a poslední věta dílu. Háček na další díl zazněl před ní (bible, oddíl 8), zbytek ukáže Průvodce.',
       z: ['weinstein1984', 'moody2024'],

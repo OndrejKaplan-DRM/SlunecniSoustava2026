@@ -210,7 +210,7 @@ def pletenina(W0, E, r0, r1, delka, barva):
 PRSTY = (((-20, 89), (-0.52, 0.86)), ((-50, 79), (-0.66, 0.75)), ((-58, 63), (-0.70, 0.71)), ((-71, 16), (-0.90, 0.43)))
 
 
-def dlan(out, W=900, vz=72):
+def dlan(out, W=900, vz=72, detail=False):
     """hřbet pravé ruky na okenním skle, pohled z pokoje (P16): sken „Hand Nadia“, zápěstí v rukávu svetru"""
     from bpy_extras.object_utils import world_to_camera_view as w2c
     from mathutils import Vector
@@ -256,6 +256,15 @@ def dlan(out, W=900, vz=72):
     zap = (np.array([36.0, -3, -46]) - stred) @ M.T / 100
     pletenina(zap, E, 0.375, 0.50, 5.0, (0.045, 0.085, 0.150))
     # pokoj: lampa vlevo za kamerou; venku studené světlo, které prosvítí okraje prstů
+    if detail:  # P15: prsty s nehty zblízka v denním světle (jen výřez, 11,1 bodu na milimetr při W=2600)
+        svetlo('AREA', (-7, -7.5, 7), (0, 0, 0.5), 1500, (1.0, 0.95, 0.88), 3.2)
+        svetlo('AREA', (8, -7, 2), (0, 0, 0.3), 260, (0.72, 0.84, 1.0), 5)
+        B.sc.render.use_border = B.sc.render.use_crop_to_border = True
+        B.sc.render.border_min_x, B.sc.render.border_max_x = 0.30, 0.80
+        B.sc.render.border_min_y, B.sc.render.border_max_y = 1 - 0.33, 1 - 0.05
+        H = int(W * 1.62)
+        kamera((0, -13.5, 0.2), (0.0, 0, -0.62), 128)
+        return rendruj(out, W, H, vz, expozice=0.0, look='AgX - Medium High Contrast')
     svetlo('AREA', (-9, -5.4, 3.4), (0, 0, 0.1), 1500, (1.0, 0.83, 0.66), 1.9)
     svetlo('AREA', (8, -8, -4), (0, 0, 0), 130, (0.55, 0.68, 1.0), 5)
     svetlo('AREA', (5.5, 4.2, 4.5), (0, 0, 0.6), 430, (0.55, 0.70, 1.0), 3.6)
@@ -295,4 +304,4 @@ if __name__ == '__main__':
     if sys.argv[1] == 'mlha':
         mlha(*sys.argv[2:4])
     else:
-        dict(soska=soska, dlan=dlan)[sys.argv[1]](os.path.abspath(sys.argv[2]), *[int(x) for x in sys.argv[3:]])
+        dict(soska=soska, dlan=dlan, nehty=lambda o, W=2600, vz=48: dlan(o, W, vz, True))[sys.argv[1]](os.path.abspath(sys.argv[2]), *[int(x) for x in sys.argv[3:]])

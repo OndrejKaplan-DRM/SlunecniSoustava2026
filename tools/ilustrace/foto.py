@@ -275,6 +275,55 @@ def jaro():
     return np.clip(cv2.cvtColor(np.dstack([H_, np.clip(S_, 0, 1), np.clip(V_, 0, 1)]).astype(np.float32), cv2.COLOR_HSV2RGB), 0, 1)
 
 
+def koral(W=1500):
+    """devonský rohovitý korál Heliophyllum halli (Yale Peabody Museum, YPM IP 009158, foto Susan H. Butts, CC0); na korálech
+    tohoto druhu počítal denní proužky J. W. Wells (1963). Pozadí a měřítko pryč, zůstane alfa"""
+    a = cv2.imread(z('ypm_009158_heliophyllum.jpg'))
+    h, w = a.shape[:2]
+    g = cv2.GaussianBlur(a.max(2), (0, 0), 3)
+    m = (g > 46).astype(np.uint8)
+    m[int(h * 0.73) :, int(w * 0.26) : int(w * 0.55)] = 0  # stojánek s měřítkem
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
+    n, l, st, _ = cv2.connectedComponentsWithStats(m)
+    k = 1 + int(np.argmax(st[1:, 4]))
+    m = (l == k).astype(np.uint8) * 255
+    # vyplnit díry a obrys o kousek stáhnout
+    c, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    m = cv2.drawContours(np.zeros_like(m), c, -1, 255, -1)
+    m = cv2.GaussianBlur(cv2.erode(m, np.ones((5, 5), np.uint8)), (0, 0), 2.2)
+    x, y, vw, vh = st[k, :4]
+    o = 24
+    x0, y0, x1, y1 = max(0, x - o), max(0, y - o), min(w, x + vw + o), min(h, y + vh + o)
+    b = np.dstack([ton_jemne(a), m])[y0:y1, x0:x1]
+    return cv2.resize(b, (W, round(W * b.shape[0] / b.shape[1])), interpolation=cv2.INTER_AREA)
+
+
+def ton_jemne(a):
+    """místní kontrast (CLAHE v jasu), aby byly vidět přírůstkové proužky"""
+    q = cv2.cvtColor(a, cv2.COLOR_BGR2LAB)
+    q[..., 0] = cv2.createCLAHE(2.4, (10, 10)).apply(q[..., 0])
+    return cv2.cvtColor(q, cv2.COLOR_LAB2BGR)
+
+
+def pol(W=900):
+    """Země od severního pólu (mapa z dist/maps/hi, NASA Blue Marble): otáčí se v rovině obrazu, hodí se k slapům"""
+    m = cv2.imread(os.path.join(TADY, '../../dist/maps/hi/earth.webp'))
+    h, w = m.shape[:2]
+    t = np.linspace(-1.004, 1.004, 2 * W, dtype=np.float32)
+    x, y = np.meshgrid(t, t)
+    r = np.hypot(x, y)
+    zz = np.sqrt(np.clip(1 - r * r, 0, 1))
+    sir, delka = np.arcsin(np.clip(zz, 0, 1)), np.arctan2(x, y)  # Greenwich dolů, východ proti směru hodin
+    u = ((delka / (2 * np.pi) + 0.5) * w).astype(np.float32) % w
+    v = ((0.5 - sir / np.pi) * h).astype(np.float32)
+    b = cv2.remap(cv2.copyMakeBorder(m, 0, 0, 4, 4, cv2.BORDER_WRAP), u + 4, v, cv2.INTER_AREA)
+    b = b.astype(np.float32) / 255
+    st = (0.30 + 0.85 * zz ** 0.55)[..., None]
+    b = np.clip(b**0.86 * st * 1.12, 0, 1)
+    al = np.clip((1 - r) * W + 0.5, 0, 1)
+    return cv2.resize((np.dstack([b, al]) * 255 + 0.5).astype(np.uint8), (W, W), interpolation=cv2.INTER_AREA)
+
+
 def mesic_den(v=640):
     """Měsíc na denní obloze 28. 5. 2027 v 6:28 letního času nad Českým rájem (JPL Horizons: střed kotouče 355,25° v. d., 1,29° j. š.,
     Slunce v nadhlavníku 270,04° v. d.; severní pól 14° po směru hodin od svislice). Mapa a sklony LRO z dist/maps/hi, na černé (přičítá se)"""
@@ -319,6 +368,8 @@ OBRAZY = {
     'p01_noc': svit_noc,
     'p02_slunce': slunce_sdo,
     'p15_jaro': jaro,
+    'p15_koral': koral,
+    'p15_pol': pol,
     'p15_mesicek': mesic_den,
     # okno P14: zimní ráno (Stierberg Sunrise, G. Wronkowski; pohraničí u Broumovska)
     'p14_zima': lambda: ton(pano(z('stierberg_sunrise.hdr'), 47, 5, 62, 2000, 1500), -1.5, zar=0.14, teplo=(1, 1, 1.05)),

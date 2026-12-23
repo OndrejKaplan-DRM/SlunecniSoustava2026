@@ -104,6 +104,7 @@ const V = {
   puvod: (x) => ['vodik', 'kyslik', 'kyslik_hotovo', '0'].includes(x.a[0]),
   /* 3.1: P15 Buňka (pribeh_bunka.js) */
   kuze: (x) => AKCE_P15.KUZE.includes(x.a[0]),
+  jaro: (x) => AKCE_P15.JARO.includes(x.a[0]),
   rod: (x) => x.a[0] === '1' || x.a[0] === '0' || !!AKCE_P15.ROD[x.a[0]],
   pocatek: (x) => x.a[0] === '0' || !!AKCE_P15.POCATEK[x.a[0]],
   den: (x) => ['19', '5', '5-24', '0'].includes(x.a[0]),
