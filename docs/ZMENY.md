@@ -41,6 +41,8 @@ Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amat�
 - Povrchy bez vzduchu mají drobné kráterky a hrudky jako na snímcích z Apolla; Mars žlutohnědou oblohu a modrý západ podle Curiosity;
   Venuše rozpukané desky; Io skvrny síry a jinovatky; Grónsko sníh bez kamenů.
 - Sledované těleso za domy: pohled se zvedne nad střechy.
+- Pohled z oblaků Jupiteru, Saturnu, Uranu a Neptunu: oblačná moře spočítaná jako skutečné mraky, bouře s kovadlinou, řasy na Neptunu,
+  prstence přes celou oblohu Saturnu (v noci svítí místo Měsíce).
 - Soupis všech změn „dřív → teď“: `docs/KVALITA_3_2.md`; původ obrazů `zdroje/ILUSTRACE.md`.
 
 ## 2.5 až 3.1 – zkušební (5.–22. 12. 2026)

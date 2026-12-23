@@ -4,6 +4,7 @@
 // 2015–2023); kód vlastní. Měřítka podle Juno (PIA21647, PIA24303): bouřkové věže asi 50 km, mezi nimi hlubší barevné vrstvy.
 // gcc -O3 -march=native -ffast-math -fopenmp oblaka.c -o oblaka -lm
 // ./oblaka <planeta 0–3> <šířka> <výška> <výstup> [az0 az1 el0 el1]   → 4bajtové float roviny: alfa, obloha, barva, dálka, 5× Slunce
+// ./oblaka <planeta 0–3> <šířka> <výška> <výstup> v                    → totéž z výšky 8 km, jen dolů (sestup na planetu)
 // ./oblaka 3 2048 1024 <výstup> r                                    → dlaždice řas: pásy, vlákna
 #include <math.h>
 #include <stdint.h>
@@ -110,8 +111,9 @@ static inline float bi(const float *t, float x, float y) {
 /* Bouřková věž není hřib: je to hora z několika buněk různě starých a různě vysokých, nejvyšší z nich se nahoře rozlévá do
    tenké ploché kovadliny táhnoucí se po větru a její kupole ji o kus prorůstá. */
 #define MAXV 14
-#define KOUL 60
-typedef struct { v3 c; float rb, h, ob; int n, nk; v3 k[KOUL]; float r[KOUL], pl[KOUL]; } Vez; /* od nk dál kovadlina (pl = zploštění) */
+#define KOUL 64
+#define KOVN 5 /* z toho hrdlo pod kovadlinou */
+typedef struct { v3 c; float rb, h, ob, kov, sx, sy, vit; int n, nk; v3 k[KOUL]; float r[KOUL], pl[KOUL]; } Vez; /* od nk dál zploštělé hrdlo (pl) */
 static Vez VZ[MAXV];
 static int NVEZ;
 static void vez(float az, float dal, float rb, float h, float naklon, float kovadlina, int bunek) {
@@ -119,7 +121,7 @@ static void vez(float az, float dal, float rb, float h, float naklon, float kova
   v->c = (v3){dal * sinf(az), dal * cosf(az), -dal * dal / (2 * P.R) - P.h0};
   v->rb = rb; v->h = h; v->n = 0;
   float aw = -0.62f + 0.4f * (rnd() - 0.5f), sx = cosf(aw), sy = sinf(aw), ob = 0; /* vítr ve výšce je pro všechny věže skoro stejný */
-  int kmen = kovadlina > 0 ? KOUL - 14 : KOUL, hlavni = bunek > 1 ? kmen * 4 / 10 : kmen;
+  int kmen = KOUL - KOVN, hlavni = bunek > 1 ? kmen * 4 / 10 : kmen;
   for (int b = 0; b < bunek; b++) {
     float a = aw + PI + (b - 0.5f * bunek) * 1.15f + (rnd() - 0.5f), od = b ? rb * (0.85f + 0.55f * rnd()) : 0; /* mladší buňky vyrůstají na návětrné straně */
     float R = b ? rb * (0.45f + 0.28f * rnd()) : rb, Hb = b ? h * (0.28f + 0.42f * rnd()) : h * (kovadlina > 0 ? 1.04f : 1);
@@ -135,17 +137,17 @@ static void vez(float az, float dal, float rb, float h, float naklon, float kova
     }
   }
   v->nk = v->n;
-  for (int i = 0; kovadlina > 0 && i < 14; i++) {
-    float s = (i + 0.5f) / 14, bok = (rnd() - 0.5f) * 2, rr = rb * (0.95f + 0.55f * s) * (0.8f + 0.4f * rnd());
-    float vit = naklon * h * 0.85f + (s * 1.75f - 0.30f) * rb * kovadlina, st = bok * rb * (0.40f + 0.38f * kovadlina * s);
-    int k = v->n++;
-    v->k[k] = (v3){v->c.x + sx * vit - sy * st, v->c.y + sy * vit + sx * st, v->c.z + h * (0.90f + 0.035f * s + 0.012f * bok)};
-    v->r[k] = rr; v->pl[k] = 7.0f + 6.0f * s;
+  v->kov = kovadlina; v->sx = sx; v->sy = sy; v->vit = naklon * h * 0.85f;
+  for (int i = 0; kovadlina > 0 && i < KOVN; i++) { /* hrdlo: věž se nahoře trychtýřovitě rozšiřuje do kovadliny */
+    float rr = rb * (0.66f + 0.17f * i), vit = v->vit + rb * 0.10f * i; int k = v->n++;
+    v->k[k] = (v3){v->c.x + sx * vit, v->c.y + sy * vit, v->c.z + h * (0.74f + 0.040f * i)};
+    v->r[k] = rr; v->pl[k] = 1.6f + 1.0f * i;
   }
   for (int k = 0; k < v->n; k++) {
     float q = sqrtf(powf(v->k[k].x - v->c.x, 2) + powf(v->k[k].y - v->c.y, 2) + powf(v->k[k].z - v->c.z - h * 0.45f, 2)) + v->r[k];
     if (q > ob) ob = q;
   }
+  if (kovadlina > 0) ob = fmaxf(ob, rb * (0.4f + 1.75f * kovadlina));
   v->ob = ob;
 }
 static inline float smin(float a, float b, float k) { float h = fmaxf(k - fabsf(a - b), 0) / k; return fminf(a, b) - h * h * k * 0.25f; }
@@ -169,18 +171,20 @@ static float moreH(float x, float y, float lod) {
   }
   return h;
 }
+static __thread float HUS = 1; /* hustota místa z posledního volání sdf: kovadlina je z ledu a řidší než kupy */
 /* vzdálenost od povrchu oblaku (záporná uvnitř); lod = nejmenší kupa, která se počítá, v metrech */
 static float sdf(v3 p, float lod, int svetlo, float *vyska, float *veze) {
   float s2 = p.x * p.x + p.y * p.y, alt = p.z + s2 / (2 * P.R);
   float d = 1e9, dv = 1e9, kl = 1 - 0.75f * sst(50e3f, 190e3f, sqrtf(s2));
   d = alt + P.h0 + SUMA * 0.62f * kl - (alt < 12000 ? moreH(p.x, p.y, lod) * kl * sst(12000, 5000, alt) : 0);
   if (vyska) *vyska = d;
-  float kd = 0; /* 1 = kovadlina: hladká a vláknitá, bez velkých kup */
+  float kd = 0, hu = 1; /* kd: 1 = kovadlina, hladká a vláknitá, bez velkých kup; hu = podíl hustoty */
+  HUS = 1;
   for (int j = 0; j < NVEZ; j++) {
     Vez *v = &VZ[j];
     float dx = p.x - v->c.x, dy = p.y - v->c.y, dz = p.z - v->c.z - v->h * 0.45f, q = sqrtf(dx * dx + dy * dy + dz * dz) - v->ob;
     if (q > MAXD + 1500) { dv = fminf(dv, q); continue; }
-    float e = 1e9, ek = 1e9;
+    float e = 1e9, ek = 1e9, kj = 0, hj = 1;
     for (int i = 0; i < v->nk; i++) {
       float ax = p.x - v->k[i].x, ay = p.y - v->k[i].y, az = p.z - v->k[i].z;
       e = smin(e, sqrtf(ax * ax + ay * ay + az * az) - v->r[i], v->rb * 0.10f);
@@ -188,26 +192,34 @@ static float sdf(v3 p, float lod, int svetlo, float *vyska, float *veze) {
     for (int i = v->nk; i < v->n; i++) { /* zploštělý elipsoid (I. Quilez: k0 (k0 − 1) / k1) */
       float ir = 1 / v->r[i], pl = v->pl[i], ax = (p.x - v->k[i].x) * ir, ay = (p.y - v->k[i].y) * ir, az = (p.z - v->k[i].z) * ir * pl;
       float k0 = sqrtf(ax * ax + ay * ay + az * az), k1 = sqrtf(ax * ax + ay * ay + az * az * pl * pl) * ir;
-      ek = smin(ek, k0 < 0.02f ? -v->r[i] / pl : k0 * (k0 - 1) / k1, v->rb * 0.12f);
+      ek = smin(ek, k0 < 0.02f ? -v->r[i] / pl : k0 * (k0 - 1) / k1, v->rb * 0.22f);
     }
-    if (ek < 1e8) {
-      float k = sst(-900, 1500, e - ek);
-      if (smin(e, ek, v->rb * 0.10f) < dv) kd = k;
-      e = smin(e, ek, v->rb * 0.10f);
+    if (ek < 1e8) e = smin(e, ek, v->rb * 0.16f);
+    if (v->kov > 0) {
+      /* kovadlina: list ledových krystalků po větru. V půdorysu elipsa s třásněmi, uprostřed silná asi osminu výšky věže, k okraji
+         se ztenčuje do nuly a řídne, takže nemá hranu jako talíř */
+      float X = p.x - v->c.x, Y = p.y - v->c.y, al = X * v->sx + Y * v->sy - v->vit, bl = -X * v->sy + Y * v->sx;
+      float La = v->rb * (0.55f + 0.95f * v->kov), Lb = v->rb * (0.95f + 0.38f * v->kov), a0 = v->rb * (0.12f + 0.62f * v->kov);
+      float u = (al - a0) / La, w = bl / (Lb * (0.90f + 0.42f * clampf(u, -1.1f, 1.3f))); /* po větru se rozšiřuje */
+      float tr = (tri(W3, al / 190e3f, bl / 34e3f, 0.37f) - 0.45f) * 0.75f + (tri(W3b, al / 80e3f, bl / 11e3f, 0.61f) - 0.45f) * 0.42f + (tri(W3, al / 36e3f, bl / 4.2e3f, 0.13f) - 0.45f) * 0.18f;
+      float o2 = u * u * (0.35f + 0.65f * u * u) + w * w, q = 1 - o2 - tr * 1.35f * sst(-0.3f, 1.0f, o2); /* 1 uprostřed, 0 na okraji (tupý roztřepený konec) */
+      float T = v->h * 0.14f * (q > 0 ? powf(q, 0.70f) : 1.6f * q);
+      float zc = v->c.z + v->h * (0.915f + 0.012f * u - 0.012f * (1 - q)) + (tri(W3, al / 150e3f, bl / 60e3f, 0.8f) - 0.5f) * 900;
+      float dk = (fabsf(p.z - zc) - T * 0.5f) * 0.6f;
+      kj = sst(-600, 1600, e - dk);
+      hj = mixf(1, 0.045f + 0.30f * sst(0.05f, 0.9f, q), kj);
+      e = smin(e, dk, 1400);
     }
-    dv = fminf(dv, e);
+    if (e < dv) { dv = e; kd = kj; hu = hj; }
   }
   /* kv = 0 moře, 1 věž; přechod plynulý ve všem, co se mezi nimi liší (jinak u paty věže zůstane talíř) */
   float kv = dv < d + 3200 ? sst(3200, -7000, dv - d) : 0;
   if (veze) *veze = 0;
   if (kv > 0) d = smin(d, dv, 3200);
   float am = mixf(1, VEZAM, kv) * (1 - 0.86f * kd * kv), zmen = kv * (SUMA + AMP[0]) * VEZAM * 0.42f * (1 - 0.94f * kd);
-  if (kd > 0 && kv > 0 && d < 9000) { /* vlákna ledu protažená po větru */
-    float a = p.x * 0.81f - p.y * 0.58f, b = p.x * 0.58f + p.y * 0.81f;
-    zmen += kd * kv * (2600 * (0.5f - tri(W3, a / 240e3f, b / 46e3f, p.z / 90e3f)) + 1300 * (0.5f - tri(W3b, a / 110e3f, b / 15e3f, p.z / 40e3f)));
-  } /* kupy věž nafukují: o průměr zmenšit */
   if (d > MAXD + 300 + lod * 3) return svetlo ? 1e6f : d - MAXD; /* daleko od oblaku: jen dolní odhad vzdálenosti (pro krok), ne tvar */
   if (veze) *veze = kd * kv;
+  HUS = mixf(1, hu, kv);
   float kryt = mixf(mixf(0.18f, 1, sirokyKryt(p.x, p.y)), 1, kv), D = 0;
   /* prostor kup je pokroucený proudem, aby nestály v řadách */
   float qx = bi(G2[1], p.x / 60e3f, p.y / 60e3f + 0.2f) * 3400, qy = bi(G2[2], p.x / 60e3f + 0.7f, p.y / 60e3f) * 3400;
@@ -222,7 +234,7 @@ static float sdf(v3 p, float lod, int svetlo, float *vyska, float *veze) {
   }
   return d + zmen - D * am * mixf(kl, 1, kv);
 }
-static inline float hustota(float sd, float soft) { return clampf(0.5f - sd / soft, 0, 1); }
+static inline float hustota(float sd, float soft) { return clampf(0.5f - sd / soft, 0, 1) * HUS; }
 
 /* ---------- světlo ---------- */
 #define KROKU 9
@@ -293,7 +305,8 @@ static void rasy(float *o, int W, int H) {
 int main(int argc, char **argv) {
   int pl = atoi(argv[1]), W = atoi(argv[2]), H = atoi(argv[3]);
   P = PL[pl]; rs = 7919u * P.seed + 13;
-  float az0 = 0, az1 = 360, el0 = 30, el1 = -90; int lin = 0;
+  float az0 = 0, az1 = 360, el0 = 30, el1 = -90; int lin = 0, vyska = argc == 6 && argv[5][0] == 'v';
+  if (vyska) { P.h0 = 8000; P.vezi = 0; } /* věže přidá aplikace z prvního panoramatu */
   if (argc > 8) { az0 = atof(argv[5]); az1 = atof(argv[6]); el0 = atof(argv[8]); el1 = atof(argv[7]); lin = 1; }
   W3 = malloc(4 * NV * NV * NV); W3b = malloc(4 * NV * NV * NV); worley(W3, 8); worley(W3b, 8);
   for (int i = 0; i < 4; i++) { G2[i] = malloc(4 * N2 * N2); gen2(G2[i], 7); }
@@ -308,26 +321,31 @@ int main(int argc, char **argv) {
   VEZAM = 1.6f * 0.30f / P.ampD;
   MAXD = (SUMA + AMP[0]) * (P.vezi ? VEZAM : 1);
   /* azimuty od Slunce: po přistání se kamera dívá ke Slunci, hlavní bouře stojí napravo od něj */
-  if (pl == 0) {
-    vez(0.62f, 150e3f, 15e3f, 38e3f, 0.10f, 2.3f, 5); vez(1.42f, 98e3f, 8e3f, 17e3f, 0.14f, 0, 4); vez(1.98f, 250e3f, 13e3f, 27e3f, 0.1f, 0, 3);
+  if (pl == 0 && P.vezi) {
+    vez(0.62f, 150e3f, 15e3f, 38e3f, 0.10f, 3.3f, 5); vez(1.42f, 98e3f, 8e3f, 17e3f, 0.14f, 0, 4); vez(1.98f, 250e3f, 13e3f, 27e3f, 0.1f, 0, 3);
     vez(2.62f, 190e3f, 15e3f, 27e3f, 0.1f, 0, 5); vez(2.97f, 300e3f, 16e3f, 24e3f, 0.1f, 0, 4); vez(3.85f, 118e3f, 9e3f, 19e3f, 0.18f, 0, 4);
-    vez(4.55f, 330e3f, 22e3f, 36e3f, 0.08f, 1.8f, 5); vez(5.22f, 165e3f, 15e3f, 29e3f, 0.12f, 0, 5); vez(5.90f, 240e3f, 12e3f, 22e3f, 0.12f, 0, 4);
-  } else if (pl == 1) { vez(0.62f, 200e3f, 17e3f, 30e3f, 0.1f, 2.0f, 5); vez(4.4f, 260e3f, 15e3f, 20e3f, 0.12f, 0, 4); }
+    vez(4.55f, 330e3f, 22e3f, 36e3f, 0.08f, 2.4f, 5); vez(5.22f, 165e3f, 15e3f, 29e3f, 0.12f, 0, 5); vez(5.90f, 240e3f, 12e3f, 22e3f, 0.12f, 0, 4);
+  } else if (pl == 1 && P.vezi) { vez(0.62f, 200e3f, 17e3f, 31e3f, 0.1f, 3.0f, 5); vez(4.4f, 260e3f, 15e3f, 20e3f, 0.12f, 0, 4); }
   int NP = 4 + NS;
   float *out = calloc((size_t)W * H * NP, 4);
   int hotovo = 0;
+  /* pod −12° je moře blízko a jeho nejmenší kupy mají přes deset bodů: stačí každý druhý bod a řádek, zbytek se dopočítá */
+  int J2 = lin || vyska || H < 1000 ? H : H * 25 / 48 / 2 * 2;
 #pragma omp parallel for schedule(dynamic, 4)
   for (int j = 0; j < H; j++) {
+    int kr = j >= J2 ? 2 : 1;
+    if (kr == 2 && (j & 1)) continue;
     float el;
     if (lin) el = el0 + (el1 - el0) * (j + 0.5f) / H;
+    else if (vyska) { float s = (j + 0.5f) / H; el = -0.5f - 30 * s - 59.5f * s * s; }
     else { /* 42° kolem obzoru stejnoměrně v 48 % výšky, zbytek dolů */
-      float v = (j + 0.5f) / H;
+      float v = (j + 0.5f * kr) / H;
       if (v < 0.48f) el = 30 - 42 * v / 0.48f;
       else { float s = (v - 0.48f) / 0.52f, a = 42 / 0.48f * 0.52f; el = -12 - a * s - (78 - a) * s * s; }
     }
-    float ce = cosf(el * PI / 180), se = sinf(el * PI / 180), pix = (az1 - az0) / W * PI / 180; /* úhel bodu */
-    for (int i = 0; i < W; i++) {
-      float az = (az0 + (az1 - az0) * (i + 0.5f) / W) * PI / 180;
+    float ce = cosf(el * PI / 180), se = sinf(el * PI / 180), pix = (az1 - az0) / W * PI / 180; /* úhel bodu (i při dvojnásobném kroku, ať na rozhraní není šev) */
+    for (int i = 0; i < W; i += kr) {
+      float az = (az0 + (az1 - az0) * (i + 0.5f * kr) / W) * PI / 180;
       v3 d = {ce * sinf(az), ce * cosf(az), se};
       float T = 1, t = 60, L[NS] = {0}, A = 0, C = 0, D = 0, S = 0;
       uint32_t hs = (uint32_t)(i * 73856093u ^ j * 19349663u); hs ^= hs >> 13; hs *= 1274126177u; hs ^= hs >> 16;
@@ -340,7 +358,7 @@ int main(int argc, char **argv) {
         float alt = p.z + (p.x * p.x + p.y * p.y) / (2 * P.R);
         if (se > 0 && alt > 62e3f) break;
         float vy, vz, sd = sdf(p, lod, 0, &vy, &vz);
-        if (vz > 0) soft = mixf(soft, fmaxf(soft, 3400), vz); /* kovadlina se k okraji rozplývá */
+        if (vz > 0) soft = mixf(soft, fmaxf(soft, 1500), vz); /* kovadlina se k okraji rozplývá */
         if (sd > soft * 0.5f) { t += fmaxf((sd - soft * 0.5f) * 0.5f, fmaxf(9, foot * 0.7f)) * (prvni ? 0.75f + 0.25f * jit : 1); continue; }
         prvni = 0;
         float ds = fmaxf(P.soft * 0.42f, foot * 0.8f), rho = hustota(sd, soft), sg = P.sig * fminf(1, 60 / (foot * 1.2f + 1) + 0.35f), dT = expf(-rho * sg * ds), w = T * (1 - dT);
@@ -378,6 +396,23 @@ int main(int argc, char **argv) {
 #pragma omp atomic
     hotovo++;
     if (hotovo % (H / 8 + 1) == 0) { fprintf(stderr, "%d/%d ", hotovo, H); fflush(stderr); }
+  }
+  if (J2 < H) {
+#pragma omp parallel for
+    for (int n = 0; n < NP; n++) { /* dvojnásobné zvětšení spodní části (bilineárně, dokola navazuje) */
+      float *o = out + (size_t)n * W * H, *t = malloc(sizeof(float) * (size_t)W * (H - J2));
+      for (int j = J2; j < H; j++)
+        for (int i = 0; i < W; i++) {
+          float y = (j - J2 + 0.5f) / 2 - 0.5f, x = (i + 0.5f) / 2 - 0.5f;
+          int y0 = floorf(y), x0 = floorf(x), hh = (H - J2) / 2, ww = W / 2;
+          float fy = y - y0, fx = x - x0;
+          int ya = y0 < 0 ? 0 : y0, yb = y0 + 1 >= hh ? hh - 1 : y0 + 1, xa = (x0 + ww) % ww, xb = (x0 + 1) % ww;
+          float *A = o + (size_t)(J2 + 2 * ya) * W, *B = o + (size_t)(J2 + 2 * yb) * W;
+          t[(size_t)(j - J2) * W + i] = mixf(mixf(A[2 * xa], A[2 * xb], fx), mixf(B[2 * xa], B[2 * xb], fx), fy);
+        }
+      memcpy(o + (size_t)J2 * W, t, sizeof(float) * (size_t)W * (H - J2));
+      free(t);
+    }
   }
   FILE *f = fopen(argv[4], "wb"); fwrite(out, 4, (size_t)W * H * NP, f); fclose(f);
   fprintf(stderr, "hotovo\n");

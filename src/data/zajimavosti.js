@@ -134,7 +134,7 @@ function ovzdusi(c) {
  * c = { id, cs, kid, kde („na Marsu“), R (km), g (m/s²), vesc (m/s), atm ({ druh, tlak, teplota, plyny, zadna }), vzduch (nebe
  *   svítí), sunDeg (úhlový průměr Slunce °), sunE (osvětlení vůči Zemi), sunEl (výška Slunce °), opaque (zatažená obloha),
  *   parent ({ cs, deg, el, sync }), earth ({ el, deg } – z Měsíce), moons ([{ cs, deg, el }] nad obzorem),
- *   geomag (geomagnetická šířka °, jen Země), lat, relH (m nad okolím) }
+ *   geomag (geomagnetická šířka °, jen Země), lat, relH (m nad okolím), prst (oblouk prstenců Saturnu, krajina.prstence()) }
  * Vrací { nadpis, top: [tři věty s nejvyšší předností], sun, udaje: [[popisek, hodnota], …] }.
  */
 export function zajimavosti(c) {
@@ -160,6 +160,44 @@ export function zajimavosti(c) {
       `⛈ Občas z mraků vyroste bouřkový mrak vysoký jako pět Mount Everestů nad sebou.`,
       `⛈ Bílé věže nad oblaky jsou bouřkové mraky. Sonda Juno je vyfotila asi 50 km široké a 50 km vysoké, i se stínem na oblacích pod nimi.`
     );
+  if (c.prst) {
+    const p = c.prst,
+      noc = c.sunEl < -6;
+    if (!p.pas)
+      add(
+        91,
+        `🪐 Prstence odsud nevidíš, schovaly se za obzor. Zkus to blíž k rovníku!`,
+        `🪐 Prstence odsud nejsou vidět. Leží v rovině rovníku a z takhle vysoké šířky jsou celé pod obzorem.`
+      );
+    else if (p.pas.do - p.pas.od < 4 || p.pas.do > 90)
+      add(
+        97,
+        `🪐 Prstence máš přímo nad hlavou, ale z boku. Vidíš z nich jen úzký proužek.`,
+        `🪐 Jsi skoro v rovině prstenců, a tak je vidíš z boku: jen úzký proužek nad hlavou.`
+      );
+    else if (p.lic)
+      add(
+        97,
+        `🪐 Podívej nahoru: přes celé nebe se klene oblouk prstenců!${noc ? ' V noci svítí místo Měsíce.' : ''}`,
+        `🪐 Přes oblohu se klene oblouk prstenců, sahá od ${cz(p.pas.od)}° do ${cz(p.pas.do)}° nad obzor. ${
+          noc && p.uplnku > 3
+            ? `Mraky pod tebou teď osvětluje asi ${asi(p.uplnku)}× víc než u nás Měsíc v úplňku.`
+            : 'Vidíš jeho osvětlenou stranu, v noci tu svítí místo Měsíce.'
+        }`
+      );
+    else
+      add(
+        97,
+        `🪐 Nad tebou jsou prstence, ale ze stinné strany. Slunce svítí na tu druhou, proto jsou tak tmavé.`,
+        `🪐 Prstence jsou nad obzorem, ale vidíš jejich neosvětlenou stranu: Slunce na ně teď svítí ${p.B < 0 ? 'z jihu' : 'ze severu'}. Světlo jimi jen prosvítá, nejvíc v řídkých místech.`
+      );
+    if (p.slunce < 0.85 && c.sunEl > 0)
+      add(
+        96,
+        `🪐 Slunce teď svítí skrz prstence! Proto je tu šero i ve dne.`,
+        `🪐 Slunce teď svítí skrz prstence. Propustí jen ${cz(Math.max(3, p.slunce * 100))} % světla, takže je tu šero i ve dne.`
+      );
+  }
   if (c.opaque)
     add(
       96,
@@ -293,6 +331,19 @@ export function zajimavosti(c) {
       `🌌 Obloha je černá i v poledne: bez vzduchu se světlo nerozptyluje a stíny jsou ostré a černé.`
     );
   if (c.id === 'earth') {
+    /* soumrak: stín Země a Venušin pás proti Slunci; modrá hodina z ozonu (Hulburt 1953; Lange a kol. 2023, ACP 23, 14829) */
+    if (c.sunEl < 0.5 && c.sunEl > -5)
+      add(
+        96,
+        `🌅 Otoč se ke Slunci zády. Vidíš nízko tmavě modrý pruh? To je stín celé Země!`,
+        `🌅 Otoč se ke Slunci zády: šedomodrý pruh nízko nad obzorem je stín Země, který padá do vzduchu. Růžový pás nad ním se jmenuje Venušin pás.`
+      );
+    if (c.sunEl < -1 && c.sunEl > -9)
+      add(
+        93,
+        `🎨 Je modrá hodina. Barvu obloze teď dělá hlavně ozon, ten plyn, který nás chrání před spálením od Slunce.`,
+        `🎨 Je modrá hodina. Nadhlavník teď barví hlavně ozon: šikmé světlo jím letí dlouho a ozon z něj ubere oranžovou.`
+      );
     /* obvodová rychlost podle zeměpisné šířky (elipsoid WGS84, hvězdný den 86 164 s); dráhová rychlost 29,78 km/s (NSSDCA) */
     const f = (c.lat * Math.PI) / 180,
       v = ((2 * Math.PI * 6378.137 * Math.cos(f)) / Math.sqrt(1 - 0.00669438 * Math.sin(f) ** 2) / 86164) * 3600,

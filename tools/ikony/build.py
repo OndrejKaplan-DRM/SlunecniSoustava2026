@@ -182,3 +182,5 @@ import os
 
 print(len(M), 'znaků,', len(colr), 'ikon,', os.path.getsize(OUT), 'B')
 print('U+' + ', U+'.join('%X' % c for c in sorted(cmap)))
+# seznam znaků pro zkoušku (test:fakta hlídá, že texty nepoužívají ikonu, kterou písmo nemá)
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'znaky.txt'), 'w', encoding='utf-8').write(''.join(chr(c) for c in sorted(cmap) if c > 0x2000) + '\n')

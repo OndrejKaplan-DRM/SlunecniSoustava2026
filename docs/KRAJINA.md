@@ -36,15 +36,15 @@ Tlačítko „☁ Nad oblaka“ přenese pozorovatele nad oblačnost (Venuše as
 
 Koeficienty rozptylu v km⁻¹ u povrchu, výškové škály v km. Jas oblohy vychází v násobcích ozáření Sluncem nad atmosférou.
 
-| Těleso          | Plyn (Rayleigh)                                                                     | Prach / opar (Mie)                                               | Zdroj čísel                                                                       |
-| --------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Země            | 5,8 / 13,6 / 33,1 ·10⁻³, H = 8 km; ozon 1,2 / 1,88 / 0,085 ·10⁻³ ve vrstvě 10–40 km | 4,0·10⁻³, H = 1,2 km, g = 0,8                                    | Bruneton & Neyret 2008 (ozon v kanálu R zvýšený – viz rozhodnutí)                 |
+| Těleso          | Plyn (Rayleigh)                                                                     | Prach / opar (Mie)                                               | Zdroj čísel                                                                                     |
+| --------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Země            | 5,8 / 13,6 / 33,1 ·10⁻³, H = 8 km; ozon 1,2 / 1,88 / 0,085 ·10⁻³ ve vrstvě 10–40 km | 4,0·10⁻³, H = 1,2 km, g = 0,8                                    | Bruneton & Neyret 2008 (ozon v kanálu R zvýšený – viz rozhodnutí)                               |
 | Mars            | CO₂ 6,4 hPa, 210 K → 0,86 % hustoty Země, CO₂ rozptyluje 2,4× víc než vzduch        | prach τ ≈ 0,5, H = 11 km; pohlcuje modrou; g = 0,6 / 0,66 / 0,78 | tlak a teplota NSSDCA; prach kalibrovaný na snímky Curiosity (PIA21842, PIA19400), viz oddíl 14 |
-| Titan           | N₂ 1,5 baru, 94 K, H = 20 km                                                        | oranžový opar τ 4–10                                             | Huygens DISR (Tomasko a kol. 2005 – z paměti, neověřeno); pod oparem „zataženo“   |
-| Jupiter, Saturn | H₂ (0,23× rozptyl vzduchu), pozorovatel nad oblaky u ~1 baru                        | slabý opar                                                       | odhad – oblohu zevnitř nikdo nevyfotil                                            |
-| Uran, Neptun    | H₂ + metan pohlcuje červenou (obloha modrozelená / modrá)                           | slabý opar                                                       | odhad                                                                             |
-| Pluto, Triton   | plyn zanedbatelný                                                                   | modrý opar ve vrstvách                                           | New Horizons (PIA19947) – odhad                                                   |
-| Venuše          | zatažená obloha, 3 % slunečního světla, barva podle Veněr 13 a 14                   | –                                                                | Moroz 1983, Pieters a kol. 1986 (z paměti, neověřeno)                             |
+| Titan           | N₂ 1,5 baru, 94 K, H = 20 km                                                        | oranžový opar τ 4–10                                             | Huygens DISR (Tomasko a kol. 2005 – z paměti, neověřeno); pod oparem „zataženo“                 |
+| Jupiter, Saturn | H₂ (0,23× rozptyl vzduchu), pozorovatel nad oblaky u ~1 baru                        | slabý opar                                                       | odhad – oblohu zevnitř nikdo nevyfotil; barvy laděné ve verzi 3.2 (oddíl 15)                    |
+| Uran, Neptun    | H₂ + metan pohlcuje červenou (obloha modrozelená / modrá)                           | slabý opar                                                       | odhad, laděné ve verzi 3.2 (oddíl 15)                                                           |
+| Pluto, Triton   | plyn zanedbatelný                                                                   | modrý opar ve vrstvách                                           | New Horizons (PIA19947) – odhad                                                                 |
+| Venuše          | zatažená obloha, 3 % slunečního světla, barva podle Veněr 13 a 14                   | –                                                                | Moroz 1983, Pieters a kol. 1986 (z paměti, neověřeno)                                           |
 
 Mnohonásobný rozptyl je přidaný jen přibližně (rovnoměrná záře úměrná světlu oblohy, za soumraku slábne). Čistý jednonásobný
 Rayleighův rozptyl dává pozemskou oblohu asi 3× tmavší, než je skutečná (Preetham a kol. 1999: nadhlavník asi 8 000 cd/m²,
@@ -69,19 +69,19 @@ v závorce výšku s lomem.
 Polární mřížka kolem pozorovatele (384 × 170 bodů, na telefonu a při nejnižší kvalitě vykreslování 256 × 130): jemná u nohou (35 cm), řídká u obzoru, do 150 km
 (malá tělesa kus koule). Výšky = přesná koule (obzor je tam, kde má být) + reliéf:
 
-| Typ                 | Kde                                                  | Reliéf a povrch                                                                                                                                                                                                                                                                                                                                                                 |
-| ------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| výšková mapa        | Měsíc, Mars                                          | **LOLA** (Měsíc) a **MOLA** (Mars): celé těleso 4 body na stupeň (7,6 a 14,8 km), kolem míst přistání a známých míst výřezy 16 bodů na stupeň (1,9 a 3,7 km); menší krátery a nerovnosti vymyšlené pod rozlišení mapy. Hadley Delta u Apolla 15 a Mount Sharp u Curiosity jsou na obzoru tam, kde na fotkách.                                                                   |
-| regolit             | Měsíc, Merkur, Ceres a tmavá tělesa                  | krátery všech velikostí (hustota jako na nasyceném povrchu, N(>D) ~ D⁻²), drobné kameny, ojedinělé balvany                                                                                                                                                                                                                                                                      |
-| Mars                | Mars                                                 | prachová pláň, tmavé čedičové kameny, barva půdy z mapy (méně sytá – na snímcích vozítek je hnědožlutá)                                                                                                                                                                                                                                                                         |
-| Země                | Země                                                 | druh krajiny podle podrobné mapy v místě každého bodu: louky a lesy (stromy jen tady), poušť, led, moře; přistání v moři se posune na nejbližší pevninu (hledá se do 60°)                                                                                                                                                                                                       |
-| Venuše              | pod oblaky                                           | tmavé čedičové desky (Veněra 13 a 14), oranžové šero, dohlednost několik km                                                                                                                                                                                                                                                                                                     |
-| Titan               | pláně; duny v rovníkovém pásu tam, kde je mapa tmavá | ledové oblázky 1–15 cm jako u Huygensu; lineární duny západ–východ (výška asi 90 m, rozestup 2,6 km)                                                                                                                                                                                                                                                                            |
-| led                 | světlé měsíce, Pluto, Triton                         | ledová pláň s krátery (Pluto: vyšší hory)                                                                                                                                                                                                                                                                                                                                       |
-| Europa              | Europa, Enceladus                                    | dvojité hřebeny                                                                                                                                                                                                                                                                                                                                                                 |
-| Io                  | Io                                                   | sirné pláně skoro bez kráterů                                                                                                                                                                                                                                                                                                                                                   |
-| oblaka              | Jupiter, Saturn, Uran, Neptun                        | oblačná vrstva (2.2b): mírné zvlnění do ~600 m na desítky km (sklon do ~8°) a drobné kupky; ojedinělé konvektivní věže (Jupiter 12–40 km vysoké a asi stejně široké, z několika kup, bílé vršky, vrhají stín – Juno PIA21647; Saturn řidší a nižší, Uran a Neptun skoro hladké – odhad); barva podle pásu na mapě planety; pozorovatel 1,5 km nad vrstvou; pevný povrch tu není |
-| malé těleso, kometa | planetky, komety                                     | silně zakřivené (obzor desítky až stovky metrů), velké balvany                                                                                                                                                                                                                                                                                                                  |
+| Typ                 | Kde                                                  | Reliéf a povrch                                                                                                                                                                                                                                                                                                                                       |
+| ------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| výšková mapa        | Měsíc, Mars                                          | **LOLA** (Měsíc) a **MOLA** (Mars): celé těleso 4 body na stupeň (7,6 a 14,8 km), kolem míst přistání a známých míst výřezy 16 bodů na stupeň (1,9 a 3,7 km); menší krátery a nerovnosti vymyšlené pod rozlišení mapy. Hadley Delta u Apolla 15 a Mount Sharp u Curiosity jsou na obzoru tam, kde na fotkách.                                         |
+| regolit             | Měsíc, Merkur, Ceres a tmavá tělesa                  | krátery všech velikostí (hustota jako na nasyceném povrchu, N(>D) ~ D⁻²), drobné kameny, ojedinělé balvany                                                                                                                                                                                                                                            |
+| Mars                | Mars                                                 | prachová pláň, tmavé čedičové kameny, barva půdy z mapy (méně sytá – na snímcích vozítek je hnědožlutá)                                                                                                                                                                                                                                               |
+| Země                | Země                                                 | druh krajiny podle podrobné mapy v místě každého bodu: louky a lesy (stromy jen tady), poušť, led, moře; přistání v moři se posune na nejbližší pevninu (hledá se do 60°)                                                                                                                                                                             |
+| Venuše              | pod oblaky                                           | tmavé čedičové desky (Veněra 13 a 14), oranžové šero, dohlednost několik km                                                                                                                                                                                                                                                                           |
+| Titan               | pláně; duny v rovníkovém pásu tam, kde je mapa tmavá | ledové oblázky 1–15 cm jako u Huygensu; lineární duny západ–východ (výška asi 90 m, rozestup 2,6 km)                                                                                                                                                                                                                                                  |
+| led                 | světlé měsíce, Pluto, Triton                         | ledová pláň s krátery (Pluto: vyšší hory)                                                                                                                                                                                                                                                                                                             |
+| Europa              | Europa, Enceladus                                    | dvojité hřebeny                                                                                                                                                                                                                                                                                                                                       |
+| Io                  | Io                                                   | sirné pláně skoro bez kráterů                                                                                                                                                                                                                                                                                                                         |
+| oblaka              | Jupiter, Saturn, Uran, Neptun                        | moře oblaků spočítané jako skutečný mrak (3.2, oddíl 15): vlny do ~600 m na desítky km a drobné kupole; ojedinělé bouřkové věže (Jupiter 12–40 km vysoké, z několika kup, bílé vršky, největší s kovadlinou – Juno PIA21647; Saturn řidší a nižší; Uran a Neptun hladké, Neptun s řasami – odhad); pozorovatel 1,5 km nad vršky; pevný povrch tu není |
+| malé těleso, kometa | planetky, komety                                     | silně zakřivené (obzor desítky až stovky metrů), velké balvany                                                                                                                                                                                                                                                                                        |
 
 Barva půdy: mapa tělesa v místě každého bodu (podrobná mapa, kde je, mimo telefon), přepočtená tak, aby průměr odpovídal albedu
 tělesa z katalogu (mapy jsou kvůli vzhledu zesvětlené). Stejné místo dá vždy stejnou krajinu (semínko ze souřadnic).
@@ -107,8 +107,8 @@ tělesa z katalogu (mapy jsou kvůli vzhledu zesvětlené). Stejné místo dá v
 - **Z měření**: velké tvary krajiny na Měsíci a Marsu (LOLA, MOLA), barva půdy (mapy těles), polohy všech těles.
 - **Ilustrace**: drobný reliéf, krátery pod rozlišení map, kameny, stromy, duny, oblačné moře obřích planet, krajina na tělesech
   bez výškové mapy (včetně Země – ta má jen druh povrchu z mapy, ne skutečné hory).
-- **Odhad (2.2b)**: úroveň nočního vidění (jak moc oko přivykne tmě), tvar a hustota věží v oblacích obrů (rozměr věží Jupiteru je
-  z Juno, rozmístění vymyšlené).
+- **Odhad**: úroveň nočního vidění (jak moc oko přivykne tmě), tvar, počet a rozmístění věží v oblacích obrů (výška věží Jupiteru je
+  z Juno).
 
 ## 7. Proč je oblačná vrstva obrů plošší, ale ne plochá (2.2b)
 
@@ -141,6 +141,8 @@ Mřížka 12 pohledů: `docs/ref/krajina_snimky.jpg`. Verze 2.2b: `docs/ref/kraj
 - Zkoušky: `t_23.mjs` (krok, skok, přestavba, kameny, odlet z Bennu); `S200.chuze.key(kód, true|false)` a `state()`.
 
 ## 9. Oblaka obrů v pohybu (2.3)
+
+Od verze 3.2 jen zástup, než se načtou panoramata (oddíl 15).
 
 - Definice `DECK` v materiálu terénu: `deckBig` (vrcholy) + `DECK_COL` (barva a výška pro stínování) + `DECK_BUMP` (normála z derivací)
   - `DECK_LIGHT` (dopředný rozptyl, lesk). Uniformy `uTime` (skutečný čas, přetočí se po 64 dlaždicích bez skoku), `uWind`, `uDeckL`,
@@ -218,3 +220,55 @@ Mřížka 12 pohledů: `docs/ref/krajina_snimky.jpg`. Verze 2.2b: `docs/ref/kraj
   stejným vzorcem jako shader (Lommel–Seeliger) a ubere, když se dívá na svah přivrácený ke Slunci.
 - **Sníh a led na Zemi:** žádné kameny, čeřiny od větru jako v písku a sastrugi do 24 cm; barva s nádechem modré.
 - **Io:** síra podle mapy, bílá jinovatka oxidu siřičitého v prohlubních, oranžové polysulfidy a tmavý popel ve skvrnách 5–150 m.
+
+## 15. Oblačná moře obrů a prstence na obloze Saturnu (3.2, `src/render/oblaka.js`, `src/render/prstence.js`)
+
+Zvlněná mřížka se šumem vypadala jako sádrové duny. Oblaka teď počítá předem vlastní vykreslovač a aplikace z nich skládá obraz.
+
+**Vykreslovač** `tools/ilustrace/oblaka/oblaka.c` (C, bez knihoven; metoda „Nubis“ – A. Schneider, Guerrilla Games):
+
+- Tvar je vzdálenost od plochy moře a věží zmenšená o kupole buněčného šumu v sedmi velikostech (5 km až 30 m). Bouřková věž má několik
+  buněk různě starých a vysokých; nejvyšší se nahoře rozlévá do tenké kovadliny po větru, která k okrajům řídne a třepí se.
+- Světlo Slunce v pěti výškách nad obzorem (0,6° 4° 12° 30° 78°) s přiblížením mnohonásobného rozptylu, zvlášť výhled na oblohu,
+  barva vrstvy a dálka. Slunce je v azimutu 0, panoráma se v aplikaci natáčí podle něj.
+- První panoráma je z 1,5 km nad vršky (6144 × 1536; pod −12° stačí poloviční krok), druhé z 8 km jen dolů (4096 × 1024) pro sestup.
+  Na dvou jádrech 10–25 minut na planetu. Řasy jsou samostatná periodická dlaždice.
+- Do aplikace je převede `zabal.py` (šedé WebP, 2–4 MB na planetu; poloviční verze pro telefony) a zapíše `src/data/more.json`
+  (průměrné světlo, meze rovin a obzor podle věží po stupni). Každá rovina se roztahuje na celý rozsah bajtu: jemné stíny Uranu a
+  Neptunu mají rozdíl jen pár stupňů z 255 a komprese z nich bez roztažení dělala kostky.
+
+```sh
+gcc -O3 -march=native -ffast-math -fopenmp tools/ilustrace/oblaka/oblaka.c -o /tmp/oblaka -lm
+for k in 0 1 2 3; do /tmp/oblaka $k 6144 1536 /tmp/pano/$k.raw; /tmp/oblaka $k 4096 1024 /tmp/pano/v$k.raw v; done
+/tmp/oblaka 3 2048 1024 /tmp/pano/rasy.raw r
+python3 -I tools/ilustrace/oblaka/zabal.py /tmp/pano        # nebo jen některé: … /tmp/pano 0 2
+```
+
+**Skládání za snímek** (`oblaka.js`, jeden trojúhelník přes celou obrazovku):
+
+- Barvy planety × (světlo Slunce × jeho barva u oblak + výhled na oblohu × světlo oblohy), pak vzduch do změřené dálky.
+- Bod moře = průsečík paprsku s koulí hladiny. Pro oči výš se tentýž bod hledá v panoramatu z 8 km; z 1,5 km by se kresba při sestupu
+  natáhla do paprsků ze středu.
+- Pohyb: posun po větru ve dvou střídajících se fázích, v každém místě jindy; vůči pozorovateli 12 m/s. Věže a obzor stojí.
+- Venuše nad oblaky a Titan nad oparem berou tvary Uranu se svými barvami.
+
+**Obloha obrů:** přidaný parametr `vr` – podíl rozptýleného světla, které se dalšími rozptyly vrátí do paprsku. Bez něj zbyla u obzoru
+Uranu a Neptunu z modré a metanem ubrané červené jen zelená. U Jupiteru a Saturnu je ubraná zelená složka, aby přechod z modré do
+žluté nešel přes zelenou. Oblohu zevnitř nikdo nevyfotil: západ na Uranu je laděný podle simulace NASA (G. Villanueva 2020 – sytě
+azurová, výš královsky modrá, náznak tyrkysové), ostatní je odhad. Nad oblaky Venuše je obloha tmavě modrá: horní opar tvoří hlavně
+kapky o poloměru 0,1–0,3 µm (Wilquet a kol. 2009) a ty rozptylují modrou víc než červenou.
+
+**Stín planety v oparu:** ve výpočtu oblohy (`atmo.js`, `SKY_FS`) se u každého kroku paprsku počítá, jak velká jeho část je mimo stín.
+Dřívější ano/ne podle středu kroku kreslilo v řídkém vzduchu po západu schody a oblouky (nejvíc nad Venuší).
+
+**Prstence z oblaků Saturnu** (`prstence.js`; dřív nebyly vidět vůbec, protože se nekreslí těleso, na kterém pozorovatel stojí):
+
+- Průsečík pohledu s rovinou prstenců, profil krytí z Cassini (`cat.json`), stín planety, osvětlená a neosvětlená strana. Oblouk stojí
+  tam, kde má: ze šířky 20° od 21° do 55°, za 64. stupněm šířky je pod obzorem (hlídá `test:fakta` a `t_oblaka`).
+- Osvětlenou stranu vidí jen polokoule, na které je léto (do roku 2039 jižní). V noci pak oblaka osvětlují prstence, desítkykrát víc
+  než pozemský úplněk. Na zimní polokouli svítí Slunce skrz prstence a je šero i ve dne.
+- Jas: hustý prstenec B odráží asi 0,6 dopadajícího světla při pohledu od Slunce; úbytek při nízkém Slunci je přibližný.
+- Prstence Jupiteru, Uranu a Neptunu jsou odtud neviditelně slabé a nekreslí se.
+
+**Co je ilustrace:** tvary oblaků, rozmístění a velikost věží, řasy (hojnost na Neptunu podle Voyageru, PIA00058). **Z měření:** výška
+věží desítky kilometrů (Juno, PIA21647, PIA24303), profil a rozměry prstenců, polohy Slunce a měsíců.

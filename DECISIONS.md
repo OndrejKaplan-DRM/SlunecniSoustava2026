@@ -594,3 +594,15 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
   spojují a končí jako na leteckých snímcích. Jedna dlaždice 2,56 km ve dvou měřítkách. Kde písek je, určuje barva mapy v horké poušti
   a seznam známých písečných moří; středy a rozsahy v seznamu jsou zaokrouhlené z paměti (neověřeno).
 - **Stín terénu**: do vrcholů se ukládá úhlová vůle paprsku a na světlo ji převádí až shader – hranice stínu je hladká i na řídké mřížce.
+- **Oblačná moře obrů: panoramata spočítaná předem, ne objemové mraky za běhu ani lepší šum.** Mřížka se šumem vypadala jako sádrové duny
+  a šlo by ji vylepšovat donekonečna. Objemové mraky ve shaderu by Lenovo T460 neutáhlo. Pozorovatel se nad oblaky nehýbe, takže stačí
+  obraz kolem něj; pět výšek Slunce, výhled na oblohu a dálka zvlášť dají skutečné světlo v kteroukoli denní dobu za cenu pár čtení textury.
+  Zavrženo: hotová fotografie pozemských mraků (jedno světlo, pozemské tvary). Cena: asi 3 MB na planetu a 10–25 minut výpočtu.
+- **Druhé panoráma z 8 km** jen kvůli sestupu: z jednoho by se oblaka při přistání natáhla do paprsků ze středu obrazu.
+- **Moře se vůči pozorovateli posouvá 12 m/s, ne skutečnou rychlostí větru.** Kdo se vznáší ve vzduchu, letí s ním; stovky metrů za
+  sekundu uvádí text.
+- **Prstence na obloze Saturnu kreslí skládání oblohy, ne model prstenců ze scény**: potřebují jas vůči denní obloze, oslabení vzduchem
+  a jemnou kresbu zblízka, a těleso pod nohama se nekreslí.
+- **Parametr `vr` v atmosféře obrů** (část rozptýleného světla se vrací do paprsku) místo skutečného mnohonásobného rozptylu: dvě
+  násobení navíc, a zmizel zelený obzor Uranu a Neptunu. Země a Mars beze změny.
+- **První pohled po přistání na obrech míří 24° vpravo od Slunce:** Slunce vlevo, hlavní bouře vpravo. Moje volba, bez Ondřejova zadání.

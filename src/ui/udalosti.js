@@ -289,7 +289,8 @@ export function createUdalosti(S, A, ui) {
   }
   // kde osa stínu Měsíce protíná Zemi (z poloh P pro právě nastavený čas); vrací vektor v soustavě Země a poloměry stínů v km
   /* Tabulka z katalogu NASA (Besselovy elementy, viz tools/model/besel_stopa.py): osa stínu na povrchu a pohled z místa
-     po krocích času. Model má pás úplného zatmění posunutý až o stovky km, proto se obrys, dráha stínu a okénko kreslí podle ní. */
+     po krocích času. Obrys, dráha stínu a okénko se kreslí podle ní: model měl do verze 2.0 pás posunutý až o stovky km, od 2.1
+     (doplňkové členy pohybu Měsíce) je vedle jen o jednotky km. */
   function nasaAt(e, jd) {
     const n = e && e.nasa;
     if (!n) return null;
@@ -810,7 +811,7 @@ export function createUdalosti(S, A, ui) {
     }
   }
   /* 1.10 pohled z místa úkazu: pozorovatel stojí na Zemi a dalekohledem sleduje Slunce (nebo Měsíc).
-     Model má osu stínu oproti katalogu NASA posunutou až o desítky km. Aby 3D pohled odpovídal okolnostem z katalogu
+     Osa stínu z modelu a z katalogu NASA se o kousek liší. Aby 3D pohled odpovídal okolnostem z katalogu
      (úplné × částečné), stojí pozorovatel v modelu vůči modelové ose stínu stejně, jako místo úkazu vůči ose podle NASA. */
   function siteOf(e) {
     const s = geoV(e.lat, e.lon),

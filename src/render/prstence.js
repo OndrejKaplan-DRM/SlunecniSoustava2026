@@ -39,7 +39,7 @@ vec4 prstence(vec3 d, float px){
   float mu = max(abs(dn), 0.02), m0 = max(abs(uRgB.x), 0.004),
     s = dot(p, uRgS), od = length(p - uRgS * s), stin = s < 0.0 ? smoothstep(1.0 - 0.003 - 0.3 * w, 1.0 + 0.006 + 0.3 * w, od) : 1.0,
     zepredu = (0.45 + 0.55 * pow(m0, 0.35)) * 2.0 * m0 / (m0 + mu) * c.a,
-    skrz = 1.6 * m0 * c.a * exp(-3.4 * c.a) + 0.02 * c.a; /* neosvětlená strana: svítí jen řídká místa (prstenec C, Cassiniho dělení), husté B je tmavé */
+    skrz = 1.6 * m0 * c.a * exp(-3.4 * c.a) + 0.006 * c.a; /* neosvětlená strana: svítí jen řídká místa (prstenec C, Cassiniho dělení), husté B je tmavé */
   return vec4(c.rgb * 4.2 * (1.0 + 0.10 * j) * mix(skrz, zepredu, uRgB.y) * stin * uRgK.z, c.a);
 }`;
 
@@ -72,14 +72,15 @@ export function prstenceGeo(id, R, o, n, s) {
     l = Math.hypot(q[0], q[1], q[2]);
   return { id, R, o, n, s, S: q.map((x) => x / l), B: sn, lic: Math.sign(sn) === Math.sign(dot(o, n)) ? 1 : 0 };
 }
-/* jak velká část světla projde prstenci ve směru d (Slunce svítící skrz prstence) */
-export function prstencePropust(g, d) {
+/* krytí prstenců ve směru d (0–1) */
+export function prstenceKryti(g, d) {
   const dn = dot(d, g.n),
     t = -dot(g.o, g.n) / (Math.abs(dn) < 1e-6 ? 1e-6 : dn);
-  if (t <= 0) return 1;
-  const p = [0, 1, 2].map((i) => g.o[i] + d[i] * t);
-  return 1 - 0.97 * profil(g.id, g.R, Math.hypot(...p))[0];
+  if (t <= 0) return 0;
+  return profil(g.id, g.R, Math.hypot(...[0, 1, 2].map((i) => g.o[i] + d[i] * t)))[0];
 }
+/* jak velká část světla projde prstenci ve směru d (Slunce svítící skrz prstence) */
+export const prstencePropust = (g, d) => 1 - 0.97 * prstenceKryti(g, d);
 /* zář prstenců ve směru d (na jednotku ozáření Sluncem), stejný výpočet jako v shaderu bez jemné kresby */
 export function prstenceZar(g, d) {
   const dn = dot(d, g.n),
@@ -94,7 +95,7 @@ export function prstenceZar(g, d) {
     m0 = Math.max(Math.abs(g.B), 0.004),
     j = g.lic
       ? (((0.45 + 0.55 * Math.pow(m0, 0.35)) * 2 * m0) / (m0 + mu)) * kr
-      : 1.6 * m0 * kr * Math.exp(-3.4 * kr) + 0.02 * kr;
+      : 1.6 * m0 * kr * Math.exp(-3.4 * kr) + 0.006 * kr;
   return (od * j * JAS) / Math.PI;
 }
 /* světlo prstenců na vodorovnou plochu (podíl ozáření Sluncem): součet přes oblohu po deseti stupních; propust(el) = vzduch */
@@ -108,6 +109,18 @@ export function prstenceSvit(g, propust) {
       E += prstenceZar(g, d) * propust(el) * Math.sin(el) * Math.cos(el) * D * D;
     }
   return E;
+}
+/* kde oblouk stojí: rozsah výšek nad obzorem (°) v místě, kde je nejvýš, nebo null, když je celý pod obzorem */
+export function prstencePas(g) {
+  const z = Math.sign(dot(g.o, g.n)) || 1,
+    h = Math.hypot(g.n[0], g.n[1]) || 1,
+    v = [];
+  for (let e = 0; e <= 180; e += 0.25) {
+    const el = (e * Math.PI) / 180,
+      c = (-z * Math.cos(el)) / h;
+    if (e && prstenceKryti(g, [g.n[0] * c, g.n[1] * c, Math.sin(el)]) > 0.1) v.push(e);
+  }
+  return v.length ? { od: v[0], do: v[v.length - 1] } : null;
 }
 export const prstenceUniformy = () => ({
   tRing: { value: prstenceTex() },

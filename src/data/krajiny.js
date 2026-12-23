@@ -1,30 +1,33 @@
 // Předvolby pohledu z povrchu (verze 2.2): atmosféra a krajina každého typu tělesa.
-// Atmosféra = parametry výpočtu rozptylu světla (jednonásobný rozptyl, Rayleigh + Mie, render/krajina.js) v jednotkách km⁻¹:
+// Atmosféra = parametry výpočtu rozptylu světla (Rayleigh + Mie, render/atmo.js a krajina.js) v jednotkách km⁻¹:
 //   bR – Rayleighův rozptyl u povrchu (R, G, B), hR – výšková škála, bM / aM – rozptyl a pohlcování prachu či oparu, hM, g – asymetrie
-//   rozptylu dopředu (po barvách), oz – pohlcování ozonem (Země), top – výška horní hranice (km), ab – pohlcování plynem (metan).
+//   rozptylu dopředu (po barvách), oz – pohlcování ozonem (Země), top – výška horní hranice (km), ab – pohlcování plynem (metan),
+//   psi – tabulka vícenásobného rozptylu (Země).
 // Hodnoty: Země podle Bruneton & Neyret 2008 (Rayleigh, Mie, ozon); Mars, Titan a obři odhad z hustoty atmosféry u povrchu
 // (tlak, teplota, molekula) a optické tloušťky prachu či oparu – zdroje a výpočet v docs/KRAJINA.md. Jsou to ilustrace postavené
 // na fyzice, ne měření jasu oblohy.
 // Krajina: typ povrchu a jeho reliéf (m), krátery, kameny, mlha (dohlednost v km), co je za obzorem.
 
-/* Země: Bruneton & Neyret 2008, km⁻¹ */
+/* Země: čistý vzduch podle Brunetona & Neyreta 2008 (molekuly, prach, ozon), km⁻¹.
+   3.2: tři barevné kanály jsou proložené spektrálním výpočtem (35 vlnových délek, vícenásobný rozptyl, sRGB, bílá = Slunce nad
+   atmosférou; tools/krajina/obloha/spektrum.mjs): průměrná odchylka barev i jasu 2 % pro Slunce od 60° do −6°. Dřívější hodnoty
+   (vlnové délky 680, 550 a 440 nm, jeden rozptyl) dávaly soumrak hnědofialový a nadhlavník růžový. Ozon pohlcuje hlavně oranžovou –
+   dělá dvě třetiny modré barvy nadhlavníku při západu Slunce (Hulburt 1953, Lange a kol. 2023).
+   gain: výpočet je pro velmi čistý vzduch, běžný vzduch s prachem dává oblohu proti osvětlené zemi asi 2× jasnější; refr: lom (Země = 1) */
 const ZEME = {
   top: 100,
-  bR: [5.802e-3, 13.558e-3, 33.1e-3],
+  bR: [7.03e-3, 14.2e-3, 32e-3],
   hR: 8,
   bM: [3.996e-3, 3.996e-3, 3.996e-3],
   aM: [0.444e-3, 0.444e-3, 0.444e-3],
   hM: 1.2,
   g: [0.8, 0.8, 0.8],
-  /* ozon: kanál R počítá Bruneton na 680 nm; pro barvu, jak ji vidí oko a fotoaparát (citlivost kolem 600 nm, kde Chappuisův
-     pás pohlcuje nejvíc), je pohlcování v červené větší – jinak by soumrak v nadhlavníku vyšel růžový místo modrofialový */
-  oz: [1.2e-3, 1.881e-3, 0.085e-3],
-  /* gain: jen Rayleigh a čistý vzduch bez mnohonásobného rozptylu dávají oblohu asi 3× tmavší, než je skutečná (Preetham 1999:
-     nadhlavník při Slunci 60° vysoko ~8 000 cd/m², náš výpočet ~1 300 cd/m²) – vyrovnání; refr: lom světla (Země = 1) */
-  gain: 2.4,
-  sat: 1.1,
+  oz: [2.49e-3, 1.737e-3, 0.013e-3],
+  psi: 'earth',
+  gain: 1.9,
+  sat: 1,
   refr: 1,
-  ms: 0.4,
+  ms: 0,
 };
 
 export const ATM = {
@@ -63,41 +66,45 @@ export const ATM = {
   /* obři: pozorovatel nad oblačností u tlaku asi 1 bar. Plyn: H₂ (Rayleighův rozptyl u 1 baru svisle τ ≈ 0,1–0,3), k tomu opar
      a u Uranu a Neptunu metan, který pohlcuje červenou. 3.2: vr = podíl rozptýleného světla, který se dalšími rozptyly vrátí
      do paprsku (atmo.js) – bez něj byl obzor Uranu a Neptunu zelený, protože modrá se na dlouhé dráze jen ztrácela. Barvy
-     laděné vzorníkem: Uran bledě modrozelený, Neptun blankytný, Jupiter bledě modrý a u obzoru bílý, Saturn zlatavý. */
+     laděné vzorníkem: Uran bledě modrozelený, Neptun blankytný, Jupiter modrý a u obzoru bílý, Saturn dole zlatavý, výš šedomodrý.
+     Západ na Uranu podle simulace NASA (G. Villanueva 2020): sytě azurový, výš královsky modrý, s náznakem tyrkysové; Neptun
+     v ní není, má stejný ráz (odhad).
+     Zelená je u Jupiteru a Saturnu ubraná, aby přechod z modré do žluté nešel přes zelenou (jednonásobný rozptyl to dělá,
+     skutečná obloha ne). */
   jupiter: {
     top: 300,
-    bR: [2.3e-3, 5.3e-3, 12.9e-3],
+    bR: [2.9e-3, 5e-3, 12.5e-3],
     hR: 24,
-    bM: [0.003, 0.0026, 0.0022],
-    aM: [0.0001, 0.0004, 0.001],
+    bM: [0.0032, 0.0025, 0.0021],
+    aM: [0, 0.0006, 0.001],
     hM: 30,
     g: [0.7, 0.7, 0.7],
-    vr: 0.6,
+    vr: 0.72,
     refr: 0.7,
     gain: 1.3,
   },
   saturn: {
     top: 400,
-    bR: [1.7e-3, 3.5e-3, 8e-3],
+    bR: [2.2e-3, 3.2e-3, 6e-3],
     hR: 48,
-    bM: [0.0034, 0.0028, 0.0019],
-    aM: [0.0001, 0.0005, 0.0014],
+    bM: [0.0038, 0.0029, 0.0019],
+    aM: [0, 0.0006, 0.0014],
     hM: 60,
     g: [0.7, 0.7, 0.7],
-    vr: 0.55,
+    vr: 0.75,
     refr: 0.6,
     gain: 1.3,
   },
   uranus: {
     top: 300,
-    bR: [3e-3, 6.6e-3, 12e-3],
+    bR: [2.4e-3, 5.4e-3, 10.5e-3],
     hR: 28,
-    bM: [0.0046, 0.0046, 0.0046],
+    bM: [0.004, 0.0043, 0.0046],
     aM: [0, 0, 0],
     hM: 30,
     g: [0.7, 0.7, 0.7],
-    ab: [0.0042, 0.0006, 0.0003],
-    vr: 0.62,
+    ab: [0.0024, 0.0006, 0.0003],
+    vr: 0.86,
     refr: 0.7,
     gain: 1.3,
   },
@@ -110,7 +117,7 @@ export const ATM = {
     hM: 20,
     g: [0.7, 0.7, 0.7],
     ab: [0.0085, 0.0026, 0.0003],
-    vr: 0.62,
+    vr: 0.8,
     refr: 0.7,
     gain: 1.3,
   },
@@ -135,16 +142,19 @@ export const ATM = {
     g: [0.65, 0.65, 0.65],
   },
 };
-/* nad oblaky Venuše (asi 70 km, 0,03 baru CO₂) a nad oparem Titanu: řídký plyn a horní opar – odhad */
+/* nad oblaky Venuše (asi 70 km, 0,03 baru CO₂) a nad oparem Titanu: řídký plyn a horní opar – množství je odhad.
+   Horní opar Venuše tvoří hlavně kapky o poloměru 0,1–0,3 µm (Venus Express, Wilquet a kol. 2009): rozptylují modrou víc než
+   červenou, obloha je proto tmavě modrá, ne šedá */
 export const ATM_NAD = {
   venus: {
     top: 40,
     bR: [0.5e-3, 1.2e-3, 2.9e-3],
     hR: 5.5,
-    bM: [0.008, 0.008, 0.007],
-    aM: [0.0005, 0.001, 0.003],
+    bM: [0.0022, 0.0034, 0.0056],
+    aM: [0.0002, 0.0002, 0.0002],
     hM: 5,
-    g: [0.72, 0.72, 0.72],
+    g: [0.6, 0.62, 0.64],
+    vr: 0.5,
     gain: 1,
   },
   titan: {

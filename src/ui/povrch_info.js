@@ -464,14 +464,14 @@ export function createPovrchInfo(S, A, ui, P0) {
             duny: 'písečné duny z organických zrn (tmavá místa na mapách Cassini)',
             led: 'ledová pláň s krátery',
             sira: 'pláně zbarvené sírou a sopečným popelem',
-            mraky: 'horní vrstva oblak – pevný povrch tu není',
+            mraky: 'vršky oblaků – pevný povrch tu není',
             kometa: 'tmavý zvrásněný povrch jádra',
           },
           src = k.dem
-            ? `výšky z výškové mapy ${b.id === 'moon' ? 'LOLA (Lunar Reconnaissance Orbiter)' : 'MOLA (Mars Global Surveyor)'}, ${nf(k.dem / 1000, 1)} km na bod; menší tvary vymyšlené`
+            ? `výšky z výškové mapy ${b.id === 'moon' ? 'LOLA (Lunar Reconnaissance Orbiter)' : 'MOLA (Mars Global Surveyor)'}, ${nf(k.dem / 1000, 1)} km na bod; menší tvary jsou dokreslené`
             : k.typ === 'mraky'
-              ? 'tvar oblak vymyšlený, barva z mapy planety'
-              : 'tvary vymyšlené podle typu povrchu, barva půdy z mapy tělesa',
+              ? 'tvary oblaků jsou ilustrace, spočítaná jako skutečný mrak; barvy podle snímků sond'
+              : 'tvary jsou dokreslené podle typu povrchu, barva půdy z mapy tělesa',
           pl = k.planet ? B[idx.get(k.planet)].cs : null;
         return (
           `<tr><th>Krajina</th><td>${T[k.typ] || k.typ} <small>– ${src}</small></td></tr>` +
@@ -495,7 +495,7 @@ export function createPovrchInfo(S, A, ui, P0) {
         krajRows() +
         `</table><p class="sp-note">${
           S.krajina && S.krajina.on()
-            ? 'Obloha je spočítaná z rozptylu světla v atmosféře (molekuly, prach a opar, ozon, stín planety při soumraku); u obřích planet a nad oblaky Venuše a Titanu jsou hodnoty odhad. Krajina je ilustrace: velké tvary z výškových map, kde je máme (Měsíc, Mars), drobnosti vymyšlené podle typu povrchu.'
+            ? 'Obloha je spočítaná z rozptylu světla v atmosféře (molekuly, prach a opar, ozon, stín planety při soumraku); u obřích planet a nad oblaky Venuše a Titanu jsou hodnoty odhad. Krajina je ilustrace: velké tvary z výškových map, kde je máme (Měsíc, Mars), drobnosti dokreslené podle typu povrchu.'
             : 'Barvy oblohy jsou ilustrace podle snímků sond, ne výpočet rozptylu světla.'
         }</p>`
       );

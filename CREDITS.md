@@ -84,6 +84,13 @@ Stav k 23. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 dopln�
 - **Písečné duny (3.2):** vlastní výpočet podle Werner, B. T. (1995), Eolian dunes: Computer simulations and attractor interpretation,
   Geology 23(12), 1107–1110, a Momiji, H. a kol. (2000), Simulation of the effect of wind speedup in the formation of transverse dune
   fields, Earth Surface Processes and Landforms 25(8), 905–918 (`tools/krajina/duny.c`).
+- **Oblačná moře obřích planet (3.2):** vlastní výpočet a vlastní kód (`tools/ilustrace/oblaka/`), žádná cizí data. Postup podle přednášek
+  A. Schneidera a N. Vose, The Real-time Volumetric Cloudscapes of Horizon: Zero Dawn (SIGGRAPH 2015, Advances in Real-Time Rendering)
+  a A. Schneidera, Nubis³ (SIGGRAPH 2023); přiblížení mnohonásobného rozptylu M. Wrenninge, C. Kulla, V. Lundqvist, Oz: The Great and
+  Volumetric (SIGGRAPH 2013). Barvy večerní oblohy Uranu podle simulace G. Villanuevy, NASA Scientist Simulates Sunsets on Other
+  Worlds (NASA Goddard, 22. 6. 2020); opar nad Venuší podle V. Wilquet a kol. (2009), J. Geophys. Res. 114, E00B42,
+  doi:10.1029/2008JE003186. Předlohou vzhledu byly snímky a ilustrace NASA/JPL-Caltech PIA21647, PIA24303 (Juno) a PIA00058 (Voyager 2);
+  v aplikaci nejsou.
 - **Podnebí pro skladbu lesa:** Köppen-Geigerova mapa Beck a kol. (2018), Scientific Data 5:180214, doi:10.1038/sdata.2018.214,
   CC BY 4.0, data figshare doi:10.6084/m9.figshare.6396959 – mapa 1980–2016 (1/12°) zmenšená na 1/6° (`dist/krajina/koppen.png`,
   87 kB, `tools/data/koppen.py`, legenda a citace v `zdroje/koppen/`).

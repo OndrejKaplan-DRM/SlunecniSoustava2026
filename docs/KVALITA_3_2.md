@@ -303,3 +303,18 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 248. Hádanky: „brambůrkovitý měsíc“, ʻOumuamua „tvarem připomíná doutník“ (nejspíš ne) → „vypadá jako brambora“, „objevili ho v roce 2017“.
 249. „Věděl jsi“: Měsíc v noci −170 a jinde −180 °C, pád z útesu na Mirandě 10 minut (správně 12), „stačilo by se rozběhnout a skočit“
      u úniku 40 km/h → opraveno; kde to vychází, „do vesmíru odtud hodíš míč rukou“.
+250. Jupiter z oblaků: sádrové duny s vroubkovanými hřebeny → moře oblaků s bílými vršky a hnědými propady, spočítané jako skutečný mrak.
+251. Věže na obzoru se vzorem žirafy → bouřkové mraky z několika kup, jeden s kovadlinou přes třetinu oblohy.
+252. Saturn: hladké písečné kopce → zlaté moře v mírných vlnách; Uran: bledá mlha; Neptun: modrá hloubka pod bílou vrstvou.
+253. Uran a Neptun měly zelený obzor → bledě modrozelený a blankytný.
+254. Obloha Jupiteru a Saturnu byla večer do olivova → z modré přes bílou do oranžové.
+255. Neptun a trochu i ostatní: přes oblohu táhnou bílé řasy metanového ledu, jaké vyfotil Voyager 2, a pomalu se pohybují.
+256. Z oblaků Saturnu nebyly vidět prstence → klenou se přes celou oblohu, i se stínem planety; v noci osvětlují oblaka.
+257. Kde Slunce svítí skrz prstence, je šero i ve dne, a text po přistání to vysvětlí.
+258. Text po přistání na Saturnu řekne, jak vysoko oblouk sahá, ze které strany ho vidíš a kolikrát svítí víc než úplněk.
+259. Od Jupiteru dál byla uprostřed záře Slunce tmavá tečka → jasný kotouč.
+260. Sestup k oblakům: hladká šedá plocha → oblaka s kresbou z výšky desítek kilometrů až k vrškům.
+261. První pohled po přistání mířil přímo do Slunce → Slunce vlevo, bouře vpravo.
+262. Venuše nad oblaky a Titan nad oparem: stejná sádra → hladká žlutobílá a oranžová vrstva.
+263. Neosvětlená strana prstenců a noční oblaka mají barvy tlumené, jako je vidí oko ve tmě.
+

@@ -59,6 +59,13 @@ export const FA = {
   uMn: { value: new THREE.Vector2() },
   uMf: { value: new THREE.Vector2() } /* fáze členitého okraje města (budovy.js mestoDc) */,
   uSi: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) },
+  /* večer podle výšky Slunce: 0 = den, 1 = svítí všechno (od −1° přibývá oken, lampy naskočí kolem −3°). Dřív se svítilo až podle
+     nočního vidění oka, a modrá hodina tak byla mrtvé město bez jediného světla. */
+  uVec: { value: 0 },
+};
+export const nastavVecer = (vyskaSlunce) => {
+  const t = Math.max(0, Math.min(1, (-1 - vyskaSlunce) / 5));
+  FA.uVec.value = t * t * (3 - 2 * t);
 };
 /* nastaví ulice a silnice podle toho, co postavil generátor domů (bud = výsledek buildBudovy, null = žádné) */
 export function nastavUlice(bud) {
@@ -134,6 +141,7 @@ export const sviti = (fs, co) =>
 /* ulice na zemi: vozovka 10 m, obrubník, chodník z kostek, přechody, náměstí kolem pozorovatele, večer kaluže světla lamp */
 export const ULICE_PARS = `
 uniform highp sampler2DArray tFa, tFb;
+uniform float uVec;
 uniform vec4 uMe, uSi[6]; uniform vec2 uMn, uMf;
 vec3 gUe = vec3(0.0); vec2 gUn = vec2(0.0);
 void ulice(vec2 p, inout vec3 c) {
@@ -163,7 +171,7 @@ void ulice(vec2 p, inout vec3 c) {
   c = mix(c, u, okr);
   gUn = (vec2(nx, K.a) * 2.0 - 1.0) * dl * okr * blizko;
   vec2 t = abs(mod(q.yx, 35.0) - 17.5), e2 = (s2 - 6.0) * (s2 - 6.0) + t * t;
-  gUe = c * vec3(1.0, 0.63, 0.32) * (exp(-e2.x / 46.0) + exp(-e2.y / 46.0)) * 1.5 * uNight * okr;
+  gUe = c * vec3(1.0, 0.63, 0.32) * (exp(-e2.x / 46.0) + exp(-e2.y / 46.0)) * 1.5 * smoothstep(0.25, 0.8, uVec) * okr;
 }
 /* vesnická silnice: asfalt 5,4 m, krajnice ze štěrku, vyšlapaný okraj trávy */
 void silnice(vec2 p, inout vec3 c) {
@@ -194,6 +202,7 @@ attribute float aCast; attribute vec4 aBud; attribute vec2 aBu2;
 flat varying float vCast; flat varying vec4 vBud; flat varying vec2 vBu2; flat varying vec3 vLn; varying vec3 vLp;`;
 const DUM_FPARS = `
 uniform highp sampler2DArray tFa, tFb;
+uniform float uVec;
 flat varying float vCast; flat varying vec4 vBud; flat varying vec2 vBu2; flat varying vec3 vLn; varying vec3 vLp;
 vec3 gEm = vec3(0.0); vec2 gNf = vec2(0.0);
 float hf(vec3 p) { p = fract(p * vec3(0.1031, 0.1130, 0.0973) + 0.17); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
@@ -217,14 +226,14 @@ vec3 kostel(float r, float u, float v, float L, float H, float stit) {
   c = mix(c, sv, (1.0 - smoothstep(hr + 0.2 - w, hr + 0.2 + w, d)) * ok);
   float o = (1.0 - smoothstep(hr - w, hr + w, d)) * ok;
   c = mix(c, vec3(0.035, 0.04, 0.045), o) * mix(0.82, 1.0, smoothstep(0.0, 1.4, v + 3.0 * stit));
-  gEm = c * vec3(1.0, 0.70, 0.40) * 0.55 * (1.0 - o) * smoothstep(0.1, 0.6, uNight) * mix(1.0, 0.45, clamp(v / max(H, 1.0), 0.0, 1.0));
+  gEm = c * vec3(1.0, 0.70, 0.40) * 0.55 * (1.0 - o) * smoothstep(0.35, 0.95, uVec) * mix(1.0, 0.45, clamp(v / max(H, 1.0), 0.0, 1.0));
   return c;
 }
 /* vrstvy: 0, 1 okno činžáku; 2 okno, 3 vchod a 4 obchod v přízemí; 5 římsa; 6 okno, 7 lodžie, 8 vchod a 9 přízemí paneláku;
    10, 11 okno a 12 dveře vesnice; 13 okno a 14 dveře hliněného domu; 15 sklo; 16 tašky; 17 kostky; 18 asfalt */
 vec3 dum() {
   float r = vBud.x, styl = vBu2.x;
-  if (vCast > 2.5) { gEm = vec3(1.0, 0.70, 0.40) * 1.6 * smoothstep(0.1, 0.6, uNight); return vec3(0.5); } /* lampa */
+  if (vCast > 2.5) { gEm = vec3(1.0, 0.70, 0.40) * 1.6 * smoothstep(0.25, 0.6, uVec); return vec3(0.5); } /* lampa */
   if (vCast > 1.5) return styl > 6.5 ? vec3(0.30, 0.27, 0.23) : styl > 5.5 && fract(r * 3.3) < 0.7 ? vec3(0.035, 0.04, 0.04) : vec3(0.15, 0.148, 0.145); /* podhled, sloup lampy a ústí komína, plochá střecha */
   if (vCast > 0.5) {
     float hs = length(vec2(vBud.z, vBud.w * 0.5)), sp = vLp.y / max(vBud.z, 0.01) * hs;
@@ -286,11 +295,11 @@ vec3 dum() {
   }
   #endif
   /* večer: svítí asi třetina oken, obchody a vchody častěji; světlo různě teplé, občas modré od televize */
-  if (uNight > 0.02 && lay > -0.5) {
+  if (uVec > 0.01 && lay > -0.5) {
     float h1 = hf(vec3(iu * 7.3 + r * 311.0, il * 3.7 + vLn.z * 5.0, r * 97.0 + vLn.x * 9.0)), h2 = fract(h1 * 37.7), h3 = fract(h1 * 91.3),
-      on = step(h1, lay == 4.0 ? 0.75 : lay == 3.0 || lay == 8.0 ? 0.8 : lay == 15.0 ? 0.45 : 0.34);
+      on = step(h1, (lay == 4.0 ? 0.75 : lay == 3.0 || lay == 8.0 ? 0.8 : lay == 15.0 ? 0.45 : 0.34) * uVec); /* okna se rozsvěcují jedno po druhém */
     vec3 sv = h3 > 0.93 ? vec3(0.5, 0.7, 1.0) : mix(vec3(1.0, 0.55, 0.22), vec3(1.0, 0.74, 0.44), h2);
-    gEm += (sv * pow(B.g, 1.5) * 2.4 * on * (0.45 + 0.9 * h2) + (styl > 2.5 && styl < 3.5 ? 0.0 : 1.0) * (1.0 - stit) * c * vec3(1.0, 0.63, 0.32) * 0.35 * exp(-v * v / 42.0)) * smoothstep(0.1, 0.6, uNight);
+    gEm += (sv * pow(B.g, 1.5) * 2.4 * on * (0.45 + 0.9 * h2) + (styl > 2.5 && styl < 3.5 ? 0.0 : 1.0) * (1.0 - stit) * c * vec3(1.0, 0.63, 0.32) * 0.35 * exp(-v * v / 42.0) * smoothstep(0.25, 0.8, uVec)) * smoothstep(0.0, 0.5, uVec);
   }
   return c;
 }`;
@@ -299,11 +308,12 @@ vec3 dum() {
 export function budovyPatch(mat) {
   const ob = mat.onBeforeCompile,
     key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
-  mat.customProgramCacheKey = () => key + 'dum32';
+  mat.customProgramCacheKey = () => key + 'dum33';
   mat.onBeforeCompile = (sh, r) => {
     if (ob) ob(sh, r);
     sh.uniforms.tFa = FA.tFa;
     sh.uniforms.tFb = FA.tFb;
+    sh.uniforms.uVec = FA.uVec;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>' + DUM_VPARS)
       .replace(

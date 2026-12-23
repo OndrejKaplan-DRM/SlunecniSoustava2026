@@ -13,6 +13,9 @@ u zatmění 1706 a 1133 uvést na kartě pravdu z pramenů. **Vybráno 60 událo
 - U zatmění Slunce: „osa“ = zeměpisná šířka / délka místa největšího zatmění (východní délka kladná); „Praha“ = největší zakrytý díl průměru Slunce v Praze.
 
 ## Co z měření vyšlo
+Měřeno ve verzi 1.3. **Od verze 2.1 má Měsíc doplňkové členy (chyba 26″ → 1,8″):** všechna zatmění, která karty uvádějí jako úplné,
+vycházejí úplné i v modelu (Praha 1415 a 1706, Londýn 1715, Luxor 2027, Ostrava 2135), osa stínu míjí střed Země asi do 10 km od hodnoty
+NASA. Karty (oddíl „Model × prameny“) mají od 3.2 čísla dnešního modelu; hlídá `test:fakta`.
 1. **Zatmění Slunce (16):** čas největší fáze do 3 minut, osa stínu do 1–3°, a to i v letech −584 a −430.
 2. **Pás totality má model posunutý až o zhruba 100 km** (zkrácená řada Měsíce, 30–60″). V Praze proto rok 1706 vychází 0,987 místo úplného
    a rok 1133 úplné místo 0,973. Kde bylo zatmění úplné, musí karta brát z pramenů; model ukáže geometrii přibližně.

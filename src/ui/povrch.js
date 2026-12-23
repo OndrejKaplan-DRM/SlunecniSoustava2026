@@ -27,7 +27,7 @@ import { zajimavosti, SOL } from '../data/zajimavosti.js';
 import { slozeniOf } from '../data/slozeni.js';
 import { kde, stojis, nadOblaky } from '../data/cesky.js';
 import { AIR } from '../data/mista.js';
-import { OVERCAST } from '../data/krajiny.js';
+import { OVERCAST, OBRI } from '../data/krajiny.js';
 const DEG = Math.PI / 180,
   RS = 696000;
 /* tělesa, kde by ze skutečného povrchu obloha vidět nebyla nebo povrch není */
@@ -228,6 +228,11 @@ export function createPovrch(S, A, ui) {
     } else {
       q.az = best ? best.az : Math.PI;
       q.el = 2 * DEG;
+    }
+    /* 3.2: nad oblaky obrů stojí Slunce vlevo a hlavní bouřka vpravo od středu (render/oblaka.js), obzor o něco výš než jinde */
+    if (OBRI.has(B[i].id) && best && !op && !(opt.track >= 0)) {
+      q.az = best.az + 0.42;
+      if (B[i].id !== 'saturn') q.el = Math.min(q.el, 5.5 * DEG);
     }
     /* přesně zadaný směr pohledu (referenční snímky, zkoušky): azimut od severu k východu a výška ve stupních */
     if (opt.az !== undefined) q.az = opt.az * DEG;
@@ -532,6 +537,7 @@ export function createPovrch(S, A, ui) {
         vzduch: !!(AIR[b.id] && AIR[b.id].k > 0.2 && q.air),
         lat: q.lat,
         relH: st.relH || 0,
+        prst: S.krajina && S.krajina.on() ? S.krajina.prstence() : undefined,
       };
     const sync = (j) => b.rot && Math.abs(Math.abs(b.rot) / 24 - period[j]) < 0.03 * period[j];
     if (i === MOON) {

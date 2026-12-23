@@ -142,7 +142,7 @@ export const PLACES_ALL = [
 
 /* Obloha těles s atmosférou: barva v nadhlavníku (z) a u obzoru (h) ve dne, barva soumraku u obzoru (tw), síla k
    (o kolik denní obloha přesvítí hvězdy). opaque = z povrchu není přes oblaka nebo opar vidět vůbec nic (Venuše, Titan):
-   zapnutý „vzduch“ tam znamená pohled zpod oblak, vypnutý pohled nad oblačností. Barvy jsou ilustrace podle snímků sond
+   zapnutý „vzduch“ tam znamená pohled zpod oblaků, vypnutý pohled nad oblačností. Barvy jsou ilustrace podle snímků sond
    (Země, Mars: vozítka NASA; Venuše: Veněra 13; Titan: Huygens; Pluto: New Horizons); u obřích planet odhad. */
 export const AIR = {
   earth: { z: [38, 92, 190], h: [150, 190, 238], tw: [240, 150, 85], k: 1 },
@@ -162,17 +162,18 @@ export const AIR = {
 /* jak obloha vypadá a proč (panel „Obloha odsud“) */
 const SKYTXT = {
   earth:
-    'Ve dne modrá: molekuly vzduchu rozptylují modré světlo asi 5× víc než červené (Rayleighův rozptyl). U obzoru je bledší, při západu Slunce oranžová až červená. V noci černá s hvězdami.',
+    'Ve dne modrá: molekuly vzduchu rozptylují modré světlo asi 5× víc než červené (Rayleighův rozptyl). U obzoru je bledší, při západu Slunce oranžová až červená. Za soumraku přijde modrá hodina: nadhlavník tehdy barví hlavně ozon, který pohlcuje oranžové světlo. V noci černá s hvězdami.',
   mars: 'Ve dne žlutohnědá až narůžovělá: barví ji jemný prach s oxidy železa. Kolem zapadajícího Slunce je naopak modrá záře – prach rozptyluje modré světlo dopředu (snímky vozítek Spirit, Curiosity a Perseverance).',
   venus:
-    'Z povrchu žlutooranžová a rovnoměrně zatažená: asi 20 km silná vrstva oblak z kyseliny sírové propustí jen pár procent světla a husté ovzduší pohltí modrou. Slunce ani hvězdy odtud vidět nejsou (barevné snímky Veněry 13). Nad oblaky je obloha tmavá.',
+    'Z povrchu žlutooranžová a rovnoměrně zatažená: asi 20 km silná vrstva oblaků z kyseliny sírové propustí jen pár procent světla a husté ovzduší pohltí modrou. Slunce ani hvězdy odtud vidět nejsou (barevné snímky Veněry 13). Nad oblaky je obloha tmavě modrá: jemné kapky horního oparu rozptylují modré světlo víc než červené.',
   titan:
-    'Z povrchu oranžovohnědá: opar z organických látek pohlcuje modré světlo. Je tam šero jako na Zemi krátce po západu Slunce; Slunce je jen světlejší skvrna a Saturn vidět není (snímky sondy Huygens). Nad oparem je obloha černá.',
+    'Z povrchu oranžovohnědá: opar z organických látek pohlcuje modré světlo. Je tam šero jako na Zemi krátce po západu Slunce; Slunce je jen světlejší skvrna a Saturn vidět není (snímky sondy Huygens). Nad oparem je obloha skoro černá, jen kolem Slunce namodralá.',
   jupiter:
-    'Nad oblaky nejspíš modrá: vodík rozptyluje světlo podobně jako pozemský vzduch. Slunce je pětkrát menší a 27× slabší než na Zemi. Odhad – žádná sonda tu oblohu zevnitř nevyfotila.',
+    'Nad oblaky nejspíš modrá, u obzoru bělavá: vodík rozptyluje světlo podobně jako pozemský vzduch. Slunce je pětkrát menší a 27× slabší než na Zemi. Odhad – žádná sonda tu oblohu zevnitř nevyfotila.',
   saturn:
-    'Nad oblaky nejspíš modrá, u obzoru nažloutlá oparem (modrou oblohu severní polokoule fotila sonda Cassini zvenku). Slunce je asi 90× slabší než na Zemi. Odhad.',
-  uranus: 'Nad oblaky nejspíš modrozelená: metan pohlcuje červené světlo. Slunce je asi 370× slabší než na Zemi. Odhad.',
+    'Nad oblaky nejspíš modrá, u obzoru nažloutlá oparem (modrou oblohu severní polokoule fotila sonda Cassini zvenku). Klene se přes ni oblouk prstenců. Slunce je asi 90× slabší než na Zemi. Barvy jsou odhad.',
+  uranus:
+    'Nad oblaky nejspíš bledě modrozelená: metan pohlcuje červené světlo. Při západu Slunce sytě azurová (simulace NASA z roku 2020). Slunce je asi 370× slabší než na Zemi. Odhad.',
   neptune:
     'Nad oblaky nejspíš sytě modrá: rozptyl ve vodíku a metan, který pohlcuje červené světlo. Slunce je asi 900× slabší než na Zemi. Odhad.',
   pluto:
