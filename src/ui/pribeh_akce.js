@@ -28,7 +28,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
   const V = { on: false, let: null, hra: null, poc: null, sway: null, svet: 0, skoku: 0 };
   /* P02: hledáček, průhledná Země, detektory, snímek z teček, tři druhy neutrin (pribeh_neutrina.js) */
   const NE = createNeutrinaAkce(S, A, () => V.veta || 0);
-  /* P14: kapka, kalendář vesmíru, tabulka původu, pec, hvězda, mračno, koloběh (pribeh_slza.js) */
+  /* P14: zimní okno se slzou, rok vesmíru, pec, hvězda, mračno, koloběh, kalendář a tabulka původu (pribeh_slza.js) */
   const SL = createSlzaAkce(S);
   const BK = createBunkaAkce(S, SL); /* P15 sdílí kalendář vesmíru z V1 */
   const AT = createAtomAkce(S, SL); /* P16: dlaň, měřítko 10ⁿ, fólie, náměstí, cukr, dotek (štítek ilustrace z V1) */
@@ -536,6 +536,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     },
     skonci() {
       cisto();
+      SL.konec();
       BK.konec();
       V.on = false;
     },

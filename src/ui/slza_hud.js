@@ -1,8 +1,7 @@
-// Soustava 200 – přístroje příběhu P14 Slza stará 13,8 miliardy let (3.1): kapka na skle, tip „jak stará je slza“,
-// kalendář vesmíru v horním pruhu kina (F-SER-01), tabulka původu prvků (F-SER-02), dvě misky deuteria (F-VES-02)
-// a počítadlo atomů z cizích slz (F-VES-03). Prvky mají třídu .pb (v příběhu jsou vidět jen ony). Čísla: kalendář
-// z věku vesmíru 13,787 miliardy let (Planck 2018); deuterium z pece 2,527 · 10⁻⁵ (Cooke 2018), v oceánu 155,76 · 10⁻⁶
-// (Hagemann 1970); cizí slzy = vlastní odhad (předpoklady v src/data/pribehy/p14_slza.js, poznámky).
+// Soustava 200 – přístroje příběhu P14 Slza stará 13,8 miliardy let (3.2): tip „jak stará je slza“, kalendář vesmíru
+// v horním pruhu kina (F-SER-01, sdílí ho i P15), tabulka původu prvků (F-SER-02) a štítek „ilustrace“ nebo „skutečný
+// snímek“. Slzu, pole vodíků, odhad cizích atomů i čtyři stáří kreslí ilustrace (src/render/slza_*.js). Prvky mají třídu .pb
+// (v příběhu jsou vidět jen ony). Kalendář počítá s věkem vesmíru 13,787 miliardy let (Planck 2018).
 import { h } from './dom.js';
 const VEK = 13.787e9,
   DEN = VEK / 365 /* let na den kalendáře */,
@@ -35,19 +34,11 @@ const VEK = 13.787e9,
     ['pismo', 5200, 'písmo'],
     ['dnes', 0, 'dnes'],
   ],
-  TIPY = ['pár vteřin', 'tolik co já', 'tolik co Země', 'víc než Slunce'],
-  D_PEC = 2.527e-5,
-  D_SLZA = 155.76e-6,
-  MEZ = ' '; /* úzká mezera v číslech */
+  TIPY = ['pár vteřin', 'tolik co já', 'tolik co Země', 'víc než Slunce'];
 
 const CSS = `
 #sl-ilu { right: calc(6vw + 12px); top: calc(9vh + 26px); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
 #sl-ilu.on { opacity: 0.7; }
-#sl-kap { left: 62%; top: 44%; width: 26px; height: 36px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
-  background: radial-gradient(circle at 38% 34%, rgba(255,255,255,0.95) 0 9%, rgba(225,240,255,0.5) 18%, rgba(140,180,220,0.22) 55%, rgba(255,255,255,0.35) 92%);
-  box-shadow: 0 0 0 1px rgba(255,255,255,0.35) inset, 0 3px 6px rgba(0,0,0,0.25); transform: translateY(-40px); transition: opacity 0.8s, transform 2.6s cubic-bezier(0.5, 0, 0.6, 1); }
-#sl-kap.on { transform: translateY(0); } body.sl-scena #sl-kap { opacity: 0; }
-#sl-kap::after { content: ''; position: absolute; left: 11px; top: -48px; width: 4px; height: 48px; border-radius: 2px; background: linear-gradient(rgba(255,255,255,0), rgba(220,236,255,0.28)); }
 #sl-tip { left: 50%; bottom: calc(9vh + 92px); transform: translateX(-50%); text-align: center; max-width: 94vw; }
 #sl-tip.on { pointer-events: auto; } #sl-tip .ot { display: inline-block; font-size: 19px; font-weight: 600; margin-bottom: 10px; padding: 4px 14px 5px; border-radius: 12px; background: rgba(4, 8, 18, 0.5); }
 #sl-tip .od { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
@@ -57,10 +48,6 @@ const CSS = `
 #sl-tt { left: calc(6vw + 18px); bottom: calc(9vh + 96px); font-size: 15px; opacity: 0; padding: 3px 11px 4px; border-radius: 11px; background: rgba(4, 8, 18, 0.5); } #sl-tt.on { opacity: 0.9; }
 body[data-pribeh="p14"].pribeh #vy-tit { text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 10px rgba(0,8,24,0.9), 0 0 24px rgba(0,8,24,0.6);
   width: fit-content; max-width: min(880px, 86vw); padding: 8px 34px; background: radial-gradient(ellipse at center, rgba(0,6,20,0.36) 0%, rgba(0,6,20,0.2) 45%, rgba(0,6,20,0) 72%); } /* titulky na bílém sněhu */
-#sl-vys { left: 50%; top: calc(9vh + 70px); transform: translateX(-50%); width: min(560px, 92vw); padding: 14px 18px; border-radius: 16px; background: rgba(6, 10, 20, 0.62); }
-#sl-vys .r { display: flex; justify-content: space-between; gap: 18px; padding: 6px 0; font-size: 17px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-#sl-vys .r:last-child { border: 0; } #sl-vys .r b { font-weight: 650; text-align: right; } #sl-vys .r.sk b { color: #ffd98a; }
-#sl-vys .r.ja span { opacity: 0.75; font-style: italic; }
 #sl-kal { left: 50%; top: calc(9vh - 52px); transform: translateX(-50%); width: min(1100px, 92vw); height: 48px; z-index: 62; }
 #sl-kal .pas { position: absolute; left: 0; right: 0; top: 18px; height: 13px; border-radius: 4px; background: rgba(255,255,255,0.12); overflow: hidden; }
 #sl-kal .pas i { position: absolute; top: 0; bottom: 0; border-right: 1px solid rgba(0,0,0,0.55); }
@@ -90,14 +77,7 @@ body[data-pribeh="p14"].pribeh #vy-tit { text-shadow: 0 1px 2px rgba(0,0,0,0.95)
 #sl-puv .e .ty { position: absolute; right: -6px; top: -7px; padding: 1px 6px 2px; border-radius: 8px; background: #fff3d6; color: #3a2408; font-size: 11px; font-weight: 700; text-shadow: none; opacity: 0; transition: opacity 0.6s; }
 #sl-puv .e.tvuj .ty { opacity: 1; }
 #sl-puv .l { margin-top: 10px; font-size: 11.5px; line-height: 1.55; opacity: 0.9; } #sl-puv .l i { display: inline-block; width: 10px; height: 10px; margin: 0 5px -1px 0; border-radius: 3px; }
-#sl-mis { left: 50%; top: 50%; transform: translate(-50%, -54%); display: flex; gap: 38px; padding: 18px 26px 16px; border-radius: 18px; background: rgba(4, 8, 16, 0.9); }
-#sl-mis .k { text-align: center; } #sl-mis canvas { display: block; width: 210px; height: 210px; }
-#sl-mis .k b { display: block; margin-top: 9px; font-size: 17px; } #sl-mis .k small { display: block; font-size: 14px; opacity: 0.88; }
-#sl-poc { left: 50%; top: calc(9vh + 60px); transform: translateX(-50%); padding: 14px 22px 12px; border-radius: 16px; background: rgba(4, 10, 22, 0.66); text-align: center; }
-#sl-poc .r { font-size: 16px; opacity: 0.9; } #sl-poc .n { margin: 4px 0 2px; font-size: clamp(26px, 3vw, 40px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
-#sl-poc .o { font-size: 13px; opacity: 0.8; } #sl-poc .o b { padding: 1px 7px 2px; border-radius: 7px; background: rgba(255,255,255,0.16); font-weight: 600; }
 body.mob #sl-puv { top: auto; bottom: calc(9vh + 74px); transform: scale(0.82); transform-origin: right bottom; }
-body.mob #sl-mis { gap: 16px; padding: 12px; } body.mob #sl-mis canvas { width: 150px; height: 150px; }
 body.mob #sl-kal .m { display: none; } body.mob #sl-lupa { width: 240px; }
 `;
 
@@ -116,8 +96,6 @@ export function datum(d) {
     min = Math.floor((s * 24 - h) * 60);
   return `${Math.floor(zb) + 1}. ${MESG[m]} ${h}:${String(min).padStart(2, '0')}`;
 }
-const cislo = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, MEZ); /* mezery po tisících */
-
 export function createSlzaHud() {
   if (!document.getElementById('sl-css')) {
     const st = document.createElement('style');
@@ -126,7 +104,6 @@ export function createSlzaHud() {
     document.head.appendChild(st);
   }
   const ilu = el('sl-ilu', 'ilustrace'),
-    kap = el('sl-kap'),
     tip = el('sl-tip', [
       h('div', { class: 'ot' }, 'Jak stará je ta slza?'),
       h(
@@ -136,12 +113,9 @@ export function createSlzaHud() {
       ),
     ]),
     tt = el('sl-tt'),
-    vys = el('sl-vys'),
     kal = el('sl-kal', h('div', { class: 'pas' })),
     lupa = el('sl-lupa'),
-    puv = el('sl-puv'),
-    mis = el('sl-mis'),
-    poc = el('sl-poc');
+    puv = el('sl-puv');
   const H = { tip: -1, poloha: 365 };
   /* ---- kalendář: dvanáct měsíců, značky, kurzor s datem ---- */
   const pas = kal.querySelector('.pas'),
@@ -309,24 +283,11 @@ export function createSlzaHud() {
     const b = e.target.closest('button');
     if (b && ceka) ceka.hotovo(+b.dataset.k);
   });
-  H.tipVysledek = () => {
-    tt.classList.remove('on');
-    const k = H.tip,
-      r = (a, b, c) => h('div', { class: 'r' + c }, h('span', null, a), h('b', null, b));
-    vys.replaceChildren(
-      ...[
-        k >= 0 ? r('tvůj tip', TIPY[k], ' ja') : null,
-        r('slza sama', 'pár minut', k === 0 ? ' sk' : ''),
-        r('voda v ní', 'možná starší než Slunce', k === 3 ? ' sk' : ''),
-        r('kyslík v ní', 'ze hvězd, které umřely dřív', ''),
-        r('jádra vodíku', '13,8 miliardy let', ' sk'),
-      ].filter(Boolean)
-    );
-    vys.classList.add('on');
-  };
+  /* odpověď kreslí slza_stari.js; štítek zůstane jen u tipu, ke kterému žádná odpověď nepatří */
+  H.tipVysledek = () => tt.classList.toggle('on', H.tip === 1 || H.tip === 2);
   H.tipZavri = () => {
     if (ceka) ceka.hotovo(-1);
-    [tip, tt, vys].forEach((x) => x.classList.remove('on'));
+    [tip, tt].forEach((x) => x.classList.remove('on'));
   };
   /* ---- tabulka původu: první dva řádky (H, He, Li / C, N, O) ---- */
   const PRV = [
@@ -370,97 +331,17 @@ export function createSlzaHud() {
       prvek('O').classList.add('hv', 'tvuj');
     }
   };
-  /* ---- dvě misky: na 40 000 vodíků 1 těžký (pec) × 6 těžkých (slza) ---- */
-  const misKa = (nadpis, text) =>
-    h('div', { class: 'k' }, h('canvas', { width: 420, height: 420 }), h('b', null, nadpis), h('small', null, text));
-  mis.append(
-    misKa('z pece prvních minut', `1 těžký vodík na 40${MEZ}000`),
-    misKa('v tvé slze', `6 těžkých vodíků na 40${MEZ}000`)
-  );
-  function miska(cv, tezkych, seed) {
-    const g = cv.getContext('2d'),
-      R = 200;
-    let s = seed;
-    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    g.clearRect(0, 0, 420, 420);
-    g.save();
-    g.beginPath();
-    g.arc(210, 210, R, 0, Math.PI * 2);
-    g.clip();
-    g.fillStyle = 'rgba(14, 22, 38, 1)';
-    g.fillRect(0, 0, 420, 420);
-    g.fillStyle = 'rgba(190, 210, 235, 0.55)';
-    /* 40 000 vodíků: mřížka 1 bod na 1,57 bodu plátna uvnitř kruhu (π · 200² ≈ 125 664 bodů plochy) */
-    let n = 0;
-    while (n < 40000) {
-      const x = 10 + rnd() * 400,
-        y = 10 + rnd() * 400;
-      if ((x - 210) ** 2 + (y - 210) ** 2 > R * R) continue;
-      g.fillRect(x, y, 1, 1);
-      n++;
-    }
-    for (let k = 0; k < tezkych; k++) {
-      let x, y;
-      do {
-        x = 30 + rnd() * 360;
-        y = 30 + rnd() * 360;
-      } while ((x - 210) ** 2 + (y - 210) ** 2 > (R - 26) ** 2);
-      const gr = g.createRadialGradient(x, y, 0, x, y, 16);
-      gr.addColorStop(0, 'rgba(120, 230, 255, 1)');
-      gr.addColorStop(0.35, 'rgba(90, 200, 255, 0.7)');
-      gr.addColorStop(1, 'rgba(60, 160, 255, 0)');
-      g.fillStyle = gr;
-      g.fillRect(x - 16, y - 16, 32, 32);
-      g.fillStyle = '#e9fbff';
-      g.beginPath();
-      g.arc(x, y, 4.2, 0, Math.PI * 2);
-      g.fill();
-    }
-    g.restore();
-    g.strokeStyle = 'rgba(255, 245, 225, 0.45)';
-    g.lineWidth = 2;
-    g.beginPath();
-    g.arc(210, 210, R, 0, Math.PI * 2);
-    g.stroke();
-  }
-  H.misky = (on) => {
-    if (on && !mis.dataset.hotovo) {
-      const [a, b] = mis.querySelectorAll('canvas');
-      miska(a, 1, 7);
-      miska(b, Math.round(D_SLZA / D_PEC), 11);
-      mis.dataset.hotovo = '1';
-    }
-    mis.classList.toggle('on', !!on);
+  /* ---- štítek ilustrace; prázdný text ho schová ---- */
+  H.ilu = (on, text = 'ilustrace') => {
+    if (on && text && ilu.textContent !== text) ilu.textContent = text;
+    ilu.classList.toggle('on', !!(on && text));
   };
-  /* ---- počítadlo atomů z cizích slz (odhad) ---- */
-  const CIL = 1e12;
-  poc.append(
-    h('div', { class: 'r' }, 'v jedné kapce slzy asi 10²¹ atomů, z toho už byly ve slze někoho jiného'),
-    h('div', { class: 'n' }, '0'),
-    h('div', { class: 'o' }, h('b', null, 'odhad'), ' asi bilion (podle předpokladů 0,35–3,2 bilionu)')
-  );
-  const pn = poc.querySelector('.n');
-  let pocet = null;
-  H.pocitadlo = (on, rychle) => {
-    poc.classList.toggle('on', !!on);
-    pocet = on && !rychle ? { t0: performance.now(), za: 4200 } : null;
-    pn.textContent = on && rychle ? cislo(CIL) : '0';
-  };
-  /* ---- kapka a štítek ilustrace ---- */
-  H.kapka = (on) => kap.classList.toggle('on', !!on);
-  H.ilu = (on) => ilu.classList.toggle('on', !!on);
   H.krok = (now) => {
     if (jizda) {
       const u = Math.min(1, (now - jizda.t0) / jizda.za),
         e = u * u * (3 - 2 * u);
       pozice(jizda.a + (jizda.b - jizda.a) * e);
       if (u >= 1) jizda = null;
-    }
-    if (pocet) {
-      const u = Math.min(1, (now - pocet.t0) / pocet.za);
-      /* logaritmicky: čísla rostou po řádech, ať je vidět, jak velké je to číslo */
-      pn.textContent = cislo(u >= 1 ? CIL : Math.pow(10, 12 * (1 - Math.pow(1 - u, 2))) - 1);
-      if (u >= 1) pocet = null;
     }
   };
   /* tip platí pro celé přehrání příběhu i při skoku na kapitolu; nový příběh = nový tip */
@@ -470,8 +351,8 @@ export function createSlzaHud() {
   };
   H.cisto = () => {
     H.tipZavri();
-    jizda = pocet = null;
-    [ilu, kap, kal, lupa, puv, mis, poc].forEach((x) => x.classList.remove('on'));
+    jizda = null;
+    [ilu, kal, lupa, puv].forEach((x) => x.classList.remove('on'));
     Object.values(zn).forEach((z) => (z.classList.remove('on'), (z._t = 0), (z.firstChild.style.visibility = '')));
     pruh.classList.remove('on');
     Object.values(useky).forEach((u) => u.classList.remove('on'));

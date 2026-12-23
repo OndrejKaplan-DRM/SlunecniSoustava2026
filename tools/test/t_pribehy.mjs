@@ -31,6 +31,7 @@ const { PRIBEHY } = await nacti('src/data/pribehy/index.js'),
   { vzorek, CLOVEK, BAZEN_J, R_KM } = await nacti('src/core/slunce_nitro.js'),
   { SCENY } = await nacti('src/ui/stinohra.js'),
   FN = JSON.parse(fs.readFileSync('tools/pribehy/funkce.json', 'utf8'));
+const { SCENY: AKCE_P14 } = await nacti('src/ui/pribeh_slza.js');
 const { AKCE_P15 } = await nacti('src/ui/pribeh_bunka.js');
 const { AKCE_P16 } = await nacti('src/ui/pribeh_atom.js');
 const akce = new Set();
@@ -43,6 +44,7 @@ for (const f of [
   'src/ui/pribeh_atom.js',
 ])
   for (const m of fs.readFileSync(f, 'utf8').matchAll(/^    ([a-z]+)\((?:x[^)]*)?\) \{/gm)) akce.add(m[1]);
+for (const jm of Object.keys(AKCE_P14)) akce.add(jm); /* scény P14 se registrují v cyklu */
 const rozeber = (s) =>
   String(s || '')
     .split('|')
@@ -101,16 +103,8 @@ const V = {
   pristat: (x) => Math.abs(+x.a[1]) <= 90 && Math.abs(+x.a[2]) <= 180,
   chvile: (x) => Math.abs(+x.a[0]) <= 90 && !!x.o.slunce && !!x.o.od,
   /* 3.1: P14 Slza (pribeh_slza.js) */
-  slza: (x) => ['1', '0'].includes(x.a[0]),
-  lupa: (x) => ['slza', 'molekuly', 'deuterium', '0'].includes(x.a[0]),
-  pec: (x) =>
-    ['1', 'rozpinani', 'castice', 'rozbiti', 'deuterium', 'helium', 'konec', 'vysledek', '0'].includes(x.a[0]),
-  hvezda: (x) => ['1', 'vybuch', '0'].includes(x.a[0]),
-  mracno: (x) => ['1', 'deuterium', '0'].includes(x.a[0]),
-  kolobeh: (x) => ['1', '0'].includes(x.a[0]),
+  ...Object.fromEntries(Object.entries(AKCE_P14).map(([jm, f]) => [jm, (x) => x.a[0] === '0' || f.includes(x.a[0])])),
   puvod: (x) => ['vodik', 'kyslik', 'kyslik_hotovo', '0'].includes(x.a[0]),
-  misky: (x) => ['1', '0'].includes(x.a[0]),
-  slzy: (x) => ['pocitadlo', '0'].includes(x.a[0]),
   /* 3.1: P15 Buňka (pribeh_bunka.js) */
   kuze: (x) => AKCE_P15.KUZE.includes(x.a[0]),
   rod: (x) => x.a[0] === '1' || x.a[0] === '0' || !!AKCE_P15.ROD[x.a[0]],

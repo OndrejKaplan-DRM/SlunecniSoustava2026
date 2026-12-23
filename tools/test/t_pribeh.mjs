@@ -26,7 +26,7 @@ const srv = http
     const f = path.join('dist', decodeURIComponent(q.url.split('?')[0] === '/' ? '/index.html' : q.url.split('?')[0]));
     fs.readFile(f, (e, d) =>
       e
-        ? (r.writeHead(404), r.end())
+        ? (console.log('  404: ' + f), r.writeHead(404), r.end())
         : (r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }), r.end(d))
     );
   })

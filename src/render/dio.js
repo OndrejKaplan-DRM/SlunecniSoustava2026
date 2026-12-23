@@ -256,8 +256,8 @@ export function dio(K) {
       const rad = Math.ceil(L.n / L.sl),
         fw = im.naturalWidth / L.sl,
         fh = im.naturalHeight / rad,
-        c = plat(`lou|${jm}|${o.b}`, im.naturalWidth, im.naturalHeight, 1, (q) => {
-          q.drawImage(im, 0, 0);
+        c = plat(`lou|${jm}|${o.b}|${o.plna ? 1 : 0}`, im.naturalWidth, im.naturalHeight, 1, (q) => {
+          for (let k = o.plna ? 4 : 1; k--;) q.drawImage(im, 0, 0); /* plná: zacelí papírové spáry loutky */
           if (!o.b) return;
           q.globalCompositeOperation = 'source-in';
           q.fillStyle = o.b;
@@ -455,7 +455,7 @@ export function dio(K) {
     titul: (txt, x, y, vel, o = {}) =>
       D.napis(txt, x, y, vel, { rez: `${o.kur ? 'italic 420' : o.tuc || 650} ${vel}px ${TITUL}`, ...o }),
     /* titulek zastávky vlevo nahoře: datum na kalendáři a velký název */
-    zastavka(kdy, nazev, t) {
+    zastavka(kdy, nazev, t, stin = 1) {
       const x = D.tel ? 18 : Math.max(28, R.W * 0.042),
         y = D.T + (D.tel ? 14 : 22),
         u = hl(sat((t - 0.35) / 0.9)),
@@ -470,7 +470,7 @@ export function dio(K) {
         q.fillRect(0, 0, 128, 128);
       });
       const sw = Math.max(260, nazev.length * v * 0.62);
-      g.globalAlpha = u;
+      g.globalAlpha = u * stin;
       g.drawImage(c, x - sw * 0.3, y - v * 1.7, sw * 1.6, v * 5.2);
       g.globalAlpha = 1;
       D.napis(kdy.toUpperCase(), x, y - (1 - u) * 6, D.tel ? 12 : 13.5, { barva: '#b6f5d6', prost: 1.6, a: u });
@@ -504,6 +504,21 @@ export function dio(K) {
       g.fill();
       g.globalAlpha = 1;
       D.napis(txt, x0, ty, vel, { a: u });
+    },
+    /* vysvětlivka na tmavém proužku, čitelná i na sněhu a v záři */
+    popis(txt, x, y, vel = 16, a = 1, o = {}) {
+      if (a <= 0) return;
+      g.font = `600 ${vel}px ${RADKOVE}`;
+      const w = Math.min(g.measureText(txt).width, R.W - 36),
+        zar = o.zar || 'center',
+        x0 = Math.max(18, Math.min(R.W - 18 - w, zar === 'center' ? x - w / 2 : zar === 'right' ? x - w : x));
+      g.globalAlpha = 0.46 * a;
+      g.fillStyle = '#04101a';
+      g.beginPath();
+      g.roundRect(x0 - 13, y - vel * 0.95, w + 26, vel * 1.9, vel * 0.7);
+      g.fill();
+      g.globalAlpha = 1;
+      D.napis(txt, x0, y, vel, { a, barva: o.barva, stin: 0.35 });
     },
     /* ztmavení okrajů, aby oko zůstalo uprostřed */
     vineta(a = 0.55) {

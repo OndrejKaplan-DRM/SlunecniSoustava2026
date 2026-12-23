@@ -8,10 +8,9 @@
 // tabulka původu, mračno mezi hvězdami. Posluchač bez rodu v minulém čase (žádné „zapamatoval“), Kristína v ženském rodě.
 const R = (t, a, x) => Object.assign({ t }, a ? { a } : {}, x || {});
 
-/* zimní ráno u téhož okna v Českém ráji jako v P01 a P02; Slunce nízko nad obzorem na jihovýchodě (12°: při 3–6° byl sníh
-   do oranžova a vypadal jako písek), leží sníh (snih=1: podnebí
-   Dfb dává koncem ledna jen skvrny, scénář chce souvislý sníh; jak často tam v lednu leží, neověřeno) */
-const OKNO = 'pristat:earth,50.52,15.22,hned,slunce=12,rano,od=2027-01-21,az=140,el=8,fov=62,snih=1';
+/* zimní ráno za oknem: od 3.2 skutečná krajina z panoramatu (Poly Haven „Stierberg Sunrise“, CC0; pohraničí u Broumovska),
+   dřív přistání v Českém ráji – krajina z enginu vypadala u nejtiššího příběhu jako stará hra */
+const OKNO = 'okno:zima';
 
 export default {
   id: 'p14',
@@ -50,7 +49,7 @@ export default {
           o: 'Stejné okno a stromy jako v P01 a P02, zimní ráno, sníh. Žádné přístroje.',
         }),
         R('Nebudu říkat, kdo umřel. Ty to víš.', null, { pauza: 1400 }),
-        R('Po tváři ti steče slza.', 'slza:1', {
+        R('Po tváři ti steče slza.', 'okno:kapka', {
           pauza: 1200,
           o: 'Dole na obrazu se objeví kapka, jako by stekla po skle (ilustrace).',
         }),
@@ -64,7 +63,7 @@ export default {
     },
     {
       id: 'p14.lupa',
-      od: OKNO + '|slza:1',
+      od: 'okno:kapka',
       nazev: 'Lupa',
       cil: 'Rozložit slzu na molekuly a atomy a nenápadně zavést deuterium (Čechovova puška pro kapitolu Otisk prstu).',
       z: ['hagemann1970'],
@@ -76,34 +75,34 @@ export default {
         R('Zvětšíme ji milionkrát. A pak ještě tisíckrát.', 'lupa:molekuly', {
           o: 'Molekuly vody: velká kulička kyslíku a dvě malé vodíku, pomalu se natřásají.',
         }),
-        R('Každá molekula vody má tři atomy. Dva malé vodíky a jeden kyslík.'),
-        R('V jedné kapce je asi tisíc miliard miliard atomů.'),
+        R('Každá molekula vody má tři atomy. Dva malé vodíky a jeden kyslík.', 'lupa:trojice'),
+        R('V jedné kapce je asi tisíc miliard miliard atomů.', 'lupa:pocet'),
         R('Mezi vodíky je občas jeden těžší. Má v jádru navíc neutron.', 'lupa:deuterium', {
           o: 'Jeden vodík zazáří jinou barvou: v jádru proton a neutron.',
         }),
-        R('Jmenuje se deuterium. Ve tvé slze je to asi jeden vodík z šesti tisíc čtyř set.'),
-        R('Zapamatuj si ho. Ještě se nám bude hodit.', null, { pauza: 900 }),
+        R('Jmenuje se deuterium. Ve tvé slze je to asi jeden vodík z šesti tisíc čtyř set.', 'lupa:pomer'),
+        R('Zapamatuj si ho. Ještě se nám bude hodit.', 'lupa:pamatuj', { pauza: 900 }),
       ],
     },
     {
       id: 'p14.kalendar',
-      od: OKNO + '|slza:1',
+      od: 'okno:kapka',
       nazev: 'Kalendář',
       cil: 'Dát posluchači do ruky měřítko celého dílu: dějiny vesmíru jako jeden rok.',
       z: ['planck2018', 'sagan1977', 'hublin2017'],
       fn: ['F-SER-01'],
       r: [
-        R('Abychom zjistili, jak je slza stará, potřebujeme hodně dlouhé měřítko.', 'lupa:0|kalendar:1', {
+        R('Abychom zjistili, jak je slza stará, potřebujeme hodně dlouhé měřítko.', 'rok:1|kalendar:1', {
           o: 'Pod obrazem tenký pás kalendáře: dvanáct měsíců. Vpravo na konci bliká dnešek.',
         }),
-        R('Představ si, že celé dějiny vesmíru trvají jeden rok. Velký třesk je prvního ledna o půlnoci.'),
-        R('Dnešek je poslední vteřina roku, těsně před půlnocí na Silvestra.', 'kalendar:dnes'),
-        R('Jeden den toho kalendáře trvá skoro osmatřicet milionů let. Jedna vteřina čtyři sta třicet sedm let.'),
-        R('Celé psané dějiny lidí se vejdou do posledních dvanácti vteřin.', 'kalendar:dejiny'),
-        R('Lidé jako my přišli asi jedenáct minut před půlnocí. Země vznikla druhého září.', 'kalendar:zeme', {
+        R('Představ si, že celé dějiny vesmíru trvají jeden rok. Velký třesk je prvního ledna o půlnoci.', 'rok:leden'),
+        R('Dnešek je poslední vteřina roku, těsně před půlnocí na Silvestra.', 'kalendar:dnes|rok:dnes'),
+        R('Jeden den toho kalendáře trvá skoro osmatřicet milionů let. Jedna vteřina čtyři sta třicet sedm let.', 'rok:den'),
+        R('Celé psané dějiny lidí se vejdou do posledních dvanácti vteřin.', 'kalendar:dejiny|rok:dejiny'),
+        R('Lidé jako my přišli asi jedenáct minut před půlnocí. Země vznikla druhého září.', 'kalendar:zeme|rok:zeme', {
           o: 'Na pásu se rozsvítí dvě značky: 31. prosince ve 23:49 a 2. září.',
         }),
-        R('Pojďme zpátky. Až na začátek.', 'kalendar:zpet', {
+        R('Pojďme zpátky. Až na začátek.', 'kalendar:zpet|rok:zpet', {
           pauza: 1200,
           o: 'Pás se rozběhne pozpátku: prosinec, září, březen, leden.',
         }),
@@ -111,7 +110,7 @@ export default {
     },
     {
       id: 'p14.pec',
-      od: OKNO + '|slza:1|kalendar:zacatek|pec:1',
+      od: 'pec:1|kalendar:zacatek',
       nazev: 'Pec',
       cil: 'Prvních dvacet minut vesmíru (společný prolog série „Všechno začíná“): co pec uvařila a co ne.',
       z: ['cooke2018', 'planck2018'],
@@ -135,7 +134,7 @@ export default {
         R('Hotovo. Tři čtvrtiny vodíku, čtvrtina helia a stopa lithia. Uhlík, kyslík ani železo tu nejsou.', 'pec:vysledek', {
           o: 'Sloupec hmotnosti: vodík tři čtvrtiny, helium čtvrtina, lithium tenká čárka.',
         }),
-        R('A zbylo trochu deuteria. Asi dvacet pět atomů na milion atomů vodíku.'),
+        R('A zbylo trochu deuteria. Asi dvacet pět atomů na milion atomů vodíku.', 'pole:pec'),
         R('Jádra vodíku ve tvé slze vznikla tady. V první vteřině vesmíru.', 'puvod:vodik', {
           pauza: 1200,
           o: 'Tabulka původu: vodík a deuterium se rozsvítí modře, s odznakem „tvůj“.',
@@ -144,63 +143,63 @@ export default {
     },
     {
       id: 'p14.hvezda',
-      od: OKNO + '|slza:1|kalendar:zacatek|pec:vysledek|puvod:vodik',
+      od: 'kalendar:zacatek|pole:pec|puvod:vodik',
       nazev: 'Smrt hvězdy',
       cil: 'První zvrat: kyslík slzy v peci nevznikl, uvařily ho hvězdy a do vesmíru se dostal jejich smrtí.',
       z: ['woosley1995', 'ekstrom2012', 'eso2025_kyslik'],
       fn: ['F-SER-02'],
       r: [
-        R('Jenže slza není jen vodík. Každá molekula vody má i kyslík.', 'puvod:kyslik', {
+        R('Jenže slza není jen vodík. Každá molekula vody má i kyslík.', 'lupa:trojice|puvod:kyslik', {
           o: 'Okénko kyslíku v tabulce zůstane prázdné a bliká.',
         }),
-        R('V peci žádný nevznikl. Vychladla dřív, než se do kyslíku stihlo slepit dost jader.'),
-        R('Kyslík se vaří až uvnitř hvězd. Pomalu, miliony let.', 'hvezda:1', {
+        R('V peci žádný nevznikl. Vychladla dřív, než se do kyslíku stihlo slepit dost jader.', 'pec:vysledek'),
+        R('Kyslík se vaří až uvnitř hvězd. Pomalu, miliony let.', 'puvod:0|hvezda:1', {
           o: 'Ilustrace: hmotná hvězda v řezu, ve středu slupky jako cibule.',
         }),
-        R('V roce 2025 našli astronomové kyslík v galaxii, kterou vidíme jen asi tři sta milionů let po Velkém třesku.', 'kalendar:kyslik', {
+        R('V roce 2025 našli astronomové kyslík v galaxii, kterou vidíme jen asi tři sta milionů let po Velkém třesku.', 'kalendar:kyslik|hvezda:galaxie', {
           o: 'Na pásu kalendáře se rozsvítí 8. leden: snímek galaxie JADES-GS-z14-0 (ALMA a Webbův dalekohled, s uvedením autorů).',
         }),
         R('Na našem kalendáři je to osmého ledna. Hvězdy tam už stihly kyslík uvařit a umřít.'),
         R('Hvězda dvacetkrát těžší než Slunce svítí jen asi deset milionů let. Pak se zhroutí a vybuchne.', 'hvezda:vybuch', {
           o: 'Hvězda se zhroutí a rozletí; v oblaku se rozsvítí kyslík oranžově.',
         }),
-        R('A tak se kyslík dostane ven. Hlavně tehdy, když hvězda umře.'),
-        R('Kyslík z tvé slzy vznikl ve hvězdách, které umřely dřív, než se narodilo Slunce.', 'puvod:kyslik_hotovo', {
+        R('A tak se kyslík dostane ven. Hlavně tehdy, když hvězda umře.', 'hvezda:kyslik'),
+        R('Kyslík z tvé slzy vznikl ve hvězdách, které umřely dřív, než se narodilo Slunce.', 'hvezda:tvuj|puvod:kyslik_hotovo', {
           o: 'Okénko kyslíku se vyplní oranžovou barvou výbuchů hmotných hvězd, s odznakem „tvůj“.',
         }),
-        R('Bez smrti hvězd by nebyla voda. A nebylo by čím plakat.', null, { pauza: 1800 }),
+        R('Bez smrti hvězd by nebyla voda. A nebylo by čím plakat.', 'puvod:0|hvezda:slza', { pauza: 1800 }),
         R('Jak přesně se kyslík ve hvězdě uvaří, to je jiný příběh.'),
       ],
     },
     {
       id: 'p14.otisk',
-      od: OKNO + '|slza:1|kalendar:kyslik|hvezda:vybuch|puvod:vodik|puvod:kyslik_hotovo',
+      od: 'kalendar:kyslik|hvezda:slza',
       nazev: 'Otisk prstu',
       cil: 'Druhý zvrat: deuterium ze druhé kapitoly ukáže, že voda je zčásti starší než Slunce.',
       z: ['epstein1976', 'cooke2018', 'hagemann1970', 'cleeves2014'],
       fn: ['F-VES-02'],
       r: [
-        R('Teď víme, odkud jsou atomy. Ale kdy se poskládaly do vody?'),
-        R('Tady se vrací deuterium. To, které jsem ti říkala, ať si zapamatuješ.', 'puvod:0|lupa:deuterium'),
-        R('Hvězdy deuterium nevyrábějí. Umějí ho jen spálit.'),
-        R('Každý atom deuteria ve tvé slze je tedy z té dvacetiminutové pece.'),
-        R('Jenže ve tvé slze je ho šestkrát víc, než kolik ho z pece vyšlo.', 'misky:1', {
+        R('Teď víme, odkud jsou atomy. Ale kdy se poskládaly do vody?', 'lupa:trojice'),
+        R('Tady se vrací deuterium. To, které jsem ti říkala, ať si zapamatuješ.', 'lupa:deuterium'),
+        R('Hvězdy deuterium nevyrábějí. Umějí ho jen spálit.', 'hvezda:spali'),
+        R('Každý atom deuteria ve tvé slze je tedy z té dvacetiminutové pece.', 'pole:pec'),
+        R('Jenže ve tvé slze je ho šestkrát víc, než kolik ho z pece vyšlo.', 'pole:srovnani', {
           o: 'Dvě misky: vlevo vodík po peci, vpravo tvoje slza; těžkých vodíků je vpravo šestkrát víc.',
         }),
-        R('Kde se ho tolik nahromadilo? V obrovské zimě.', 'misky:0|mracno:1', {
+        R('Kde se ho tolik nahromadilo? V obrovské zimě.', 'mracno:1', {
           o: 'Ilustrace: temné mračno mezi hvězdami, zrnka prachu s ledovou slupkou.',
         }),
-        R('V mračnech mezi hvězdami je kolem minus dvou set šedesáti stupňů. Zrnka prachu tam obalí led.'),
+        R('V mračnech mezi hvězdami je kolem minus dvou set šedesáti stupňů. Zrnka prachu tam obalí led.', 'mracno:zrna'),
         R('V takové zimě se deuterium do ledu chytá mnohem snáz než obyčejný vodík.', 'mracno:deuterium'),
-        R('Kolem mladého Slunce na to bylo moc teplo. Tolik těžké vody by tam nevzniklo.'),
-        R('Spočítala to v roce 2014 astronomka Ilse Cleevesová s kolegy.'),
-        R('Vyšlo jim, že asi třetina až polovina vody v oceánech je starší než Slunce.', 'kalendar:mracno'),
-        R('Tvoje slza může být zčásti z ledu, který tu byl dřív než Slunce.', null, { pauza: 1200 }),
+        R('Kolem mladého Slunce na to bylo moc teplo. Tolik těžké vody by tam nevzniklo.', 'mracno:disk'),
+        R('Spočítala to v roce 2014 astronomka Ilse Cleevesová s kolegy.', 'mracno:clanek'),
+        R('Vyšlo jim, že asi třetina až polovina vody v oceánech je starší než Slunce.', 'kalendar:mracno|mracno:podil'),
+        R('Tvoje slza může být zčásti z ledu, který tu byl dřív než Slunce.', 'mracno:tvoje', { pauza: 1200 }),
       ],
     },
     {
       id: 'p14.slzy',
-      od: OKNO + '|slza:1|kalendar:mracno|kolobeh:1',
+      od: 'kalendar:mracno|kolobeh:1',
       nazev: 'Cizí slzy',
       cil: 'Třetí zvrat bez útěchy navíc: v každé slze jsou atomy ze slz těch, kteří tu byli před námi. Odhad řečený jako odhad.',
       z: ['prb2022', 'usgs_voda', 'mishima1966', 'vanderent2017'],
@@ -209,47 +208,47 @@ export default {
         R('Voda na Zemi pořád koluje. Odpaří se, naprší, steče do moře a vypijeme ji.', 'kolobeh:1', {
           o: 'Ilustrace: Země zdálky, šipky koloběhu mezi mořem, mraky a pevninou.',
         }),
-        R('Lidé plakali vždycky. Nad mrtvými, ve válkách, bolestí. I štěstím.', null, { pauza: 1200 }),
-        R('Od doby, kdy na světě žijí lidé jako my, se jich narodilo asi sto sedmnáct miliard. Každý vyplakal litry slz.'),
-        R('Ty slzy se za tisíce let rozmíchaly v moři, v mracích i v řekách.'),
-        R('Spočítala jsem to. Je to jen odhad, ale řádově sedí.', 'slzy:pocitadlo', {
+        R('Lidé plakali vždycky. Nad mrtvými, ve válkách, bolestí. I štěstím.', 'kolobeh:lide', { pauza: 1200 }),
+        R('Od doby, kdy na světě žijí lidé jako my, se jich narodilo asi sto sedmnáct miliard. Každý vyplakal litry slz.', 'kolobeh:miliardy'),
+        R('Ty slzy se za tisíce let rozmíchaly v moři, v mracích i v řekách.', 'kolobeh:rozmichane'),
+        R('Spočítala jsem to. Je to jen odhad, ale řádově sedí.', 'kolobeh:odhad', {
           o: 'Počítadlo nad kapkou: atomů v kapce, z toho ze slz jiných lidí – s nápisem „odhad“.',
         }),
-        R('V jedné tvé slze je asi bilion atomů, které už jednou byly ve slze někoho jiného.', null, { pauza: 1600 }),
-        R('Kdo to byl, se nikdy nedozvíme.', null, { pauza: 1600 }),
+        R('V jedné tvé slze je asi bilion atomů, které už jednou byly ve slze někoho jiného.', 'kolobeh:bilion', { pauza: 1600 }),
+        R('Kdo to byl, se nikdy nedozvíme.', 'kolobeh:nikdo', { pauza: 1600 }),
       ],
     },
     {
       id: 'p14.odpoved',
-      od: OKNO + '|slza:1|kalendar:1',
+      od: 'kalendar:1|stari:otazka',
       nazev: 'Odpověď',
       cil: 'Zavřít otázku z první kapitoly: slza má tři stáří a nejstarší z nich je starší než všechny hvězdy.',
       z: ['planck2018', 'cleeves2014'],
       fn: ['F-SLU-06', 'F-SER-01'],
       r: [
-        R('Tak jak stará je ta slza?', 'slzy:0|kolobeh:0|tip:odpoved', { o: 'Tip posluchače z první kapitoly vedle odpovědi.' }),
-        R('Slza sama je stará pár minut. Před chvílí ti stekla po tváři.', 'kalendar:dnes'),
-        R('Voda v ní může být starší než Slunce, víc než čtyři a půl miliardy let.', 'kalendar:slunce'),
-        R('Kyslík v ní je ještě starší. Vznikl ve hvězdách, které umřely dřív.', 'kalendar:hvezdy'),
-        R('A jádrům vodíku je třináct miliard osm set milionů let. Jsou starší než všechny hvězdy.', 'kalendar:zacatek', {
+        R('Tak jak stará je ta slza?', 'stari:otazka|tip:odpoved', { o: 'Tip posluchače z první kapitoly vedle odpovědi.' }),
+        R('Slza sama je stará pár minut. Před chvílí ti stekla po tváři.', 'kalendar:dnes|stari:slza'),
+        R('Voda v ní může být starší než Slunce, víc než čtyři a půl miliardy let.', 'kalendar:slunce|stari:voda'),
+        R('Kyslík v ní je ještě starší. Vznikl ve hvězdách, které umřely dřív.', 'kalendar:hvezdy|stari:kyslik'),
+        R('A jádrům vodíku je třináct miliard osm set milionů let. Jsou starší než všechny hvězdy.', 'kalendar:zacatek|stari:vodik', {
           o: 'Kalendář: 1. ledna (jádra vodíku), mezi lednem a zářím (hvězdy, které uvařily kyslík), 2. září (Slunce, voda), dnešek.',
         }),
-        R('Nejmladší věc dnešního dne je zároveň to nejstarší, co máš.', null, { pauza: 2000 }),
+        R('Nejmladší věc dnešního dne je zároveň to nejstarší, co máš.', 'stari:konec', { pauza: 2000 }),
       ],
     },
     {
       id: 'p14.domov',
-      od: OKNO + '|slza:1',
+      od: 'okno:kapka',
       nazev: 'Domov',
       cil: 'Návrat k oknu: kam slza odejde. Háček na V2 Nejstarší světlo.',
       z: ['vanderent2017', 'esa_planck'],
       fn: [],
       r: [
-        R('Slza na tváři uschne. Ve vzduchu pobude asi devět dní, pak spadne jako sníh nebo déšť.', 'tip:0|kalendar:0|slza:0', {
+        R('Slza na tváři uschne. Ve vzduchu pobude asi devět dní, pak spadne jako sníh nebo déšť.', 'tip:0|kalendar:0|okno:domov', {
           o: 'Kapka zmizí; venku se pohne pár vloček.',
         }),
         R('Jednou z ní bude kousek slzy někoho, koho nikdy nepoznáš.', null, { pauza: 1600 }),
-        R('A jak víme, co se dělo v prvních minutách vesmíru? Zbylo po nich světlo.'),
+        R('A jak víme, co se dělo v prvních minutách vesmíru? Zbylo po nich světlo.', 'okno:svetlo'),
         R('Je pořád všude kolem nás, i teď za tvým oknem. To je další příběh.'),
       ],
     },

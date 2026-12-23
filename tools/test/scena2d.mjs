@@ -1,6 +1,6 @@
 // Rychlá náhledovna 2D ilustrací příběhů (3.2): vykreslí scénu bez aplikace a bez WebGL, čas je řízený – jeden snímek za zlomek
 // sekundy místo minuty. node tools/test/scena2d.mjs <složka> '<JSON kroků>'
-// krok = [jméno, scéna, [[fáze, po kolika s další], …], "ŠÍŘKAxVÝŠKA"?]; scéna = rady | folie | namesti | cukr | dotek | ruka | stin | rod | kuze | pocatek | strom
+// krok = [jméno, scéna, [[fáze, po kolika s další], …], "ŠÍŘKAxVÝŠKA"?]; scéna = rady | folie | namesti | cukr | dotek | ruka | stin | rod | kuze | pocatek | strom | okno | rok | pec | pole | hvezda | mracno | kolobeh | stari
 // Příklad: ["zlato","namesti",[["zlato",4]]]; fáze „klik:x,y“ klepne do scény (podíl šířky a výšky okna).
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import { build } from 'esbuild';
@@ -22,8 +22,16 @@ import { createCesta } from './src/render/bunka_cesta.js';
 import { createKuze } from './src/render/kuze_scena.js';
 import { createPocatek } from './src/render/pocatek_scena.js';
 import { createStrom } from './src/render/strom_zivota.js';
+import { createOkno } from './src/render/slza_okno.js';
+import { createRok } from './src/render/slza_rok.js';
+import { createPec } from './src/render/slza_pec.js';
+import { createPole } from './src/render/slza_pole.js';
+import { createHvezda } from './src/render/slza_hvezda.js';
+import { createMracno } from './src/render/slza_mracno.js';
+import { createKolobeh } from './src/render/slza_kolobeh.js';
+import { createStari } from './src/render/slza_stari.js';
 import * as NAVIC from './src/render/_nahled.js';
-window.Q = { kit, obrStav, createStinohra, S: { rady: createRady, folie: createFolie, namesti: createNamesti, cukr: createCukr, dotek: createDotek, ruka: createRuka, rod: createCesta, kuze: createKuze, pocatek: createPocatek, strom: createStrom, ...(NAVIC.S || {}) } };
+window.Q = { kit, obrStav, createStinohra, S: { rady: createRady, folie: createFolie, namesti: createNamesti, cukr: createCukr, dotek: createDotek, ruka: createRuka, rod: createCesta, kuze: createKuze, pocatek: createPocatek, strom: createStrom, okno: createOkno, rok: createRok, pec: createPec, pole: createPole, hvezda: createHvezda, mracno: createMracno, kolobeh: createKolobeh, stari: createStari, ...(NAVIC.S || {}) } };
 `;
 const nav = 'src/render/_nahled.js',
   docasny = !fs.existsSync(nav);
@@ -96,12 +104,14 @@ for (const [jm, sc, faze, okno = '1280x720'] of JSON.parse(kj)) {
             const [a, b] = x.slice(5).split(',').map(Number);
             s.klik({ clientX: a * w, clientY: b * h });
           } else if (sc === 'ruka') (s.zapni(true), s.hvezdy(x === 'hvezdy'));
-          else ((f = x), (tf = performance.now()), s.faze(x, false));
+          else ((f = x), (tf = performance.now()), s.faze && s.faze(x, false));
           for (let i = 0; i < dt * 30; i++) {
             cas(1000 / 30);
             if (i > dt * 30 - 40 || i % 6 === 0) kresli();
           }
           await pockej();
+          kresli();
+          await spi(120); /* dekódování právě načtených obrázků */
           kresli();
         }
       }
