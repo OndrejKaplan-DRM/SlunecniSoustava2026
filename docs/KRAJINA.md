@@ -162,3 +162,23 @@ Mřížka 12 pohledů: `docs/ref/krajina_snimky.jpg`. Verze 2.2b: `docs/ref/kraj
 - Voda: atribut `wat` u vrcholů moře (Země), definice `WATER_PARS` a `WATER_LIGHT` v materiálu terénu; textura vln = šumová
   textura oblačné vrstvy (`deckNoise`, kanál A); odraz oblohy z `uSkyL` v odraženém směru (`uProjW`), hvězdy a Měsíc z `uSceneT`
   × propustnost `uTT`. `ter.hasWater`, `S.krajina.water(x, z)`.
+
+## 12. Města a vesnice (3.2, `src/render/budovy.js`, `src/render/fasady.js`)
+
+- **Kde:** hustotu dávají noční světla v místě (modrý kanál `earth_aux`). Nad 0,3 vznikne město (`mestoKruh`: střed, poloměr 420 m
+  až 2,7 km, natočení ulic), pod 0,3 jen vesnice, pod 0,04 (v suchu 0,12) nic. Podoba není skutečná mapa města – je to ilustrace.
+- **Síť ulic:** rozteč 70 m, bloky 50 × 50 m, vozovka 10 m, chodníky z kostek, přechody, čáry. Síť je posunutá tak, aby kamera po
+  klouzavém příletu dosedla doprostřed prázdného bloku – náměstí (`q.stan` v `ui/povrch.js` → `o.stan`). Stejný vzorec kreslí ulice
+  na zem (`ulice()` v shaderu terénu, uniformy `uMe`, `uMn`) i staví domy, takže na sebe vždy sedí.
+- **Bloky:** Evropa = činžovní domy v řadě kolem dvora (12,5 m hluboké, 3–6 pater, sedlové střechy, komíny, slepé štíty k sousedům),
+  na okraji i paneláky; Amerika, východní Asie a Austrálie ploché střechy a skleněné věže; suché podnebí hliněné domy.
+  Do 300 m po domech, do 660 m po křídlech, dál celý blok jedním kusem (`kvartal`).
+- **Vesnice:** hlavní silnice a dvě příčné (`uSi`, nejvýš 6 úseků), domy na parcelách průčelím nebo štítem k silnici, valby, kůlny,
+  uprostřed kostel s věží.
+- **Fasády:** 16 dlaždic „jedno okno × jedno patro“ vymodelovaných a vykreslených v Blenderu (`tools/krajina/fasady.py`), složených se
+  třemi hotovými povrchy (tašky, dlažba, asfalt) do `dist/krajina/fasady.webp` (`tools/krajina/fasady_sklad.py`). V aplikaci dvě
+  textury po 19 vrstvách (512 bodů, na telefonu 256). Shader `dum()` rozdělí zeď na patra a okna, obarví omítku podle domu, přidá
+  reliéf z normály a večer rozsvítí asi třetinu oken (obchody častěji), lampy a kaluže světla pod nimi.
+- **Obrys domů** nad obzorem po půl stupni (`obzor` → `hBud` v `krajina.js`): za domem neoslňuje Slunce a neukazují se jména hvězd.
+- **Chodec** neprojde zdí (`zed`), klouže podél ní.
+- Rozpočet: nejvýš 3 600 zdí (telefon 1 100), v Praze asi 105 tisíc trojúhelníků v pěti kresleních.

@@ -75,6 +75,16 @@ for (const [id, r] of [
     [id, r]
   );
   await cekej(3500);
+  /* 3.2: bez oblačnosti – drobné kupy ze skutečné mapy oblaků jsou taky osamělé světlé body (1,05 %) a zakryly by vadu švu */
+  await page.evaluate((id) => {
+    const { S, sim } = window.S200,
+      U = S.R[sim.idx.get(id)].U;
+    if (id !== 'earth') return;
+    U.tCl.value = U.tRel.value;
+    U.uClH.value = 0;
+    S.wake();
+  }, id);
+  await cekej(600);
   const b64 = (await page.screenshot({ type: 'png', clip: { x: 500, y: 240, width: 280, height: 280 } })).toString(
     'base64'
   );

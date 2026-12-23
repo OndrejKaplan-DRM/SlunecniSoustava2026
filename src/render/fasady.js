@@ -5,8 +5,7 @@
 import * as THREE from 'three';
 import { AS } from '../core/asset.js';
 
-const N = 256,
-  VRSTEV = 19,
+const VRSTEV = 19,
   prazdna = () => {
     const t = new THREE.DataArrayTexture(new Uint8Array([128, 128, 128, 128]), 1, 1, 1);
     t.needsUpdate = true;
@@ -20,6 +19,7 @@ export const FA = {
   tFb: { value: prazdna() },
   uMe: { value: new THREE.Vector4(0, 0, 0, 0) },
   uMn: { value: new THREE.Vector2() },
+  uMf: { value: new THREE.Vector2() } /* fáze členitého okraje města (budovy.js mestoDc) */,
   uSi: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) },
 };
 /* nastaví ulice a silnice podle toho, co postavil generátor domů (bud = výsledek buildBudovy, null = žádné) */
@@ -28,30 +28,36 @@ export function nastavUlice(bud) {
   if (M) FA.uMe.value.set(M.cx, M.cz, M.R, M.ax);
   else FA.uMe.value.set(0, 0, 0, 0);
   if (M) FA.uMn.value.set(M.ni * 70, M.nj * 70);
+  if (M) FA.uMf.value.set(M.f1, M.f2);
   const s = (bud && bud.silnice) || [];
   FA.uSi.value.forEach((v, k) =>
     s[k] ? v.set(s[k][0], s[k][1], Math.cos(s[k][2]) * s[k][3], Math.sin(s[k][2]) * s[k][3]) : v.set(0, 0, 0, 0)
   );
 }
 let slib = null;
-export function nactiFasady(hotovo) {
+/* N = strana vrstvy v bodech: 512, na telefonu a v úsporné kvalitě 256 */
+export function nactiFasady(uspora, hotovo) {
   if (slib) return slib;
+  const N = uspora ? 256 : 512;
   slib = fetch(AS('krajina/fasady.webp'))
     .then((r) => {
       if (!r.ok) throw new Error('http');
       return r.blob();
     })
     .then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }))
-    .then((bm) => {
+    .then(async (bm) => {
       const c = document.createElement('canvas'),
-        n = N * N;
+        n = N * N,
+        B = bm.width / VRSTEV;
       c.width = N;
       c.height = 6 * N;
       const g = c.getContext('2d', { willReadFrequently: true }),
         a = new Uint8Array(n * 4 * VRSTEV),
         d = new Uint8Array(n * 4 * VRSTEV);
       for (let k = 0; k < VRSTEV; k++) {
-        g.drawImage(bm, k * N, 0, N, 6 * N, 0, 0, N, 6 * N);
+        /* po vrstvách s oddechem, ať se obraz při načítání nezasekne */
+        if (k) await new Promise((ok) => setTimeout(ok, 0));
+        g.drawImage(bm, k * B, 0, B, 6 * B, 0, 0, N, 6 * N);
         const p = g.getImageData(0, 0, N, 6 * N).data;
         for (let i = 0; i < n; i++) {
           const o = (k * n + i) * 4,
@@ -96,10 +102,11 @@ export const sviti = (fs, co) =>
 /* ulice na zemi: vozovka 10 m, obrubník, chodník z kostek, přechody, náměstí kolem pozorovatele, večer kaluže světla lamp */
 export const ULICE_PARS = `
 uniform highp sampler2DArray tFa, tFb;
-uniform vec4 uMe, uSi[6]; uniform vec2 uMn;
+uniform vec4 uMe, uSi[6]; uniform vec2 uMn, uMf;
 vec3 gUe = vec3(0.0); vec2 gUn = vec2(0.0);
 void ulice(vec2 p, inout vec3 c) {
   vec2 d = p - uMe.xy; float dc = length(d) / uMe.z;
+  if (dc > 0.7 && dc < 1.4) { float th = atan(d.y, d.x); dc *= 1.0 + 0.14 * sin(2.0 * th + uMf.x) + 0.10 * sin(5.0 * th + uMf.y); }
   float cs = cos(uMe.w), sn = sin(uMe.w);
   vec2 q = vec2(cs * d.x + sn * d.y, cs * d.y - sn * d.x), gx = dFdx(q), gy = dFdy(q);
   float w = max(length(gx), length(gy)) * 0.7 + 0.004;
@@ -165,8 +172,9 @@ vec3 omitka(float r, float styl) {
 vec3 doplnek(float r) { float k = fract(r * 23.7); return k < 0.25 ? vec3(0.50, 0.12, 0.07) : k < 0.5 ? vec3(0.10, 0.22, 0.34) : k < 0.75 ? vec3(0.55, 0.38, 0.08) : vec3(0.12, 0.28, 0.15); }
 /* kostel: hladká omítka se světlým nárožím a římsou, vysoká okna s obloukem, ve věži okna zvonice; v noci nasvícený */
 vec3 kostel(float r, float u, float v, float L, float H, float stit) {
-  float vez = step(L, 5.6) * step(12.0, H), n = max(1.0, floor(L / 4.2)), b = L / n, x = abs(mod(u, b) - b * 0.5), w = fwidth(v) + fwidth(u) + 0.01,
-    ya = mix(2.3, H - 4.4, vez), yb = mix(5.0, H - 2.5, vez), hr = mix(0.55, 0.62, vez);
+  /* m = měřítko stavby (vesnický kostel 1, městský chrám asi 1,9) */
+  float vez = step(2.0, H / L), m = vez > 0.5 ? L / 5.0 : clamp(H / 7.3, 0.8, 2.0), n = max(1.0, floor(L / (4.2 * mix(1.0, 1.25, step(1.4, m))))), b = L / n, x = abs(mod(u, b) - b * 0.5),
+    w = fwidth(v) + fwidth(u) + 0.01, ya = mix(2.3 * m, H - 4.4 * m, vez), yb = mix(5.0 * m, H - 2.5 * m, vez), hr = mix(0.55, 0.62, vez) * m;
   vec3 om = fract(r * 9.0) < 0.55 ? vec3(0.62, 0.58, 0.48) : vec3(0.58, 0.43, 0.20), sv = vec3(0.68, 0.66, 0.60);
   float nar = smoothstep(L * 0.5 - 0.55 - w, L * 0.5 - 0.55 + w, abs(u - L * 0.5)), rim = smoothstep(H - 0.75 - w, H - 0.75 + w, v) + (1.0 - smoothstep(0.8 - w, 0.8 + w, v)) + vez * (1.0 - smoothstep(0.18, 0.18 + w, abs(v - H * 0.55)));
   vec3 c = mix(om, sv, clamp(nar + rim, 0.0, 1.0) * (1.0 - stit));
@@ -235,12 +243,19 @@ vec3 dum() {
   }
   vec3 c = A.rgb * mix(vec3(1.0), omitka(r, styl) * 1.3, B.r) * mix(vec3(1.0), doplnek(r) * 1.4, B.b);
   c *= (0.88 + 0.24 * texture2D(uDet, vec2(u, v * 0.6) * 0.045 + r * 3.0).r) * mix(0.8, 1.0, stit > 0.5 ? 1.0 : smoothstep(0.0, 1.4, v));
+  #if NUM_HEMI_LIGHTS > 0
+  if (styl > 3.5 && lay > -0.5) { /* skleněná věž odráží oblohu, každá tabule trochu jinak */
+    vec3 Vw = normalize(vWp - cameraPosition), Nw = normalize(cross(dFdx(vWp), dFdy(vWp)));
+    float h0 = hf(vec3(iu * 1.7 + r * 31.0, il * 2.3, vLn.z * 5.0 + vLn.x * 3.0)), Ry = reflect(Vw, Nw).y + (h0 - 0.5) * 0.10;
+    gEm = hemisphereLights[0].skyColor * RECIPROCAL_PI * mix(1.55, 0.75, clamp(Ry * 1.6, 0.0, 1.0)) * (0.30 + 0.70 * pow(1.0 - abs(dot(Vw, Nw)), 4.0)) * (0.86 + 0.28 * h0) * smoothstep(0.02, 0.12, B.g);
+  }
+  #endif
   /* večer: svítí asi třetina oken, obchody a vchody častěji; světlo různě teplé, občas modré od televize */
   if (uNight > 0.02 && lay > -0.5) {
     float h1 = hf(vec3(iu * 7.3 + r * 311.0, il * 3.7 + vLn.z * 5.0, r * 97.0 + vLn.x * 9.0)), h2 = fract(h1 * 37.7), h3 = fract(h1 * 91.3),
       on = step(h1, lay == 4.0 ? 0.75 : lay == 3.0 || lay == 8.0 ? 0.8 : lay == 15.0 ? 0.45 : 0.34);
     vec3 sv = h3 > 0.93 ? vec3(0.5, 0.7, 1.0) : mix(vec3(1.0, 0.55, 0.22), vec3(1.0, 0.74, 0.44), h2);
-    gEm = (sv * pow(B.g, 1.5) * 2.4 * on * (0.45 + 0.9 * h2) + (styl > 2.5 && styl < 3.5 ? 0.0 : 1.0) * (1.0 - stit) * c * vec3(1.0, 0.63, 0.32) * 0.35 * exp(-v * v / 42.0)) * smoothstep(0.1, 0.6, uNight);
+    gEm += (sv * pow(B.g, 1.5) * 2.4 * on * (0.45 + 0.9 * h2) + (styl > 2.5 && styl < 3.5 ? 0.0 : 1.0) * (1.0 - stit) * c * vec3(1.0, 0.63, 0.32) * 0.35 * exp(-v * v / 42.0)) * smoothstep(0.1, 0.6, uNight);
   }
   return c;
 }`;

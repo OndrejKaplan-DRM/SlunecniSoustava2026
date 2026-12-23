@@ -78,6 +78,9 @@ Stav k 23. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 dopln�
   smrky, borovice, duby, jasany, břízy (osika s kůrou břízy), keře a z nich upravené tropické listnáče a akácie, včetně textur
   kůry a listí z balíčku. Aplikace knihovnu nespouští: `tools/krajina/stromy/bake.mjs` z ní vypeče obrázky z 8 stran do atlasu
   `dist/krajina/stromy_a.webp` a `stromy_n.webp` (1,8 MB). Palma: vlastní generátor (`tools/krajina/stromy/bake_main.js`).
+- **Města a vesnice (3.2):** fasády (okna, vchody, výlohy, lodžie, římsy) jsou vlastní modely vykreslené v Blenderu
+  (`tools/krajina/fasady.py`); střešní tašky „Roofing Tiles 011 A“, dlažba „Paving Stones 070“ a asfalt „Road 012 A“ z ambientCG.com
+  (Lennart Demes, licence CC0 1.0). Rozmístění domů a ulic je ilustrace, hustota zástavby podle nočních světel NASA Black Marble.
 - **Podnebí pro skladbu lesa:** Köppen-Geigerova mapa Beck a kol. (2018), Scientific Data 5:180214, doi:10.1038/sdata.2018.214,
   CC BY 4.0, data figshare doi:10.6084/m9.figshare.6396959 – mapa 1980–2016 (1/12°) zmenšená na 1/6° (`dist/krajina/koppen.png`,
   87 kB, `tools/data/koppen.py`, legenda a citace v `zdroje/koppen/`).

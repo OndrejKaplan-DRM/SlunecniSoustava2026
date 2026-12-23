@@ -259,7 +259,18 @@ export function createPovrch(S, A, ui) {
         /* 3.0: klouzavý přílet – ve spodní části sestupu kamera letí vodorovně ve směru konečného pohledu
            (60 m až 1,5 km podle výšky předání), dosedne o kus dál a chodec začíná tam */
         gD: Math.max(60, Math.min(1500, 60 * hS)),
+        nad: 3,
       };
+      /* 3.2: nad zástavbou kratší klouzání a nad střechami (dřív kamera na konci proletěla skrz domy), k zemi až nad náměstím */
+      const za = S.krajina && S.krajina.zastavba ? S.krajina.zastavba(i, lat, lon) : 0;
+      if (za) {
+        q.desc.gD = Math.min(q.desc.gD, za > 1 ? 420 : 700);
+        q.desc.nad = za > 1 ? 44 : 17;
+        /* a pomaleji: zbytek sestupu od předání kamer trvá 1,9× (město) nebo 1,4× (vesnice) déle, ať je na co se dívat;
+           rychlost na začátku navazuje, zpomaluje až ke konci */
+        q.desc.tH = performance.now();
+        q.desc.f = za > 1 ? 1.9 : 1.4;
+      }
       q.gx = q.gz = undefined;
       /* 3.2: kde kamera dosedne a začne chodec – tam město (budovy.js) položí náměstí */
       q.stan = [Math.sin(q.desc.azT) * q.desc.gD, -Math.cos(q.desc.azT) * q.desc.gD];
@@ -300,7 +311,10 @@ export function createPovrch(S, A, ui) {
       u =
         S.descU !== undefined
           ? S.descU
-          : (performance.now() - d.t0) / 1000 / d.T; /* S.descU: zkoušky (pevný okamžik sestupu) */
+          : d.f
+            ? d.uH +
+              (1 - d.uH) * (1 - Math.pow(Math.max(0, 1 - (performance.now() - d.tH) / 1000 / (d.T * (1 - d.uH) * d.f)), d.f))
+            : (performance.now() - d.t0) / 1000 / d.T; /* S.descU: zkoušky (pevný okamžik sestupu) */
     if (u >= 1) {
       if (d.gD) glide(q, d, 1);
       q.desc = null;
@@ -333,10 +347,14 @@ export function createPovrch(S, A, ui) {
       z = -Math.cos(d.azT) * D,
       ya = S.krajina && S.krajina.yAt ? S.krajina.yAt(x, z) : null,
       yg = ya === null || !isFinite(ya) ? 0 : ya,
-      clear = 3 * (1 - gp);
+      k = Math.min(1, (d.gD * (1 - gp)) / 60),
+      clear = d.nad > 3 ? d.nad * k * k * (3 - 2 * k) : 3 * (1 - gp),
+      /* výška nad zemí: křivka sestupu, nejméně však „clear“ – s hladkým přechodem mezi nimi */
+      dh = clear - q.hOff,
+      zdv = d.nad > 3 ? 0.5 * (dh + Math.sqrt(dh * dh + 9 * k * k)) : dh;
     q.gx = x;
     q.gz = z;
-    q.walk = { x, z, eye: Math.max(yg * gp, yg + clear - q.hOff), roll: 0, ground: yg };
+    q.walk = { x, z, eye: Math.max(yg * gp, yg + zdv), roll: 0, ground: yg };
   }
   /* vzlet: tatáž křivka pozpátku – z očí do výšky předání pohled klesá kolmo dolů, pak převezme kamera oběžné dráhy */
   let asc = null;

@@ -12,7 +12,7 @@ from PIL import Image
 
 VRSTVY = ['cin_a', 'cin_b', 'cin_p', 'cin_d', 'cin_v', 'rimsa', 'pan_o', 'pan_l', 'pan_p', 'pan_s', 'ves_o', 'ves_h', 'ves_d', 'such_o', 'such_d', 'sklo']
 POVRCHY = ['RoofingTiles011A', 'PavingStones070', 'Road012A']
-N = 256
+N = 512
 D, A = sys.argv[1], sys.argv[2]
 cti = lambda f: cv2.imread(f, cv2.IMREAD_COLOR)
 zm = lambda a: cv2.resize(a, (N, N), interpolation=cv2.INTER_AREA)

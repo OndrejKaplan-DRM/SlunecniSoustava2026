@@ -413,6 +413,14 @@ export function createChuze(S, A, ui) {
       if (a) keys[a] = down;
     },
     jump: () => (keys.jumpOnce = true),
+    /* zkoušky: postavit chodce na místo (metry na východ a na jih od místa přistání) */
+    skoc: (x, z) => {
+      if (!W) return;
+      W.x = x;
+      W.z = z;
+      W.feet = W.eye = ground(x, z);
+      W.vx = W.vy = W.vz = 0;
+    },
     sun: SUN,
   };
 }

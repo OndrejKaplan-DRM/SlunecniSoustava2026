@@ -4,6 +4,7 @@
 // hřebeny ledu. Barva = mapa tělesa v místě každého vrcholu (sharp: vzorek obrázku), na Zemi i druh krajiny podle mapy (moře,
 // les, poušť, led). Kameny, oblázky a stromy jako InstancedMesh. Vše je ze semínka místa: stejné místo = stejná krajina.
 import * as THREE from 'three';
+import { mestoDc } from './budovy.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 const TAU = Math.PI * 2;
 /* ---------- šum ---------- */
@@ -321,7 +322,7 @@ export function* buildTerenGen(o) {
     /* 3.2: ve městě jsou ulice srovnané: zůstanou jen velké tvary (kopce), drobné vlny a hrboly ne */
     let me = 0;
     if (o.mesto) {
-      const d = Math.hypot(x - o.mesto.cx, -y - o.mesto.cz) / o.mesto.R;
+      const d = mestoDc(o.mesto, x, -y);
       me = d < 0.95 ? 1 : d > 1.15 ? 0 : (1.15 - d) / 0.2;
     }
     if (T.mid)
@@ -430,6 +431,8 @@ export function* buildTerenGen(o) {
     let k = nn * (T.ton || 1) * (1 + 0.5 * ej[0]);
     if (earth) {
       let bk = biome(sm[0], sm[1], sm[2]);
+      /* 3.2: světlý písek a solné pláně v horkém a mírném podnebí nejsou led (Touggourt v Alžírsku stál na ledovci) */
+      if (bk === 'led' && o.kg > 0 && o.kg < 17) bk = 'poust';
       /* 2.4: na místě přistání vždy pevná zem (mapa má body po ~10 km, u pobřeží by pozorovatel stál na vodě); do 6 m skála nad vodou (stojíš na kraji útesu) */
       let skal = 0;
       if (bk === 'more' && Math.hypot(x, y) < 6) ((bk = 'poust'), (skal = 1));
@@ -492,7 +495,7 @@ export function* buildTerenGen(o) {
       /* 3.0b: ve městě dlažba a asfalt, jen parky zůstávají zelené (souřadnice jako v budovy.js: x, −y) */
       if (o.mesto && bk !== 'more' && bk !== 'led') {
         const M = o.mesto,
-          dc = Math.hypot(x - cx - M.cx, -(y - cy) - M.cz) / M.R;
+          dc = mestoDc(M, x, -y);
         if (dc < 1) {
           const park = fbm(x / 260, y / 260, seed + 93, 3) > 0.22 ? 0.25 : 1,
             m = (1 - Math.pow(dc, 6)) * 0.28 * park /* dvory a zahrady; ulice kreslí od 3.2 shader (fasady.js) */,

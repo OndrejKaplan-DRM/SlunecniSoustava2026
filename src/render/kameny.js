@@ -6,6 +6,7 @@
 // Počet kamenů na m² s průměrem v (D, D + dD) je k·q·e^(−qD)/(π D²/4) dD: hodně malých, málo velkých, bez umělých mezí.
 // Rozmístění silným hashem (žádné spirály), shluky podle šumu; výška z viditelné mřížky terénu, kámen zapuštěný.
 import * as THREE from 'three';
+import { mestoDc } from './budovy.js';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { fbm } from './teren.js';
@@ -365,7 +366,8 @@ export function buildRocks(o, ter) {
       /* shluky (u kráterů, v pásech): přijmout s pravděpodobností podle šumu, v průměru 1/1,6 */
       const pr = Math.min(1, Math.max(0.04, 0.62 + 1.15 * fbm(x / 45, z / 45, seed + 57, 2)));
       if (h(2) > pr * zemeOk(o, ter, x, z)) continue;
-      if (o.mesto && Math.hypot(x - o.mesto.cx, z - o.mesto.cz) < o.mesto.R * 0.95) continue;
+      if (o.mesto && mestoDc(o.mesto, x, z) < 0.98) continue;
+      if (o.nechat && o.nechat(x, z) === 0) continue; /* na silnici a v domě kameny neleží */
       const D = tab.D(Dm, P.Dmax, h(3)),
         t = vyberTvar(mix, h(4)),
         gi = t * 2 + (h(5) < 0.5 ? 0 : 1),
@@ -421,7 +423,8 @@ export function nearRocks(o, ter, wx, wz, out) {
     if (Math.hypot(cx - wx, cz - wz) > NEAR_R + 3) continue;
     const ok = zemeOk(o, ter, cx, cz);
     if (!ok) continue;
-    if (o.mesto && Math.hypot(cx - o.mesto.cx, cz - o.mesto.cz) < o.mesto.R * 0.95) continue;
+    if (o.mesto && mestoDc(o.mesto, cx, cz) < 0.98) continue;
+    if (o.nechat && o.nechat(cx, cz) === 0) continue;
     /* shluky jako u velkých kamenů */
     const ro = Math.min(1.8, Math.max(0.03, 0.62 + 1.15 * fbm(cx / 45, cz / 45, o.seed + 57, 2))) / 0.62,
       lam = lam0 * ro * ok,

@@ -141,18 +141,28 @@ export function mestoKruh(seed, urb, stan = [0, 0]) {
   const ax = hash(7, 7, seed + 601) * Math.PI,
     c = Math.cos(ax),
     s = Math.sin(ax),
-    x = (hash(1, 1, seed + 602) - 0.5) * 1200,
-    z = (hash(2, 2, seed + 602) - 0.5) * 1200,
+    R = 900 + 3200 * (urb - 0.45),
+    x = (hash(1, 1, seed + 602) - 0.5) * 0.8 * R,
+    z = (hash(2, 2, seed + 602) - 0.5) * 0.8 * R,
     ni = Math.round((c * x + s * z) / ST),
     nj = Math.round((c * z - s * x) / ST);
   return {
     cx: stan[0] - (c * ni - s * nj) * ST,
     cz: stan[1] - (s * ni + c * nj) * ST,
-    R: 900 + 3200 * (urb - 0.45),
+    R,
     ax,
     ni,
     nj,
+    f1: hash(3, 3, seed + 602) * TAU,
+    f2: hash(4, 4, seed + 602) * TAU,
   };
+}
+/* vzdálenost od středu města: 0 střed, 1 okraj – ten je členitý (stejný vzorec má shader ulic ve fasady.js) */
+export function mestoDc(M, x, z) {
+  const dx = x - M.cx,
+    dz = z - M.cz,
+    th = Math.atan2(dz, dx);
+  return (Math.hypot(dx, dz) / M.R) * (1 + 0.14 * Math.sin(2 * th + M.f1) + 0.1 * Math.sin(5 * th + M.f2));
 }
 
 /* krajina bez zástavby */
@@ -175,6 +185,12 @@ export function buildBudovy(o, ter) {
     evropa = o.lat > 35 && o.lat < 72 && lon > -12 && lon < 45,
     /* věže: hlavně Amerika, východní Asie a Austrálie; v Africe a na Blízkém východě jen výjimečně */
     vezi = evropa ? 0 : sucho ? 0.15 : o.lat > -36 && o.lat < 38 && lon > -20 && lon < 60 ? 0.35 : 1,
+    /* vzdálenost od čáry, po které kamera přiletěla (z místa přistání na místo dosednutí): tam nic vysokého */
+    pl = Math.hypot(px, pz),
+    odLetu = (x, z) => {
+      const t = pl > 1 ? Math.max(0, Math.min(1, (x * px + z * pz) / (pl * pl))) : 1;
+      return Math.hypot(x - px * t, z - pz * t);
+    },
     kostely = !sucho && (evropa || lon < -30 || (o.lat < -10 && lon > 110));
   if (urb < (sucho ? 0.12 : 0.04)) return ZADNE;
   /* seznamy instancí: [x, y, z, natočení, w, h, d, r, styl, valba] */
@@ -245,6 +261,25 @@ export function buildBudovy(o, ter) {
       0,
     ]);
 
+  /* kostel: loď (délka × výška × šířka) se strmou střechou, jedna nebo dvě věže s jehlanem, za lodí presbytář; k = měřítko */
+  const kostel = (x, z, rot, r, k, dveVeze) => {
+    const v = (a, b) => [x + a * Math.cos(rot) + b * Math.sin(rot), z - a * Math.sin(rot) + b * Math.cos(rot)],
+      dl = 17 * k,
+      si = 8.6 * k,
+      vy = 7.6 * k,
+      sv = 5 * Math.sqrt(k),
+      hv = (15.5 + 4 * r) * k,
+      y = dum(x, z, dl, vy, si, rot, r, 5, { hr: 6.2 * k, ox: 0.2, oz: 0.4 }, true);
+    for (const b of dveVeze ? [-(si - sv) / 2, (si - sv) / 2] : [0]) {
+      const [tx, tz] = v(-dl / 2 - sv / 2 + 0.4, b);
+      dum(tx, tz, sv, hv, sv, rot, r, 5, { hr: 1.7 * sv, valba: 1, ox: 0.25, oz: 0.25 }, true);
+    }
+    const [px2, pz2] = v(dl / 2 + 2 * k - 0.3, 0);
+    dum(px2, pz2, 4 * k, 6.4 * k, 6 * k, rot, r, 5, { hr: 3.4 * k, valba: 0.55, ox: 0.2, oz: 0.3 }, true);
+    domy++;
+    return y;
+  };
+
   /* --- město: bloky 50 × 50 m kolem dvorů, od pozorovatele ven; blízké po domech, vzdálené v jednom kuse --- */
   const M = o.mesto !== undefined ? o.mesto : mestoKruh(seed, urb),
     kruhy = [],
@@ -258,13 +293,16 @@ export function buildBudovy(o, ter) {
   const park = new Set();
   let bloky = 0;
   if (M) {
-    const n = Math.ceil(M.R / ST),
+    const n = Math.ceil((1.32 * M.R) / ST),
       B = [],
+      /* chrám na rohu náměstí, který bude po příletu v záběru (kamera letí ve směru pohledu) */
+      sm0 = pl > 1 ? [(cm * px + sm * pz) / pl, (cm * pz - sm * px) / pl] : [H(1, 3, 618) - 0.5, H(2, 3, 618) - 0.5],
+      chram = [M.ni + (sm0[0] < 0 ? -1 : 1), M.nj + (sm0[1] < 0 ? -1 : 1)],
       L1 = o.lite ? 2.3 : 4.3,
       L2 = o.lite ? 4.5 : 9.5;
     for (let i = -n; i <= n; i++)
       for (let j = -n; j <= n; j++) {
-        const dc = Math.hypot(i, j) * (ST / M.R),
+        const dc = mestoDc(M, ...ven(i * ST, j * ST)),
           di = i - M.ni,
           dj = j - M.nj;
         if (dc > 1 || (!di && !dj)) continue;
@@ -282,8 +320,15 @@ export function buildBudovy(o, ter) {
         continue;
       }
       bloky++;
+      /* chrám u rohu náměstí: jeho věže jsou vidět přes střechy a poznáš podle nich, kde stojíš */
+      if (kostely && i === chram[0] && j === chram[1]) {
+        const [x, z] = ven(i * ST + 2, j * ST);
+        kostel(x, z, -M.ax + (H(3, 3, 618) < 0.5 ? 0 : Math.PI), 0.35 + 0.6 * r0, 1.9, H(4, 3, 618) < 0.6);
+        park.add(i + ',' + j);
+        continue;
+      }
       const t = H(i, j, 604),
-        vez = urb > 0.6 && t < vezi * Math.min(0.55, (urb - 0.5) * 1.5) * Math.max(0, 1 - dc * 2.2),
+        vez = urb > 0.6 && odLetu(x0, z0) > 62 && t < vezi * Math.min(0.55, (urb - 0.5) * 1.5) * Math.max(0, 1 - dc * 2.2),
         panel = !vez && q2 > 10 && dc > (evropa ? 0.6 : 0.4) && H(i, j, 605) < (sucho ? 0.25 : 0.5),
         plocha = sucho || !evropa,
         patra = (sucho ? 1 : evropa ? 3 : 4) + Math.floor(H(i, j, 606) * (sucho ? 2.4 : 2.2) + 0.8 * (1 - dc)),
@@ -352,7 +397,8 @@ export function buildBudovy(o, ter) {
             rot = -M.ax + th,
             hr = 4.3 + 0.9 * ((h1 * 7) % 1),
             slepe = (k || boc ? 1 : 0) + (k < nd - 1 || boc ? 2 : 0),
-            y = dum(x, z, w, v, D, rot, r, styl, plocha ? null : { hr }, true, slepe);
+            /* o 3 cm širší: mezi sousedy jinak prosvítala vlásečnice pozadí */
+            y = dum(x, z, w + 0.03, v, D, rot, r, styl, plocha ? null : { hr }, true, slepe);
           domy++;
           if (cele && !sucho) {
             const kk = plocha ? 0 : hr - 0.7;
@@ -371,7 +417,7 @@ export function buildBudovy(o, ter) {
             const u = (smer ? M.nj : M.ni) * ST + ST / 2 + a * ST + st,
               v = (smer ? M.ni : M.nj) * ST + 17.5 + b * (ST / 2),
               [x, z] = smer ? ven(v, u) : ven(u, v);
-            if (Math.hypot(u, v) > M.R * 0.93 || !pevnina(x, z)) continue;
+            if (mestoDc(M, x, z) > 0.95 || !pevnina(x, z)) continue;
             L.lampa.push([x, yG(x, z) - 0.05, z, -M.ax, 1, 1, 1, 0.2, 6, 0]);
           }
   }
@@ -379,7 +425,7 @@ export function buildBudovy(o, ter) {
   /* --- vesnice a předměstí: hlavní silnice s příčnými, domy na parcelách po obou stranách, uprostřed kostel --- */
   const nV = Math.round(2 + 10 * Math.min(1, urb * 2.2)),
     NMAX = L.zed.length + (o.lite ? 700 : 2400),
-    mimoMesto = (x, z, r) => !M || Math.hypot(x - M.cx, z - M.cz) > M.R + r;
+    mimoMesto = (x, z, r) => !M || mestoDc(M, x, z) > 1.02 + r / M.R;
   for (let v = 0; v < nV && L.zed.length < NMAX; v++) {
     const r = v === 0 && !M ? 130 + 190 * H(v, 1, 501) : 420 + 4300 * Math.sqrt(H(v, 1, 501)),
       th = H(v, 2, 501) * TAU,
@@ -402,20 +448,11 @@ export function buildBudovy(o, ter) {
     if (silnice.length < 6) silnice.push(...cesty);
     const obsaz = [];
     if (kostely && v % 2 === 0 && n > 20) {
-      /* kostel: loď se strmou střechou, věž s jehlanem a apsida */
       const kx = cx - sa * 21 + ca * 6,
-        kz = cz + ca * 21 + sa * 6,
-        rot = -ax,
-        kr = 0.9 * H(v, 8, 501);
+        kz = cz + ca * 21 + sa * 6;
       if (odsud(kx, kz) > 60 && pevnina(kx, kz)) {
-        const y = dum(kx, kz, 17, 7.6, 8.6, rot, kr, 5, { hr: 6.2, ox: 0.2, oz: 0.4 }, true);
-        const tx = kx - Math.cos(rot) * 10.6,
-          tz = kz + Math.sin(rot) * 10.6,
-          vv = 15.5 + 4 * H(v, 9, 501);
-        dum(tx, tz, 5, vv + (y - (yG(tx, tz) - 0.3)), 5, rot, kr, 5, { hr: 8.5, valba: 1, ox: 0.25, oz: 0.25 }, true);
-        dum(kx + Math.cos(rot) * 10.2, kz - Math.sin(rot) * 10.2, 4, 6.4, 6, rot, kr, 5, { hr: 3.4, valba: 0.55, ox: 0.2, oz: 0.3 }, true);
+        kostel(kx, kz, -ax, 0.9 * H(v, 8, 501), 1, false);
         obsaz.push([kx, kz, 21]);
-        domy++;
       }
     }
     for (const [ci, [sx, sz, sm2, del]] of cesty.entries()) {
@@ -509,7 +546,7 @@ export function buildBudovy(o, ter) {
      zahrady 0,004; mimo zástavbu −1 (bez omezení) */
   const nechat = (x, z) => {
     if (plne.has(Math.floor(x / 10) + ',' + Math.floor(z / 10))) return 0;
-    if (M && Math.hypot(x - M.cx, z - M.cz) < M.R) {
+    if (M && mestoDc(M, x, z) < 1) {
       const [a, b] = dov(x, z),
         i = Math.round(a / ST),
         j = Math.round(b / ST),

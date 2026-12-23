@@ -1046,6 +1046,8 @@ export function createKrajina(S, renderer) {
     terScene = null;
     ter = null;
   }
+  /* méně domů, stromů a menší dlaždice: telefon a úsporná kvalita */
+  const uspora = () => document.body.classList.contains('mob') || S.quality < 1;
   function build(q) {
     const b = B[q.i],
       md = modeOf(b, q),
@@ -1127,7 +1129,7 @@ export function createKrajina(S, renderer) {
       alb,
       ground: gcol,
       dem,
-      lite: document.body.classList.contains('mob') || S.quality < 1,
+      lite: uspora(),
       /* 3.0b: sníh v zimě podle podnebí (Köppen) */
       snih:
         b.id !== 'earth'
@@ -1198,7 +1200,6 @@ export function createKrajina(S, renderer) {
             : b.id === 'earth'
               ? [c0[0] * 0.82, c0[1] * 0.78, c0[2] * 0.74] /* pískovec v barvě písku */
               : c0.map((v) => v * 1.12);
-    const rocks = buildRocks(o, ter);
     /* 3.0b: stromy z atlasu (EZ-Tree) podle šířky, krajiny a ročního období; bez atlasu (chyba načtení) staré kužely */
     o.jd = S.jd;
     o.pust = ter.kindAt(0, 0) === 3;
@@ -1213,7 +1214,8 @@ export function createKrajina(S, renderer) {
     budObzor = bud.obzor;
     hBud.fill(-2);
     hbx = 1e9;
-    if (bud.n) nactiFasady(() => S.wake && S.wake());
+    if (bud.n) nactiFasady(o.lite, () => S.wake && S.wake());
+    const rocks = buildRocks(o, ter);
     let trees = b.id === 'earth' ? buildStromy(o, ter, fbm, () => S.wake && S.wake()) : [];
     if (b.id === 'earth' && !trees.length && stromyTex().chyba) trees = buildTrees(o, ter);
     stromStat = trees[0] && trees[0].userData.stat;
@@ -2134,7 +2136,7 @@ export function createKrajina(S, renderer) {
     /* 3.0b: atlas stromů načíst už při přípravě přistání na Zemi (ve složce z file:// trvá dekódování pár sekund) */
     if (i >= 0 && B[i] && B[i].id === 'earth') stromyTex(() => S.wake && S.wake());
     if (i >= 0 && B[i] && B[i].id === 'mars') fotoDet('mars');
-    if (i >= 0 && B[i]) return Promise.all([loadMap(B[i].id), loadDem(B[i].id), B[i].id === 'earth' ? nactiFasady() : null]);
+    if (i >= 0 && B[i]) return Promise.all([loadMap(B[i].id), loadDem(B[i].id), B[i].id === 'earth' ? nactiFasady(uspora()) : null]);
     return Promise.resolve(null);
   }
   return {
@@ -2169,6 +2171,11 @@ export function createKrajina(S, renderer) {
       if (!ter) return 0;
       const y = ter.gridY(x - ter.cx, z + ter.cy);
       return y < -1e8 ? ter.yAt(x, z) : y;
+    },
+    /* 3.2: co stojí v místě na Zemi: 0 nic, 1 vesnice, 2 město (podle nočních světel; výška příletu v ui/povrch.js) */
+    zastavba: (i, lat, lon) => {
+      const u = B[i].id === 'earth' ? zastavenost(lat, lon) : 0;
+      return u > 0.3 ? 2 : u >= 0.04 ? 1 : 0;
     },
     /* 3.2: náraz do domu: bod posunutý ven a normála zdi [x, z, nx, nz], nebo null */
     zed: (x, z, r) => (budNaraz ? budNaraz(x, z, r) : null),

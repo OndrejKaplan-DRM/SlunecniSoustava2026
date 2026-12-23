@@ -3,6 +3,7 @@
 // bod obrazu), u hranice se zmenší do země – nic neproblikne. Barva z půdy pod trsem, výška a hustota podle podnebí
 // (Köppen) a období, jen tam, kde mapa ukazuje louku nebo les. Proti nízkému Slunci stébla prosvítají (krajina.js patch).
 import * as THREE from 'three';
+import { mestoDc } from './budovy.js';
 import { hS } from './kameny.js';
 import { fbm } from './teren.js';
 
@@ -193,7 +194,7 @@ export function createTrava(patch) {
             const mx = (i + 0.5) * C,
               mz = (j + 0.5) * C;
             if (Math.hypot(mx - x0, mz - z0) > R + 2.2) continue;
-            if (o.mesto && Math.hypot(mx - o.mesto.cx, mz - o.mesto.cz) < o.mesto.R * 0.95) continue;
+            if (o.mesto && mestoDc(o.mesto, mx, mz) < 0.98) continue;
             if (o.nechat && o.nechat(mx, mz) === 0) continue;
             if (++bu % 10 === 0) yield;
             /* vyšší a hustší ostrůvky, mezi nimi sešlapaná místa */
