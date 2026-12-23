@@ -5,6 +5,7 @@
 // a dotek zblízka (atom_dotek.js, F-ATO-04 a 05). Všechno je ilustrace (štítek „ilustrace“ ukazuje slza_hud.js). Plátno
 // kreslí nejvýš 30 snímků za sekundu v poměru bodů nejvýš 1,25; když scéna kryje celý obraz, engine pod ní svět nekreslí.
 import { TAU, hl, sat, kit } from './bunka_kresba.js';
+import { createRuka } from './atom_ruka.js';
 import { B } from '../core/sim.js';
 import { createRady } from './atom_mikro.js';
 import { createFolie } from './atom_folie.js';
@@ -15,74 +16,6 @@ const CSS =
   '#at-sc { inset: 0; width: 100vw; height: 100vh; z-index: 8; background: #03060e; } #at-sc.volna { pointer-events: auto; cursor: pointer; }' +
   ' #at-ov { inset: 0; width: 100vw; height: 100vh; z-index: 7; }';
 
-/* dlaň (pravá ruka zezadu, palec vlevo) v jednotkách šířky dlaně; prsty: [x kořene, délka, šířka, sklon°] */
-const PRSTY = [
-  [-0.37, 0.92, 0.215, -7],
-  [-0.12, 1.02, 0.225, -1.5],
-  [0.13, 0.95, 0.215, 4],
-  [0.36, 0.74, 0.19, 11],
-];
-function cestaDlane(g, x, y, s) {
-  /* x, y = střed dlaně; s = šířka dlaně v bodech. Tvar jako sjednocení: dlaň, zápěstí, prsty, palec */
-  const P = (u, v) => [x + u * s, y + v * s];
-  g.beginPath();
-  /* dlaň a zápěstí jako jeden obrys (dolů až za okraj obrazu) */
-  const a = [
-    P(-0.5, -0.42),
-    P(0.49, -0.4),
-    P(0.52, 0.08),
-    P(0.44, 0.46),
-    P(0.36, 0.7),
-    P(0.38, 3),
-    P(-0.4, 3),
-    P(-0.42, 0.7),
-    P(-0.5, 0.42),
-    P(-0.55, 0.0),
-  ];
-  g.moveTo(...a[0]);
-  for (let i = 1; i < a.length; i++) {
-    const p = a[i],
-      q = a[i - 1];
-    g.quadraticCurveTo(q[0], q[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
-  }
-  g.closePath();
-  const prst = (bx, by, d, w, uhel) => {
-    /* prst se ke špičce zužuje (na 80 %) a končí oblým bříškem */
-    const c = Math.cos((uhel * Math.PI) / 180),
-      sn = Math.sin((uhel * Math.PI) / 180),
-      T = (u, v) => [bx + (u * c - v * sn) * s, by + (u * sn + v * c) * s],
-      wt = w * 0.4,
-      r = wt;
-    g.moveTo(...T(-w / 2, 0.14));
-    g.lineTo(...T(-w / 2, -d * 0.45));
-    g.quadraticCurveTo(...T(-w * 0.47, -d + r * 1.2), ...T(-wt, -d + r));
-    g.quadraticCurveTo(...T(-wt * 0.9, -d - r * 0.05), ...T(0, -d - r * 0.02));
-    g.quadraticCurveTo(...T(wt * 0.9, -d - r * 0.05), ...T(wt, -d + r));
-    g.quadraticCurveTo(...T(w * 0.47, -d + r * 1.2), ...T(w / 2, -d * 0.45));
-    g.lineTo(...T(w / 2, 0.14));
-    g.closePath();
-  };
-  for (const [u, d, w, uh] of PRSTY) prst(...P(u, -0.36), d, w, uh);
-  /* palec: od spodku dlaně šikmo doleva nahoru */
-  prst(...P(-0.42, 0.28), 0.78, 0.25, -48);
-}
-/* poduška na skle: místa, kde se kůže skla dotýká (bříška prstů, bříško palce, polštářky dlaně) */
-function podusky(x, y, s) {
-  const o = [];
-  for (const [u, d, w, uh] of PRSTY) {
-    const r = (uh * Math.PI) / 180,
-      bx = x + u * s,
-      by = y - 0.36 * s,
-      k = d - w * 0.62;
-    o.push([bx + Math.sin(r) * k * s, by - Math.cos(r) * k * s, w * 0.36 * s, w * 0.5 * s, r]);
-  }
-  const rp = (-48 * Math.PI) / 180,
-    kp = 0.62;
-  o.push([x - 0.42 * s + Math.sin(rp) * kp * s, y + 0.28 * s - Math.cos(rp) * kp * s, 0.09 * s, 0.13 * s, rp]);
-  o.push([x - 0.02 * s, y - 0.2 * s, 0.4 * s, 0.13 * s, 0], [x + 0.08 * s, y + 0.25 * s, 0.3 * s, 0.22 * s, 0.2]);
-  return o;
-}
-
 function createVrstva(S) {
   const cv = document.createElement('canvas');
   cv.id = 'at-ov';
@@ -91,8 +24,7 @@ function createVrstva(S) {
   const g = cv.getContext('2d'),
     R = { W: 0, H: 0 },
     K = kit(g, R),
-    mask = document.createElement('canvas'),
-    mg = mask.getContext('2d');
+    ruka = createRuka();
   let k = 1;
   const V = { dlan: false, zrnko: false, tZr: 0, dirty: true, posl: 0 };
   /* Jupiter na obloze: poloha ze stejného výpočtu jako v aplikaci (S.R), v kině ji jinak nic nekreslí */
@@ -105,8 +37,8 @@ function createVrstva(S) {
     R.W = w;
     R.H = h;
     k = d;
-    cv.width = mask.width = Math.round(w * d);
-    cv.height = mask.height = Math.round(h * d);
+    cv.width = Math.round(w * d);
+    cv.height = Math.round(h * d);
     return true;
   }
   /* kde je dlaň: vlevo od Jupiteru, prsty míří nahoru, zápěstí za dolním okrajem */
@@ -121,46 +53,7 @@ function createVrstva(S) {
     if (J.on) jupiter(now);
     if (!V.dlan) return;
     const { x, y, s } = geo();
-    /* tvar ruky do masky (neprůhledně), pak jedním tahem přes obraz: překryvy prstů nezhoustnou */
-    mg.setTransform(k, 0, 0, k, 0, 0);
-    mg.clearRect(0, 0, R.W, R.H);
-    mg.fillStyle = '#fff';
-    cestaDlane(mg, x, y, s);
-    mg.fill('nonzero');
-    mg.globalCompositeOperation = 'source-in';
-    const gr = mg.createLinearGradient(0, y - s * 1.5, 0, R.H);
-    gr.addColorStop(0, 'rgba(255, 214, 186, 1)');
-    gr.addColorStop(1, 'rgba(196, 150, 128, 1)');
-    mg.fillStyle = gr;
-    mg.fillRect(0, 0, R.W, R.H);
-    mg.globalCompositeOperation = 'source-over';
-    g.save();
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    /* záře okraje (pokojové světlo prosvítá kolem prstů) */
-    g.filter = `blur(${Math.round(6 * k)}px)`;
-    g.globalAlpha = 0.16;
-    g.drawImage(mask, 0, 0);
-    g.filter = 'none';
-    g.globalAlpha = 0.24;
-    g.drawImage(mask, 0, 0);
-    g.restore();
-    /* polštářky přitisknuté ke sklu: světlejší, s jemnou mlhou dechu skla kolem */
-    for (const [px, py, rx, ry, rot] of podusky(x, y, s)) {
-      const gr2 = g.createRadialGradient(px, py, 0, px, py, Math.max(rx, ry) * 1.25);
-      gr2.addColorStop(0, 'rgba(255, 250, 245, 0.32)');
-      gr2.addColorStop(0.7, 'rgba(255, 246, 238, 0.12)');
-      gr2.addColorStop(1, 'rgba(255, 246, 238, 0)');
-      g.save();
-      g.translate(px, py);
-      g.rotate(rot);
-      g.scale(1, ry / Math.max(rx, ry));
-      g.translate(-px, -py);
-      g.fillStyle = gr2;
-      g.beginPath();
-      g.arc(px, py, Math.max(rx, ry) * 1.25, 0, TAU);
-      g.fill();
-      g.restore();
-    }
+    ruka.kresli(g, now, x, y, s);
     if (V.zrnko) zrnko(now, x, y, s);
   }
   function polohaJ() {
@@ -277,6 +170,8 @@ function createVrstva(S) {
   };
   V.zapni = (on, rychle) => {
     V.dlan = !!on;
+    ruka.zapni(V.dlan, rychle);
+    ruka.hvezdy(on === 'hvezdy', rychle);
     if (!on) V.zrnko = false;
     ukaz();
     V.dirty = true;
@@ -291,7 +186,7 @@ function createVrstva(S) {
   V.krok = (now) => {
     const zm = rozmer();
     if (!V.dlan && !J.on && !V.dirty) return;
-    let anim = V.zrnko && now - V.tZr < 1000;
+    let anim = (V.zrnko && now - V.tZr < 1000) || (V.dlan && now - V.posl >= ruka.krok(now));
     if (J.on) {
       const p = polohaJ() || [-1, -1];
       if (Math.abs(p[0] - J.x) > 0.4 || Math.abs(p[1] - J.y) > 0.4) ((J.x = p[0]), (J.y = p[1]), (anim = true));
@@ -304,11 +199,12 @@ function createVrstva(S) {
     kresli(now);
   };
   V.cisto = () => {
+    ruka.zapni(false);
     V.dlan = V.zrnko = J.on = false;
     V.dirty = true;
     cv.classList.remove('on');
   };
-  V.stav = () => ({ dlan: V.dlan, zrnko: V.zrnko, jupiter: J.on && !!polohaJ(), jx: J.x, jy: J.y });
+  V.stav = () => ({ dlan: V.dlan, ruka: ruka.stav(), zrnko: V.zrnko, jupiter: J.on && !!polohaJ(), jx: J.x, jy: J.y });
   return V;
 }
 

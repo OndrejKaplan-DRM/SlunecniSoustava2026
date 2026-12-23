@@ -1,404 +1,429 @@
-// Soustava 200 – P16 Kulička na Václaváku (3.1): atom vodíku zvětšený na Václavské náměstí (F-ATO-03). Plánek je ilustrace
-// v měřítku (náměstí dlouhé 750 m, široké 63 m u muzea a 48 m u Můstku podle Pražské informační služby; domy kolem jen
-// naznačené). Oblak elektronu má průměr 750 m (2a₀), jádro je kulička o průměru 750 m : 62 930 = 1,19 cm (poloměr protonu
-// 0,8409 fm, CODATA 2018) uprostřed náměstí mezi dlažebními kostkami (asi 10 cm). Hledání: ťuknutí přiblíží desetkrát
-// k místu ťuknutí, tah posouvá, při největším přiblížení ťuknutí vrátí celý plánek. Jádro zlata ve stejném měřítku asi 4 cm.
+// Soustava 200 – P16 Kulička na Václaváku: atom vodíku zvětšený na Václavské náměstí (F-ATO-03, 3.2). Noční Praha je vykreslená
+// předem ze skutečných půdorysů a výšek domů v OpenStreetMap (tools/ilustrace/mesto.py), kulička na mozaice z vlastního modelu
+// (dlazba.py). Oblak elektronu kreslí aplikace: rozložení 1s, a₀ = 375 m (průměr 2a₀ = 750 m podle Pražské informační služby).
+// Jádro je kulička o průměru 750 m : 62 930 = 1,19 cm (poloměr protonu 0,8409 fm, CODATA 2018), jádro zlata ve stejném měřítku
+// 4,0 cm. Hledání: každé ťuknutí přiblíží desetkrát (1 900 m → 1,9 m), nakonec se ťukne přímo na kuličku.
 import { TAU, rng, hl, sat, mix } from './bunka_kresba.js';
+import { obr, prednacti, kryj } from './obrazky.js';
+import D from '../data/ilustrace.json';
 
-const DELKA = 750,
-  W_MUZ = 63,
-  W_MUS = 48,
-  R_JADRO = 0.0119 / 2 /* m */,
-  R_ZLATO = (750 * 7e-15) / 1.3e-10 /* m: jádro 7 fm proti atomu 0,13 nm (HyperPhysics) */,
-  ZMAX = 3000,
-  BY = -55; /* m: střed plánku kousek k muzeu, ať se vejde muzeum i Můstek */
-/* bloky domů po stranách: [od y, do y] v metrech od středu (záporně k muzeu), mezery = ulice */
-const BLOKY = [
-  [-440, -300],
-  [-286, -170],
-  [-156, -40],
-  [-26, 92],
-  [106, 226],
-  [240, 378],
-];
+const A0 = 375 /* m */,
+  STUPNE = ['p16_shora0', 'p16_shora1', 'p16_shora2', 'p16_shora3'],
+  SIRKA0 = 1900 /* m: šířka prvního snímku shora, každý další je desetina */,
+  VYSKA0 = 900 /* m na výšku obrazu při prvním stupni */,
+  KDE = [0.262, -0.187] /* m: kulička od středu náměstí (dlazba.py MISTO) */;
+
+/* polohy elektronu: hustota |ψ|² ~ e^(−2r/a₀), vzdálenost má rozdělení gama(3) s měřítkem a₀/2; jen nad zemí */
+const MRAK = (() => {
+  const r = rng(1926),
+    o = [];
+  while (o.length < 3000) {
+    const d = -(A0 / 2) * Math.log(Math.max(1e-9, r() * r() * r())),
+      c = 2 * r() - 1,
+      f = r() * TAU,
+      s = Math.sqrt(1 - c * c);
+    if (c > 0 && d < 1150) o.push([d * s * Math.cos(f), d * s * Math.sin(f), d * c, r(), r()]);
+  }
+  return o;
+})();
 
 export function createNamesti(K) {
   const g = K.g;
-  const st = { f: '1', tf0: 0, z: 1, ox: 0, oy: BY, anim: null, tah: null, hledalo: 0, posledni: 0 };
-  const geo = () => {
-    const T = K.H * 0.09 + 18,
-      B = K.H * 0.91 - 108,
-      cx = K.W * (K.W > 760 ? 0.4 : 0.5),
-      cy = (T + B) / 2,
-      s0 = (B - T) / 960; /* bodů na metr při z = 1: od muzea po Můstek s popisky */
-    return { T, B, cx, cy, s0 };
+  const st = { f: '1', tf0: 0, z: '', zp: '', tz: 0, l: 0, l0: 0, l1: 0, tl: -1e9, nasel: 0, chyb: 0, naHotovo: null };
+  const vysku = () => K.H > K.W * 1.1,
+    V = (jm) => (vysku() ? jm + '_v' : jm),
+    jev = () => ({ y: K.H * 0.09, h: K.H * 0.82 });
+  prednacti(...['p16_mesto', 'p16_mesto_m', 'p16_kulicka', 'p16_zlato'].map(V), ...STUPNE);
+
+  /* bod náměstí v metrech (x vpravo, y od Můstku k muzeu, výška) → plátno, podle kamery snímku */
+  const promitni = (P, m) => (x, y, z) => {
+    const q = m.map((r) => r[0] * x + r[1] * y + r[2] * z + r[3]),
+      w = q[3];
+    return [P.x((q[0] / w + 1) / 2), P.y((1 - q[1] / w) / 2), w];
   };
-  const naObr = (x, y) => {
-    const { cx, cy, s0 } = geo(),
-      s = s0 * st.z;
-    return [cx + (x - st.ox) * s, cy + (y - st.oy) * s];
-  };
-  const naSvet = (sx, sy) => {
-    const { cx, cy, s0 } = geo(),
-      s = s0 * st.z;
-    return [st.ox + (sx - cx) / s, st.oy + (sy - cy) / s];
-  };
-  const sirka = (y) => mix(W_MUZ, W_MUS, sat((y + DELKA / 2) / DELKA));
-  function prejdi(z, ox, oy, ms = 900) {
-    st.anim = { z0: st.z, z1: z, x0: st.ox, x1: ox, y0: st.oy, y1: oy, t0: performance.now(), ms };
-  }
-  function krokAnim(now) {
-    const a = st.anim;
-    if (!a) return;
-    const u = hl(sat((now - a.t0) / a.ms));
-    st.z = Math.exp(mix(Math.log(a.z0), Math.log(a.z1), u));
-    /* střed se posouvá tak, aby cíl plynule doputoval doprostřed i při velkém přiblížení */
-    const w = (st.z - a.z0) / Math.max(1e-6, a.z1 - a.z0);
-    const ww = a.z1 === a.z0 ? u : sat(w);
-    st.ox = mix(a.x0, a.x1, ww);
-    st.oy = mix(a.y0, a.y1, ww);
-    if (u >= 1) st.anim = null;
-  }
-  function plan(now) {
-    const { s0 } = geo(),
-      s = s0 * st.z;
-    g.fillStyle = '#0b0f18';
-    g.fillRect(0, 0, K.W, K.H);
-    /* domy po obou stranách náměstí */
-    g.fillStyle = '#1c2331';
-    g.strokeStyle = 'rgba(120, 140, 175, 0.35)';
-    g.lineWidth = 1;
-    for (const [a, b] of BLOKY)
-      for (const str of [-1, 1])
-        for (const [d0, d1] of [
-          [0, 95],
-          [109, 214],
-          [228, 340],
-          [354, 470],
-        ]) {
-          /* první řada domů lemuje náměstí, další jsou za ulicemi */
-          const w0 = d0 ? W_MUZ / 2 + d0 : sirka(a) / 2 + 2,
-            w1 = d0 ? W_MUZ / 2 + d0 : sirka(b) / 2 + 2,
-            h0 = d1 - d0,
-            o = d0 ? 6 : 0;
-          /* rohy bloků trochu nepravidelně (ulice nejsou pravítkem), první řada drží čáru náměstí */
-          const j = (k) => {
-            const h = Math.imul((a + 1000) * 31 + d0 * 7 + str * 13 + k * 101, 2654435761) >>> 0;
-            return ((h % 1000) / 1000 - 0.5) * 16;
-          };
-          const p = [
-            naObr(str * (w0 + (d0 ? j(1) : 0)), a + o + j(2)),
-            naObr(str * (w0 + h0 + j(3)), a + o + j(4)),
-            naObr(str * (w1 + h0 + j(5)), b - o + j(6)),
-            naObr(str * (w1 + (d0 ? j(7) : 0)), b - o + j(8)),
-          ];
-          g.beginPath();
-          p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-          g.closePath();
-          g.fill();
-          g.stroke();
-        }
-    /* Národní muzeum nahoře za magistrálou, kopule uprostřed */
-    {
-      const [x0, y0] = naObr(-52, -DELKA / 2 - 118),
-        [x1, y1] = naObr(52, -DELKA / 2 - 48);
-      g.fillStyle = '#262c3b';
-      g.fillRect(x0, y0, x1 - x0, y1 - y0);
-      g.strokeRect(x0, y0, x1 - x0, y1 - y0);
-      const [kx, ky] = naObr(0, -DELKA / 2 - 84);
-      K.kruh(kx, ky, Math.max(2, 13 * s), '#323a4c');
-    }
-    /* náměstí: dlažba, uprostřed horní části zelený pás */
-    const p = [
-      naObr(-W_MUZ / 2, -DELKA / 2),
-      naObr(W_MUZ / 2, -DELKA / 2),
-      naObr(W_MUS / 2, DELKA / 2),
-      naObr(-W_MUS / 2, DELKA / 2),
-    ];
-    g.fillStyle = '#343c4d';
-    g.beginPath();
-    p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-    g.closePath();
-    g.fill();
-    {
-      const [a, b] = [naObr(-7, -DELKA / 2 + 60), naObr(7, -20)];
-      g.fillStyle = 'rgba(80, 120, 90, 0.55)';
-      g.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
-    }
-    if (st.z >= 250) dlazba(s);
-    /* oblak elektronu: průměr 750 m, střed uprostřed náměstí */
-    const [cx, cy] = naObr(0, 0),
-      Rk = (DELKA / 2) * s;
-    if (Rk < 6000) {
-      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, Rk * 1.08);
-      for (let i = 0; i <= 8; i++) {
-        const u = i / 8;
-        gr.addColorStop(u, `rgba(130, 170, 255, ${(0.5 * Math.exp(-2.6 * u)).toFixed(4)})`);
-      }
-      g.globalCompositeOperation = 'lighter';
-      g.fillStyle = gr;
-      g.beginPath();
-      g.arc(cx, cy, Rk * 1.08, 0, TAU);
-      g.fill();
-      g.globalCompositeOperation = 'source-over';
-      /* okraj oblaku jen naznačený: průměr 750 m */
-      g.setLineDash([5, 7]);
-      g.strokeStyle = 'rgba(170, 200, 255, 0.45)';
-      g.lineWidth = 1.2;
-      g.beginPath();
-      g.arc(cx, cy, Rk, 0, TAU);
-      g.stroke();
-      g.setLineDash([]);
-    } else {
-      g.fillStyle = 'rgba(130, 170, 255, 0.13)';
-      g.fillRect(0, 0, K.W, K.H);
-    }
-    kulicka(cx, cy, R_JADRO * s, '#ff8a56', '#a8361c');
-    if (st.z < 3) popisky(cx, cy, Rk);
-    if (st.f === 'hledej' || st.hledalo) napoveda(now, cx, cy);
-  }
-  function kulicka(x, y, r, c1, c2) {
-    if (r < 0.5) return;
-    K.zar(x + r * 0.35, y + r * 0.5, r * 1.6, 'rgba(0,0,0,0.45)');
-    K.koule(x, y, r, c1, c2);
-    K.kruh(x - r * 0.35, y - r * 0.4, r * 0.22, 'rgba(255,255,255,0.75)');
-  }
-  /* dlažební kostky asi 10 cm, jen v obraze */
-  function dlazba(s) {
-    const [x0, y0] = naSvet(0, 0),
-      [x1, y1] = naSvet(K.W, K.H),
-      k = 0.1,
-      a = 1 / (1 + Math.exp(-(st.z - 420) / 70));
+  /* celý obraz ilustrace mezi pruhy kina; zv = pomalé přibližování */
+  function snimek(jm, zv = 1, fx = 0.5, fy = 0.5, a = 1, lig = false) {
+    const im = obr(V(jm)),
+      { y, h } = jev();
+    if (!im) return null;
     g.globalAlpha = a;
-    for (let j = Math.floor(y0 / k) - 1; j <= Math.ceil(y1 / k); j++)
-      for (let i = Math.floor(x0 / k) - 1; i <= Math.ceil(x1 / k); i++) {
-        const h = (Math.imul(i * 73856093, 1) ^ Math.imul(j, 19349663)) >>> 0,
-          r1 = (h % 1000) / 1000,
-          r2 = ((h >>> 10) % 1000) / 1000,
-          c = 52 + Math.round(r1 * 26);
-        const [sx, sy] = naObr(i * k + (j % 2 ? k / 2 : 0) + (r2 - 0.5) * 0.008, j * k + (r1 - 0.5) * 0.008);
-        const d = (k - 0.008) * s;
-        g.fillStyle = `rgb(${c}, ${c + 3}, ${c + 9})`;
-        g.fillRect(sx - d / 2, sy - d / 2, d, d);
-      }
+    if (lig) g.globalCompositeOperation = 'lighter';
+    const P = kryj(g, im, 0, y, K.W, h, fx, fy, zv);
+    g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
+    return P;
   }
-  function popisky(cx, cy, Rk) {
-    const [mx, my] = naObr(0, -DELKA / 2 - 128),
-      [bx, by] = naObr(0, DELKA / 2 + 14);
-    K.textPill('Národní muzeum', mx, my, 14, '#f6ecd6', 'center', 600);
-    K.textPill('Můstek', bx, by, 14, '#f6ecd6', 'center', 600);
-    /* kóta 750 m podél náměstí */
-    const [lx, ly0] = naObr(-W_MUZ / 2 - 120, -DELKA / 2),
-      [, ly1] = naObr(-W_MUZ / 2 - 120, DELKA / 2);
-    g.strokeStyle = 'rgba(255, 240, 210, 0.7)';
+
+  /* ---------- noční Praha šikmo ---------- */
+  function mesto(now) {
+    const d = D[V('p16_mesto')],
+      t = (now - st.tz) / 1000,
+      f = st.f,
+      mrak = f === 'mrak' || f === 'bok' ? hl(sat((now - (f === 'bok' ? st.tf0 - 5000 : st.tf0)) / 2600)) : hl(sat((t - 2.2) / 3)) * 0.5,
+      zv = 1.05 - 0.05 * hl(sat(t / 9)),
+      P = snimek('p16_mesto', zv);
+    if (!P || !d) return;
+    /* světlo oblaku dopadá na domy (samostatně vykreslený snímek, přičte se) */
+    snimek('p16_mesto_m', zv, 0.5, 0.5, mrak * 0.8, true);
+    const B = promitni(P, d.m);
+    oblak(now, B, mrak, f);
+    if (f === '1' || f === '') osa(now, B, t);
+    if (f === 'bok') vysky(now, B, hl(sat((now - st.tf0) / 1400)));
+    else if (f === 'mrak') {
+      const [x, y] = B(-A0 * 0.62, 0, A0 * 0.72);
+      popis('oblak jediného elektronu', x, y, -46, -20, mrak);
+    }
+  }
+  function oblak(now, B, a, f) {
+    if (a <= 0.01) return;
+    const [cx, cy] = B(0, 0, 0),
+      [rx] = B(A0, 0, 0),
+      R = Math.abs(rx - cx);
+    g.save();
+    const { y, h } = jev();
+    g.beginPath();
+    g.rect(0, y, K.W, h);
+    g.clip();
+    g.globalCompositeOperation = 'lighter';
+    /* měkká záře: hustota ubývá od středu */
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, R * 2.1);
+    for (let i = 0; i <= 10; i++) gr.addColorStop(i / 10, `rgba(84, 132, 255, ${(0.5 * Math.exp(-4.2 * (i / 10)) * (1 - i / 10)).toFixed(4)})`);
+    g.globalAlpha = a;
+    g.fillStyle = gr;
+    g.fillRect(cx - R * 2.1, cy - R * 2.1, R * 4.2, R * 4.2);
+    /* jediný elektron: v každém okamžiku ho lze najít jen na jednom místě; stopy nálezů pomalu hasnou a skládají oblak */
+    const t = now / 1000,
+      n = Math.round(MRAK.length * (f === '1' ? 0.4 : 1)),
+      v = Math.max(1.1, K.m() / 620);
+    for (let i = 0; i < n; i++) {
+      const [x, yy, z, p, q] = MRAK[i],
+        u = (t * (0.10 + 0.05 * q) + p) % 1,
+        j = u < 0.06 ? u / 0.06 : Math.pow(1 - (u - 0.06) / 0.94, 1.7);
+      if (j < 0.05) continue;
+      const [sx, sy] = B(x, yy, z);
+      g.globalAlpha = a * j * 0.75;
+      g.fillStyle = i % 9 ? '#8fb4ff' : '#dfeaff';
+      g.fillRect(sx, sy, v, v);
+    }
+    /* poslední nález */
+    const i = Math.floor(t * 2.4) % MRAK.length,
+      u = (t * 2.4) % 1,
+      [sx, sy] = B(MRAK[i][0] * 0.8, MRAK[i][1] * 0.8, MRAK[i][2] * 0.8);
+    if (f !== '1') {
+      K.zar(sx, sy, 22 * (1 + u), 'rgba(170, 205, 255, 0.95)', a * (1 - u));
+      K.kruh(sx, sy, 2.6, `rgba(255, 255, 255, ${(a * (1 - u)).toFixed(3)})`);
+    }
+    g.restore();
+  }
+  /* světelná čára po ose náměstí: od Můstku k muzeu, 750 m */
+  function osa(now, B, t) {
+    const u = hl(sat((t - 0.9) / 2.6)),
+      n = 40;
+    if (u <= 0) return;
+    const b = [];
+    for (let i = 0; i <= n; i++) b.push(B(0, mix(-375, 375, (i / n) * u), 1));
+    for (const [w, c] of [
+      [9, 'rgba(255, 206, 120, 0.20)'],
+      [3.4, 'rgba(255, 214, 140, 0.55)'],
+      [1.4, '#fff3d8'],
+    ]) {
+      g.strokeStyle = c;
+      g.lineWidth = w;
+      g.lineCap = 'round';
+      g.beginPath();
+      b.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.stroke();
+    }
+    const [x0, y0] = b[0],
+      [x1, y1] = b[n];
+    K.kruh(x0, y0, 4, '#fff3d8');
+    K.zar(x1, y1, 16, 'rgba(255, 220, 150, 0.8)');
+    K.kruh(x1, y1, 3.2, '#fff3d8');
+    popis('Můstek', x0, y0, 54, -8, u);
+    if (u > 0.96) {
+      const a = hl(sat((t - 3.4) / 0.8)),
+        [mx, my] = B(10, 405, 60);
+      popis('Národní muzeum', mx, my, 58, -26, a);
+      const [sx, sy] = B(0, -20, 1);
+      g.globalAlpha = a;
+      K.text('750 m', sx + (vysku() ? 12 : 20), sy - 4, vysku() ? 22 : 30, '#ffe9bd', 'left', 700);
+      g.globalAlpha = 1;
+    }
+  }
+  /* atom je koule: polokoule nad domy, výška 375 m proti domům */
+  function vysky(now, B, a) {
+    g.save();
+    const { y, h } = jev();
+    g.beginPath();
+    g.rect(0, y, K.W, h);
+    g.clip();
+    g.strokeStyle = 'rgba(176, 206, 255, 0.55)';
+    g.lineWidth = 1.2;
+    const cara = (fce, n, c) => {
+      g.globalAlpha = a * c;
+      g.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const [x, yy] = B(...fce(i / n));
+        i ? g.lineTo(x, yy) : g.moveTo(x, yy);
+      }
+      g.stroke();
+    };
+    /* poledníky a rovnoběžky polokoule se pomalu otáčejí, aby bylo vidět, že je to koule */
+    const ot = now / 9000;
+    for (let k = 0; k < 8; k++) {
+      const f = ot + (k / 8) * TAU;
+      cara((u) => [A0 * Math.cos((u * Math.PI) / 2) * Math.cos(f), A0 * Math.cos((u * Math.PI) / 2) * Math.sin(f), A0 * Math.sin((u * Math.PI) / 2)], 28, 0.42);
+    }
+    for (const v of [0, 0.34, 0.64, 0.87]) cara((u) => [A0 * Math.sqrt(1 - v * v) * Math.cos(u * TAU), A0 * Math.sqrt(1 - v * v) * Math.sin(u * TAU), A0 * v], 72, v ? 0.42 : 1);
+    g.globalAlpha = 1;
+    g.restore();
+    /* svislice */
+    const [x0, y0] = B(0, 0, 0),
+      [x1, y1] = B(0, 0, A0 * a);
+    g.strokeStyle = '#fff3d8';
+    g.lineWidth = 1.8;
+    g.beginPath();
+    g.moveTo(x0, y0);
+    g.lineTo(x1, y1);
+    g.stroke();
+    K.kruh(x1, y1, 3.2, '#fff3d8');
+    g.globalAlpha = a;
+    K.text('375 m', x0 + 12, mix(y0, y1, 0.62), vysku() ? 19 : 26, '#ffe9bd', 'left', 700);
+    g.globalAlpha = 1;
+    const [dx, dy] = B(-176, -170, 26);
+    popis('domy asi 25 m', dx, dy, vysku() ? -14 : -60, vysku() ? 46 : 34, a);
+  }
+
+  /* ---------- kulička zblízka ---------- */
+  function kulicka(now, jm) {
+    const t = (now - st.tz) / 1000,
+      d = D[V(jm)],
+      P = snimek(jm, 1.12 - 0.12 * hl(sat(t / 7)), d ? d.x : 0.5, d ? d.y : 0.5);
+    if (!P || !d) return;
+    const a = hl(sat((t - 0.9) / 0.9)),
+      x = P.x(d.x),
+      y = P.y(d.y),
+      r = d.r * P.m;
+    /* okraj kuličky občas zajiskří */
+    const j = Math.pow(Math.max(0, Math.sin(now / 900)), 12);
+    K.zar(x - r * 0.35, y - r * 0.45, r * 0.9, 'rgba(255, 236, 200, 0.9)', 0.7 * j);
+    if (jm === 'p16_zlato') {
+      const gx = P.x(d.zx),
+        gy = P.y(d.zy),
+        gr = d.zr * P.m;
+      kota(gx - gr, gx + gr, gy - gr - 16, '4 cm', a);
+      popis('jádro zlata', gx + gr * 0.55, gy - gr * 0.62, vysku() ? 20 : 60, vysku() ? -54 : -34, a);
+      popis('jádro vodíku', x, y - r * 0.4, vysku() ? -10 : -56, -64, a);
+    } else {
+      kota(x - r, x + r, y - r - 16, '1,2 cm', a);
+      popis(st.nasel && st.f === 'hledej' ? 'Tady je! Jádro atomu vodíku' : 'jádro atomu vodíku', x + r * 0.6, y - r * 0.5, vysku() ? 14 : 62, vysku() ? -84 : -56, a);
+    }
+  }
+  function kota(x0, x1, y, t, a) {
+    g.globalAlpha = a;
+    g.strokeStyle = 'rgba(255, 243, 216, 0.9)';
     g.lineWidth = 1.4;
     g.beginPath();
-    g.moveTo(lx, ly0);
-    g.lineTo(lx, ly1);
-    g.moveTo(lx - 6, ly0);
-    g.lineTo(lx + 6, ly0);
-    g.moveTo(lx - 6, ly1);
-    g.lineTo(lx + 6, ly1);
+    g.moveTo(x0, y - 5);
+    g.lineTo(x0, y + 5);
+    g.moveTo(x1, y - 5);
+    g.lineTo(x1, y + 5);
+    g.moveTo(x0, y);
+    g.lineTo(x1, y);
     g.stroke();
-    K.textPill('750 m', lx, (ly0 + ly1) / 2, 14, '#fff2d0', 'center', 700);
-    if (st.f !== '1') K.stitek('oblak elektronu', cx + Rk * 0.62, cy - Rk * 0.5, cx + Rk * 0.9, cy - Rk * 0.86, 1, 14);
-    if (st.f === 'kulicka' || st.f === 'zlato' || st.f === 'mrak' || st.f === 'bok')
-      K.stitek('jádro (uprostřed)', cx, cy, cx + Rk * 0.42, cy + Rk * 0.3, 1, 14);
-  }
-  function napoveda(now, cx, cy) {
-    if (st.z > 900) return;
-    const r = 18 + 6 * Math.sin(now / 260);
-    g.strokeStyle = 'rgba(255, 230, 170, 0.7)';
-    g.lineWidth = 1.6;
-    g.beginPath();
-    g.arc(cx, cy, r, 0, TAU);
-    g.stroke();
-    K.textPill(
-      st.z < 1.5 ? 'ťukni a přibliž se' : `přiblíženo ${Math.round(st.z).toLocaleString('cs-CZ')}×`,
-      cx,
-      cy + 40,
-      14,
-      '#fff2d0',
-      'center',
-      600
-    );
-  }
-  /* lupa: střed náměstí zvětšený tak, aby kulička měla asi 26 bodů */
-  function lupa(now) {
-    const { cx: pcx, cy: pcy, T, B } = geo(),
-      u = hl(sat((now - st.tf0) / 900)),
-      r = Math.min(K.W, K.H) * 0.2 * (0.5 + 0.5 * u),
-      vlevo = K.W > 760,
-      lx = vlevo ? Math.min(K.W - r - 40, pcx + K.W * 0.3) : K.W * 0.72,
-      ly = vlevo ? (T + B) / 2 : (T + B) / 2 - (DELKA / 2) * geo().s0 * 0.25,
-      sl = 15 / (2 * R_JADRO); /* bodů na metr v lupě: kulička 15 bodů, kostky asi 125 bodů */
-    const [jx, jy] = naObr(0, 0);
-    g.globalAlpha = u;
-    g.strokeStyle = 'rgba(255, 245, 225, 0.7)';
-    g.lineWidth = 1.2;
-    g.beginPath();
-    g.moveTo(jx, jy);
-    g.lineTo(lx - r * 0.9, ly + r * 0.4);
-    g.stroke();
-    g.save();
-    g.beginPath();
-    g.arc(lx, ly, r, 0, TAU);
-    g.clip();
-    g.fillStyle = '#1d222c';
-    g.fillRect(lx - r, ly - r, r * 2, r * 2);
-    const k = 0.1 * sl;
-    const rr = rng(750);
-    for (let j = -4; j <= 4; j++)
-      for (let i = -4; i <= 4; i++) {
-        const c = 54 + Math.round(rr() * 26),
-          d = k * 0.92;
-        g.fillStyle = `rgb(${c}, ${c + 3}, ${c + 9})`;
-        g.fillRect(lx + (i + (j % 2 ? 0.5 : 0)) * k - d / 2 + k * 0.22, ly + j * k - d / 2 + k * 0.3, d, d);
-      }
-    g.fillStyle = 'rgba(130, 170, 255, 0.12)';
-    g.fillRect(lx - r, ly - r, r * 2, r * 2);
-    kulicka(lx, ly, R_JADRO * sl, '#ff8a56', '#a8361c');
-    g.restore();
-    g.strokeStyle = 'rgba(255, 245, 225, 0.85)';
-    g.lineWidth = 2;
-    g.beginPath();
-    g.arc(lx, ly, r, 0, TAU);
-    g.stroke();
-    K.textPill('jádro: kulička asi 1 cm', lx, ly + r + 18, 14, '#ffe2c8', 'center', 700);
-    K.text(
-      `zvětšeno asi ${(Math.round(sl / geo().s0 / 100) * 100).toLocaleString('cs-CZ')}×`,
-      lx,
-      ly + r + 38,
-      12.5,
-      '#e8e0d0',
-      'center',
-      500
-    );
+    K.text(t, (x0 + x1) / 2, y - 15, 17, '#ffe9bd', 'center', 700);
     g.globalAlpha = 1;
   }
-  /* bok: náměstí z boku – domy asi 25 m vysoké a koule atomu, půl nad zemí a půl pod ní */
-  function bok(now) {
-    const { T } = geo(),
-      u = hl(sat((now - st.tb) / 900)),
-      w = Math.max(250, Math.min(K.W * 0.36, 360)),
-      h = w * 0.62,
-      x0 = K.W - w - (K.W > 760 ? 24 : (K.W - w) / 2),
-      y0 = K.W > 760 ? T + 40 : K.H * 0.91 - 120 - h,
-      zy = y0 + h * 0.82,
-      m = (h * 0.7) / (DELKA / 2),
-      zx = x0 + w / 2;
-    g.globalAlpha = u;
-    g.fillStyle = 'rgba(6, 10, 20, 0.86)';
-    g.beginPath();
-    g.roundRect(x0, y0, w, h, 14);
-    g.fill();
+  /* popisek s tenkou čárkou: dx, dy = kam čárka vede */
+  function popis(t, x, y, dx, dy, a) {
+    if (a > 0.01) K.stitek(t, x, y, x + dx, y + dy, a, vysku() ? 13.5 : 15.5);
+  }
+
+  /* ---------- hledání: snímky shora vnořené do sebe po desítkách ---------- */
+  function shora(now) {
+    const { y, h } = jev(),
+      u = hl(sat((now - st.tl) / 1500));
+    st.l = mix(st.l0, st.l1, u);
+    const m = Math.min(h, K.W) / (VYSKA0 / 10 ** st.l) /* bodů na metr */,
+      n = Math.min(3, Math.floor(st.l + 1e-6)),
+      /* střed se během posledního přiblížení posouvá ke kuličce */
+      cx = K.W / 2,
+      cy = y + h / 2;
     g.save();
     g.beginPath();
-    g.roundRect(x0, y0, w, h, 14);
+    g.rect(0, y, K.W, h);
     g.clip();
-    const gr = g.createRadialGradient(zx, zy, 0, zx, zy, (DELKA / 2) * m);
-    gr.addColorStop(0, 'rgba(140, 180, 255, 0.45)');
-    gr.addColorStop(1, 'rgba(140, 180, 255, 0.04)');
-    g.fillStyle = gr;
-    g.beginPath();
-    g.arc(zx, zy, (DELKA / 2) * m, 0, TAU);
-    g.fill();
-    g.fillStyle = 'rgba(40, 30, 24, 0.75)';
-    g.fillRect(x0, zy, w, h);
-    g.fillStyle = '#8d93a3';
-    const rd = rng(25);
-    for (let x = zx - (DELKA / 2) * m; x < zx + (DELKA / 2) * m - 3;) {
-      const sw = 3 + rd() * 5,
-        vy = (18 + rd() * 14) * m;
-      g.fillRect(x, zy - vy, sw, vy);
-      x += sw + 1;
+    g.fillStyle = '#070a14';
+    g.fillRect(0, y, K.W, h);
+    for (let i = Math.max(0, n - 1); i <= Math.min(3, n + 1); i++) {
+      const im = obr(STUPNE[i]);
+      if (!im) continue;
+      const w = (SIRKA0 / 10 ** i) * m,
+        a = i === 0 ? 1 : sat((w / Math.max(K.W, h) - 0.16) / 0.42);
+      if (a <= 0) continue;
+      g.globalAlpha = a;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(im, cx - w / 2, cy - w / 2, w, w);
+    }
+    g.globalAlpha = 1;
+    /* obrys atomu: průměr 750 m */
+    const R = A0 * m;
+    if (R < K.W * 3) {
+      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5);
+      for (let i = 0; i <= 8; i++) gr.addColorStop(i / 8, `rgba(84, 132, 255, ${(0.42 * Math.exp(-3 * (i / 8)) * (1 - i / 8)).toFixed(4)})`);
+      g.globalCompositeOperation = 'lighter';
+      g.fillStyle = gr;
+      g.fillRect(cx - R * 1.5, cy - R * 1.5, R * 3, R * 3);
+      g.globalCompositeOperation = 'source-over';
+      g.strokeStyle = 'rgba(176, 206, 255, 0.6)';
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.arc(cx, cy, R, 0, TAU);
+      g.stroke();
+    } else {
+      g.fillStyle = 'rgba(84, 132, 255, 0.10)';
+      g.fillRect(0, y, K.W, h);
     }
     g.restore();
-    g.strokeStyle = 'rgba(255, 245, 225, 0.5)';
-    g.lineWidth = 1;
-    g.beginPath();
-    g.roundRect(x0, y0, w, h, 14);
-    g.stroke();
-    K.text('z boku', x0 + 12, y0 + 14, 12.5, '#e8e0d0', 'left', 600);
-    K.text('domy asi 25 m', x0 + w - 12, zy + 14, 12.5, '#f6ecd6', 'right', 600);
-    K.text('oblak sahá 375 m nad zem', zx, zy - (DELKA / 2) * m * 0.55, 12.5, '#dfe8ff', 'center', 600);
-    g.globalAlpha = 1;
+    const klid = u >= 1,
+      p = 0.5 + 0.5 * Math.sin(now / 420);
+    if (st.l < 2.6) {
+      /* kam ťuknout */
+      const r = 17 + 7 * p;
+      g.strokeStyle = `rgba(255, 226, 160, ${0.55 + 0.35 * p})`;
+      g.lineWidth = 1.8;
+      g.beginPath();
+      g.arc(cx, cy, r, 0, TAU);
+      g.stroke();
+      K.kruh(cx, cy, 2.4, '#fff3d8');
+      if (klid) K.textPill(st.l < 0.5 ? 'ťukni a přibliž se desetkrát' : 'ještě blíž', cx, cy + 46, 15, '#fff2d0', 'center', 600);
+    } else {
+      /* kulička se občas zaleskne; po dvou chybách se ukáže kroužek */
+      const kx = cx + KDE[0] * m,
+        ky = cy - KDE[1] * m,
+        j = Math.pow(Math.max(0, Math.sin(now / 700)), 9);
+      K.zar(kx, ky, 15, 'rgba(255, 190, 120, 0.95)', 0.25 + 0.75 * j);
+      if (j > 0.35) jiskra(kx - 1.5, ky - 1.5, 13 * j);
+      if (st.chyb > 1) {
+        g.strokeStyle = 'rgba(255, 226, 160, 0.9)';
+        g.lineWidth = 1.8;
+        g.beginPath();
+        g.arc(kx, ky, 20 + 5 * p, 0, TAU);
+        g.stroke();
+      }
+      if (klid) K.textPill('kulička je někde tady. Ťukni na ni', cx, y + h - (vysku() ? 150 : 118), 15, '#fff2d0', 'center', 600);
+    }
+    /* měřítko: jak široký kus náměstí je vidět */
+    const krok = [200, 20, 2, 0.2][Math.min(3, Math.round(st.l))],
+      sir = krok * m;
+    if (klid) {
+      const x0 = vysku() ? 18 : 34,
+        yy = y + 30;
+      g.strokeStyle = 'rgba(255, 243, 216, 0.85)';
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(x0, yy - 5);
+      g.lineTo(x0, yy);
+      g.lineTo(x0 + sir, yy);
+      g.lineTo(x0 + sir, yy - 5);
+      g.stroke();
+      K.text(krok < 1 ? '20 cm' : `${krok} m`, x0 + sir / 2, yy + 14, 13, '#fff3d8', 'center', 600);
+    }
   }
-  /* jádra ve stejném měřítku: vodík asi 1,2 cm, zlato asi 4 cm (pingpongový míček) */
-  function zlato(now) {
-    const u = hl(sat((now - st.tz) / 900)),
-      w = Math.max(240, Math.min(K.W * 0.34, 330)),
-      h = 150,
-      x0 = K.W > 760 ? K.W - w - 24 : (K.W - w) / 2,
-      y0 = K.W > 760 ? K.H * 0.91 - 110 - h : geo().T + 6,
-      m = 1300; /* bodů na metr */
-    g.globalAlpha = u;
-    g.fillStyle = 'rgba(6, 10, 20, 0.86)';
+  function jiskra(x, y, r) {
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.strokeStyle = 'rgba(255, 246, 226, 0.95)';
+    g.lineWidth = 1.2;
     g.beginPath();
-    g.roundRect(x0, y0, w, h, 14);
-    g.fill();
-    g.strokeStyle = 'rgba(255, 245, 225, 0.5)';
+    g.moveTo(x - r, y);
+    g.lineTo(x + r, y);
+    g.moveTo(x, y - r);
+    g.lineTo(x, y + r);
     g.stroke();
-    const y = y0 + h * 0.46;
-    kulicka(x0 + w * 0.27, y, R_JADRO * m, '#ff8a56', '#a8361c');
-    kulicka(x0 + w * 0.68, y, R_ZLATO * m, '#ffd27a', '#b07a1c');
-    K.text('vodík: asi 1 cm', x0 + w * 0.27, y0 + h - 26, 13, '#ffe2c8', 'center', 600);
-    K.text('zlato: asi 4 cm', x0 + w * 0.68, y0 + h - 26, 13, '#fff0c0', 'center', 600);
-    K.text('jádro na náměstí velkém jako atom', x0 + w / 2, y0 + 14, 12, '#e8e0d0', 'center', 500);
-    g.globalAlpha = 1;
+    g.restore();
+  }
+
+  const KRESLI = { mesto, hledani: shora, kulicka: (n) => kulicka(n, 'p16_kulicka'), zlato: (n) => kulicka(n, 'p16_zlato') };
+  function zaber(z, rychle) {
+    if (st.z === z) return;
+    st.zp = rychle ? '' : st.z;
+    st.z = z;
+    st.tz = performance.now() - (rychle ? 9000 : 0);
   }
   return {
     faze(f, rychle) {
       const now = performance.now();
       st.f = f;
       st.tf0 = rychle ? now - 5000 : now;
-      if (f === '1' || f === 'kulicka') ((st.z = 1), (st.ox = 0), (st.oy = BY), (st.anim = null), (st.hledalo = 0));
-      if (f === 'mrak' || f === 'zlato') {
-        if (st.z > 1.01) rychle ? ((st.z = 1), (st.ox = 0), (st.oy = BY)) : prejdi(1, 0, BY, 1400);
-        st.hledalo = 0;
-      }
-      if (f === 'bok') st.tb = rychle ? now - 5000 : now;
-      if (f === 'zlato') ((st.tz = rychle ? now - 5000 : now), (st.tb = st.tb || 0));
+      if (f === 'hledej') {
+        ((st.l = st.l0 = st.l1 = 0), (st.tl = -1e9), (st.nasel = 0), (st.chyb = 0));
+        zaber('hledani', rychle);
+      } else zaber(f === 'kulicka' ? 'kulicka' : f === 'zlato' ? 'zlato' : 'mesto', rychle);
     },
-    volna: () => st.f === 'hledej',
-    stav: () => ({ faze: st.f, z: st.z, ox: st.ox, oy: st.oy }),
+    volna: () => st.f === 'hledej' && !st.nasel,
+    /* zavolá se, jakmile posluchač kuličku najde; prodlouzit při každém ťuknutí */
+    naTap(fn) {
+      st.naHotovo = fn;
+    },
+    stav: () => ({ faze: st.f, z: st.z, l: st.l, nasel: st.nasel }),
     klik(e) {
-      if (st.f !== 'hledej') return false;
-      st.hledalo = 1;
-      const x = e.clientX,
-        y = e.clientY;
-      st.tah = { x, y, x0: x, y0: y, ox: st.ox, oy: st.oy };
-      const pohyb = (q) => {
-        if (!st.tah) return;
-        const { s0 } = geo(),
-          s = s0 * st.z;
-        st.anim = null;
-        st.ox = st.tah.ox - (q.clientX - st.tah.x0) / s;
-        st.oy = st.tah.oy - (q.clientY - st.tah.y0) / s;
-      };
-      const konec = (q) => {
-        window.removeEventListener('pointermove', pohyb);
-        window.removeEventListener('pointerup', konec);
-        const t = st.tah;
-        st.tah = null;
-        if (!t || Math.hypot(q.clientX - t.x0, q.clientY - t.y0) > 8) return;
-        /* ťuknutí: desetkrát blíž k místu ťuknutí; při největším přiblížení zpátky na celý plánek */
-        if (st.z >= ZMAX * 0.99) return prejdi(1, 0, BY, 1200);
-        const [wx, wy] = naSvet(q.clientX, q.clientY);
-        prejdi(Math.min(ZMAX, st.z * 10), wx, wy);
-      };
-      window.addEventListener('pointermove', pohyb);
-      window.addEventListener('pointerup', konec);
+      if (st.f !== 'hledej' || st.nasel) return false;
+      const now = performance.now();
+      if (now - st.tl < 1500) return true;
+      if (st.l < 2.99) {
+        st.l0 = st.l;
+        st.l1 = Math.round(st.l) + 1;
+        st.tl = now;
+        if (st.naHotovo) st.naHotovo(0);
+        return true;
+      }
+      const { y, h } = jev(),
+        m = Math.min(h, K.W) / (VYSKA0 / 1000),
+        d = Math.hypot(e.clientX - (K.W / 2 + KDE[0] * m), e.clientY - (y + h / 2 - KDE[1] * m));
+      if (d < 34) {
+        st.nasel = 1;
+        zaber('kulicka');
+        if (st.naHotovo) st.naHotovo(1);
+      } else {
+        st.chyb++;
+        if (st.naHotovo) st.naHotovo(0);
+      }
       return true;
     },
-    draw(t, f) {
-      const now = performance.now();
-      krokAnim(now);
-      plan(now);
-      if (f === 'kulicka') lupa(now);
-      if (f === 'bok' || (f === 'zlato' && st.tb)) bok(now);
-      if (f === 'zlato') zlato(now);
+    draw() {
+      const now = performance.now(),
+        u = hl(sat((now - st.tz) / 1000));
+      g.fillStyle = '#05070f';
+      g.fillRect(0, 0, K.W, K.H);
+      if (st.zp && u < 1) {
+        /* při přechodu ke kuličce se město přibližuje, jinak se obrazy jen prolnou */
+        g.save();
+        if (st.z === 'kulicka') {
+          const q = 1 + 5 * u * u;
+          g.translate(K.W / 2, K.H * 0.5);
+          g.scale(q, q);
+          g.translate(-K.W / 2, -K.H * 0.5);
+        }
+        const tz = st.tz;
+        st.tz = tz - 9000;
+        KRESLI[st.zp](now);
+        st.tz = tz;
+        g.restore();
+        g.globalAlpha = u;
+        g.fillStyle = '#05070f';
+        g.fillRect(0, 0, K.W, K.H);
+        g.globalAlpha = 1;
+      } else st.zp = '';
+      if (!st.zp) KRESLI[st.z] && KRESLI[st.z](now);
+      else if (u > 0.5) {
+        /* druhá půlka: nový obraz se vynoří z tmy */
+        KRESLI[st.z] && KRESLI[st.z](now);
+        g.globalAlpha = 2 - 2 * u;
+        g.fillStyle = '#05070f';
+        g.fillRect(0, 0, K.W, K.H);
+        g.globalAlpha = 1;
+      }
     },
   };
 }

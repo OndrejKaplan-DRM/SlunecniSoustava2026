@@ -88,7 +88,7 @@ def kuze(jm, obraz, jas=1.0, sytost=1.0, sss=0.22, hr=0.42, vras=0.5, teplo=(1, 
     a1 = n.new('ShaderNodeMath')
     a1.operation = 'MULTIPLY_ADD'
     l.new(r.outputs['Color'], a1.inputs[0])
-    a1.inputs[1].default_value = 0.10
+    a1.inputs[1].default_value = 0.03
     l.new(s.outputs['Fac'], a1.inputs[2])
     a2 = n.new('ShaderNodeMath')
     a2.operation = 'MULTIPLY_ADD'
@@ -213,12 +213,12 @@ def dlan(out, W=900, vz=96):
     V = r.poza(natoc('R', (-1, 0, 0), (0.0, -0.035, 1)), (0, 0, 0), [(3.5, 1, 3, 4), (0.2, -1, 2, 4), (-2.5, 0, 3, 5), (-6.5, 2, 6, 7)], (-4, 0, 4, 6), (-9, 4))
     v, f = r.sit(V)
     o = sit('ruka', v, f, r.UV, 3)
-    o.data.materials.append(kuze('kuze', 'young_lightskinned_male_diffuse2.png', 1.02, 1.05, vras=0.55))
+    o.data.materials.append(kuze('kuze', 'young_lightskinned_male_diffuse2.png', 0.98, 0.98, vras=0.34))
     # pokoj: lampa vlevo za kamerou, slabé teplo zprava; venku studené měsíční světlo, které prosvítí okraje prstů
-    svetlo('AREA', (-8, -7.5, 5.5), (0, 0, 0.1), 5200, (1.0, 0.76, 0.54), 2.2)
-    svetlo('AREA', (9, -7, -3), (0, 0, 0), 700, (1.0, 0.66, 0.46), 4)
-    svetlo('AREA', (4.5, 5.0, 5.0), (0, 0, 0.6), 5200, (0.52, 0.70, 1.0), 1.6)
-    svetlo('AREA', (-5.5, 4.6, 1.5), (0, 0, 0.4), 2600, (0.48, 0.66, 1.0), 1.6)
+    svetlo('AREA', (-9, -5.4, 3.4), (0, 0, 0.1), 1650, (1.0, 0.83, 0.66), 1.9)
+    svetlo('AREA', (8, -8, -4), (0, 0, 0), 130, (0.55, 0.68, 1.0), 5)
+    svetlo('AREA', (5.5, 4.2, 4.5), (0, 0, 0.6), 430, (0.55, 0.70, 1.0), 3.6)
+    svetlo('AREA', (-5.5, 4.6, 1.5), (0, 0, 0.4), 260, (0.48, 0.66, 1.0), 2.2)
     H = int(W * 1.62)
     kamera((0, -13.5, 0.2), (0.02, 0, -0.42), 128)
     rendruj(out, W, H, vz, expozice=0.0, look='AgX - Medium High Contrast')

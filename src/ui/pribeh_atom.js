@@ -6,7 +6,7 @@ import { createAtomHud } from './atom_hud.js';
 import { createAtomScena } from '../render/atom_scena.js';
 
 export const AKCE_P16 = {
-  DLAN: ['1', '0'],
+  DLAN: ['1', 'hvezdy', '0'],
   MERITKO: ['1', 'dlan', 'bunka', 'molekula', 'atom', 'zrnko', 'dolu14', 'nahoru', '0'],
   ATOM: ['1', 'obal', 'jadro', '0'],
   FOLIE: ['1', 'thomson', 'strelba', 'hra', 'pocitadlo', 'citat', '0'],
@@ -34,10 +34,38 @@ export function createAtomAkce(S, SL) {
       Z.vypni(rychle);
       ilu();
     };
+  /* posluchač si zkouší sám: díl počká, dokud scéna neohlásí hotovo, nebo dokud se ms milisekund nic neděje */
+  const cekejNaHru = (ms, kdyz) => {
+    document.body.classList.add('pb-hra');
+    return new Promise((ok) => {
+      let t = 0;
+      const hotovo = () => {
+          if (!hra) return;
+          clearTimeout(t);
+          hra = null;
+          document.body.classList.remove('pb-hra');
+          const s = Z.s();
+          if (s && s.naTap) s.naTap(null);
+          ok();
+        },
+        znovu = () => {
+          clearTimeout(t);
+          t = setTimeout(hotovo, ms);
+        };
+      hra = { hotovo };
+      znovu();
+      const s = Z.s();
+      if (s && s.naTap)
+        s.naTap((n) => {
+          znovu();
+          kdyz(n, hotovo);
+        });
+    });
+  };
   const obraz = (rez) => (x, rychle) => (x.a[0] === '0' ? zhasni(rychle) : scena(rez, x.a[0], rychle));
   const X = {
     dlan(x, rychle) {
-      O.zapni(x.a[0] !== '0', rychle);
+      O.zapni(x.a[0] === '0' ? false : x.a[0], rychle);
       ilu();
     },
     meritko(x, rychle) {
@@ -61,27 +89,12 @@ export function createAtomAkce(S, SL) {
       const k = x.a[0];
       if (k === '0') return zhasni(rychle);
       scena('folie', k, rychle);
-      if (k !== 'hra' || rychle) return;
-      /* posluchač střílí sám: po šesti klepnutích (nebo po 15 s) se jde dál */
-      document.body.classList.add('pb-hra');
-      return new Promise((ok) => {
-        const t = setTimeout(() => hra && hra.hotovo(), 15000);
-        hra = {
-          hotovo() {
-            clearTimeout(t);
-            hra = null;
-            document.body.classList.remove('pb-hra');
-            const s = Z.s();
-            if (s && s.naTap) s.naTap(null);
-            ok();
-          },
-        };
-        const s = Z.s();
-        if (s && s.naTap) s.naTap((n) => n >= 6 && setTimeout(() => hra && hra.hotovo(), 1500));
-      });
+      if (k === 'hra' && !rychle) return cekejNaHru(15000, (n, h) => n >= 6 && setTimeout(h, 1500));
     },
     namesti(x, rychle) {
       obraz('namesti')(x, rychle);
+      /* hledání: až kuličku najde (a 3 s si ji prohlédne), nebo 14 s bez ťuknutí */
+      if (x.a[0] === 'hledej' && !rychle) return cekejNaHru(14000, (n, h) => n && setTimeout(h, 3200));
     },
     cukr(x, rychle) {
       obraz('cukr')(x, rychle);
