@@ -226,3 +226,5 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 182. Karty: „55,3 / cm“ a „30 / kg“ zlomené na konci řádku → číslo drží s jednotkou.
 183. Robot: „obloha růžová“, „rychleji než stíhačka“, „400 sopek najednou“, „srdce jako půl Evropy“ → přesné a pořád hravé věty.
 184. P02 na telefonu: štítek přes roh hledáčku a osamocené slovo „měří“ → štítek uvnitř rohu, poznámka na jeden řádek.
+185. Výpravy: titulky v obraze → v dolním pruhu kina, stejně jako v příbězích.
+186. Výprava při pauze: ovládání přes lištu planet, na telefonu přes kartu a mimo displej → nad lištou, na telefonu nahoře.

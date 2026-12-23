@@ -36,7 +36,7 @@ body.mob #vy-tit { font-size: 15.5px; bottom: calc(9vh + 8px); max-width: 92vw; 
 #vy-pill button:hover, #vy-konec button:hover, #vy-vyber button:hover, #vy-kviz button:hover, #vy-nav button:hover { background: rgba(255, 200, 87, 0.22); }
 #vy-pill .bar { width: 120px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.15); overflow: hidden; }
 #vy-pill .bar i { display: block; height: 100%; width: 0; background: #ffc857; transition: width 0.6s; }
-#vy-pill.pauza { top: auto; bottom: 18px; padding: 9px 14px; font-size: 14px; border-color: rgba(255, 200, 87, 0.7); }
+#vy-pill.pauza { top: auto; bottom: calc(var(--dk, 120px) + 10px); /* 3.2: nad lištou těles, ne přes ni */ padding: 9px 14px; font-size: 14px; border-color: rgba(255, 200, 87, 0.7); }
 #vy-pill.pauza .hl { background: rgba(255, 200, 87, 0.28); border-color: rgba(255, 200, 87, 0.8); color: #fff3d4; font-weight: 600; }
 #vy-nav { right: 22px; bottom: calc(9vh + 86px); display: none; padding: 9px 12px; border-radius: 14px; max-width: 300px;
   background: rgba(10, 16, 30, 0.86); border: 1px solid rgba(120, 200, 255, 0.55); color: #e8f4ff; font-size: 13.5px; }
@@ -80,6 +80,15 @@ body.mob #vy-pill .kap button { width: 13px; } body.mob:not(.land) #vy-pill:has(
 body.pribeh.vy-klid:not(.land):not(.pb-ui) #vy-tit { bottom: calc(4.5vh - 0.71em * var(--n, 1)); color: #f8f5ec; text-shadow: none; }
 body.pribeh:not(.mob) #vy-tit { max-width: min(980px, calc(88vw - 390px)); }
 body.pribeh.vy-klid:not(.land):not(.pb-ui) #vy-tit::before { opacity: 0; }
+/* totéž ve výpravách: ovládání stojí nahoře, dolní pruh je volný; při pauze se do něj ovládání přesune a titulky uhnou */
+body.vy:not(.pribeh):not(.land):not(:has(#vy-pill.pauza)) #vy-tit { bottom: calc(4.5vh - 0.71em * var(--n, 1)); text-shadow: none; }
+body.vy:not(.pribeh):not(.land):not(:has(#vy-pill.pauza)) #vy-tit::before { opacity: 0; }
+#vy-pill button i { font-style: normal; }
+/* 3.2: při pauze výpravy ustoupí hádanka; na telefonu stojí ovládání na jejím místě, vedle ▶ jen znaky */
+body:has(#vy-pill.pauza) #mission { display: none !important; }
+body.mob:not(.land) #vy-pill.pauza { top: calc(104px + env(safe-area-inset-top)); bottom: auto; left: 8px; right: 8px; transform: none; gap: 6px; padding: 7px 9px; font-size: 13px; }
+body.mob:not(.land) #vy-pill.pauza > span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.mob:not(.land) #vy-pill.pauza button i { display: none; }
 body.cine.vy #toast { opacity: 0 !important; }
 body.cine.vy-ov #ov { opacity: 1; }
 body.cine.vy-karta #card { opacity: 1; pointer-events: auto; }
@@ -233,8 +242,8 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     }
     if (stav === 'pauza') {
       pill.innerHTML = `<span>🎧 Výprava <b>${ep.c}</b> · ${b ? b.nazev : ''}</span>
-        <button class="hl" data-v="dal">▶ Pokračovat</button><button data-v="blok">⟲ Blok znovu</button>
-        <button data-v="zdroje">📚 Zdroje</button><button data-v="konec">✕ Ukončit</button>`;
+        <button class="hl" data-v="dal" title="Pokračovat (mezerník)">▶ Pokračovat</button><button data-v="blok" title="Tuhle část ještě jednou">⟲ <i>Znovu</i></button>
+        <button data-v="zdroje" title="Zdroje této části">📚 <i>Zdroje</i></button><button data-v="konec" title="Ukončit výpravu">✕ <i>Ukončit</i></button>`;
     } else {
       pill.innerHTML = `<span>🎧 <b>${ep.c}</b> ${ep.nazev}</span><span class="bar"><i style="width:${Math.round(
         pokrok * 100
