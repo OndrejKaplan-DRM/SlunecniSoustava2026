@@ -6,6 +6,7 @@
 // kreslí nejvýš 30 snímků za sekundu v poměru bodů nejvýš 1,25; když scéna kryje celý obraz, engine pod ní svět nekreslí.
 import { TAU, hl, sat, kit } from './bunka_kresba.js';
 import { createRuka } from './atom_ruka.js';
+import { obr, prednacti } from './obrazky.js';
 import { B } from '../core/sim.js';
 import { createRady } from './atom_mikro.js';
 import { createFolie } from './atom_folie.js';
@@ -27,6 +28,7 @@ function createVrstva(S) {
     ruka = createRuka();
   let k = 1;
   const V = { dlan: false, zrnko: false, tZr: 0, dirty: true, posl: 0 };
+  prednacti('p16_bakterie');
   /* Jupiter na obloze: poloha ze stejného výpočtu jako v aplikaci (S.R), v kině ji jinak nic nekreslí */
   const J = { on: false, bod: false, t0: 0, i: B.findIndex((b) => b.id === 'jupiter'), x: -1, y: -1 };
   function rozmer() {
@@ -43,9 +45,8 @@ function createVrstva(S) {
   }
   /* kde je dlaň: vlevo od Jupiteru, prsty míří nahoru, zápěstí za dolním okrajem */
   const geo = () => {
-    const m = Math.min(R.W, R.H),
-      s = Math.min(m * 0.34, R.W * 0.25);
-    return { x: Math.max(s * 0.9, R.W * 0.3), y: R.H * 0.68, s };
+    if (R.W < 760 && R.H > R.W) return { x: R.W * 0.36, y: R.H * 0.62, s: R.W * 0.31 }; /* telefon na výšku */
+    return { x: R.W * 0.29, y: R.H * 0.66, s: Math.min(R.H * 0.30, R.W * 0.21) };
   };
   function kresli(now) {
     g.setTransform(k, 0, 0, k, 0, 0);
@@ -75,89 +76,76 @@ function createVrstva(S) {
       g.globalAlpha = 1;
     }
   }
-  /* lupa na dlani: zrnko ze všech jader ruky (hrana 1,2 µm) vedle bakterie (asi 2 × 0,8 µm), měřítko 1 µm */
+  /* lupa na dlani: zrnko ze všech jader ruky (hrana 1,2 µm) vedle bakterie (asi 2 × 0,8 µm); obrázek je široký 4,9 µm */
   function zrnko(now, x, y, s) {
     const u = hl(sat((now - V.tZr) / 900)),
-      r = Math.min(R.W, R.H) * 0.16 * (0.6 + 0.4 * u),
       siroky = R.W > 760,
-      cx = siroky ? R.W - 250 - r : R.W * 0.36,
-      cy = siroky ? R.H * 0.44 : R.H * 0.42,
+      r0 = Math.min(R.W, R.H) * (siroky ? 0.21 : 0.24),
+      r = r0 * (0.6 + 0.4 * u),
+      cx = siroky ? R.W * 0.62 : R.W * 0.42,
+      cy = siroky ? R.H * 0.40 : R.H * 0.34,
       bx = x + 0.05 * s,
-      by = y + 0.02 * s;
+      by = y + 0.02 * s,
+      im = obr('p16_bakterie');
     g.globalAlpha = u;
-    g.strokeStyle = 'rgba(255, 250, 235, 0.7)';
-    g.lineWidth = 1.2;
+    /* dvě tečny od místa na dlani k lupě */
+    const f = Math.atan2(by - cy, bx - cx),
+      d = Math.hypot(bx - cx, by - cy),
+      q = Math.acos(Math.min(1, r / d)),
+      gr = g.createLinearGradient(bx, by, cx, cy);
+    gr.addColorStop(0, 'rgba(255, 226, 170, 0.55)');
+    gr.addColorStop(1, 'rgba(255, 226, 170, 0.04)');
+    g.fillStyle = gr;
     g.beginPath();
     g.moveTo(bx, by);
-    g.lineTo(cx - r * Math.cos(0.5), cy + r * Math.sin(0.5));
-    g.stroke();
-    K.kruh(bx, by, 3, 'rgba(255, 236, 190, 0.95)');
-    K.zar(bx, by, 14, 'rgba(255, 220, 160, 0.8)');
+    g.lineTo(cx + Math.cos(f + q) * r, cy + Math.sin(f + q) * r);
+    g.arc(cx, cy, r, f + q, f - q, true);
+    g.closePath();
+    g.fill();
+    K.zar(bx, by, 16, 'rgba(255, 220, 160, 0.9)', u);
+    K.kruh(bx, by, 2.6, 'rgba(255, 246, 224, 1)');
+    g.globalAlpha = u;
     g.save();
     g.beginPath();
     g.arc(cx, cy, r, 0, TAU);
     g.fillStyle = '#060a14';
     g.fill();
     g.clip();
-    const m = r / 2.9; /* bodů na mikrometr */
-    /* zrnko: kostička z jader, hrana 1,22 µm, žhne */
-    const zx = cx - r * 0.45,
-      zy = cy + r * 0.05,
-      h = 1.22 * m;
-    K.zar(zx, zy, h * 1.6, 'rgba(255, 190, 120, 0.55)');
-    g.fillStyle = '#ffd9a0';
-    g.fillRect(zx - h / 2, zy - h / 2, h, h);
-    g.fillStyle = 'rgba(255, 255, 255, 0.35)';
-    g.fillRect(zx - h / 2, zy - h / 2, h, h * 0.22);
-    /* bakterie (střevní tyčinka): asi 2 µm dlouhá a 0,8 µm široká */
-    const tx = cx + r * 0.45,
-      ty = cy + r * 0.05;
-    g.save();
-    g.translate(tx, ty);
-    g.rotate(-0.35);
-    g.fillStyle = 'rgba(150, 220, 170, 0.9)';
-    g.beginPath();
-    g.roundRect(-m, -0.4 * m, 2 * m, 0.8 * m, 0.4 * m);
-    g.fill();
-    g.strokeStyle = 'rgba(210, 255, 220, 0.6)';
-    g.lineWidth = 1;
-    g.beginPath();
-    for (let i = 0; i < 3; i++) {
-      g.moveTo(m * 0.95, (i - 1) * 0.15 * m);
-      g.bezierCurveTo(m * 1.4, (i - 1.5) * 0.4 * m, m * 1.7, (i - 0.5) * 0.4 * m, m * 2.2, (i - 1) * 0.3 * m);
-    }
-    g.stroke();
+    const w = r * 2.04,
+      m = w / 4.91; /* bodů na mikrometr */
+    if (im) g.drawImage(im, cx - w / 2, cy - w / 2, w, w);
+    /* ztmavení k okraji a odlesk skla */
+    const vg = g.createRadialGradient(cx, cy, r * 0.62, cx, cy, r);
+    vg.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vg.addColorStop(1, 'rgba(0, 0, 0, 0.62)');
+    g.fillStyle = vg;
+    g.fillRect(cx - r, cy - r, r * 2, r * 2);
     g.restore();
-    g.restore();
-    g.strokeStyle = 'rgba(255, 250, 235, 0.75)';
-    g.lineWidth = 2;
+    /* mosazný kroužek lupy */
+    const mg = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    mg.addColorStop(0, '#ffe9b8');
+    mg.addColorStop(0.4, '#b3823c');
+    mg.addColorStop(0.7, '#6d4a1e');
+    mg.addColorStop(1, '#e7bf74');
+    g.strokeStyle = mg;
+    g.lineWidth = Math.max(4, r * 0.035);
     g.beginPath();
     g.arc(cx, cy, r, 0, TAU);
     g.stroke();
     /* měřítko 1 µm */
-    g.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    g.strokeStyle = 'rgba(255, 246, 226, 0.95)';
     g.lineWidth = 2;
     g.beginPath();
-    g.moveTo(cx - m / 2, cy + r * 0.62);
-    g.lineTo(cx + m / 2, cy + r * 0.62);
+    g.moveTo(cx - m / 2, cy + r * 0.68);
+    g.lineTo(cx + m / 2, cy + r * 0.68);
     g.stroke();
-    K.text('1 µm', cx, cy + r * 0.62 + 13, 12.5, '#fff8e8', 'center', 600);
-    K.text('zrnko', zx, cy - r * 0.64, 12.5, '#ffe7c0', 'center', 700);
-    K.text('z jader ruky', zx, cy - r * 0.64 + 14, 12, '#ffe7c0', 'center', 500);
-    K.text('bakterie', tx, cy - r * 0.64, 12.5, '#d8ffe2', 'center', 700);
-    /* zvětšení proti dlani v obraze (dlaň asi 8,5 cm široká), zaokrouhlené na jednu platnou číslici */
-    const zv =
-        (((Math.min(R.W, R.H) * 0.16) / 2.9) * 1e6) / (s / 0.085) /* z konečné velikosti lupy, ať číslo neskáče */,
+    K.text('1 µm', cx, cy + r * 0.68 + 14, 13, '#fff8e8', 'center', 600);
+    K.text('zrnko z jader', cx - 0.98 * m, cy - r * 0.50, 14, '#ffe2b4', 'center', 700);
+    K.text('bakterie', cx + 1.0 * m, cy - r * 0.50, 14, '#d2f7dc', 'center', 700);
+    /* zvětšení proti dlani v obraze (dlaň asi 8,5 cm široká), zaokrouhlené na jednu platnou číslici, z konečné velikosti lupy */
+    const zv = (((r0 * 2.04) / 4.91) * 1e6) / (s / 0.085),
       rad = Math.pow(10, Math.floor(Math.log10(zv)));
-    K.textPill(
-      `zvětšeno asi ${(Math.round(zv / rad) * rad).toLocaleString('cs-CZ')}×`,
-      cx,
-      cy + r + 16,
-      12.5,
-      '#fff8e8',
-      'center',
-      500
-    );
+    K.textPill(`zvětšeno asi ${(Math.round(zv / rad) * rad).toLocaleString('cs-CZ')}×`, cx, cy + r + 20, 13, '#fff8e8', 'center', 500);
     g.globalAlpha = 1;
   }
   const ukaz = () => cv.classList.toggle('on', V.dlan || J.on);

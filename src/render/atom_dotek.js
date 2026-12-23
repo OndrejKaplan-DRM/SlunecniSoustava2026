@@ -1,96 +1,294 @@
-// Soustava 200 – P16 Kulička na Václaváku (3.1): kostka cukru (F-ATO-04) a dotek zblízka (F-ATO-05). Kostka: celé lidstvo bez
-// prázdna, asi 5·10¹¹ kg v asi 2 cm³ (hustota jader 2,3·10¹⁷ kg/m³, OpenStax; lidstvo podle OSN 2024 a Walpole a kol. 2012).
-// Dotek: kůže a sklo zblízka, na povrchu obou oblaka elektronů; když se přiblíží, odpuzují se (elektrická síla a Pauliho
-// princip, Dyson a Lenard 1967) a mezi nimi zůstane mezera. Schéma, ne obraz skutečných atomů (štítek „ilustrace“).
+// Soustava 200 – P16 Kulička na Václaváku: kostka cukru (F-ATO-04) a dotek zblízka (F-ATO-05), 3.2. Lidé na Zemi jsou body podle
+// velikosti sídel (Natural Earth, src/data/lide_svet.json); slétnou se do kostky, kterou vykreslil Cycles (predmety.py). Celé
+// lidstvo bez prázdna: asi 5·10¹¹ kg v asi 2 cm³ (hustota jader 2,3·10¹⁷ kg/m³, OpenStax; lidstvo podle OSN 2024 a Walpole
+// a kol. 2012), hrana 1,26 cm. Neutronová hvězda: kreslená, magnetické pole jako pole dipólu. Dotek: atomy kůže a skla jako
+// oblaka elektronů; když se přiblíží, odpuzují se (elektrická síla a Pauliho princip, Dyson a Lenard 1967) a mezi nimi
+// zůstane mezera. Schéma, ne obraz skutečných atomů (štítek „ilustrace“).
 import { TAU, rng, hl, sat, mix } from './bunka_kresba.js';
+import { obr, prednacti, kryj } from './obrazky.js';
+import D from '../data/ilustrace.json';
+import LIDE from '../data/lide_svet.json';
 
 export function createCukr(K) {
-  const g = K.g,
-    zrna = [];
-  const r = rng(2024);
-  for (let i = 0; i < 520; i++) zrna.push([r(), r(), r(), r()]);
-  const st = { f: '1', tn: 0 };
+  const g = K.g;
+  const st = { f: '1', tl: 0, tk: 0, tn: 0, tv: 0 };
+  const r = rng(2024),
+    B0 = [];
+  for (let i = 0; i < LIDE.length; i += 2) {
+    const lo = (LIDE[i] / 10) * (Math.PI / 180),
+      la = (LIDE[i + 1] / 10) * (Math.PI / 180);
+    B0.push([Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo), r(), r(), r(), r()]);
+  }
+  /* praskliny břidlice pod kostkou: lomené čáry od středu, v centimetrech na desce */
+  const PRASK = Array.from({ length: 9 }, (_, k) => {
+    let f = (k / 9) * TAU + r() * 0.5,
+      x = Math.cos(f) * 0.7,
+      y = Math.sin(f) * 0.7;
+    const o = [[x, y]];
+    for (let i = 0; i < 9; i++) {
+      f += (r() - 0.5) * 0.9;
+      const l = 0.22 + r() * 0.34;
+      ((x += Math.cos(f) * l), (y += Math.sin(f) * l));
+      o.push([x, y]);
+    }
+    return o;
+  });
+  const vysku = () => K.H > K.W * 1.1,
+    V = (jm) => (vysku() ? jm + '_v' : jm),
+    jev = () => ({ y: K.H * 0.09, h: K.H * 0.82 });
+  prednacti(V('p16_cukr'));
+  function promitni() {
+    const im = obr(V('p16_cukr')),
+      d = D[V('p16_cukr')],
+      { y, h } = jev();
+    if (!im || !d) return null;
+    const P = kryj(g, im, 0, y, K.W, h);
+    return (X, Y, Z) => {
+      const q = d.m.map((a) => a[0] * X + a[1] * Y + a[2] * Z + a[3]);
+      return [P.x((q[0] / q[3] + 1) / 2), P.y((1 - q[1] / q[3]) / 2)];
+    };
+  }
+  function zeme(now, a, sber) {
+    const { y, h } = jev(),
+      cx = K.W / 2,
+      cy = y + h * 0.45,
+      R = Math.min(h * 0.37, K.W * 0.4),
+      ot = now / 9000,
+      co = Math.cos(ot),
+      si = Math.sin(ot),
+      kx = cx,
+      ky = y + h * (vysku() ? 0.5 : 0.47);
+    /* tmavá koule s tenkým lemem ovzduší */
+    const p = 1 - hl(sat(sber * 2.2));
+    if (p > 0) {
+      g.globalAlpha = a * p;
+      const gr = g.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.1, cx, cy, R);
+      gr.addColorStop(0, '#0c1830');
+      gr.addColorStop(1, '#050a16');
+      K.kruh(cx, cy, R, gr);
+      const l = g.createRadialGradient(cx, cy, R * 0.97, cx, cy, R * 1.09);
+      l.addColorStop(0, 'rgba(110, 165, 255, 0.55)');
+      l.addColorStop(1, 'rgba(110, 165, 255, 0)');
+      g.fillStyle = l;
+      g.beginPath();
+      g.arc(cx, cy, R * 1.09, 0, TAU);
+      g.arc(cx, cy, R * 0.985, 0, TAU, true);
+      g.fill();
+    }
+    g.globalCompositeOperation = 'lighter';
+    const v = Math.max(1.2, R / 170);
+    for (let i = 0; i < B0.length; i++) {
+      const [X, Y, Z, q1, q2, q3, q4] = B0[i],
+        x = X * co + Z * si,
+        z = Z * co - X * si,
+        zd = 0.5 + q4 * 0.5;
+      /* sběr do kostky: každý bod vyrazí jindy a letí spirálou */
+      const u = hl(sat((sber - q1 * 0.45) / 0.55));
+      if (u >= 1) continue;
+      const vid = z > -0.12 ? 1 : 0;
+      if (u <= 0 && !vid) continue;
+      const x0 = cx + x * R,
+        y0 = cy - Y * R,
+        f = Math.atan2(y0 - ky, x0 - kx) + u * (2.4 + q2 * 2.2),
+        d = Math.hypot(x0 - kx, y0 - ky) * (1 - u) + 2;
+      const px = kx + Math.cos(f) * d,
+        py = ky + Math.sin(f) * d * mix(1, 0.75, u);
+      g.globalAlpha = a * zd * (u > 0 ? 1 : 0.35 + 0.65 * sat(z + 0.2)) * (0.75 + 0.25 * Math.sin(now / 300 + q3 * 40));
+      g.fillStyle = q3 < 0.75 ? '#ffd58c' : '#fff4dc';
+      const s = v * (1 + q2 * 0.8) * (1 - u * 0.4);
+      g.fillRect(px, py, s, s);
+    }
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+  }
+  function kostka(now, a, t) {
+    const P = promitni();
+    if (!P) return;
+    if (a < 1) {
+      g.globalAlpha = 1 - a;
+      g.fillStyle = '#04060c';
+      g.fillRect(0, 0, K.W, K.H);
+      g.globalAlpha = 1;
+    }
+    const [sx, sy] = P(0, 0, 0.63),
+      zab = Math.exp(-Math.pow((t - 0.35) / 0.5, 2));
+    if (zab > 0.02) K.zar(sx, sy, K.m() * 0.55, 'rgba(255, 226, 170, 0.95)', zab * 0.85);
+    /* hrana 1,26 cm */
+    const b = hl(sat((t - 1.5) / 0.8));
+    if (b > 0 && st.f === '1') {
+      const co = Math.cos(0.62),
+        si = Math.sin(0.62),
+        q = (x, y, z) => P(x * co - y * si, x * si + y * co, z),
+        [ax, ay] = q(-0.63, -0.70, -0.02),
+        [bx, by] = q(0.63, -0.70, -0.02);
+      g.globalAlpha = b;
+      g.strokeStyle = 'rgba(255, 243, 216, 0.95)';
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(ax, ay + 10);
+      g.lineTo(bx, by + 10);
+      for (const [x, y] of [
+        [ax, ay],
+        [bx, by],
+      ]) {
+        g.moveTo(x, y + 4);
+        g.lineTo(x, y + 16);
+      }
+      g.stroke();
+      K.text('1,3 cm', (ax + bx) / 2, (ay + by) / 2 + 30, 17, '#ffe9bd', 'center', 700);
+      const [tx, ty] = P(0, 0, 1.5);
+      K.text('celé lidstvo bez prázdna', tx, ty - (vysku() ? 34 : 22), vysku() ? 18 : 22, '#fff3d8', 'center', 700);
+      g.globalAlpha = 1;
+    }
+    /* váha celého lidstva: deska praská */
+    if (st.f === 'vaha') {
+      const u = (now - st.tv) / 1000,
+        otr = u < 0.5 ? Math.sin(u * 70) * 3 * (0.5 - u) : 0;
+      g.save();
+      g.translate(otr, 0);
+      for (const [w, c] of [
+        [5, 'rgba(255, 186, 110, 0.16)'],
+        [1.6, 'rgba(255, 214, 160, 0.75)'],
+        [0.8, 'rgba(6, 6, 8, 1)'],
+      ]) {
+        g.strokeStyle = c;
+        g.lineWidth = w;
+        for (let k = 0; k < PRASK.length; k++) {
+          const b = PRASK[k],
+            n = sat((u - 0.15 - k * 0.05) / 1.1) * (b.length - 1);
+          if (n <= 0) continue;
+          g.beginPath();
+          g.moveTo(...P(...b[0], 0));
+          for (let i = 1; i <= Math.ceil(n); i++) {
+            const v = Math.min(1, n - i + 1);
+            g.lineTo(...P(mix(b[i - 1][0], b[i][0], v), mix(b[i - 1][1], b[i][1], v), 0));
+          }
+          g.stroke();
+        }
+      }
+      g.restore();
+      const [tx, ty] = P(0, 0, 1.5);
+      g.globalAlpha = hl(sat((u - 0.6) / 0.6));
+      K.text('500 000 000 000 kg', tx, ty - (vysku() ? 34 : 22), vysku() ? 21 : 27, '#ffe9bd', 'center', 700);
+      g.globalAlpha = 1;
+    }
+  }
+  /* neutronová hvězda: žhavá koule, siločáry dipólu a dva svazky, které otáčením mávají jako maják */
+  function neutron(now, a) {
+    const { y, h } = jev(),
+      cx = K.W / 2,
+      cy = y + h * 0.45,
+      R = Math.min(h, K.W) * 0.15,
+      t = now / 1000;
+    g.globalAlpha = a;
+    g.fillStyle = '#02040b';
+    g.fillRect(0, 0, K.W, K.H);
+    K.hvezdy(1967, 420, a * 0.9);
+    g.save();
+    g.beginPath();
+    g.rect(0, y, K.W, h);
+    g.clip();
+    g.translate(cx, cy);
+    g.rotate(-0.38);
+    g.globalCompositeOperation = 'lighter';
+    /* osa pole je skloněná k ose otáčení: v obraze se kývá */
+    const fz = t * 1.7,
+      nakl = 0.52 * Math.sin(fz),
+      hl2 = 0.35 + 0.65 * Math.pow(Math.abs(Math.cos(fz)), 3);
+    g.rotate(nakl);
+    for (const s of [-1, 1]) {
+      const L = Math.max(K.W, h) * 0.8,
+        gr = g.createLinearGradient(0, 0, 0, -s * L);
+      gr.addColorStop(0, `rgba(150, 196, 255, ${0.75 * hl2})`);
+      gr.addColorStop(0.25, `rgba(110, 160, 255, ${0.28 * hl2})`);
+      gr.addColorStop(1, 'rgba(90, 140, 255, 0)');
+      g.globalAlpha = a;
+      g.fillStyle = gr;
+      g.beginPath();
+      g.moveTo(-R * 0.10, -s * R * 0.8);
+      g.lineTo(-L * 0.10, -s * L);
+      g.lineTo(L * 0.10, -s * L);
+      g.lineTo(R * 0.10, -s * R * 0.8);
+      g.closePath();
+      g.fill();
+    }
+    g.lineWidth = 1.1;
+    for (let k = 0; k < 7; k++) {
+      const q = 1.5 + k * 0.62;
+      for (const s of [-1, 1]) {
+        g.globalAlpha = a * (0.5 - k * 0.055) * (0.8 + 0.2 * Math.sin(t * 2 - k));
+        g.strokeStyle = '#7fb0ff';
+        g.beginPath();
+        let prvni = true;
+        for (let i = 0; i <= 60; i++) {
+          /* siločára dipólu: r = L·sin²θ */
+          const th = (i / 60) * Math.PI,
+            rr = R * q * Math.sin(th) ** 2;
+          if (rr < R * 0.98) continue;
+          const X = s * rr * Math.sin(th),
+            Y = -rr * Math.cos(th);
+          prvni ? g.moveTo(X, Y) : g.lineTo(X, Y);
+          prvni = false;
+        }
+        g.stroke();
+      }
+    }
+    g.globalAlpha = a;
+    K.zar(0, 0, R * 3.4, 'rgba(120, 170, 255, 0.55)', a);
+    K.zar(0, 0, R * 1.7, 'rgba(190, 216, 255, 0.95)', a);
+    g.globalCompositeOperation = 'source-over';
+    const gr = g.createRadialGradient(-R * 0.25, -R * 0.3, R * 0.05, 0, 0, R);
+    gr.addColorStop(0, '#ffffff');
+    gr.addColorStop(0.55, '#d8e6ff');
+    gr.addColorStop(0.9, '#8fb6ff');
+    gr.addColorStop(1, '#5b86e8');
+    g.globalAlpha = a;
+    K.kruh(0, 0, R, gr);
+    g.globalAlpha = a;
+    for (const s of [-1, 1]) K.zar(0, -s * R * 0.82, R * 0.5, 'rgba(255, 255, 255, 1)', a * hl2);
+    g.restore();
+    g.globalAlpha = a;
+    K.stitek('neutronová hvězda', cx + R * 0.72, cy + R * 0.66, cx + R * (vysku() ? 1.1 : 2.1), cy + R * 1.75, a, 16);
+    g.globalAlpha = a;
+    K.text('hmota hustá jako jádra atomů', cx + R * (vysku() ? 1.1 : 2.1) + 10, cy + R * 1.75 + 24, 13.5, '#dfe8ff', 'left', 500);
+    g.globalAlpha = 1;
+  }
   return {
     faze(f, rychle) {
+      const now = performance.now(),
+        t = rychle ? now - 12000 : now;
+      if (f === 'lide') st.tl = t;
+      if (f === '1') ((st.tk = t), st.f !== 'lide' && (st.tl = now - 12000));
+      if (f === 'vaha') ((st.tv = t), st.tk || (st.tk = now - 12000));
+      if (f === 'neutron') st.tn = t;
       st.f = f;
-      if (f === 'neutron') st.tn = rychle ? performance.now() - 5000 : performance.now();
     },
-    draw(t, f) {
-      const T = K.H * 0.09 + 16,
-        B = K.H * 0.91 - 104,
-        cx = K.W / 2,
-        cy = (T + B) / 2 + 20,
-        a = Math.min(K.W, B - T) * 0.27,
-        u = hl(sat(t / 1.2)); /* od začátku scény: fáze neutron kostku znovu nerozsvěcuje */
-      K.pozadi('#07090f', '#120d0a');
-      /* stůl */
-      const sg = g.createLinearGradient(0, cy, 0, K.H);
-      sg.addColorStop(0, '#2a1d14');
-      sg.addColorStop(1, '#120c08');
-      g.fillStyle = sg;
-      g.fillRect(0, cy + a * 0.42, K.W, K.H);
-      K.zar(cx, cy - a * 0.2, a * 2.4, 'rgba(255, 236, 200, 0.07)');
-      /* kostka v pohledu shora z boku: horní, levá a pravá stěna */
-      const h = a * 0.98,
-        dx = a * 0.74,
-        dy = a * 0.36,
-        top = [
-          [cx, cy - dy - h * 0.5],
-          [cx + dx, cy - h * 0.5],
-          [cx, cy + dy - h * 0.5],
-          [cx - dx, cy - h * 0.5],
-        ],
-        lev = [top[3], top[2], [cx, cy + dy + h * 0.5], [cx - dx, cy + h * 0.5]],
-        prv = [top[2], top[1], [cx + dx, cy + h * 0.5], [cx, cy + dy + h * 0.5]];
-      g.globalAlpha = u;
-      K.elipsa(cx + a * 0.25, cy + dy + h * 0.52, dx * 1.2, dy * 0.55, 0, 'rgba(0,0,0,0.45)');
-      const plocha = (p, c) => {
-        g.beginPath();
-        p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-        g.closePath();
-        g.fillStyle = c;
-        g.fill();
-      };
-      plocha(top, '#f4f1ea');
-      plocha(lev, '#d9d4ca');
-      plocha(prv, '#bdb6ab');
-      /* krystalky cukru: drobné světlé a stínové tečky v každé stěně */
-      const bod = (p, s, q) => {
-        const [A, B2, C] = [p[0], p[1], p[3]];
-        return [A[0] + (B2[0] - A[0]) * s + (C[0] - A[0]) * q, A[1] + (B2[1] - A[1]) * s + (C[1] - A[1]) * q];
-      };
-      for (const [s, q, v, w] of zrna) {
-        const p = w < 0.34 ? top : w < 0.67 ? lev : prv,
-          [x, y] = bod(p, s, q),
-          bl = Math.sin(t * 2.2 + v * 40) > 0.94;
-        g.fillStyle = bl ? 'rgba(255,255,255,0.95)' : v > 0.5 ? 'rgba(255,255,255,0.45)' : 'rgba(120,110,95,0.35)';
-        g.fillRect(x, y, bl ? 2 : 1.3, bl ? 2 : 1.3);
+    stav: () => ({ faze: st.f }),
+    draw() {
+      const now = performance.now(),
+        { y, h } = jev();
+      g.fillStyle = '#04060c';
+      g.fillRect(0, 0, K.W, K.H);
+      if (st.f === 'neutron') {
+        const u = hl(sat((now - st.tn) / 1600));
+        if (u < 1) kostka(now, 1, 20);
+        neutron(now, u);
+        return;
       }
-      g.strokeStyle = 'rgba(255,255,255,0.4)';
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(...top[3]);
-      g.lineTo(...top[2]);
-      g.lineTo(...top[1]);
-      g.moveTo(...top[2]);
-      g.lineTo(...lev[2]);
-      g.stroke();
-      const ty = T + (K.W > 760 ? 14 : 44); /* na telefonu pod štítkem ilustrace */
-      K.textPill('celé lidstvo bez prázdna', cx, ty, 17, '#fff8e8', 'center', 700);
-      K.text('asi 2 cm³ · asi 500 miliard kilogramů', cx, ty + 26, 13.5, '#efe6d6', 'center', 500);
-      g.globalAlpha = 1;
-      if (f === 'neutron') {
-        const v = hl(sat((performance.now() - st.tn) / 900)),
-          nx = Math.min(K.W - 110, cx + a * 2.4),
-          ny = T + 110,
-          nr = Math.min(K.W, K.H) * 0.045;
-        g.globalAlpha = v;
-        K.zar(nx, ny, nr * 4, 'rgba(160, 200, 255, 0.45)');
-        K.koule(nx, ny, nr, '#f4f8ff', '#7f9fe0');
-        K.textPill('neutronová hvězda', nx, ny + nr + 20, 13.5, '#e6eeff', 'center', 600);
-        K.text('hmota hustá jako jádra atomů', nx, ny + nr + 40, 12, '#dfe6f5', 'center', 500);
+      if (st.f === 'lide') {
+        const t = (now - st.tl) / 1000;
+        K.hvezdy(8, 160, 0.5);
+        zeme(now, hl(sat(t / 1.4)), 0);
+        g.globalAlpha = hl(sat((t - 1.6) / 0.9));
+        K.text('víc než 8 miliard lidí', K.W / 2, y + h * 0.45 + Math.min(h * 0.37, K.W * 0.4) + 34, vysku() ? 18 : 22, '#ffe9bd', 'center', 700);
         g.globalAlpha = 1;
+        return;
       }
+      const t = (now - st.tk) / 1000,
+        sb = sat(t / 3.2),
+        k = hl(sat((t - 1.7) / 1.4));
+      if (k > 0) kostka(now, k, t - 2.6);
+      if (sb < 1) zeme(now, 1 - sat((t - 2.9) / 0.3), sb);
     },
   };
 }
@@ -98,36 +296,67 @@ export function createCukr(K) {
 export function createDotek(K) {
   const g = K.g;
   /* d = o kolik je kůže přitlačená (0 = volně, 1 = nejblíž, kam ji oblaka pustí) */
-  const st = { f: '1', d: 0, cil: 0, tah: null, v: 0, auto: null, sily: 0 };
+  const st = { f: '1', d: 0, cil: 0, tah: null, v: 0, auto: null, sily: 0, at: null, klic: '' };
+  /* oblak jednoho atomu jako předkreslený obrázek: [barva okraje, barva středu, poměrná velikost] */
+  const DRUH = {
+      C: ['255, 150, 120', '255, 214, 190', 1],
+      H: ['255, 206, 186', '255, 244, 236', 0.72],
+      N: ['214, 130, 190', '250, 206, 240', 0.94],
+      O: ['255, 110, 96', '255, 200, 180', 0.92],
+      Si: ['70, 160, 190', '190, 240, 250', 1.12],
+      Os: ['96, 190, 255', '214, 240, 255', 0.88],
+    },
+    SPR = {};
+  for (const k in DRUH) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const q = c.getContext('2d'),
+      gr = q.createRadialGradient(64, 64, 0, 64, 64, 64),
+      [b, s] = DRUH[k];
+    gr.addColorStop(0, `rgba(${s}, 0.95)`);
+    gr.addColorStop(0.07, `rgba(${s}, 0.62)`);
+    gr.addColorStop(0.22, `rgba(${b}, 0.42)`);
+    gr.addColorStop(0.62, `rgba(${b}, 0.17)`);
+    gr.addColorStop(1, `rgba(${b}, 0)`);
+    q.fillStyle = gr;
+    q.fillRect(0, 0, 128, 128);
+    SPR[k] = c;
+  }
   const geo = () => {
-    const T = K.H * 0.09 + 16,
-      B = K.H * 0.91 - 104,
+    const T = K.H * 0.09,
+      B = K.H * 0.91,
       cy = (T + B) / 2,
       h = B - T,
-      ra = Math.min(K.W, h) * 0.05 /* poloměr oblaku jednoho atomu */,
-      xs = K.W * 0.62 /* povrch skla */,
-      mez0 = ra * 5.2,
-      mezMin = ra * 0.9;
+      ra = Math.min(K.W, h) * 0.062 /* poloměr oblaku jednoho atomu */,
+      xs = K.W * 0.60 /* povrch skla */,
+      mez0 = ra * 5.4,
+      mezMin = ra * 1.15;
     return { T, B, cy, h, ra, xs, mez0, mezMin };
   };
-  const atomy = (x0, y0, y1, ra, vlna, faze) => {
-    const o = [];
-    for (let y = y0; y < y1; y += ra * 1.5) o.push([x0 + vlna(y) + Math.sin(y * 0.11 + faze) * ra * 0.08, y]);
-    return o;
-  };
-  function oblak(x, y, ra, sx, barva) {
-    g.save();
-    g.translate(x, y);
-    g.scale(sx, 1 / Math.sqrt(sx));
-    const gr = g.createRadialGradient(0, 0, 0, 0, 0, ra);
-    gr.addColorStop(0, barva.replace('A', '0.55'));
-    gr.addColorStop(0.6, barva.replace('A', '0.22'));
-    gr.addColorStop(1, barva.replace('A', '0'));
-    g.fillStyle = gr;
-    g.beginPath();
-    g.arc(0, 0, ra, 0, TAU);
-    g.fill();
-    g.restore();
+  /* rozmístění: kůže nepravidelné řetězce uhlíku, vodíku, dusíku a kyslíku, na povrchu vodíky; sklo síť křemíku a kyslíku */
+  function priprav() {
+    const { T, B, ra, xs } = geo(),
+      kl = `${K.W}x${K.H}`;
+    if (st.klic === kl) return;
+    st.klic = kl;
+    const r = rng(1967),
+      o = [],
+      dy = ra * 1.32,
+      dx = ra * 1.16;
+    let i = 0;
+    for (let y = T - dy; y < B + dy; y += dy, i++) {
+      const vlna = Math.sin(y * 0.011 + 0.6) * ra * 0.9 + Math.sin(y * 0.031) * ra * 0.35;
+      for (let j = 0; j * dx < xs + ra * 3; j++) {
+        const u = r(),
+          d = j === 0 ? 'H' : u < 0.36 ? 'C' : u < 0.78 ? 'H' : u < 0.88 ? 'N' : 'O';
+        o.push({ s: 0, d, x: -j * dx - (i % 2 ? dx / 2 : 0) + vlna * Math.exp(-j / 5) + (r() - 0.5) * ra * 0.5, y: y + (r() - 0.5) * ra * 0.5, j, f: r() * TAU, z: 0.55 + 0.45 * r() });
+      }
+      for (let j = 0; j * dx < K.W - xs + ra * 3; j++) {
+        const u = r();
+        o.push({ s: 1, d: (i + j) % 3 ? 'Os' : 'Si', x: j * dx + (i % 2 ? dx / 2 : 0) + (r() - 0.5) * ra * 0.36, y: y + (r() - 0.5) * ra * 0.36, j, f: u * TAU, z: 0.55 + 0.45 * r() });
+      }
+    }
+    st.at = o;
   }
   return {
     faze(f, rychle) {
@@ -154,9 +383,11 @@ export function createDotek(K) {
       window.addEventListener('pointerup', konec);
       return true;
     },
-    draw(t, f) {
-      const { T, B, cy, ra, xs, mez0, mezMin } = geo(),
-        now = performance.now();
+    draw() {
+      priprav();
+      const { T, B, cy, h, ra, xs, mez0, mezMin } = geo(),
+        now = performance.now(),
+        t = now / 1000;
       if (st.auto) {
         /* samo: kůže se přiblíží, oblaka se zhustí a odtlačí ji zpátky na mezeru */
         const u = (now - st.auto.t0) / 1000;
@@ -165,62 +396,82 @@ export function createDotek(K) {
       st.d += (st.cil - st.d) * 0.22;
       const mez = mix(mez0, mezMin, st.d),
         xk = xs - mez /* povrch kůže */,
+        xm = (xk + xs) / 2,
         tlak = sat((st.d - 0.45) / 0.55);
       st.sily = +tlak.toFixed(2);
-      K.pozadi('#05070d', '#080a12');
-      /* kůže vlevo: vrásky (papilární lišty) */
-      const vlna = (y) => Math.sin(y * 0.018) * ra * 1.2 + Math.sin(y * 0.047 + 1) * ra * 0.4;
-      g.fillStyle = '#3a2220';
+      const bg = g.createLinearGradient(0, 0, K.W, 0);
+      bg.addColorStop(0, '#1a0a0c');
+      bg.addColorStop(sat(xk / K.W), '#0c0709');
+      bg.addColorStop(sat(xs / K.W), '#040a12');
+      bg.addColorStop(1, '#06141f');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, K.W, K.H);
+      g.save();
       g.beginPath();
-      g.moveTo(0, T - 20);
-      for (let y = T - 20; y <= B + 20; y += 4) g.lineTo(xk + vlna(y) - ra * 0.2, y);
-      g.lineTo(0, B + 20);
-      g.closePath();
-      g.fill();
-      /* sklo vpravo */
-      g.fillStyle = '#13242c';
-      g.fillRect(xs + ra * 0.2, T - 20, K.W, B - T + 40);
-      g.fillStyle = 'rgba(160, 220, 240, 0.08)';
-      g.fillRect(xs + ra * 0.2, T - 20, ra * 0.6, B - T + 40);
-      /* oblaka elektronů na obou površích, při tlaku se zplošťují */
-      const sx = 1 - 0.38 * tlak;
-      for (const [x, y] of atomy(xk, T + ra, B - ra, ra, vlna, t * 0.6))
-        (oblak(x - ra * 0.2, y, ra * 1.25, sx, 'rgba(255, 180, 150, A)'), K.kruh(x - ra * 0.2, y, 1.8, '#ffd2b8'));
-      for (const [x, y] of atomy(xs, T + ra * 0.6, B - ra, ra, () => 0, 1.3 + t * 0.4))
-        (oblak(x + ra * 0.2, y, ra * 1.25, sx, 'rgba(150, 200, 255, A)'), K.kruh(x + ra * 0.2, y, 1.8, '#cfe4ff'));
-      const ty = T + (K.W > 760 ? 14 : 44);
-      K.textPill('tvoje kůže', K.W * 0.18, ty, 15, '#ffe2d6', 'center', 700);
-      K.textPill('sklo', Math.min(K.W - 50, xs + (K.W - xs) / 2), ty, 15, '#dcefff', 'center', 700);
-      K.stitek('oblaka elektronů', xk + ra * 0.6, cy - ra * 3, xk - ra * 4, cy - ra * 6.5, 1, 14);
-      if (tlak > 0.05) {
-        /* odpuzování: šipky od mezery do obou stran */
-        g.globalAlpha = tlak;
-        g.strokeStyle = 'rgba(255, 236, 170, 0.95)';
-        g.fillStyle = 'rgba(255, 236, 170, 0.95)';
-        g.lineWidth = 2;
-        const xm = (xk + xs) / 2;
-        for (const y of [cy - ra * 3, cy + ra * 3]) {
-          for (const sm of [-1, 1]) {
-            const x1 = xm + sm * ra * 3.2;
-            g.beginPath();
-            g.moveTo(xm + sm * ra * 0.6, y);
-            g.lineTo(x1, y);
-            g.stroke();
-            g.beginPath();
-            g.moveTo(x1 + sm * 7, y);
-            g.lineTo(x1 - sm * 3, y - 6);
-            g.lineTo(x1 - sm * 3, y + 6);
-            g.closePath();
-            g.fill();
-          }
-        }
-        K.textPill('odpuzují se', xm, cy + ra * 6, 15, '#fff2c8', 'center', 700);
-        if (st.d > 0.75) K.textPill('mezera zůstane', xm, cy - ra * 6.2, 14, '#fff8e8', 'center', 600);
-        g.globalAlpha = 1;
+      g.rect(0, T, K.W, h);
+      g.clip();
+      g.globalCompositeOperation = 'lighter';
+      for (const a of st.at) {
+        const kmit = ra * 0.07,
+          /* u mezery se oblaka při tlaku zplošťují a řady se k sobě stlačí */
+          bl = Math.exp(-a.j / 2.2),
+          sm = a.s ? 1 : -1,
+          x = (a.s ? xs : xk) + a.x + sm * tlak * bl * ra * 0.28 + Math.sin(t * 3.1 + a.f) * kmit,
+          y = a.y + Math.cos(t * 2.7 + a.f * 1.7) * kmit;
+        if (x < -ra * 2 || x > K.W + ra * 2) continue;
+        const R = ra * 1.72 * DRUH[a.d][2],
+          zp = 1 - 0.34 * tlak * bl;
+        g.globalAlpha = Math.min(1, a.z * (0.62 + 0.38 * Math.exp(-a.j / 6)) * (1 + 0.5 * tlak * bl));
+        g.drawImage(SPR[a.d], x - R * zp, y - R / Math.sqrt(zp), 2 * R * zp, (2 * R) / Math.sqrt(zp));
       }
-      if (st.f === '1' && st.d < 0.05 && !st.tah)
-        K.textPill('táhni kůži doprava ke sklu', K.W * 0.22, B - 4, 14, '#fff2d0', 'center', 600);
-      void f;
+      /* napětí v mezeře: světlo se zhustí tam, kde se oblaka odpuzují */
+      if (tlak > 0.02) {
+        for (const [w, c, k] of [
+          [ra * 1.5, 'rgba(255, 214, 130, 0.10)', 0.5],
+          [ra * 0.5, 'rgba(255, 226, 160, 0.22)', 0.8],
+          [1.6, 'rgba(255, 246, 220, 0.9)', 1],
+        ]) {
+          g.globalAlpha = tlak;
+          g.strokeStyle = c;
+          g.lineWidth = w;
+          g.beginPath();
+          for (let y = T - 4; y <= B + 4; y += 6) {
+            const x = xm + Math.sin(y * 0.011 + 0.6) * ra * 0.42 + Math.sin(y * 0.06 + t * 5) * 2.2 * k + Math.sin(y * 0.023 - t * 3.3) * 2.6 * k;
+            y < T ? g.moveTo(x, y) : g.lineTo(x, y);
+          }
+          g.stroke();
+        }
+      }
+      g.restore();
+      g.globalAlpha = 1;
+      const ty = T + (K.W > 760 ? 34 : 64);
+      K.textPill('tvoje kůže', K.W * 0.17, ty, 16, '#ffe2d6', 'center', 700);
+      K.textPill('sklo', Math.min(K.W - 50, xs + (K.W - xs) / 2), ty, 16, '#dcefff', 'center', 700);
+      if (tlak < 0.3) K.stitek('oblak elektronů kolem jádra', xk - ra * 0.2, cy - ra * 1.1, xk - ra * 2.6, cy - ra * 3.4, 1 - tlak * 3.3, 14.5);
+      if (tlak > 0.05) {
+        /* odpuzování: šipky od mezery do obou stran, tepou */
+        const p = (t * 1.3) % 1;
+        for (const y of [cy - ra * 2.2, cy + ra * 2.2])
+          for (const sm of [-1, 1])
+            for (let k = 0; k < 3; k++) {
+              const u = (k + p) / 3,
+                x = xm + sm * ra * (1.3 + u * 3.4);
+              g.globalAlpha = tlak * Math.sin(u * Math.PI);
+              g.strokeStyle = '#ffe9bd';
+              g.lineWidth = 3;
+              g.lineCap = g.lineJoin = 'round';
+              g.beginPath();
+              g.moveTo(x - sm * 6, y - 10);
+              g.lineTo(x + sm * 4, y);
+              g.lineTo(x - sm * 6, y + 10);
+              g.stroke();
+            }
+        g.globalAlpha = tlak;
+        K.textPill('odpuzují se', xm, cy, 16, '#fff2c8', 'center', 700);
+        g.globalAlpha = 1;
+        if (st.d > 0.75) K.textPill('mezera zůstane', xm, B - (K.W > 760 ? 104 : 138), 14.5, '#fff8e8', 'center', 600);
+      }
+      if (st.f === '1' && st.d < 0.05 && !st.tah) K.textPill('táhni kůži doprava ke sklu', K.W * (K.W > 760 ? 0.24 : 0.4), B - (K.W > 760 ? 104 : 138), 15, '#fff2d0', 'center', 600);
     },
   };
 }

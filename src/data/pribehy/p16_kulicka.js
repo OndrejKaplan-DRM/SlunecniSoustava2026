@@ -188,12 +188,12 @@ export default {
       fn: ['F-SLU-06', 'F-SER-03'],
       r: [
         R('Tak kolik prázdna je v tvé ruce?', 'namesti:0|dlan:1|meritko:dlan', { pauza: 900 }),
-        R('Skoro všechno.', 'tip:prazdno_odpoved', {
+        R('Skoro všechno.', 'tip:prazdno_odpoved|dlan:hvezdy', {
           pauza: 1200,
           o: 'Rozsvítí se „skoro všechno“; tip posluchače zůstane orámovaný.',
         }),
         R('Jádra zabírají asi pět biliardtin objemu tvé ruky. Všechno ostatní je prázdno.', null, { pauza: 900 }),
-        R('Kdyby se všechna jádra tvé ruky přitiskla k sobě, vzniklo by z nich zrnko velké asi jako jedna bakterie.', 'meritko:zrnko', {
+        R('Kdyby se všechna jádra tvé ruky přitiskla k sobě, vzniklo by z nich zrnko velké asi jako jedna bakterie.', 'dlan:1|meritko:zrnko', {
           o: 'Ukazatel sjede na mikrometry; vedle dlaně maličké zrnko a pro srovnání bakterie.',
         }),
         R('A to zrnko by vážilo skoro stejně jako celá ruka.', null, { pauza: 600 }),
@@ -202,19 +202,19 @@ export default {
     },
     {
       id: 'p16.cukr',
-      od: OKNO + '|jupiter:1|dlan:1|cukr:1',
+      od: OKNO + '|jupiter:1|dlan:1|cukr:lide',
       nazev: 'Kostka cukru',
       cil: 'Vyvrcholení: celé lidstvo bez prázdna v kostce cukru. Háček na neutronové hvězdy.',
       z: ['walpole2012', 'un_wpp2024', 'openstax_jadro', 'nasa_neutron'],
       fn: ['F-ATO-04'],
       r: [
-        R('A teď všichni lidé na Zemi.', 'tip:0|meritko:0', { pauza: 600 }),
+        R('A teď všichni lidé na Zemi.', 'tip:0|meritko:0|cukr:lide', { pauza: 600, o: 'Tmavá Země a na ní světélka: lidé podle velikosti měst.' }),
         R('Je jich víc než osm miliard a dohromady váží asi pět set miliard kilogramů.', null),
         R('Kdyby z jejich atomů zmizelo všechno prázdno, celé lidstvo by se vešlo do kostky cukru.', 'cukr:1', {
           pauza: 1500,
           o: 'Ilustrace: jedna kostka cukru na stole, štítek „celé lidstvo bez prázdna“.',
         }),
-        R('Zvednout by ji nešlo. Vážila by jako celé lidstvo.', null, { pauza: 900 }),
+        R('Zvednout by ji nešlo. Vážila by jako celé lidstvo.', 'cukr:vaha', { pauza: 900, o: 'Deska pod kostkou popraská.' }),
         R('Taková hmota ve vesmíru opravdu je. Najdeš ji v neutronových hvězdách.', 'cukr:neutron', { pauza: 900 }),
       ],
     },

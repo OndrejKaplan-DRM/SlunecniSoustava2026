@@ -459,7 +459,7 @@ def narozeni():
             v = Lm.klid
             h = Lm.h(v[:, 1])
             B = Lm.body
-            Km.kozich(B[h[B] > 0.965], 7, 1.2, grav=-0.2, bok=1.0, podil=0.35)
+            Km.kozich(B[h[B] > 0.968], 3.4, 1.0, grav=0.5, bok=0.6, podil=0.45)
 
         ks['pozadi'] = pozadi
         o.append(oblec(K, ks, mez=3.0))

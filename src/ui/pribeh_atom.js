@@ -11,7 +11,7 @@ export const AKCE_P16 = {
   ATOM: ['1', 'obal', 'jadro', '0'],
   FOLIE: ['1', 'thomson', 'strelba', 'hra', 'pocitadlo', 'citat', '0'],
   NAMESTI: ['1', 'kulicka', 'hledej', 'mrak', 'bok', 'zlato', '0'],
-  CUKR: ['1', 'neutron', '0'],
+  CUKR: ['lide', '1', 'vaha', 'neutron', '0'],
   DOTEK: ['1', 'odpor', '0'],
   JUPITER: ['1', 'bod', '0'],
 };

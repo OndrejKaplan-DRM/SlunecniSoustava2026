@@ -63,7 +63,8 @@ def valec(r, h, p, m, osa=(0, 0, 1), seg=64, uhly=None, vnitrni=None, zkos=0.008
     o = bpy.data.objects.new('valec', me)
     B.sc.collection.objects.link(o)
     o.location = p
-    o.rotation_euler = Vector(osa).to_track_quat('Z', 'Y').to_euler()
+    if tuple(osa) != (0, 0, 1):
+        o.rotation_euler = Vector(osa).to_track_quat('Z', 'Y').to_euler()
     o.data.materials.append(m)
     bpy.context.view_layer.objects.active = o
     o.select_set(True)
@@ -131,7 +132,7 @@ def laborator(out, W=1920, vz=64, vysku=False):
         o = kvadr((math.cos(a) * (1.075 + d / 2), math.sin(a) * (1.075 + d / 2), 0.0575), (d, 0.006, 0.003), tmava, 0.0005)
         o.rotation_euler = (0, 0, a)
     # stínítko: sklo s vrstvou sirníku zinečnatého, vlevo mezera pro svazek
-    st = valec(0.985, 0.52, (0, 0, 0.06), sklenena('stinitko', (0.62, 0.80, 0.66), (0.55, 1.0, 0.70), 0.20, 1.3, 0.05), seg=200, uhly=(-172, 172), vnitrni=0.965)
+    st = valec(0.985, 0.52, (0, 0, 0.06), sklenena('stinitko', (0.50, 0.72, 0.58), (0.55, 1.0, 0.70), 0.07, 2.2, 0.05), seg=200, uhly=(-172, 172), vnitrni=0.965)
     st.visible_shadow = False
     valec(0.995, 0.03, (0, 0, 0.055), mosaz, seg=200, uhly=(-172, 172), vnitrni=0.955)
     valec(0.990, 0.012, (0, 0, 0.58), mosaz, seg=200, uhly=(-172, 172), vnitrni=0.960)
@@ -159,9 +160,9 @@ def laborator(out, W=1920, vz=64, vysku=False):
     B.sc.cycles.transparent_max_bounces = 12
     H = int(W * 16 / 9) if vysku else int(W * 9 / 16)
     if vysku:
-        kamera((0.02, -5.6, 5.4), (0.0, 0.05, 0.12), 62)
+        kamera((-2.3, -5.9, 5.6), (-0.06, 0.05, 0.12), 58)
     else:
-        kamera((0.10, -3.9, 2.95), (0.0, 0.04, 0.13), 50)
+        kamera((-1.75, -4.15, 3.0), (-0.02, 0.02, 0.16), 50)
     rendruj(out, W, H, vz, pozadi=(0.006, 0.009, 0.018), sila=1.0, pruhledne=False, expozice=0.1, look='AgX - Medium High Contrast')
     from mesto import zapis_kameru
 
@@ -175,7 +176,7 @@ def thomson(out, W=640, vz=64):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6, radius=1)
     o = bpy.context.object
     bpy.ops.object.shade_smooth()
-    o.data.materials.append(sklenena('hmota', (0.95, 0.42, 0.34), (1.0, 0.52, 0.40), 0.30, 1.6, 0.35))
+    o.data.materials.append(sklenena('hmota', (0.95, 0.42, 0.34), (1.0, 0.52, 0.40), 0.16, 1.9, 0.35))
     o.visible_shadow = False
     X = []
     while len(X) < 26:
@@ -232,9 +233,9 @@ def cukr(out, W=1920, vz=64, vysku=False):
     koule_sit('drobky', np.c_[np.cos(f) * d, np.sin(f) * d, np.full(k, 0.012)], r.uniform(0.008, 0.02, k), m, 1)
     zem = kov('bridlice', (0.030, 0.032, 0.038), 0.36, 0.0, 0.16)
     kvadr((0, 0, -0.05), (40, 40, 0.1), zem, 0.001)
-    svetlo('AREA', (-3.0, 3.6, 2.6), (0, 0, 0.5), 170, (1.0, 0.72, 0.42), 1.0)
-    svetlo('AREA', (3.6, 2.4, 2.2), (0, 0, 0.5), 130, (0.50, 0.68, 1.0), 1.2)
-    svetlo('AREA', (-1.5, -5, 4), (0, 0, 0.5), 60, (1.0, 0.95, 0.9), 2.5)
+    svetlo('AREA', (-3.0, 3.6, 2.6), (0, 0, 0.5), 620, (1.0, 0.78, 0.52), 1.0)
+    svetlo('AREA', (3.6, 2.4, 2.2), (0, 0, 0.5), 420, (0.56, 0.72, 1.0), 1.2)
+    svetlo('AREA', (-1.5, -5, 4), (0, 0, 0.5), 330, (1.0, 0.95, 0.9), 2.0)
     H = int(W * 16 / 9) if vysku else int(W * 9 / 16)
     if vysku:
         kamera((0.3, -8.4, 2.6), (0, 0, 0.9), 62, 2.8, 8.6)
@@ -297,9 +298,17 @@ def bakterie(out, W=720, vz=64):
         b = [p + np.array([0.13 * i, 0.09 * math.sin(i * 1.3 + k * 1.7) + 0.05 * (k - 1.5) * i * 0.5, 0.09 * math.cos(i * 1.3 + k * 2)]) for i in range(12)]
         trubka([T @ q + P for q in b], 0.011, zel)
     # zrnko: hmota jader, žhne
-    z = lesk('zrnko', (1.0, 0.52, 0.16), 0.4, em=2.6)
-    q = kvadr((-0.98, 0, 0.0), (1.22, 1.22, 1.22), z, 0.10)
-    q.rotation_euler = (0.3, 0.15, 0.6)
+    n = 15
+    I = np.stack(np.meshgrid(*[np.arange(n)] * 3, indexing='ij'), -1).reshape(-1, 3)
+    I = I[(np.minimum(I, n - 1 - I).min(1) < 1.5)]
+    X = (I / (n - 1) - 0.5) * 1.14 + r.normal(0, 0.012, (len(I), 3))
+    X *= (1 - 0.045 * (np.sort(np.abs(X), axis=1)[:, 1:2] > 0.50))
+    from mathutils import Euler
+
+    X = X @ np.array(Euler((0.3, 0.15, 0.6)).to_matrix()).T + np.array([-0.98, 0, 0])
+    q = r.random(len(X)) < 0.45
+    koule_sit('p', X[q], 0.056, lesk('p', (1.0, 0.30, 0.10), 0.35, em=0.55), 3)
+    koule_sit('n', X[~q], 0.056, lesk('n', (1.0, 0.66, 0.34), 0.35, em=0.45), 3)
     svetlo('AREA', (-3, -4, 4), (0, 0, 0), 300, (1.0, 0.94, 0.86), 2)
     svetlo('AREA', (4, 3, 2), (0.6, 0, 0), 420, (0.45, 0.7, 1.0), 2)
     svetlo('POINT', (-0.98, -0.4, 0), (0, 0, 0), 40, (1.0, 0.55, 0.2), 0.7)
