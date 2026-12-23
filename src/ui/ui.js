@@ -69,6 +69,12 @@ export const fmtDist = (km) =>
         : km < 0.02 * AU
           ? sig(km / 1e6) + ' mil. km'
           : sig(km / 1e6) + ' mil. km (' + sig(km / AU) + ' AU)';
+/* 3.2: číslo se neodlomí od jednotky (55,3 cm, 30 kg, 89,3 let) */
+const pevne = (t) =>
+  String(t).replace(
+    /(\d) (?=(?:cm|mm|m|km|kg|g|let|roku|roky|rok|dní|dny|dne|dnů|hodin|hodiny|h|min|s|mil\.|mld\.|AU|%|°C|hPa|barů)(?![a-záčďéěíňóřšťúůýž]))/g,
+    '$1\u00a0'
+  );
 // krátká vzdálenost do řádku údajů: Měsíc v kilometrech (0,002 AU nikomu nic neřekne), planety v AU
 const kratka = (km) => (km < 0.02 * AU ? nf(Math.round(km / 1000)) + '\u00a0tis.\u00a0km' : sig(km / AU) + '\u00a0AU');
 // délka v lidských jednotkách: 0,018 m → 1,8 cm
@@ -160,15 +166,15 @@ const FUN = {
   venus: 'Na Venuši prší kyselina sírová, ale kapky se vypaří dřív, než dopadnou.',
   earth: 'Země je jediné místo ve vesmíru, o kterém víme, že tam roste čokoláda.',
   moon: 'Stopy astronautů na Měsíci vydrží miliony let. Nefouká tam vítr, který by je smazal.',
-  mars: 'Na Marsu je západ slunce modrý a přes den je obloha růžová. Přesně naopak než u nás!',
+  mars: 'Na Marsu je západ Slunce modrý a obloha ve dne žlutohnědá jako karamel. Skoro naopak než u nás!',
   jupiter: 'Velká rudá skvrna je bouře, která zuří déle než 190 let. Vešla by se do ní celá Země.',
   saturn: 'Saturn je tak lehký, že by plaval ve vodě. Jen sehnat tak velkou vanu…',
   uranus: 'Uran se kutálí po své dráze jako míč. Léto na pólu tam trvá 21 let.',
-  neptune: 'Na Neptunu fouká vítr rychlostí 2 000 km/h. Rychleji než stíhačka!',
-  pluto: 'Pluto má srdce z dusíkového ledu velké jako půl Evropy.',
-  io: 'Io je samá sopka. Soptí jich tam přes 400 najednou.',
-  europa: 'Pod ledem Europy je víc vody než ve všech pozemských oceánech dohromady.',
-  titan: 'Na Titanu bys mohl létat mávnutím rukou. Vzduch je hustý a tíže malá.',
+  neptune: 'Na Neptunu fouká vítr rychlostí až 2 000 km/h. Rychleji, než u nás letí zvuk!',
+  pluto: 'Pluto má srdce z dusíkového ledu. Z jednoho kraje na druhý je to dál než z Prahy do Říma.',
+  io: 'Io je samá sopka. Činných jich tam je přes 400!',
+  europa: 'Pod ledem Europy je nejspíš víc vody než ve všech pozemských oceánech dohromady.',
+  titan: 'Na Titanu bys s křídly na rukou létal jako pták. Vzduch je tam hustý a tíže malá.',
   enceladus: 'Enceladus stříká do vesmíru gejzíry vody. Ty bílé čáry u jižního pólu jsou ony!',
   mimas: 'Tohle není vesmírná stanice. Je to měsíc. I když ten kráter vypadá podezřele…',
   halley: 'Halleyovu kometu vidí člověk nejvýš dvakrát za život. Příště přiletí v roce 2061.',
@@ -709,7 +715,7 @@ export function createUI(S, A) {
         ]);
       $('#card').innerHTML =
         `<div class="hd"><div class="ball">${ico(i, 56)}</div><div><h2>${b.cs}</h2><div class="sub">${sub}</div></div>${ib}<div class="stamp ${seen ? 'on' : ''}">${seen ? '✓' : '?'}</div></div>
-        <p class="kid">${kid}</p><div class="tiles">${tiles.map((t) => `<div><span>${t[0]}</span><p>${t[1]}</p></div>`).join('')}</div>${b.adult ? `<p class="adult"><b>Pro zvídavé:</b> ${b.adult}</p>` : ''}${b.missions ? `<p class="adult">🛰 <b>Byly tu sondy:</b> ${b.missions}</p>` : ''}${fbox}${sunBox}${earthBox}
+        <p class="kid">${kid}</p><div class="tiles">${tiles.map((t) => `<div><span>${t[0]}</span><p>${pevne(t[1])}</p></div>`).join('')}</div>${b.adult ? `<p class="adult"><b>Pro zvídavé:</b> ${b.adult}</p>` : ''}${b.missions ? `<p class="adult">🛰 <b>Byly tu sondy:</b> ${b.missions}</p>` : ''}${fbox}${sunBox}${earthBox}
         <p class="src">${b.mk === 'foto' ? '📷 Tak to tam opravdu vypadá – fotily to sondy.' : i === SUN ? '' : '🎨 Zblízka to nikdo nevyfotil, povrch je namalovaný.'}</p>
         <div class="row">${S.focus === i ? `<button data-a="close" class="pri">🔍 Blíž</button><button data-a="far">🔭 Dál</button>` : `<button data-a="go" class="pri">🚀 Leť tam!</button>`}${i === SUN ? '' : surfBtn(i)}${p > 0 ? `<button data-a="parent">↑ ${B[p].cs}</button>` : ''}</div>`;
       cardExtra(i);
@@ -718,7 +724,7 @@ export function createUI(S, A) {
     }
     $('#card').innerHTML =
       `<div class="hd"><div class="ball">${ico(i, 46)}</div><div><h2>${b.cs}</h2><div class="sub">${sub}${b.name !== b.cs && !/[()]/.test(b.name) ? ' · ' + b.name.replace('`', 'ʻ') : ''}</div></div>${ib}<div class="stamp ${seen ? 'on' : ''}" title="${seen ? 'Navštíveno' : 'Ještě nenavštíveno'}">${seen ? '✓' : '?'}</div></div>
-      <p class="kid">${kid}</p><table>${rows.map((r) => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>${b.adult ? `<p class="adult">${b.adult}</p>` : ''}${fbox}
+      <p class="kid">${kid}</p><table>${rows.map((r) => `<tr><th>${r[0]}</th><td>${pevne(r[1])}</td></tr>`).join('')}</table>${b.adult ? `<p class="adult">${b.adult}</p>` : ''}${fbox}
       ${sunBox}${earthBox}<p class="src">${b.mk === 'foto' ? '📷 Povrch: skutečné snímky ze sond.' : i === SUN ? '' : '🎨 Povrch: ilustrace – zblízka ho zatím nikdo nevyfotil celý.'}${b.src === 'pamet' ? ' Dráha jen přibližná.' : ''}${COVER[b.id] ? '<br>🗺 ' + COVER[b.id] : ''}<br>${A.note(i)}</p>
       <div class="row">${S.focus === i ? `<button data-a="close" class="pri">Přiblížit</button><button data-a="far">Oddálit</button>` : `<button data-a="go" class="pri">Leť tam ⏎</button>`}${i === SUN ? '' : surfBtn(i)}${p > 0 ? `<button data-a="parent">↑ ${B[p].cs}</button>` : ''}</div>`;
     cardExtra(i);

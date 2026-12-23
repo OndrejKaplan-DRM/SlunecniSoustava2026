@@ -44,6 +44,10 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   bledý Měsíc na denní obloze (22. 12.); P16 namluven a hratelný 22. 12. (74 replik, 1 962 kreditů). Zkoušky `test:pribehy`, `t_pribeh`, `t_cekam`, `t_mesic_den`, `t_nitro`, `t_trava`,
   `t_dosah`. Do `main` jen s Ondřejovým „ano“. Text příběhu se mění jen v `src/data/pribehy/`, potom `npm run scenar`;
   namluvený text neměnit (nový klíč = nové kredity), akce a `od` kapitol ano.
+- `iterace-34` – verze 3.2 (zkušební, od 23. 12. 2026, z `iterace-33`): iterace kvality (`docs/KVALITA_3_2.md`). Obrazy všech pěti příběhů
+  z Blenderu, skutečných panoramat a skenů (`dist/obr/`, `tools/ilustrace/`), Průvodce s plakáty, vlastní písmo ikon, titulky v pruhu kina,
+  skutečná oblačnost Země, světlo oblohy v krajině, celá tělesa na telefonu. Scény a přístroje příběhů jsou v `src/render/pribehy/`
+  a `src/ui/pribehy/`. Namluvený text beze změny. Do `main` jen s Ondřejovým „ano“.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 
 ## Spuštění
@@ -71,6 +75,13 @@ node tools/test/t_mesic_den.mjs /tmp/md                 # 3.1: bledý Měsíc na
 node tools/test/t_nitro.mjs /tmp/nitro                 # 3.1: panel Nitro Slunce – klávesy po vrstvách, údaje, 5× otevřít a zavřít bez úniku
 node tools/test/t_trava.mjs /tmp/tr                      # 3.1: tráva – posazení, ukotvení při chůzi, kde být nemá, rozpočet vrcholů
 node tools/test/sonda_nitro.mjs /tmp/n kroky.json       # 3.1: sonda vzhledu: [["jméno","kód",čekání ms],…]
+node tools/test/prohlidka_ui.mjs /tmp/ui [jméno,…]      # 3.2: 18 oken a stavů rozhraní na snímcích (kontrola zrakem)
+node tools/test/scena2d.mjs /tmp/s '[["jm","scéna",[["fáze",4]],"390x844"]]'   # 3.2: scéna příběhu bez aplikace za vteřiny (GL=1 pro panoramata)
+MOB=1 OKNO=390x844 node tools/test/sonda_pribeh.mjs /tmp/sp p16 '[["jm","akce|akce",2000]]'   # místo v příběhu na telefonu
+OKNA=povrch node tools/test/t_okna.mjs /tmp/ok nb1280,iphone   # 3.2: jen jedno okno na vybraných sestavách
+npm run obrazy                                          # 3.2: soupis obrazů → zdroje/ILUSTRACE.md
+GL=1 node tools/pribehy/plakaty.mjs p01                 # 3.2: plakát příběhu z jeho scény
+python3 -I tools/predlohy/hledej.py mammoth             # 3.2: volné 3D předlohy (CC0, CC BY) dřív než vlastní model
 node tools/test/sonda_povrch.mjs /tmp/sonda '[["mars",18.44,77.45,25,120]]'   # sonda vzhledu: snímky z povrchu (těleso, š, d, Slunce °, odklon °)
 node tools/build/build_offline.mjs /tmp/S200.html --hi   # jeden soubor HTML na flashku (musí mít < 400 MB)
 node tools/build/build_slozka.mjs /tmp/S200_slozka       # 2.5: složka na disk (index.html + data/ + Screenshots/ + NAVOD.txt)
@@ -123,7 +134,17 @@ Repo je připojené ke skillu sw-standardy (github.com/OndrejKaplan-DRM/STANDARD
   (`awk '!s[$0]++'`), `std.py digest --global STANDARDS/denik/journal --out STANDARDS/denik/global.md`, commit a push obou rep
   (STANDARDS: `git pull --rebase`, smí se měnit jen deník, lekce a podněty).
 
+**Dlouhé řetězy zkoušek (3.2):** `git worktree add --detach /tmp/zk <větev>` + odkaz na `node_modules`; zkoušky běží na uložené verzi a v repu
+se dá dál sestavovat. Příběh na telefonu `MOB=1 OKNO=390x844 RYCHLE=1 t_pribeh` asi 8 minut, na počítači 8–10 minut.
+
 ## Pasti (stály čas)
+- Obraz příběhu (3.2): dřív než vlastní model hledej předlohu (`tools/predlohy/hledej.py`, Poly Haven, Smithsonian, PhyloPic) a deník STANDARDS.
+  Pózu lidské ruky nikdy od oka. Nový obraz = řádek v `src/data/obrazy.js`, jinak `test:pribehy` neprojde.
+- Mezipaměť světla v krajině (`hemi`) musí mít v klíči i výšku pozorovatele; přestavba krajiny pod chodcem musí hned posunout oči (`walk.nova`).
+- Nová vrstva popisků: vyhnout se `S.labRects`, `S.sipRects` a `S.okna()`; přes kotouč Slunce nebo Měsíce text na tmavém štítku.
+- Vzdálenost ke kotouči vždy přes `S.celeAlt(i, alt)` – scénáře jsou psané pro obraz na šířku, na telefonu by těleso přeteklo.
+- Titulky příběhu stojí v dolním pruhu kina; změna jejich místa = změna pravidla v `t_pribeh` ve stejném commitu.
+- `body.pauza` je jen u výprav; ovládání příběhu se pozná podle `#vy-pill:has(.hl)`.
 - Pohled z povrchu: obraz scény nemá skutečný jas. Kotouč nejjasnějšího tělesa nad denní oblohou počítá `COMP_FS` fyzikálně
   (`uMo`, `uMoR`, `uMoC` v `krajina.js`); změnu jasu oblohy nebo těles ověř `t_mesic_den` a v noci `t_24`.
 - Akce `pristat` s `od=RRRR-MM-DD` hledá výšku Slunce od poledne UT toho dne: ranní scéna potřebuje datum o den dřív.
@@ -159,7 +180,7 @@ Repo je připojené ke skillu sw-standardy (github.com/OndrejKaplan-DRM/STANDARD
 - Kino (`body.cine`) skrývá 2D vrstvu `#ov` a vypíná popisky: planety v příběhu nejsou vidět. Co má díl ukázat, kreslí sám
   (P16: Jupiter z `S.R`). Zorné pole pohledu z povrchu je svislé (`camera.fov`) – okno dílu ověř sondou, ne odhadem.
 - Akce `let` se sklonem pohledu: let sklon přepíše (z povrchu vyjdou dráhy jako elipsy); `skok:` je let rychle a sklon drží.
-- Přístroje příběhů (`src/ui/*_hud.js`) staví prvky funkcí `h()` z `src/ui/dom.js`, ne `innerHTML` (standard I4, ráčna).
+- Přístroje příběhů (`src/ui/pribehy/*_hud.js`) staví prvky funkcí `h()` z `src/ui/dom.js`, ne `innerHTML` (standard I4, ráčna).
   Přepis ověř výpisem `outerHTML` před a po (22. 12.: P14–P16 znak po znaku stejné). Písmo rozhraní nejméně 11 px (E5).
 - Text kreslený na plátno ilustrací `t_pribeh` nekontroluje (překryvy hlídá jen u prvků DOM): mřížku snímků projdi
   i na telefonu 390 × 844.

@@ -38,7 +38,8 @@
     "dist_dirs": [
       "dist"
     ],
-    "build": "esbuild"
+    "build": "esbuild",
+    "changelog": "docs/ZMENY.md"
   },
   "version": "3.2.0",
   "license": "MIT",

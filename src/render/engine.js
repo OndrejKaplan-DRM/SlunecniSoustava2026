@@ -1355,8 +1355,7 @@ export function createEngine(canvas, overlay) {
       if (k <= 1 || F / Math.sqrt(k * k - 1) > H / 2) return alt;
       return Math.max(alt, r * Math.hypot(1, F / (0.455 * W)) - R0);
     },
-    arriveAlt = (i) =>
-      celeAlt(i, shape[i].rmax * (RINGS[B[i].id] && B[i].id === 'saturn' ? 6.5 : i === SUN ? 4 : 3.4));
+    arriveAlt = (i) => celeAlt(i, shape[i].rmax * (RINGS[B[i].id] && B[i].id === 'saturn' ? 6.5 : i === SUN ? 4 : 3.4));
   const dirOf = (yaw, pitch, out) =>
     out.set(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw));
   let lastInput = performance.now(),
@@ -1989,6 +1988,7 @@ export function createEngine(canvas, overlay) {
     return Math.tan(Math.min(a2, 1.4)) / Math.tan(Math.min(a, 1.4));
   };
 
+  let novaKvalita = false;
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dtR = Math.min(0.1, (now - last) / 1000),
@@ -2002,6 +2002,11 @@ export function createEngine(canvas, overlay) {
     const idle =
       now - lastInput > 2500 && !cam.fly && Math.abs(rate) <= 60 && Math.abs(Math.log(cam.alt / cam.altT)) < 1e-3;
     if (idle && ++skip % 4) return; // v klidu jen ~15 snímků/s (šetří starý notebook)
+    /* 3.2: nová kvalita se nastaví až před kreslením – změna plátna po nakreslení ho smazala a obraz na okamžik zčernal */
+    if (novaKvalita) {
+      novaKvalita = false;
+      resize();
+    }
     const dt = idle ? Math.min(0.25, (now - last) / 1000) : dtR;
     last = now;
     S.dJd = (rate * dt) / 86400;
@@ -2460,11 +2465,11 @@ export function createEngine(canvas, overlay) {
           S.quality++;
           qUps++;
           fast = 0;
-          resize();
+          novaKvalita = true;
         }
         if (slow >= 3 && S.quality > 0) {
           S.quality--;
-          resize();
+          novaKvalita = true;
           slow = 0;
           fast = 0;
           qDrop = now;

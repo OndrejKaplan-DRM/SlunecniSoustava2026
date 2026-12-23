@@ -6,6 +6,7 @@ import { createOtazka } from './tip.js';
 
 const CSS = `
 #ne-hled { inset: calc(9vh + 14px) 6vw calc(9vh + 74px) 6vw; }
+body.mob:has(#ne-hled.on) #sl-ilu { right: calc(6vw + 14px); } /* 3.2: štítek uvnitř rohu hledáčku, ne přes něj */
 #ne-hled i { position: absolute; width: 46px; height: 46px; border: 0 solid rgba(255, 246, 226, 0.85); }
 #ne-hled i:nth-child(1) { left: 0; top: 0; border-width: 2px 0 0 2px; } #ne-hled i:nth-child(2) { right: 0; top: 0; border-width: 2px 2px 0 0; }
 #ne-hled i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 2px 2px; } #ne-hled i:nth-child(4) { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
@@ -122,7 +123,7 @@ export function createNeutrinaHud() {
       b.classList.remove('chci');
       b.setAttribute('aria-pressed', String(i < n));
     });
-    po.textContent = n > 1 ? 'mionová a tauonová jsou tu napůl, přesný poměr se zatím měří' : '';
+    po.textContent = n > 1 ? 'mionová a tauonová napůl, přesný poměr se zatím měří' : '';
   };
   drB.forEach((b, i) => (b.onclick = () => ceka && b.classList.contains('chci') && ceka(i)));
   N.druhy = (n) => {

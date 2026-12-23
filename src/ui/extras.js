@@ -141,6 +141,24 @@ export function createExtras(S, A, api) {
       ctx.fillStyle = col;
       ctx.fillText(t, x, y);
     };
+    /* 3.2: popisky téhle vrstvy se nepřekrývají navzájem ani se jmény těles, šipkami u okraje a okny. volne() vybere první volné
+       místo z nabídky [x levého okraje, y] (minulé má přednost, ať popisek při otáčení neposkakuje); −1 = nikde není místo */
+    const obsazeno = [
+        ...(S.labRects || []),
+        ...(S.sipRects || []).map(([x, y, w]) => [x - 5, y - 9, x + w + 5, y + 9]),
+        ...(S.okna ? S.okna() : []),
+      ],
+      volne = (mista, w, prvni = 0) => {
+        for (const k of [prvni, ...mista.keys()]) {
+          const [x, y] = mista[k],
+            q = [x - 4, y - 9, x + w + 4, y + 9];
+          if (q[0] < 4 || q[2] > W - 4) continue;
+          if (obsazeno.some((r) => q[0] < r[2] && q[2] > r[0] && q[1] < r[3] && q[3] > r[1])) continue;
+          obsazeno.push(q);
+          return k;
+        }
+        return -1;
+      };
     ctx.textBaseline = 'middle';
     ctx.globalAlpha = 1;
     // --- warp při letu: čáry od středu, v dětském režimu duhové ---
@@ -245,13 +263,7 @@ export function createExtras(S, A, api) {
         vz = C[2] - cz,
         vl = Math.hypot(vx, vy, vz),
         al = Math.min(1, (rf.pr - 110) / 80);
-      /* 3.2: popisky útvarů se navzájem nepřekrývají ani nelezou přes jména těles, šipky a okna; kde není místo, zůstane kroužek */
-      const obsazeno = [
-          ...(S.labRects || []),
-          ...(S.sipRects || []).map(([x, y, w]) => [x - 5, y - 9, x + w + 5, y + 9]),
-          ...(S.okna ? S.okna() : []),
-        ],
-        pismo = (kid ? '600 13px ' : '12px ') + '"S200 Ikony", system-ui, sans-serif';
+      const pismo = (kid ? '600 13px ' : '12px ') + '"S200 Ikony", system-ui, sans-serif';
       for (const f of fs) {
         const la = f[1] * DEG,
           lo = f[2] * DEG,
@@ -273,28 +285,24 @@ export function createExtras(S, A, api) {
         const nm = (kid ? '📍 ' : '') + f[0];
         ctx.font = pismo;
         const sir = ctx.measureText(nm).width,
-          misto = (k) => {
-            const sx = k & 1 ? -1 : 1,
-              sy = k & 2 ? 1 : -1,
-              x = sx > 0 ? p[0] + 17 : p[0] - 17 - sir,
-              y = p[1] + 16 * sy,
-              q = [x - 4, y - 9, x + sir + 4, y + 9];
-            if (q[0] < 4 || q[2] > W - 4) return null;
-            return obsazeno.some((r) => q[0] < r[2] && q[2] > r[0] && q[1] < r[3] && q[3] > r[1])
-              ? null
-              : { sx, sy, x, y, q };
-          };
-        /* minulé místo má přednost, ať popisek při otáčení neposkakuje */
-        const k = [f.misto || 0, 0, 1, 2, 3].find((n) => misto(n)),
-          m = k === undefined ? null : misto(k);
-        if (m) {
+          vpravo = p[0] + 17,
+          vlevo = p[0] - 17 - sir,
+          mista = [
+            [vpravo, p[1] - 16],
+            [vlevo, p[1] - 16],
+            [vpravo, p[1] + 16],
+            [vlevo, p[1] + 16],
+          ],
+          k = volne(mista, sir, f.misto || 0);
+        if (k >= 0) {
+          const sx = k & 1 ? -1 : 1,
+            sy = k & 2 ? 1 : -1;
           f.misto = k;
-          obsazeno.push(m.q);
-          ctx.moveTo(p[0] + 4 * m.sx, p[1] + 4 * m.sy);
-          ctx.lineTo(p[0] + 14 * m.sx, p[1] + 14 * m.sy);
+          ctx.moveTo(p[0] + 4 * sx, p[1] + 4 * sy);
+          ctx.lineTo(p[0] + 14 * sx, p[1] + 14 * sy);
         }
         ctx.stroke();
-        if (m) text(nm, m.x, m.y, kid ? '#ffe27a' : '#f3f6ff', pismo);
+        if (k >= 0) text(nm, mista[k][0], mista[k][1], kid ? '#ffe27a' : '#f3f6ff', pismo);
       }
       ctx.globalAlpha = 1;
     }
@@ -339,12 +347,16 @@ export function createExtras(S, A, api) {
           ctx.font = pismo;
           /* 3.2: popisek nad kroužek, když ho dole kryje jméno měsíce */
           const w = ctx.measureText(lab).width,
-            koliduje = (d) =>
-              (S.labRects || []).some(
-                (r) =>
-                  best[0] + 12 < r[2] && best[0] + 20 + w > r[0] && best[1] + d - 9 < r[3] && best[1] + d + 9 > r[1]
-              ),
-            sm = koliduje(18) && !koliduje(-18) ? -1 : 1;
+            sm =
+              volne(
+                [
+                  [best[0] + 16, best[1] + 18],
+                  [best[0] + 16, best[1] - 18],
+                ],
+                w
+              ) === 1
+                ? -1
+                : 1;
           ctx.moveTo(best[0] + 4, best[1] + 4 * sm);
           ctx.lineTo(best[0] + 14, best[1] + 14 * sm);
           ctx.stroke();
@@ -371,7 +383,18 @@ export function createExtras(S, A, api) {
           ctx.lineTo(p[0] - 5, p[1]);
           ctx.closePath();
           ctx.stroke();
-          text((kid ? '🛰 ' : '') + name, p[0] + 9, p[1], '#9dffc4', '11.5px "S200 Ikony", system-ui, sans-serif');
+          const nm = (kid ? '🛰 ' : '') + name,
+            pismo = '11.5px "S200 Ikony", system-ui, sans-serif';
+          ctx.font = pismo;
+          const w = ctx.measureText(nm).width,
+            mista = [
+              [p[0] + 9, p[1]],
+              [p[0] - 9 - w, p[1]],
+              [p[0] + 7, p[1] - 14],
+              [p[0] + 7, p[1] + 14],
+            ],
+            k = volne(mista, w);
+          if (k >= 0) text(nm, mista[k][0], mista[k][1], '#9dffc4', pismo);
         };
       if (yr > 1977.7)
         for (const f of FAR) {

@@ -220,3 +220,9 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 176. Telefon, příběhy a výpravy: zvonící Slunce, řez i planety uříznuté po stranách → celé těleso na šířku displeje.
 177. P01 na telefonu: štítek „skutečná krajina“ přes hodiny a sklenici → dva řádky, sklenice u pravého kraje.
 178. Nápis OKURKY přetékal ze štítku → vejde se vždycky, ať má telefon jakékoli písmo.
+179. Změna kvality vykreslování obraz na okamžik zčernala (hlavně na pomalejším počítači) → plátno se mění až před dalším snímkem.
+180. Popisky sond (ISS, Hubble) přes „Havaj“ → všechny popisky mají společný seznam obsazených míst.
+181. Dětská karta: Saturn a Uran přesahovaly z hlavičky do první věty → na střed.
+182. Karty: „55,3 / cm“ a „30 / kg“ zlomené na konci řádku → číslo drží s jednotkou.
+183. Robot: „obloha růžová“, „rychleji než stíhačka“, „400 sopek najednou“, „srdce jako půl Evropy“ → přesné a pořád hravé věty.
+184. P02 na telefonu: štítek přes roh hledáčku a osamocené slovo „měří“ → štítek uvnitř rohu, poznámka na jeden řádek.
