@@ -260,8 +260,9 @@ def dlan(out, W=900, vz=72, detail=False):
         svetlo('AREA', (-7, -7.5, 7), (0, 0, 0.5), 1500, (1.0, 0.95, 0.88), 3.2)
         svetlo('AREA', (8, -7, 2), (0, 0, 0.3), 260, (0.72, 0.84, 1.0), 5)
         B.sc.render.use_border = B.sc.render.use_crop_to_border = True
-        B.sc.render.border_min_x, B.sc.render.border_max_x = 0.30, 0.80
-        B.sc.render.border_min_y, B.sc.render.border_max_y = 1 - 0.33, 1 - 0.05
+        x0, x1, y0, y1 = (float(q) for q in os.environ.get('VYREZ', '0.30,0.80,0.05,0.33').split(','))  # palec pro P01: 0.24,0.66,0.225,0.50
+        B.sc.render.border_min_x, B.sc.render.border_max_x = x0, x1
+        B.sc.render.border_min_y, B.sc.render.border_max_y = 1 - y1, 1 - y0
         H = int(W * 1.62)
         kamera((0, -13.5, 0.2), (0.0, 0, -0.62), 128)
         return rendruj(out, W, H, vz, expozice=0.0, look='AgX - Medium High Contrast')

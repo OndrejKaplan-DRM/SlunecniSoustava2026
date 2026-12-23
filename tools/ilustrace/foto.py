@@ -251,7 +251,8 @@ def svit_noc():
     v = np.clip((0.40 - y) / 0.02, 0, 1) * np.ones((1, w))
     poz = cv2.GaussianBlur(cv2.dilate(l.astype(np.float32), np.ones((61, 61), np.uint8)), (0, 0), 24)
     zem = np.clip((poz - l - 0.10) / 0.42, 0, 1)
-    zem = np.maximum(zem, np.clip((y - 0.485) / 0.05, 0, 1))
+    p = np.clip((y - 0.47) / 0.19, 0, 1)  # v mezeře mezi stromy přechází nebe do mlhy pozvolna, bez vodorovné hrany
+    zem = np.maximum(zem, p * p * (3 - 2 * p))
     zem = cv2.GaussianBlur(zem.astype(np.float32), (0, 0), 0.8)
     m = rozmaz(l.astype(np.float32), 70)
     k = np.exp2((l - m) * 0.85)

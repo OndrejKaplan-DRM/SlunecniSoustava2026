@@ -35,6 +35,7 @@ const { SCENY: AKCE_P14 } = await nacti('src/ui/pribeh_slza.js');
 const { SCENY: AKCE_P02 } = await nacti('src/ui/pribeh_neutrina.js');
 const { AKCE_P15 } = await nacti('src/ui/pribeh_bunka.js');
 const { AKCE_P16 } = await nacti('src/ui/pribeh_atom.js');
+const { AKCE_P01 } = await nacti('src/ui/pribeh_svit.js');
 const akce = new Set();
 for (const f of [
   'src/ui/vyprava_akce.js',
@@ -43,6 +44,7 @@ for (const f of [
   'src/ui/pribeh_slza.js',
   'src/ui/pribeh_bunka.js',
   'src/ui/pribeh_atom.js',
+  'src/ui/pribeh_svit.js',
 ])
   for (const m of fs.readFileSync(f, 'utf8').matchAll(/^    ([a-z]+)\((?:x[^)]*)?\) \{/gm)) akce.add(m[1]);
 for (const jm of [...Object.keys(AKCE_P14), ...Object.keys(AKCE_P02), 'odhad', 'druhy'])
@@ -90,8 +92,7 @@ const V = {
   zpet: (x) => ['start', 'slunce', 'domu'].includes(x.a[0]) || +x.a[0] > 0,
   hodiny: (x) => x.a[0] === 'slunce' || /^-?[\d.]+[rdhms]?$/.test(x.a[0]),
   rozhrani: (x) => ['1', 'vypar'].includes(x.a[0]),
-  foton: (x) => x.a[0] === 'dopad',
-  neutrina: (x) => ['0', '1', 'zespodu'].includes(x.a[0]),
+  svit: (x) => AKCE_P01.SVIT.includes(x.a[0]) /* 3.2: okno P01 (pribeh_svit.js) */,
   /* 3.2: P02 Slunce o půlnoci (pribeh_neutrina.js) */
   ...Object.fromEntries(Object.entries(AKCE_P02).map(([jm, f]) => [jm, (x) => x.a[0] === '0' || f.includes(x.a[0])])),
   druhy: (x) => ['1', '2', '3'].includes(x.a[0]),

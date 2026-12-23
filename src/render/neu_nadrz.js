@@ -212,6 +212,14 @@ export function createNadrz(K) {
       g.fillRect(u * D.W, w * yr * 0.6, 1.5, 1.5);
     });
     D.obraz('p02_hora', x0, y0, M, Hh, a);
+    if (y0 + Hh < D.H) {
+      /* telefon: spodek skály se ztratí ve tmě, ne na rovné hraně */
+      const sp = g.createLinearGradient(0, y0 + Hh * 0.72, 0, y0 + Hh * 0.985);
+      sp.addColorStop(0, 'rgba(7,6,8,0)');
+      sp.addColorStop(1, 'rgba(7,6,8,1)');
+      g.fillStyle = sp;
+      g.fillRect(0, y0 + Hh * 0.72, D.W, D.H);
+    }
     const [nx, ny] = [q.x(J.nadrz[0]), q.y(J.nadrz[1])];
     D.svit(nx, ny, 16 + 300 * zoom ** 2, '255,196,96', 0.9);
     D.vineta(0.4);

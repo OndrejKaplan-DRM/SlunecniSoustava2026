@@ -10,6 +10,7 @@ import { createNeutrinaAkce } from './pribeh_neutrina.js';
 import { createSlzaAkce } from './pribeh_slza.js';
 import { createBunkaAkce } from './pribeh_bunka.js';
 import { createAtomAkce } from './pribeh_atom.js';
+import { createSvitAkce } from './pribeh_svit.js';
 
 const C_KM = 299792.458;
 /* '-170000r', '-20d', '0' → sekundy před dopadem */
@@ -32,6 +33,13 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
   const NE = createNeutrinaAkce(S, A, SL, () => V.veta || 0);
   const BK = createBunkaAkce(S, SL); /* P15 sdílí kalendář vesmíru z V1 */
   const AT = createAtomAkce(S, SL); /* P16: dlaň, měřítko 10ⁿ, fólie, náměstí, cukr, dotek (štítek ilustrace z V1) */
+  /* P01: ranní a půlnoční okno; z přezářeného okna se letí po paprsku ke Slunci */
+  const SV = createSvitAkce(
+    S,
+    SL,
+    (rychle) => X.zpet({ a: ['start'], o: {} }, rychle),
+    (jm) => zvuk(jm)
+  );
   const ms = (x, v) => (x.o.za !== undefined ? +x.o.za : v);
   const ease = (u) => u * u * (3 - 2 * u),
     hladce = (u) => u * u * u * (u * (6 * u - 15) + 10);
@@ -139,12 +147,6 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
         Date.parse(x.o.od + 'T12:00:00Z') / 86400000 + 2440587.5
       );
     },
-    foton(x, rychle) {
-      if (rychle) return;
-      const d = S.surf ? poloha() : null;
-      H.dopad(d && d[0], d && d[1]);
-      zvuk('pip');
-    },
     tip(x, rychle) {
       const k = x.a[0];
       if (k === '0') return (H.tipZavri(), SL.H.tipZavri(), BK.H.tipZavri(), AT.H.tipZavri());
@@ -198,19 +200,10 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       const k = x.a[0],
         za = ms(x, V.veta || 5000);
       if (k === 'start') {
-        const pokracuj = () => letet(0.03, 0.22, 2600, false, rychle);
-        if (S.surf && !rychle) {
-          povrch.exit();
-          V.poVzletu = pokracuj; /* vlastní animovaný vzlet aplikace, potom po paprsku */
-          H.hodinyPodle(() => (S.surf || S.trans ? Math.max(0, S.cam.alt / C_KM) * (S.surf ? 0 : 1) : cam.t));
-        } else {
-          if (S.surf) povrch.exit({ now: true });
-          pokracuj();
-        }
-        return;
+        if (S.surf) povrch.exit({ now: true });
+        return letet(0.03, 0.22, 2600, false, rychle);
       }
       if (S.surf) povrch.exit({ now: true });
-      V.poVzletu = null;
       const K = AU_T();
       if (k === 'slunce') {
         /* otočka: půl vteřiny bílo přes otočení pohledu dopředu ke Slunci */
@@ -349,34 +342,6 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     stin(x, rychle) {
       T.ukaz(x.a[0], rychle);
     },
-    /* proud neutrin jako čáry: 1 = od Slunce, zespodu = skrz Zemi pod nohama, 0 = konec */
-    neutrina(x, rychle) {
-      const k = x.a[0];
-      H.pocitadlo(
-        x.a.includes('pocet') ? 'asi 65 miliard za vteřinu' : null,
-        'na každý čtvereční centimetr · čáry jsou jen ilustrace'
-      );
-      if (k === '0') return H.neutrina(null, rychle);
-      const d = poloha() || [innerWidth / 2, innerHeight * 0.5];
-      H.neutrina(k === 'zespodu' ? [innerWidth / 2, innerHeight * 2.3] : d, rychle);
-    },
-    /* čas v místě se vrátí k minulé půlnoci (nejnižší Slunce za posledních 12 hodin) */
-    pulnoc(x, rychle) {
-      if (!S.surf) return;
-      const a = S.jd;
-      let b = a,
-        m = 9;
-      for (let k = 0; k <= 72; k++) {
-        S.jd = a - k / 144;
-        updateAll(S.jd);
-        const e = S.surfDir(0).el;
-        if (e < m) ((m = e), (b = S.jd));
-      }
-      S.jd = rychle ? b : a;
-      updateAll(S.jd);
-      V.cas = rychle ? null : { a, b, t0: performance.now(), za: ms(x, 2800) };
-      S.wake();
-    },
   };
   const zvuk = (jm) => {
     try {
@@ -385,11 +350,6 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       /* bez zvuku */
     }
   };
-  /* kde je na obrazovce Slunce při pohledu z povrchu */
-  function poloha() {
-    const s = S.R && S.R[SUN];
-    return s && s.sx > 0 && s.sx < innerWidth && s.sy > 0 && s.sy < innerHeight ? [s.sx, s.sy] : null;
-  }
   /* hra: kliknutí pošle foton zvoleným směrem, kousek poslechne a pak ho plyn pohltí a vyšle jiný jinam */
   function klik(e) {
     if (NE.klik(e)) return true; /* P02: rozhlížení tahem s hledáčkem */
@@ -452,20 +412,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     V.tp = now;
     H.dt = Math.min(dt, 100);
     if (V.on) {
-      if (V.poVzletu && !S.surf && !S.trans) {
-        const f = V.poVzletu;
-        V.poVzletu = null;
-        /* navázat na výšku, do které vzlet vynesl kameru */
-        cam.t = S.cam.alt / C_KM;
-        f();
-      }
       if (V.let) krokLetu(now);
-      if (V.cas) {
-        const u = Math.min(1, (now - V.cas.t0) / V.cas.za);
-        S.jd = V.cas.a + (V.cas.b - V.cas.a) * hladce(u);
-        S.wake();
-        if (u >= 1) V.cas = null;
-      }
       if (V.sway && S.focus === SUN && !S.flying()) {
         const t = (now - V.sway.t0) / 1000;
         S.cam.yaw = V.sway.y + 0.1 * Math.sin(t * 0.21);
@@ -488,6 +435,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     SL.krok(now);
     BK.krok(now);
     AT.krok(now);
+    SV.krok(now);
     if (V.on || V.trvale) requestAnimationFrame(V.krok);
     else V.bezi = false;
   };
@@ -498,7 +446,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     requestAnimationFrame(V.krok);
   }
   function cisto() {
-    V.let = V.hra = V.poc = V.sway = V.vrs = V.poVzletu = V.cas = null;
+    V.let = V.hra = V.poc = V.sway = V.vrs = null;
     cam.t = 0;
     S.naklon(0, true);
     H.cisto();
@@ -515,8 +463,9 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     SL.cisto();
     BK.cisto();
     AT.cisto();
+    SV.cisto();
   }
-  Object.assign(X, NE.X, SL.X, BK.X, AT.X);
+  Object.assign(X, NE.X, SL.X, BK.X, AT.X, SV.X);
   Object.assign(AK, X);
   Object.assign(V, {
     H,
@@ -539,6 +488,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
       SL.konec();
       BK.konec();
       AT.konec();
+      SV.konec();
       V.on = false;
     },
     /* příprava nitra po krocích mezi snímky, ať první řez ani ponor neškubne */
@@ -558,6 +508,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     SL,
     BK,
     AT,
+    SV,
     klik,
     start,
     cloveka: CLOVEK,

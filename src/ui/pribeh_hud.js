@@ -66,8 +66,6 @@ body.pb-svetlo #pb-hl .uk .b { background: rgba(255, 255, 255, 0.72); }
 #pb-vrs g.on { opacity: 1; }
 #pb-vrs path { fill: none; stroke: #fff3da; stroke-width: 1.5; }
 #pb-blesk { inset: 0; background: #fffbf0; opacity: 0; transition: none; z-index: 56; }
-#pb-zrno { left: 0; top: 0; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%; transition: none; mix-blend-mode: screen; background: radial-gradient(circle, #fff 0 3%, rgba(255,232,170,0.95) 5%, rgba(255,186,70,0.42) 16%, rgba(255,150,40,0.12) 38%, transparent 62%); }
-#pb-neu { inset: 0; width: 100%; height: 100%; z-index: 55; transition: opacity 0.9s; }
 #pb-jis { inset: 0; width: 100%; height: 100%; opacity: 1; transition: none; z-index: 59; }
 /* odpaření rozhraní: na chvíli se ukáže celé rozhraní (bez vstupu), rozžhaví se a zmizí */
 body.pb-ui > *:not(.vy-ui):not(.pb) { pointer-events: none !important; }
@@ -186,8 +184,7 @@ export function createHud(S) {
     pW = el('pb-wat1', '', 'pb pb-pr'),
     pC = el('pb-wat2', '', 'pb pb-pr'),
     poc = el('pb-poc', '<b class="n"></b><small></small>'),
-    ble = el('pb-blesk'),
-    zrn = el('pb-zrno');
+    ble = el('pb-blesk');
   const vrs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   vrs.id = 'pb-vrs';
   vrs.setAttribute('class', 'pb');
@@ -449,19 +446,12 @@ export function createHud(S) {
       g.classList.toggle('on', !VR.k || VR.k === k + 1);
     });
   }
-  /* ---- záblesk a foton, který dopadne na tvář ---- */
+  /* ---- záblesk ---- */
   const B = { v: 0, rych: 1 };
   H.blesk = (v = 1, ms = 1400) => {
     B.v = v;
     B.rych = 1 / ms;
     ble.style.opacity = v;
-  };
-  const G = { t0: 0 };
-  H.dopad = (x, y) => {
-    G.t0 = performance.now();
-    G.x = x === undefined ? innerWidth / 2 : x;
-    G.y = y === undefined ? innerHeight * 0.47 : y;
-    zrn.classList.add('on');
   };
   /* ---- odpaření rozhraní ---- */
   const UI = ['#tools', '#top', '#card', '#dockwrap', '#mini'];
@@ -514,57 +504,6 @@ export function createHud(S) {
       g.beginPath();
       g.arc(x, y, p.s * (1 + a), 0, 7);
       g.fill();
-    }
-  }
-  /* ---- neutrina: čáry od zdroje přes obrazovku; zdroj se plynule přesune (Slunce na obzoru → pod Zemí) ---- */
-  const NE = { on: false, p: [], c: [0, 0], cil: [0, 0] };
-  let neu = null;
-  H.neutrina = (zdroj, rychle) => {
-    if (!zdroj) {
-      NE.on = false;
-      NE.konec = performance.now();
-      if (neu) neu.classList.remove('on');
-      return;
-    }
-    if (!neu) neu = el('pb-neu', '', 'pb', 'canvas');
-    if (!NE.on || rychle) NE.c = zdroj.slice();
-    NE.cil = zdroj.slice();
-    NE.on = true;
-    if (!NE.p.length)
-      for (let i = 0; i < 130; i++)
-        NE.p.push({ s: Math.random(), v: 0.7 + 0.6 * Math.random(), x: Math.random(), y: Math.random() });
-    neu.classList.add('on');
-  };
-  function kresliNeu(now) {
-    const w = innerWidth,
-      h = innerHeight,
-      dt = (H.dt || 16) / 1000,
-      g = neu.getContext('2d'),
-      K = Math.min(1, dt * 2.1);
-    if (neu.width !== w || neu.height !== h) ((neu.width = w), (neu.height = h));
-    g.clearRect(0, 0, w, h);
-    if (!NE.on && now - NE.konec > 1000) return;
-    NE.c[0] += (NE.cil[0] - NE.c[0]) * K;
-    NE.c[1] += (NE.cil[1] - NE.c[1]) * K;
-    const [X, Y] = NE.c,
-      r0 = Math.max(9, Math.hypot(Math.max(0, -X, X - w), Math.max(0, -Y, Y - h))),
-      r1 = Math.hypot(Math.max(X, w - X), Math.max(Y, h - Y)),
-      lq = Math.log(r1 / r0);
-    g.globalCompositeOperation = 'lighter';
-    g.lineCap = 'round';
-    for (const p of NE.p) {
-      p.s += dt * p.v * 1.15;
-      if (p.s > 1) ((p.s = 0), (p.x = Math.random()), (p.y = Math.random()));
-      const a = Math.atan2(p.y * h - Y, p.x * w - X),
-        ra = r0 * Math.exp(lq * Math.max(0, p.s - 0.085)),
-        rb = r0 * Math.exp(lq * p.s),
-        j = Math.sin(Math.PI * p.s) ** 0.7;
-      g.strokeStyle = `rgba(176,218,255,${(0.5 * j).toFixed(3)})`;
-      g.lineWidth = 0.8 + 1.1 * p.s;
-      g.beginPath();
-      g.moveTo(X + ra * Math.cos(a), Y + ra * Math.sin(a));
-      g.lineTo(X + rb * Math.cos(a), Y + rb * Math.sin(a));
-      g.stroke();
     }
   }
   /* ---- snímek ---- */
@@ -628,34 +567,16 @@ export function createHud(S) {
       B.v = Math.max(0, B.v - (H.dt || 16) * B.rych);
       ble.style.opacity = B.v * B.v * (3 - 2 * B.v);
     }
-    if (G.t0) {
-      const u = (now - G.t0) / 2300;
-      if (u >= 1) {
-        G.t0 = 0;
-        zrn.classList.remove('on');
-        zrn.style.opacity = '';
-      } else {
-        const e = cl(u / 0.62),
-          q = e * e * e,
-          x = G.x + (innerWidth * 0.5 - G.x) * q,
-          y = G.y + (innerHeight * 0.74 - G.y) * q,
-          k = u < 0.62 ? 0.1 + 1.9 * q : 2.0 + 5.5 * ((u - 0.62) / 0.38);
-        zrn.style.transform = `translate(${x}px, ${y}px) scale(${k.toFixed(3)})`;
-        zrn.style.opacity = u < 0.62 ? Math.min(1, u * 9) : Math.max(0, 1 - (u - 0.62) / 0.38) ** 1.5;
-      }
-    }
     if (H.J) kresliJis(now);
-    if (neu && (NE.on || now - NE.konec < 1200)) kresliNeu(now);
   };
   H.cisto = () => {
     if (ceka) ceka.hotovo(-1);
-    [hod, hl, skl, sta, vys, wat, pT, pV, pW, pC, poc, vrs, zrn].forEach((e) => e.classList.remove('on'));
+    [hod, hl, skl, sta, vys, wat, pT, pV, pW, pC, poc, vrs].forEach((e) => e.classList.remove('on'));
     skl.classList.remove('stred', 'roh');
     tT.classList.remove('on');
     clearTimeout(H.tSk);
     H.pristroj(null);
     H.vrstvy(false);
-    H.neutrina(null);
     H.rozhrani(false);
     H.J = null;
     D.on = false;
@@ -663,8 +584,6 @@ export function createHud(S) {
     C.T = W.T = 0;
     B.v = 0;
     ble.style.opacity = 0;
-    zrn.style.opacity = '';
-    G.t0 = 0;
     kl.remove('pb-svetlo', 'pb-vstup');
   };
   H.prvky = { hod, hl, skl, sta, vys, wat, poc };

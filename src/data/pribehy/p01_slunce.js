@@ -6,10 +6,9 @@
 // to číslo se slovem energie.
 const R = (t, a, x) => Object.assign({ t }, a ? { a } : {}, x || {});
 
-/* místo a čas prvního i posledního obrazu: jarní ráno, Slunce krátce po východu (pohled musí být oba dny stejný).
-   24. 5. vychází Slunce přesně do mezery mezi stromy; o dva týdny dřív bylo schované za korunou. */
-const OKNO = 'pristat:earth,50.52,15.22,hned,slunce=3.2,od=2027-05-24,az=68,el=4,fov=62',
-  RANO = 'chvile:50.52,15.22,slunce=3.2,od=2027-05-24'; /* jen čas toho rána (kapitoly bez pohledu z okna) */
+/* den příběhu: jarní ráno v Českém ráji, Slunce 3,2° nad obzorem (24. 5. 2027 kolem 5:25). Okno kreslí render/svit_okno.js ze
+   skutečného panoramatu; „chvile“ nastaví týž okamžik i aplikaci, aby Země a Slunce stály při letu tak, jak mají. */
+const RANO = 'chvile:50.52,15.22,slunce=3.2,od=2027-05-24';
 
 export default {
   id: 'p01',
@@ -24,16 +23,16 @@ export default {
   bloky: [
     {
       id: 'p01.okno',
-      od: OKNO + '|hodiny:0,skryt',
+      od: RANO + '|svit:rano|hodiny:0,skryt',
       nazev: 'Ráno u okna',
       cil: 'Otevřít otázku a dát posluchači do ruky tip a sklenici.',
       z: ['nssdc_slunce'],
       fn: ['F-SLU-01', 'F-SLU-06'],
       r: [
-        R('Dobré ráno. Slunce se právě vyhouplo nad obzor a svítí ti do okna.', OKNO + '|hodiny:0,skryt', { o: 'Jarní ráno v Českém ráji, Slunce tři stupně nad obzorem, louka a stromy v protisvětle.' }),
-        R('Teď. Na tvář ti dopadl foton. Jedna jediná částice světla.', 'hodiny:0|foton:dopad', { o: 'Od Slunce přiletí zlatá jiskra a rozplyne se. Vlevo nahoře se rozsvítí hodiny: právě teď.' }),
-        R('Není ničím výjimečný. Za jednu vteřinu jich na tebe dopadnou miliardy miliard.'),
-        R('Má ale za sebou cestu, která stojí za vyprávění. Jak dlouho k tobě to světlo putovalo?'),
+        R('Dobré ráno. Slunce se právě vyhouplo nad obzor a svítí ti do okna.', RANO + '|svit:rano|hodiny:0,skryt', { o: 'Skutečné svítání nad loukou: Slunce v mlze, stromy v protisvětle, mlha se převaluje.' }),
+        R('Teď. Na tvář ti dopadl foton. Jedna jediná částice světla.', 'hodiny:0|svit:foton', { o: 'Od Slunce přiletí zlatá jiskra a rozplyne se ve vlnách světla. Vlevo nahoře se rozsvítí hodiny: právě teď.' }),
+        R('Není ničím výjimečný. Za jednu vteřinu jich na tebe dopadnou miliardy miliard.', 'svit:miliardy', { o: 'Clona se přivře a z mlhy vystoupí proud fotonů, který letí přímo na tebe.' }),
+        R('Má ale za sebou cestu, která stojí za vyprávění. Jak dlouho k tobě to světlo putovalo?', 'svit:cesta', { o: 'Proud pohasne, záběr se pomalu přiblíží ke Slunci.' }),
         R('Zkus to odhadnout.', 'tip:stari', { ceka: 1, o: 'Čtyři možnosti: osm minut, rok, tisíc let, víc než sto tisíc let.' }),
         R('Svůj tip si pamatuj. Na konci ho porovnáme.'),
         R('A vezmi si s sebou sklenici. Obyčejnou litrovou, od okurek. Bude se hodit.', 'sklenice:vezmi', { o: 'Sklenice přiletí a zmenší se do rohu vedle hodin.' }),
@@ -41,13 +40,13 @@ export default {
     },
     {
       id: 'p01.zpatky',
-      od: OKNO + '|hodiny:0|sklenice:vezmi',
+      od: RANO + '|svit:cesta|hodiny:0|sklenice:vezmi',
       nazev: 'Zpátky ke Slunci',
       cil: 'Vrátit se po paprsku ke Slunci a zbořit první, příliš snadnou odpověď.',
       z: ['nssdc_slunce', 'msfc_granule'],
       fn: ['F-SLU-01'],
       r: [
-        R('Pustíme čas pozpátku. Foton letí od tvé tváře zpátky ke Slunci.', 'zpet:start', { o: 'Vzlet z louky, Země se zmenší, kamera letí pozpátku po paprsku. Hodiny couvají.' }),
+        R('Pustíme čas pozpátku. Foton letí od tvé tváře zpátky ke Slunci.', 'svit:pozpatku', { o: 'Fotony se rozletí zpátky, okno přezáří do bíla a z bílé vystoupí Země, která se zmenšuje. Hodiny couvají.' }),
         R('Za vteřinu a půl je dál než Měsíc.', 'zpet:1.5'),
         R('Za dvě minuty mine dráhu Venuše. Za pět dráhu Merkuru.', 'zpet:300', { o: 'Dráhy Venuše a Merkuru proletí kolem jako obruče.' }),
         R('A po osmi minutách je u Slunce.', 'zpet:slunce', { o: 'Slunce vyplní obraz, kamera klesne těsně nad povrch.' }),
@@ -154,31 +153,31 @@ export default {
     },
     {
       id: 'p01.odpoved',
-      od: OKNO + '|hodiny:0',
+      od: RANO + '|svit:domu|hodiny:0',
       nazev: 'Odpověď',
       cil: 'Vrátit se k prvnímu obrazu, porovnat tip a dát celku smysl.',
       z: ['mitalas1992', 'stix2003', 'nssdc_slunce'],
       fn: ['F-SLU-01', 'F-SLU-06'],
       r: [
-        R('A jsme zpátky u tvého okna.', OKNO + '|hodiny:0', { pauza: 1200, o: 'Přesně stejný obraz jako na začátku. Dopadne foton.' }),
-        R('Foton, který ti dopadl na tvář, letěl osm minut. Ale štafeta, ve které běžel poslední, vyrazila ze středu Slunce před sto sedmdesáti tisíci lety.', 'foton:dopad|tip:vysledek', { o: 'Pod hodinami tvůj tip ze začátku a obě odpovědi: foton osm minut, štafeta 170 000 let.' }),
+        R('A jsme zpátky u tvého okna.', RANO + '|svit:domu|hodiny:0', { pauza: 1200, o: 'Přesně stejný obraz jako na začátku. Dopadne foton.' }),
+        R('Foton, který ti dopadl na tvář, letěl osm minut. Ale štafeta, ve které běžel poslední, vyrazila ze středu Slunce před sto sedmdesáti tisíci lety.', 'svit:dopad|tip:vysledek', { o: 'Pod hodinami tvůj tip ze začátku a obě odpovědi: foton osm minut, štafeta 170 000 let.' }),
         R('Kdyby Slunce spěchalo, vyhořelo by dřív, než by se na Zemi stačil někdo narodit.', 'tip:0'),
         R('Nespěchalo. A tak jsi tady.', '', { pauza: 2600 }),
       ],
     },
     {
       id: 'p01.neutrino',
-      od: OKNO + '|hodiny:0',
+      od: RANO + '|svit:rano|hodiny:0',
       nazev: 'Neutrino',
       cil: 'Háček na další díl a předání nástrojů.',
       z: ['adelberger2011', 'neutrina_tok'],
       fn: ['F-SLU-11', 'F-SLU-12'],
       r: [
-        R('A ještě něco. Když se ty dva protony spojily, odletěla od nich i jiná částice. Neutrino.', 'hodiny:0,skryt|neutrina:1', { o: 'Od Slunce letí přes louku tenké bleděmodré čáry a nic je nezastaví.' }),
+        R('A ještě něco. Když se ty dva protony spojily, odletěla od nich i jiná částice. Neutrino.', 'hodiny:0,skryt|svit:neutrina', { o: 'Clona se přivře a od Slunce letí bleděmodré jiskry; nic je nezastaví.' }),
         R('To na nic nečekalo. Za dvě vteřiny bylo ze Slunce venku, jako by mu nic nestálo v cestě.'),
-        R('Takových neutrin ti každou vteřinu proletí nehtem na palci asi šedesát pět miliard.', 'neutrina:1,pocet'),
-        R('I o půlnoci. To k tobě letí zespodu, skrz celou Zemi.', 'pulnoc:za=2800|neutrina:zespodu', { pauza: 2200, o: 'Nad loukou se setmí a vyjdou hvězdy. Čáry teď stoupají ze země pod nohama.' }),
-        R('Ale to je jiný příběh. Řez, sklenici i mikroskop ti tu nechám. Najdeš je na kartě Slunce.', 'neutrina:0', { pauza: 1500 }),
+        R('Takových neutrin ti každou vteřinu proletí nehtem na palci asi šedesát pět miliard.', 'svit:palec', { o: 'Palec proti mlze, nehet v kroužku, modré jiskry jím prolétají. Číslo 65 000 000 000.' }),
+        R('I o půlnoci. To k tobě letí zespodu, skrz celou Zemi.', 'svit:pulnoc', { pauza: 2200, o: 'Nad toutéž loukou se setmí a vyjdou hvězdy. Jiskry teď šikmo stoupají ze země pod nohama.' }),
+        R('Ale to je jiný příběh. Řez, sklenici i mikroskop ti tu nechám. Najdeš je na kartě Slunce.', 'svit:konec', { pauza: 1500 }),
       ],
     },
   ],
