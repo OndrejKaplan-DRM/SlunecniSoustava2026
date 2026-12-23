@@ -409,6 +409,14 @@ export function* buildTerenGen(o) {
       c0 = l + (c0 - l) * T.sat;
       c1 = l + (c1 - l) * T.sat;
       c2 = l + (c2 - l) * T.sat;
+      /* 3.2: světlé prachové kraje Marsu (Tharsis, Olympus) nesvítí jako pomeranč: jas i sytost stlačit k barvě snímků vozítek */
+      if (T.typ === 'mars' && l > 0.17) {
+        const kj = Math.pow(0.17 / l, 0.5),
+          l2 = l * kj;
+        c0 = l2 + (c0 * kj - l2) * 0.82;
+        c1 = l2 + (c1 * kj - l2) * 0.82;
+        c2 = (l2 + (c2 * kj - l2) * 0.82) * (0.7 + 0.3 * kj);
+      }
     }
     if (deck) {
       /* oblačná pokrývka: vršky kup světlé, mezery tmavší (Jupiter a Saturn do hněda – hlubší oblaka) */
@@ -423,6 +431,33 @@ export function* buildTerenGen(o) {
       c0 += (0.78 - c0) * wt;
       c1 += (0.78 - c1) * wt;
       c2 += (0.76 - c2) * wt;
+    }
+    if (T.typ === 'sira') {
+      /* 3.2: Io nebyla žlutá jako máslo: směs síry, bílé jinovatky oxidu siřičitého, oranžových polysulfidů a tmavého popela
+         ve skvrnách od metrů po stovky metrů; průměr drží barvu mapy v místě */
+      const S1 = (a, b, v) => {
+          const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
+          return t * t * (3 - 2 * t);
+        },
+        a = 1.8 * fbm(x / 34, y / 34, seed + 71, 4),
+        b = 1.8 * fbm(x / 5, y / 5, seed + 72, 3),
+        c = 1.8 * fbm(x / 150, y / 150, seed + 73, 4),
+        jin = 0.62 * S1(0.08, 0.6, 0.65 * a + 1.1 * fbm(x / 11, y / 11, seed + 74, 3) + 0.25 * b),
+        orz = 0.55 * S1(0.12, 0.7, c - 0.35 * a - 0.3 * b),
+        pop = 0.5 * S1(0.2, 0.75, -a - 0.45 * c + 0.25 * b),
+        l = 0.2126 * c0 + 0.7152 * c1 + 0.0722 * c2;
+      c0 *= 0.9;
+      c1 *= 0.86;
+      c2 *= 0.8;
+      c0 += (l * 1.12 - c0) * jin;
+      c1 += (l * 1.1 - c1) * jin;
+      c2 += (l * 0.98 - c2) * jin;
+      c0 += (l * 0.92 - c0) * orz;
+      c1 += (l * 0.5 - c1) * orz;
+      c2 += (l * 0.16 - c2) * orz;
+      c0 += (l * 0.3 - c0) * pop;
+      c1 += (l * 0.25 - c1) * pop;
+      c2 += (l * 0.17 - c2) * pop;
     }
     const nn = 0.82 + 0.36 * (0.5 + 0.5 * fbm(x / 35, y / 35, seed + 21, 3)) * (T.typ === 'led' ? 0.8 : 1);
     let k = nn * (T.ton || 1) * (1 + 0.5 * ej[0]);
@@ -486,8 +521,20 @@ export function* buildTerenGen(o) {
           pz[v * 2 + 1] = 1;
         }
       } else if (bk === 'led') {
-        c0 = c1 = 0.75;
-        c2 = 0.8;
+        c0 = 0.72;
+        c1 = 0.76;
+        c2 = 0.84;
+        /* 3.2: uprostřed ledovce nejsou kameny, ale sastrugi – hřebínky, které do sněhu vyřezal vítr (po směru větru dlouhé) */
+        pz[v * 2] = 1; /* povrch jako písek: čeřiny od větru, bez zeleného protisvětla trávy */
+        pz[v * 2 + 1] = 0.5;
+        const wl = Math.max(0, Math.min(1, 1.6 - rl / 70));
+        if (wl > 0) {
+          const u = x * 0.86 + y * 0.51,
+            w = -x * 0.51 + y * 0.86,
+            z = Math.max(0, 1 - 5.5 * Math.abs(fbm(u / 5.5, w / 1.3, seed + 81, 2))),
+            m = Math.max(0, Math.min(1, 0.45 + 1.7 * fbm(x / 24, y / 24, seed + 82, 2)));
+          h += 0.24 * z * m * wl;
+        }
       }
       /* 3.0b: ve městě dlažba a asfalt, jen parky zůstávají zelené (souřadnice jako v budovy.js: x, −y) */
       if (o.mesto && bk !== 'more' && bk !== 'led') {
@@ -507,6 +554,8 @@ export function* buildTerenGen(o) {
         const sm = o.snih >= 1 ? 1 : Math.max(0, Math.min(1, (fbm(x / 70, y / 70, seed + 91, 3) + o.snih - 0.5) * 4));
         /* 3.1: sníh lehce do modra (odráží oblohu) a s jemnými závějemi – čistě bílý pod nízkým Sluncem vypadal jako písek */
         const sv = 1 + 0.06 * fbm(x / 11, y / 11, seed + 92, 2);
+        pz[v * 2] = Math.max(pz[v * 2], sm);
+        pz[v * 2 + 1] += (0.6 - pz[v * 2 + 1]) * sm;
         c0 += (0.66 * sv - c0) * sm;
         c1 += (0.71 * sv - c1) * sm;
         c2 += (0.8 * sv - c2) * sm;

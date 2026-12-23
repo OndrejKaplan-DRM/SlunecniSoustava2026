@@ -181,6 +181,9 @@ Mřížka 12 pohledů: `docs/ref/krajina_snimky.jpg`. Verze 2.2b: `docs/ref/kraj
   reliéf z normály a večer rozsvítí asi třetinu oken (obchody častěji), lampy a kaluže světla pod nimi.
 - **Obrys domů** nad obzorem po půl stupni (`obzor` → `hBud` v `krajina.js`): za domem neoslňuje Slunce a neukazují se jména hvězd.
 - **Chodec** neprojde zdí (`zed`), klouže podél ní.
+- **Vyhlídka** (`q.vez` v `ui/povrch.js`): když je sledované těleso níž než obrys domů (`S.krajina.domyEl`), oči se zvednou o 38 m
+  (vesnice 14 m), a když to nestačí, po 16 m až do 150 m. Krok chodce je vrátí na zem a tam zůstane, dokud si nevybere jiné těleso.
+  Do načtení fasád se kreslí náhradní dlaždice 64 × 64 (`nahrada` ve `fasady.js`).
 - Rozpočet: nejvýš 3 600 zdí (telefon 1 100), v Praze asi 105 tisíc trojúhelníků v pěti kresleních.
 
 ## 13. Písečná moře (3.2, `src/render/duny.js`)

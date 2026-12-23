@@ -578,6 +578,9 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
   klouzavém příletu dosedá 60–1 500 m jinde – chodec mohl začít v domě. Teď se síť posune tak, aby místo dosednutí bylo středem
   prázdného bloku. Nad zástavbou je klouzání kratší (420 m), vede 44 m nad zemí a zbytek sestupu trvá 1,9× déle – vlastní výklad
   Ondřejova „snést se a chvilku klouzat“.
+- **Vyhlídka nad střechami.** Náměstí s domy kolem dokola zakryje oblohu do 15–30°, takže by zmizel západ ve výpravě i „Najít na obloze:
+  Měsíc“. Oči se proto u sledovaného tělesa samy zvednou, jako z věže. Zavrženo: město za zády (zmizí to, na co se jde dívat)
+  a další tlačítko (střídmost).
 - **Fasády jako dlaždice „okno × patro“ z Blenderu**, ne modely domů: 16 dlaždic a tři hotové povrchy (0,64 MB) dají tisíce různých
   domů, zdálky se samy zmenší (mipmapy) a večer jim jde rozsvítit okna. Zavrženo: kreslené ve shaderu (černé čtverce), modely domů
   z volných sbírek (stovky MB a americký vzhled).

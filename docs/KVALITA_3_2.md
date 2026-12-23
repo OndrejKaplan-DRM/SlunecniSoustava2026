@@ -253,3 +253,8 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 206. Hranice stínu kopců a dun měla schody → hladká čára.
 207. Přistání v poušti v dolíku bez výhledu → na hřebeni duny.
 208. P02 na telefonu: poznámka „mionová a tauonová napůl“ přes titulek → nad tlačítky.
+209. Měsíc nebo Slunce nízko za domy by z náměstí nebyly vidět → pohled se zvedne nad střechy, jako z věže; chůze vrátí na zem.
+210. Než se načetly fasády, stály ve městě jednobarevné kvádry → hned od začátku hrubá okna, dveře a výlohy ve stejných barvách.
+211. Kolem kotouče nízkého Slunce zbyl tmavý kroužek a kotouč splýval se září → čistý jasný kotouč, výš světlejší, u obzoru oranžový.
+212. Zeď kostela prosvítala okapem čárkovanou čarou → střecha sedí o pár centimetrů výš.
+213. P02 na telefonu: titulek přes tlačítka druhů neutrin, když se ukázalo ovládání → tlačítka výš.

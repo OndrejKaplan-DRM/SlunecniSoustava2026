@@ -242,7 +242,7 @@ function zemeOk(o, ter, x, z) {
   }
   /* 3.1: pod souvislým sněhem jsou drobné kameny zasypané (P14: kameny na holé pláni sněhu vypadaly jako poušť) */
   const zas = 1 - 0.85 * Math.min(1, o.snih || 0);
-  if (kd === 4) return 0.3 * zas;
+  if (kd === 4) return 0; /* 3.2: na ledovci uprostřed Grónska žádné kameny neleží */
   return 0.06 * zas;
 }
 export const NEAR_R = 40;

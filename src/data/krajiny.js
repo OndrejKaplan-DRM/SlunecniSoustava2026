@@ -35,11 +35,16 @@ export const ATM = {
     top: 80,
     bR: [0.12e-3, 0.28e-3, 0.68e-3],
     hR: 11.1,
-    bM: [0.043, 0.036, 0.025],
-    aM: [0.002, 0.009, 0.02],
+    bM: [0.043, 0.0335, 0.0225],
+    aM: [0.002, 0.0115, 0.0225],
     hM: 11,
-    /* modrou rozptyluje prach úzce dopředu (modrá záře kolem zapadajícího Slunce, PIA19400), červenou široce (Ehlmann a kol. 2015) */
-    g: [0.6, 0.72, 0.88],
+    /* modrou rozptyluje prach víc dopředu než červenou (Ehlers a kol. 2014). 3.2: asymetrie podle barev snímku PIA19400: u Slunce je
+       poměr modré k červené asi 1,9, deset stupňů od něj 1,25; dřívější [0,6 0,72 0,88] dávalo kolem Slunce duhové kruhy */
+    g: [0.6, 0.66, 0.78],
+    /* barva záře kolem nízkého Slunce a zeslabení expozice při pohledu proti němu [u obzoru, vysoko] (jinak modrá záře zbělí) */
+    aur: [0.74, 0.87, 1],
+    proti: [2.6, 2],
+    gain: 1.4,
     refr: 0.02,
     /* prach s τ ≈ 0,5 a albedem 0,9 rozptyluje světlo mnohokrát: obloha je jasnější a rovnoměrnější, než dá jednonásobný rozptyl */
     ms: 1.6,
@@ -174,7 +179,7 @@ const T = {
   duny: { typ: 'duny', far: 150, mid: 6, near: 0.1, krat: 0, kam: 0.05, kamMax: 0.2, mlha: 6, duny: 1 },
   led: { typ: 'led', ls: 0.15, far: 500, mid: 20, near: 0.3, krat: 0.5, kam: 0.2, kamMax: 0.8, mlha: 0, hrebeny: 0 },
   europa: { typ: 'led', ls: 0.4, far: 250, mid: 30, near: 0.4, krat: 0.08, kam: 0.4, kamMax: 1.0, mlha: 0, hrebeny: 1 },
-  io: { typ: 'sira', ls: 0.5, far: 600, mid: 15, near: 0.2, krat: 0.02, kam: 0.3, kamMax: 0.8, mlha: 0, oblak: 1 },
+  io: { typ: 'sira', ls: 0.5, far: 900, mid: 32, near: 0.45, krat: 0.02, kam: 0.3, kamMax: 0.8, mlha: 0, oblak: 1 },
   /* Pluto: dusíkové pláně (Sputnik Planitia) a hory z vodního ledu vysoké až 3–5 km (New Horizons) */
   pluto: { typ: 'led', ls: 0, far: 2200, mid: 25, near: 0.3, krat: 0.15, kam: 0.2, kamMax: 0.9, mlha: 0 },
   maly: { typ: 'regolit', ls: 1, far: 0, mid: 0, near: 0.5, krat: 1, kam: 1.6, kamMax: 3, mlha: 0, maly: 1 },
