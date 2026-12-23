@@ -42,6 +42,7 @@ export function createNitro(S, renderer) {
     S.wake();
   };
   N.zvon = (on, rychle) => {
+    if (on && !Z.cil) Z.t = 0;
     Z.cil = on ? 1 : 0;
     if (rychle) Z.s = Z.cil;
     S.wake();

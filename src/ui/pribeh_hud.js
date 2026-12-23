@@ -6,7 +6,7 @@ import { nitro, vzorek } from '../core/slunce_nitro.js';
 const CSS = `
 .pb { position: fixed; z-index: 58; color: #fbf3e2; font-family: inherit; transition: opacity 0.6s, color 0.8s; opacity: 0; pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,0.55), 0 0 18px rgba(0,0,0,0.35); }
 .pb.on { opacity: 1; }
-body.pb-svetlo .pb, body.pb-svetlo #vy-tit { color: #3a1d06; text-shadow: 0 0 10px rgba(255,255,255,0.9); }
+body.pb-svetlo .pb, body.pb-svetlo #vy-tit { color: #3a1d06; text-shadow: 0 0 10px rgba(255,255,255,0.9); } body.pb-svetlo:not(.pb-stin) #vy-tit::before { background: rgba(255, 252, 242, 0.78); }
 body.pb-stin #vy-tit { color: #fff6e0 !important; text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 10px rgba(30,10,0,0.85) !important; }
 .pb .n { font-variant-numeric: tabular-nums; }
 #pb-hod { left: max(26px, 2.4vw); top: calc(9vh + 18px); }
@@ -36,10 +36,13 @@ body.pb-svetlo #pb-hl .uk .b { background: rgba(255, 255, 255, 0.72); }
 #pb-stari button:hover, #pb-stari button:focus-visible { background: rgba(214, 130, 24, 0.85); transform: translateY(-2px); outline: none; }
 #pb-stari.vybrano button { opacity: 0.25; pointer-events: none; }
 #pb-stari.vybrano button.ja { opacity: 1; background: rgba(226, 142, 30, 0.95); }
-#pb-vys { left: max(26px, 2.4vw); top: calc(9vh + 96px); width: min(420px, 80vw); }
-#pb-vys .r { display: flex; justify-content: space-between; gap: 14px; font-size: 16px; padding: 7px 13px; border-radius: 11px; background: rgba(16, 10, 4, 0.5); margin-bottom: 6px; text-shadow: none; }
-#pb-vys .r b { font-weight: 600; white-space: nowrap; }
-#pb-vys .r.sk { background: rgba(204, 120, 20, 0.82); }
+#pb-vys { left: max(26px, 2.6vw); top: calc(9vh + 112px); width: min(470px, 84vw); }
+#pb-vys::before { content: ''; position: absolute; inset: -34px -90px -46px -70px; z-index: -1; background: radial-gradient(ellipse at 34% 50%, rgba(10, 8, 16, 0.66), rgba(10, 8, 16, 0) 71%); }
+#pb-vys .r { margin-bottom: 15px; font-size: 15px; line-height: 1.25; }
+#pb-vys .r span { display: block; opacity: 0.88; }
+#pb-vys .r b { display: block; font: 600 27px/1.12 "S200 Titul", Georgia, serif; white-space: nowrap; }
+#pb-vys .r.sk b { font-size: 46px; color: #ffd68a; }
+body.mob #pb-vys .r { margin-bottom: 9px; font-size: 13.5px; } body.mob #pb-vys .r b { font-size: 20px; } body.mob #pb-vys .r.sk b { font-size: 32px; }
 #pb-watt { width: min(860px, 90vw); bottom: calc(9vh + 84px); }
 #pb-watt .os { position: relative; height: 112px; margin: 0 10px; }
 #pb-watt .li { position: absolute; left: 0; right: 0; top: 72px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #7a4a1c, #e08a1e 55%, #c2410c); }
@@ -65,7 +68,7 @@ body.pb-svetlo #pb-hl .uk .b { background: rgba(255, 255, 255, 0.72); }
 #pb-vrs g { opacity: 0.28; transition: opacity 0.5s; }
 #pb-vrs g.on { opacity: 1; }
 #pb-vrs path { fill: none; stroke: #fff3da; stroke-width: 1.5; }
-#pb-blesk { inset: 0; background: #fffbf0; opacity: 0; transition: none; z-index: 56; }
+#pb-blesk { inset: 9vh 0; /* pruhy kina zůstanou černé */ background: #fffbf0; opacity: 0; transition: none; z-index: 56; }
 #pb-jis { inset: 0; width: 100%; height: 100%; opacity: 1; transition: none; z-index: 59; }
 /* odpaření rozhraní: na chvíli se ukáže celé rozhraní (bez vstupu), rozžhaví se a zmizí */
 body.pb-ui > *:not(.vy-ui):not(.pb) { pointer-events: none !important; }

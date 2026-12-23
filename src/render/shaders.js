@@ -131,28 +131,32 @@ vec3 spot(vec2 p, float s, float seed){ float r = length(p) / s; if (r > 1.5) re
   float umb = 1.0 - smoothstep(0.36, 0.45, rr + (fil - 0.5) * 0.08), pen = 1.0 - smoothstep(0.90, 1.0, rr + (fil - 0.5) * 0.12);  // 3.0: hladší vnější okraj (dřív „pampeliška“)
   return vec3(umb, pen, fil); }
 `;
-/* 3.1 chvění Slunce: součet kruhových vln kolem deseti os (stejná čára barev ve fragment shaderu, hrubší vlny ve vertex shaderu) */
+/* 3.2 chvění Slunce: skutečné tvary jeho tónů. Každý tón je kulová funkce Y(l, m) – l čar uzlů na kouli, z toho m přes póly;
+   Legendrova rekurze v proměnné z = osa otáčení, poslední číslo je 1 / největší hodnota. Vlna běží kolem osy, po 3,4 s se tóny
+   střídají (skutečné Slunce zní miliony tónů najednou, každý zvlášť vypadá takhle). Stejná funkce hýbe i povrchem koule. */
 const ZVON = /* glsl */ `
-float zvonF(vec3 o, float t){ float s = 0.0;
-  for (int k = 0; k < 11; k++) { float f = float(k), a = f * 2.39996, z = 1.0 - (f + 0.5) / 5.5; vec3 d = vec3(sqrt(1.0 - z * z) * vec2(cos(a), sin(a)), z);
-    s += cos(dot(o, d) * (46.0 + 3.7 * f) + f * 1.7) * cos(t * (3.1 + 0.23 * f) + f * 2.1); }
-  return s * 0.27; }
-`;
-const ZVON_V = /* glsl */ `
-float zvonV(vec3 o, float t){ float s = 0.0;
-  for (int k = 0; k < 5; k++) { float f = float(k), a = f * 2.39996 + 0.6, z = 1.0 - (f + 0.5) / 2.5; vec3 d = vec3(sqrt(1.0 - z * z) * vec2(cos(a), sin(a)), z);
-    s += cos(dot(o, d) * (5.0 + 1.3 * f) + f * 1.7) * cos(t * (3.1 + 0.31 * f) + f * 2.1); }
-  return s * 0.35; }
+float ton(vec3 o, int l, int m, float nk, float f){
+  float x = o.z, a = pow(sqrt(max(0.0, 1.0 - x * x)), float(m)), b = x * float(2 * m + 1) * a;
+  for (int k = m + 2; k <= l; k++) { float c = (x * float(2 * k - 1) * b - float(k + m - 1) * a) / float(k - m); a = b; b = c; }
+  return b * nk * cos(float(m) * atan(o.y, o.x) - f); }
+float tonK(vec3 o, int k, float t){
+  if (k == 0) return ton(o, 8, 5, 0.0738923, t * 2.6);
+  if (k == 1) return ton(o, 20, 16, 0.0053289, t * 3.6);
+  if (k == 2) return ton(o, 5, 4, 0.3882062, t * 2.2);
+  if (k == 3) return ton(o, 26, 17, 5.725658e-5, t * 4.0);
+  return ton(o, 12, 8, 0.0183927, t * 3.0); }
+float zvonF(vec3 o, float t){ float u = t / 3.4; int k = int(floor(u)) % 5; float f = smoothstep(0.7, 1.0, fract(u));
+  float w = tonK(o, k, t) * (1.0 - f); if (f > 0.0) w += tonK(o, (k + 1) % 5, t) * f; return w; }
 `;
 export const SUN_VS = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_vertex>
 uniform vec3 uAbc; uniform vec4 uZv;
 varying vec3 vO; varying vec3 vN; varying vec3 vP;
-${ZVON_V}
+${ZVON}
 void main(){
   vec3 n = normalize(position); vO = n; vec3 p = n * uAbc;
-  if (uZv.z > 0.0) p *= 1.0 + uZv.z * zvonV(n, uZv.y);
+  if (uZv.z > 0.0) p *= 1.0 + uZv.z * zvonF(n, uZv.y);
   vN = normalize(mat3(modelMatrix) * normalize(n / uAbc)); vP = mat3(modelMatrix) * p;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   #include <logdepthbuf_vertex>
@@ -267,7 +271,7 @@ void main(){
   }
   col += vec3(1.0, 0.95, 0.85) * uFlare.w * exp(-(1.0 - dot(o, uFlare.xyz)) * 900.0) * 6.0;
   if (uZv.x > 0.001) {                                // 3.1 zvon: modře, co se k nám blíží, červeně, co se vzdaluje (jako dopplerovské snímky)
-    float w = zvonF(o, uZv.y), aw = smoothstep(0.02, 0.85, abs(w)); vec3 dop = w > 0.0 ? vec3(0.05, 0.34, 0.95) : vec3(0.80, 0.06, 0.03);
+    float w = zvonF(o, uZv.y), aw = smoothstep(0.03, 0.62, abs(w)); vec3 dop = w > 0.0 ? mix(vec3(0.04, 0.26, 0.86), vec3(0.42, 0.74, 1.0), smoothstep(0.45, 1.0, w)) : mix(vec3(0.72, 0.05, 0.02), vec3(1.0, 0.42, 0.20), smoothstep(0.45, 1.0, -w));
     float re = clamp((dFdx(w) - dFdy(w)) / max(px * 60.0, 1e-5), -1.0, 1.0);                   // vlnky vrhají světlo a stín
     vec3 zak = col * vec3(0.55, 0.47, 0.55); col = mix(col, (mix(zak, dop, aw * 0.82) + 0.10 * max(re, 0.0)) * (1.0 + 0.55 * re) * (0.55 + 0.45 * pow(mu, 0.5)), uZv.x); }
   if (uRez.z > 0.0) {                                  // 3.1 světelný nůž: zářící čára od pólu k pólu

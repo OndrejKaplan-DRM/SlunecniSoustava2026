@@ -1,6 +1,5 @@
 // Soustava 200 – akce příběhu P16 Kulička na Václaváku (3.1). Přístroje v atom_hud.js (tip prázdna, měřítko 10ⁿ), ilustrace
-// v render/atom_scena.js (dlaň na skle a Jupiter přes skutečný pohled z okna; řády k atomu, zlatá fólie, náměstí, kostka
-// cukru, dotek). Jména akcí: dlan, meritko, atom, folie, namesti, cukr, dotek, jupiter; tip:prazdno a tip:prazdno_odpoved
+// v render/atom_scena.js (zimní okno s Jupiterem a dlaní, řády k atomu, zlatá fólie, náměstí, kostka cukru, dotek). Jména akcí: dlan, meritko, atom, folie, namesti, cukr, dotek, jupiter; tip:prazdno a tip:prazdno_odpoved
 // obsluhuje pribeh_akce.js. Každá akce má rychlou podobu (skok na kapitolu) a úklid v cisto().
 import { createAtomHud } from './atom_hud.js';
 import { createAtomScena } from '../render/atom_scena.js';
@@ -13,19 +12,18 @@ export const AKCE_P16 = {
   NAMESTI: ['1', 'kulicka', 'hledej', 'mrak', 'bok', 'zlato', '0'],
   CUKR: ['lide', '1', 'vaha', 'neutron', '0'],
   DOTEK: ['1', 'odpor', '0'],
-  JUPITER: ['1', 'bod', '0'],
+  JUPITER: ['1', 'dal', 'bod', '0'],
 };
 
 export function createAtomAkce(S, SL) {
   const H = createAtomHud(),
-    Z = createAtomScena(S),
-    O = Z.vrstva;
+    Z = createAtomScena(S);
   const pred = S.zakryto,
     predV = S.zakrytoVolne;
   S.zakryto = () => !!((pred && pred()) || Z.kryje()); /* engine pod celoobrazovou ilustrací svět nekreslí */
   S.zakrytoVolne = () => !!((predV && predV()) || Z.volna()); /* hledání kuličky, dotek: posluchač si zkouší */
   let hra = null;
-  const ilu = () => SL.H.ilu(Z.on || O.dlan);
+  const ilu = () => SL.H.ilu(Z.on, Z.on ? Z.stitek() : '');
   const scena = (rez, f, rychle) => {
       Z.zapni(rez, f, rychle);
       ilu();
@@ -65,20 +63,18 @@ export function createAtomAkce(S, SL) {
   const obraz = (rez) => (x, rychle) => (x.a[0] === '0' ? zhasni(rychle) : scena(rez, x.a[0], rychle));
   const X = {
     dlan(x, rychle) {
-      O.zapni(x.a[0] === '0' ? false : x.a[0], rychle);
-      ilu();
+      scena('okno', { 1: 'dlan', 0: 'jupiter' }[x.a[0]] || x.a[0], rychle);
     },
     meritko(x, rychle) {
       const k = x.a[0];
-      if (k !== 'zrnko') O.zrnkoNa(false, true); /* lupa se zrnkem patří jen ke kapitole Kolik je prázdna */
       if (k === '0') return H.meritko(false);
       if (k === '1') return H.ukaz('dlan', rychle);
       if (k === 'dolu14') return (H.ukaz('dlan', rychle), H.usek('dolu', true));
       if (k === 'nahoru') return (H.usek('dolu', true), H.usek('nahoru', true), H.ukaz('nahoru', rychle));
       H.ukaz(k, rychle);
       if (k === 'bunka' || k === 'molekula' || k === 'atom') scena('rady', k, rychle);
-      else if (Z.on && Z.rezim().startsWith('rady')) zhasni(rychle);
-      if (k === 'zrnko') O.zrnkoNa(true, rychle);
+      else if (k === 'zrnko') scena('okno', 'zrnko', rychle); /* lupa na dlani */
+      else if (Z.rezim().startsWith('rady')) scena('okno', 'dlan', rychle);
     },
     atom(x, rychle) {
       const k = x.a[0];
@@ -103,7 +99,10 @@ export function createAtomAkce(S, SL) {
       obraz('dotek')(x, rychle);
     },
     jupiter(x, rychle) {
-      O.jupiter(x.a[0], rychle);
+      const k = x.a[0];
+      Z.bod.zapni(k === 'bod'); /* pohled na celou Sluneční soustavu: okno pryč, Jupiter jen bod */
+      if (k === 'bod' || k === '0') return zhasni(rychle);
+      scena('okno', k === 'dal' ? 'dal' : 'jupiter', rychle);
     },
   };
   return {
@@ -119,7 +118,7 @@ export function createAtomAkce(S, SL) {
       Z.cisto();
       document.body.classList.remove('pb-hra');
     },
-    konec: () => Z.konec && Z.konec(),
+    konec: () => Z.konec(),
     ceka: () => H.ceka() || !!hra,
     novy: () => H.novy(),
     preskoc: () => (H.preskoc(), hra && hra.hotovo()),

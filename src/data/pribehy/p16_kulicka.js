@@ -9,13 +9,11 @@
 // rodě. Metafory dílu (bible, oddíl 6): kulička na Václavském náměstí a kostka cukru.
 const R = (t, a, x) => Object.assign({ t }, a ? { a } : {}, x || {});
 
-/* zimní večer u téhož okna v Českém ráji jako v P01, P02, P14 a P15; okno k jihovýchodu. JPL Horizons pro 50,52° s. š.,
-   15,22° v. d.: 15. 2. 2027 ve 21:00 UT je Slunce 43° pod obzorem, Jupiter 48° nad jihovýchodem (azimut 137°, jasnost −2,6)
-   a Měsíc (67 % osvětlený) 51° nad západojihozápadem (azimut 248°) mimo záběr – krajinu osvětluje. Hledání výšky Slunce
-   začíná v poledne 15. 2. (JD_ISO), příznak zapad = večer. Svislé zorné pole 70° a pohled 25° nad obzor k azimutu 128°:
-   Jupiter je v pětině výšky obrazu kousek vpravo od středu, dole stromy pod sněhem (sonda 22. 12. 2026). V kině planety
-   nekreslí nic, bod Jupiteru proto kreslí akce jupiter ze stejné polohy (S.R). */
-const OKNO = 'pristat:earth,50.52,15.22,hned,zapad,slunce=-43.3,od=2027-02-15,az=128,el=25,fov=70';
+/* zimní večer u téhož okna v Českém ráji jako v P02 a P14; okno k jihovýchodu (render/atom_okno.js: skutečné panorama a spočítaná
+   obloha). JPL Horizons pro 50,52° s. š., 15,22° v. d.: 15. 2. 2027 ve 21:00 UT je Slunce 43° pod obzorem, Jupiter 48° nad
+   jihovýchodem (azimut 137°, jasnost −2,6) a Měsíc (67 % osvětlený) 51° nad západojihozápadem (azimut 248°) mimo záběr – svítí na
+   sníh. „chvile“ nastaví týž okamžik i aplikaci: v poslední kapitole stojí Jupiter ve Sluneční soustavě tam, kde opravdu je. */
+const VECER = 'chvile:50.52,15.22,zapad,slunce=-43.3,od=2027-02-15';
 
 export default {
   id: 'p16',
@@ -53,16 +51,16 @@ export default {
   bloky: [
     {
       id: 'p16.dlan',
-      od: OKNO,
+      od: VECER + '|jupiter:1',
       nazev: 'Dlaň na skle',
       cil: 'Otevřít otázku na tom, co má posluchač v ruce doslova: na vlastní dlani přitisknuté ke sklu. Tip před měřením.',
       z: ['horizons_p16'],
       fn: ['F-ATO-06', 'F-SLU-06'],
       r: [
-        R('Je zimní večer. Nad jihovýchodem svítí Jupiter.', OKNO + '|jupiter:1', {
-          o: 'Stejné okno jako v P01, P02, P14 a P15, polovina února, noc; krajinu osvětluje Měsíc mimo záběr. Jupiter v horní třetině obrazu.',
+        R('Je zimní večer. Nad jihovýchodem svítí Jupiter.', VECER + '|jupiter:1', {
+          o: 'Stejné okno jako v P02 a P14, polovina února: skutečné zasněžené údolí, na sníh svítí Měsíc mimo záběr. Pohled se zvedne od stromů k Jupiteru.',
         }),
-        R('Je odsud asi šest set padesát milionů kilometrů.', null, { pauza: 900 }),
+        R('Je odsud asi šest set padesát milionů kilometrů.', 'jupiter:dal', { pauza: 900, o: 'Pod jménem Jupiteru se rozsvítí vzdálenost.' }),
         R('Polož dlaň na sklo okna.', 'dlan:1', {
           pauza: 1200,
           o: 'Ilustrace: průsvitná dlaň přitisknutá zevnitř na sklo, za ní krajina a Jupiter. Nápis „ilustrace“.',
@@ -79,7 +77,7 @@ export default {
     },
     {
       id: 'p16.rady',
-      od: OKNO + '|jupiter:1|dlan:1',
+      od: VECER + '|dlan:1',
       nazev: 'Dolů po řádech',
       cil: 'Zavést měřítko 10ⁿ (F-SER-03) a po řádech dojít od dlaně k atomu. Atom ukázat jako mlhavý oblak, ne jako dráhy.',
       z: ['watson1953', 'codata2018', 'freitas1999', 'esa_hvezdy'],
@@ -106,7 +104,7 @@ export default {
     },
     {
       id: 'p16.folie',
-      od: OKNO + '|jupiter:1|dlan:1|folie:1',
+      od: VECER + '|folie:1',
       nazev: 'Zlatá fólie',
       cil:
         'Detektivka: tehdejší představa atomu, pokus Geigera a Marsdena, posluchač si vystřelí sám, pak dvacet tisíc zrychleně a jedna ' +
@@ -155,7 +153,7 @@ export default {
     },
     {
       id: 'p16.namesti',
-      od: OKNO + '|jupiter:1|dlan:1|namesti:1',
+      od: VECER + '|namesti:1',
       nazev: 'Kulička na Václaváku',
       cil: 'Velikost jádra proti atomu na místě, které posluchač zná: atom vodíku jako Václavské náměstí, jádro jako kulička.',
       z: ['vaclavak', 'codata2018', 'hyperphysics_atom'],
@@ -181,19 +179,19 @@ export default {
     },
     {
       id: 'p16.prazdno',
-      od: OKNO + '|jupiter:1|dlan:1|meritko:dlan',
+      od: VECER + '|dlan:1|meritko:dlan',
       nazev: 'Kolik je prázdna',
       cil: 'Odpověď na tip s čísly: prázdno, zrnko z jader, hmota v jádrech.',
       z: ['openstax_jadro', 'winter2009', 'codata2018'],
       fn: ['F-SLU-06', 'F-SER-03'],
       r: [
-        R('Tak kolik prázdna je v tvé ruce?', 'namesti:0|dlan:1|meritko:dlan', { pauza: 900 }),
+        R('Tak kolik prázdna je v tvé ruce?', 'dlan:1|meritko:dlan', { pauza: 900 }),
         R('Skoro všechno.', 'tip:prazdno_odpoved|dlan:hvezdy', {
           pauza: 1200,
           o: 'Rozsvítí se „skoro všechno“; tip posluchače zůstane orámovaný.',
         }),
         R('Jádra zabírají asi pět biliardtin objemu tvé ruky. Všechno ostatní je prázdno.', null, { pauza: 900 }),
-        R('Kdyby se všechna jádra tvé ruky přitiskla k sobě, vzniklo by z nich zrnko velké asi jako jedna bakterie.', 'dlan:1|meritko:zrnko', {
+        R('Kdyby se všechna jádra tvé ruky přitiskla k sobě, vzniklo by z nich zrnko velké asi jako jedna bakterie.', 'meritko:zrnko', {
           o: 'Ukazatel sjede na mikrometry; vedle dlaně maličké zrnko a pro srovnání bakterie.',
         }),
         R('A to zrnko by vážilo skoro stejně jako celá ruka.', null, { pauza: 600 }),
@@ -202,7 +200,7 @@ export default {
     },
     {
       id: 'p16.cukr',
-      od: OKNO + '|jupiter:1|dlan:1|cukr:lide',
+      od: VECER + '|cukr:lide',
       nazev: 'Kostka cukru',
       cil: 'Vyvrcholení: celé lidstvo bez prázdna v kostce cukru. Háček na neutronové hvězdy.',
       z: ['walpole2012', 'un_wpp2024', 'openstax_jadro', 'nasa_neutron'],
@@ -220,13 +218,13 @@ export default {
     },
     {
       id: 'p16.dotek',
-      od: OKNO + '|jupiter:1|dlan:1',
+      od: VECER + '|dlan:1',
       nazev: 'Prázdno tě drží',
       cil: 'Zvrat a pointa: proč ruka neprojde sklem. Odpor elektronových oblaků a Pauliho princip; „prázdno tě drží“.',
       z: ['pauli1925', 'dyson1967'],
       fn: ['F-ATO-05', 'F-ATO-06'],
       r: [
-        R('Proč tedy ruka neprojde sklem, když je skoro celá prázdná?', 'cukr:0|dlan:1', { pauza: 1200 }),
+        R('Proč tedy ruka neprojde sklem, když je skoro celá prázdná?', 'dlan:1', { pauza: 1200 }),
         R('Protože to prázdno není nic. Vyplňují ho elektrony.', null, { pauza: 600 }),
         R('Přitlač dlaň ke sklu.', 'dotek:1', {
           o: 'Ilustrace zblízka: kůže dlaně a povrch skla, každý s vlastním oblakem elektronů. Tahem jde dlaň přitlačit.',
@@ -237,13 +235,13 @@ export default {
         R('Elektrony mají navíc zvláštní vlastnost. Dva se nikdy nevejdou do stejného stavu.', null),
         R('Říká se tomu Pauliho princip. Proto má hmota objem a dá se na ni sáhnout.', null, { pauza: 900 }),
         R('To, co cítíš jako dotek, je odpor dvou oblaků elektronů.', null, { pauza: 1200 }),
-        R('Tvoje ruka je skoro celá z prázdna.', 'dotek:0', { pauza: 1200 }),
+        R('Tvoje ruka je skoro celá z prázdna.', 'dlan:1', { pauza: 1200 }),
         R('A právě to prázdno tě drží.', null, { pauza: 2500, o: 'Dlaň na skle, za ní Jupiter. Ticho.' }),
       ],
     },
     {
       id: 'p16.nahoru',
-      od: OKNO + '|jupiter:1|meritko:dlan',
+      od: VECER + '|jupiter:1|meritko:dlan',
       nazev: 'Nahoru a háček',
       cil:
         'Měřítko nahoru: od dlaně za dráhu Neptunu je stejně řádů jako dolů k jádru. Sluneční soustava ve skutečném měřítku je taky ' +
@@ -251,7 +249,7 @@ export default {
       z: ['nssdc_fs', 'nssdc_slunce', 'codata2018'],
       fn: ['F-SER-03'],
       r: [
-        R('Podívej se zase z okna.', 'dlan:0|jupiter:1', { pauza: 900 }),
+        R('Podívej se zase z okna.', 'jupiter:1', { pauza: 900 }),
         R('Od tvé dlaně k jádru atomu je to na měřítku čtrnáct řádů dolů.', 'meritko:dolu14', { pauza: 600 }),
         R('Stejně daleko nahoru je to až za dráhu Neptunu.', 'meritko:nahoru', {
           pauza: 900,

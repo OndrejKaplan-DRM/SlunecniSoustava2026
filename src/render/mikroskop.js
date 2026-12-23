@@ -12,10 +12,11 @@ const FS = /* glsl */ `varying vec2 vQ; varying vec4 vD; varying float vZ; unifo
 void main(){ float r = length(vQ); float ml = exp(-max(0.0, vZ - 7.0) * 0.16); vec3 ja = vD.x < 0.5 ? vec3(1.0, 0.52, 0.16) : vD.x < 1.5 ? vec3(0.62, 0.72, 0.86) : vec3(0.35, 0.62, 1.0);
   if (vD.x > 1.5) { gl_FragColor = vec4(ja * exp(-r * r * 3.2) * vD.y * ml * uA, 0.0); return; }
   float a = 0.0; vec3 c = vec3(0.0);
-  if (r < 1.0) { float z = sqrt(1.0 - r * r); vec3 n = vec3(vQ, z); float o = pow(1.0 - z, 1.6);
-    float t = uT * 1.3 + vD.w * 40.0; vec3 k1 = 0.46 * vec3(cos(t), sin(t), 0.25), k2 = 0.46 * vec3(cos(t + 2.1), sin(t + 2.1), -0.1), k3 = 0.46 * vec3(cos(t + 4.2), sin(t + 4.2), 0.1);   // tři kvarky jen naznačené
-    float q = exp(-dot(n.xy - k1.xy, n.xy - k1.xy) * 13.0) + exp(-dot(n.xy - k2.xy, n.xy - k2.xy) * 13.0) + exp(-dot(n.xy - k3.xy, n.xy - k3.xy) * 13.0);
-    c = ja * (0.34 + 0.30 * z) + ja * o * 1.25 + mix(ja, vec3(1.0, 0.95, 0.8), 0.7) * q * 0.55 + vec3(1.0) * pow(max(dot(n, normalize(vec3(-0.4, 0.6, 0.7))), 0.0), 26.0) * 0.35; a = 1.0; }
+  if (r < 1.0) { float z = sqrt(1.0 - r * r); vec3 n = vec3(vQ, z); float o = pow(1.0 - z, 1.5);
+    // žhavá mlha, která se uvnitř převaluje (3.2; dřív tři světlé skvrny, vypadaly jako zásuvka)
+    float t = uT * 1.1 + vD.w * 40.0; vec3 p = n * 2.1 + vec3(sin(t * 0.7), cos(t * 0.5), sin(t * 0.3)) * 0.6; p += 0.75 * sin(p.yzx * 1.7 + t); p += 0.45 * sin(p.zxy * 2.9 - t * 1.4);
+    float q = 0.5 + 0.5 * sin(p.x + p.y * 1.3 + p.z * 0.8), jd = pow(z, 2.6);
+    c = ja * (0.20 + 0.42 * z + 0.34 * q * z) + mix(ja, vec3(1.0, 0.94, 0.80), 0.8) * jd * (0.34 + 0.40 * q) + ja * o * 1.15; a = 1.0; }
   float g = exp(-(r - 1.0) * 3.4) * step(1.0, r) * smoothstep(2.2, 1.3, r) * (0.42 + 1.4 * vD.z);
   c = c * a + ja * g; gl_FragColor = vec4(c * vD.y * ml * uA, a * uA * min(1.0, ml * 1.3) * min(1.0, vD.y * 1.6)); }`;
 /* vlnění silového pole mezi odpuzujícími se protony, záblesk, první foton, odlétající neutrino */

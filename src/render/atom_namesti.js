@@ -5,13 +5,14 @@
 // 4,0 cm. Hledání: každé ťuknutí přiblíží desetkrát (1 900 m → 1,9 m), nakonec se ťukne přímo na kuličku.
 import { TAU, rng, hl, sat, mix } from './bunka_kresba.js';
 import { obr, prednacti, kryj } from './obrazky.js';
+import { kresliOblak } from './oblak.js';
 import D from '../data/ilustrace.json';
 
 const A0 = 375 /* m */,
   STUPNE = ['p16_shora0', 'p16_shora1', 'p16_shora2', 'p16_shora3'],
   SIRKA0 = 1900 /* m: šířka prvního snímku shora, každý další je desetina */,
   VYSKA0 = 900 /* m na výšku obrazu při prvním stupni */,
-  KDE = [0.262, -0.187] /* m: kulička od středu náměstí (dlazba.py MISTO) */;
+  KDE = [0.262, -0.187]; /* m: kulička od středu náměstí (dlazba.py MISTO) */
 
 /* polohy elektronu: hustota |ψ|² ~ e^(−2r/a₀), vzdálenost má rozdělení gama(3) s měřítkem a₀/2; jen nad zemí */
 const MRAK = (() => {
@@ -59,12 +60,18 @@ export function createNamesti(K) {
     const d = D[V('p16_mesto')],
       t = (now - st.tz) / 1000,
       f = st.f,
-      mrak = f === 'mrak' || f === 'bok' ? hl(sat((now - (f === 'bok' ? st.tf0 - 5000 : st.tf0)) / 2600)) : hl(sat((t - 2.2) / 3)) * 0.5,
+      mrak =
+        f === 'mrak' || f === 'bok'
+          ? hl(sat((now - (f === 'bok' ? st.tf0 - 5000 : st.tf0)) / 2600))
+          : hl(sat((t - 2.2) / 3)) * 0.5,
       zv = 1.05 - 0.05 * hl(sat(t / 9)),
       P = snimek('p16_mesto', zv);
     if (!P || !d) return;
-    /* světlo oblaku dopadá na domy (samostatně vykreslený snímek, přičte se) */
-    snimek('p16_mesto_m', zv, 0.5, 0.5, mrak * 0.8, true);
+    /* město pohasne, aby byl oblak vidět; jeho světlo dopadá na domy (samostatně vykreslený snímek, přičte se) */
+    const { y: yj, h: hj } = jev();
+    g.fillStyle = `rgba(3, 6, 20, ${(0.82 * mrak).toFixed(3)})`;
+    g.fillRect(0, yj, K.W, hj);
+    snimek('p16_mesto_m', zv, 0.5, 0.5, mrak * 0.1, true);
     const B = promitni(P, d.m);
     oblak(now, B, mrak, f);
     if (f === '1' || f === '') osa(now, B, t);
@@ -85,24 +92,21 @@ export function createNamesti(K) {
     g.rect(0, y, K.W, h);
     g.clip();
     g.globalCompositeOperation = 'lighter';
-    /* měkká záře: hustota ubývá od středu */
-    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, R * 2.1);
-    for (let i = 0; i <= 10; i++) gr.addColorStop(i / 10, `rgba(84, 132, 255, ${(0.5 * Math.exp(-4.2 * (i / 10)) * (1 - i / 10)).toFixed(4)})`);
-    g.globalAlpha = a;
-    g.fillStyle = gr;
-    g.fillRect(cx - R * 2.1, cy - R * 2.1, R * 4.2, R * 4.2);
+    /* mlha s hustotou stavu 1s; střed je nad dlažbou uprostřed náměstí */
+    kresliOblak(g, 'modry', cx, cy, R, now / 1000, a * 0.62);
+    g.globalCompositeOperation = 'lighter';
     /* jediný elektron: v každém okamžiku ho lze najít jen na jednom místě; stopy nálezů pomalu hasnou a skládají oblak */
     const t = now / 1000,
       n = Math.round(MRAK.length * (f === '1' ? 0.4 : 1)),
       v = Math.max(1.1, K.m() / 620);
     for (let i = 0; i < n; i++) {
       const [x, yy, z, p, q] = MRAK[i],
-        u = (t * (0.10 + 0.05 * q) + p) % 1,
+        u = (t * (0.1 + 0.05 * q) + p) % 1,
         j = u < 0.06 ? u / 0.06 : Math.pow(1 - (u - 0.06) / 0.94, 1.7);
       if (j < 0.05) continue;
       const [sx, sy] = B(x, yy, z);
-      g.globalAlpha = a * j * 0.75;
-      g.fillStyle = i % 9 ? '#8fb4ff' : '#dfeaff';
+      g.globalAlpha = a * j * 0.6;
+      g.fillStyle = i % 9 ? '#9dbeff' : '#eaf1ff';
       g.fillRect(sx, sy, v, v);
     }
     /* poslední nález */
@@ -172,9 +176,22 @@ export function createNamesti(K) {
     const ot = now / 9000;
     for (let k = 0; k < 8; k++) {
       const f = ot + (k / 8) * TAU;
-      cara((u) => [A0 * Math.cos((u * Math.PI) / 2) * Math.cos(f), A0 * Math.cos((u * Math.PI) / 2) * Math.sin(f), A0 * Math.sin((u * Math.PI) / 2)], 28, 0.42);
+      cara(
+        (u) => [
+          A0 * Math.cos((u * Math.PI) / 2) * Math.cos(f),
+          A0 * Math.cos((u * Math.PI) / 2) * Math.sin(f),
+          A0 * Math.sin((u * Math.PI) / 2),
+        ],
+        28,
+        0.42
+      );
     }
-    for (const v of [0, 0.34, 0.64, 0.87]) cara((u) => [A0 * Math.sqrt(1 - v * v) * Math.cos(u * TAU), A0 * Math.sqrt(1 - v * v) * Math.sin(u * TAU), A0 * v], 72, v ? 0.42 : 1);
+    for (const v of [0, 0.34, 0.64, 0.87])
+      cara(
+        (u) => [A0 * Math.sqrt(1 - v * v) * Math.cos(u * TAU), A0 * Math.sqrt(1 - v * v) * Math.sin(u * TAU), A0 * v],
+        72,
+        v ? 0.42 : 1
+      );
     g.globalAlpha = 1;
     g.restore();
     /* svislice */
@@ -216,7 +233,14 @@ export function createNamesti(K) {
       popis('jádro vodíku', x, y - r * 0.4, vysku() ? -10 : -56, -64, a);
     } else {
       kota(x - r, x + r, y - r - 16, '1,2 cm', a);
-      popis(st.nasel && st.f === 'hledej' ? 'Tady je! Jádro atomu vodíku' : 'jádro atomu vodíku', x + r * 0.6, y - r * 0.5, vysku() ? 14 : 62, vysku() ? -84 : -56, a);
+      popis(
+        st.nasel && st.f === 'hledej' ? 'Tady je! Jádro atomu vodíku' : 'jádro atomu vodíku',
+        x + r * 0.6,
+        y - r * 0.5,
+        vysku() ? 14 : 62,
+        vysku() ? -84 : -56,
+        a
+      );
     }
   }
   function kota(x0, x1, y, t, a) {
@@ -240,11 +264,13 @@ export function createNamesti(K) {
   }
 
   /* ---------- hledání: snímky shora vnořené do sebe po desítkách ---------- */
+  /* bodů na metr při stupni l; snímek široký 1 900 m musí pokrýt i nejširší okno */
+  const naMetr = (l) => Math.max(Math.min(jev().h, K.W) / VYSKA0, (K.W * 1.004) / SIRKA0) * 10 ** l;
   function shora(now) {
     const { y, h } = jev(),
       u = hl(sat((now - st.tl) / 1500));
     st.l = mix(st.l0, st.l1, u);
-    const m = Math.min(h, K.W) / (VYSKA0 / 10 ** st.l) /* bodů na metr */,
+    const m = naMetr(st.l),
       n = Math.min(3, Math.floor(st.l + 1e-6)),
       /* střed se během posledního přiblížení posouvá ke kuličce */
       cx = K.W / 2,
@@ -270,7 +296,8 @@ export function createNamesti(K) {
     const R = A0 * m;
     if (R < K.W * 3) {
       const gr = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5);
-      for (let i = 0; i <= 8; i++) gr.addColorStop(i / 8, `rgba(84, 132, 255, ${(0.42 * Math.exp(-3 * (i / 8)) * (1 - i / 8)).toFixed(4)})`);
+      for (let i = 0; i <= 8; i++)
+        gr.addColorStop(i / 8, `rgba(84, 132, 255, ${(0.42 * Math.exp(-3 * (i / 8)) * (1 - i / 8)).toFixed(4)})`);
       g.globalCompositeOperation = 'lighter';
       g.fillStyle = gr;
       g.fillRect(cx - R * 1.5, cy - R * 1.5, R * 3, R * 3);
@@ -296,7 +323,16 @@ export function createNamesti(K) {
       g.arc(cx, cy, r, 0, TAU);
       g.stroke();
       K.kruh(cx, cy, 2.4, '#fff3d8');
-      if (klid) K.textPill(st.l < 0.5 ? 'ťukni a přibliž se desetkrát' : 'ještě blíž', cx, cy + 46, 15, '#fff2d0', 'center', 600);
+      if (klid)
+        K.textPill(
+          st.l < 0.5 ? 'ťukni a přibliž se desetkrát' : 'ještě blíž',
+          cx,
+          cy + 46,
+          15,
+          '#fff2d0',
+          'center',
+          600
+        );
     } else {
       /* kulička se občas zaleskne; po dvou chybách se ukáže kroužek */
       const kx = cx + KDE[0] * m,
@@ -311,7 +347,16 @@ export function createNamesti(K) {
         g.arc(kx, ky, 20 + 5 * p, 0, TAU);
         g.stroke();
       }
-      if (klid) K.textPill('kulička je někde tady. Ťukni na ni', cx, y + h - (vysku() ? 150 : 118), 15, '#fff2d0', 'center', 600);
+      if (klid)
+        K.textPill(
+          'kulička je někde tady. Ťukni na ni',
+          cx,
+          y + h - (vysku() ? 150 : 118),
+          15,
+          '#fff2d0',
+          'center',
+          600
+        );
     }
     /* měřítko: jak široký kus náměstí je vidět */
     const krok = [200, 20, 2, 0.2][Math.min(3, Math.round(st.l))],
@@ -344,7 +389,12 @@ export function createNamesti(K) {
     g.restore();
   }
 
-  const KRESLI = { mesto, hledani: shora, kulicka: (n) => kulicka(n, 'p16_kulicka'), zlato: (n) => kulicka(n, 'p16_zlato') };
+  const KRESLI = {
+    mesto,
+    hledani: shora,
+    kulicka: (n) => kulicka(n, 'p16_kulicka'),
+    zlato: (n) => kulicka(n, 'p16_zlato'),
+  };
   function zaber(z, rychle) {
     if (st.z === z) return;
     st.zp = rychle ? '' : st.z;
@@ -379,7 +429,7 @@ export function createNamesti(K) {
         return true;
       }
       const { y, h } = jev(),
-        m = Math.min(h, K.W) / (VYSKA0 / 1000),
+        m = naMetr(3),
         d = Math.hypot(e.clientX - (K.W / 2 + KDE[0] * m), e.clientY - (y + h / 2 - KDE[1] * m));
       if (d < 34) {
         st.nasel = 1;

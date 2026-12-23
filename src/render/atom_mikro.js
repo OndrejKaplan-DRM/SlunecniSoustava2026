@@ -6,6 +6,7 @@
 // (skutečné jádro by bylo menší než bod obrazovky – řekne to popisek).
 import { TAU, rng, hl, sat, mix } from './bunka_kresba.js';
 import { obr, prednacti, kryj } from './obrazky.js';
+import { kresliOblak } from './oblak.js';
 
 const UROVNE = ['bunka', 'molekula', 'atom'];
 const level = (f) => (f === 'obal' || f === 'jadro' ? 'atom' : UROVNE.includes(f) ? f : 'bunka');
@@ -72,7 +73,17 @@ export function createRady(K) {
     if (!im || a <= 0) return;
     const p = hl(sat(t / 16));
     g.globalAlpha = a;
-    const P = kryj(g, im, 0, y, K.W, h, mix(0.5, o.fx, sat((zv - 1) * 1.4)) + 0.03 * (1 - p), mix(0.5, o.fy, sat((zv - 1) * 1.4)), zv * (1.02 + 0.10 * p));
+    const P = kryj(
+      g,
+      im,
+      0,
+      y,
+      K.W,
+      h,
+      mix(0.5, o.fx, sat((zv - 1) * 1.4)) + 0.03 * (1 - p),
+      mix(0.5, o.fy, sat((zv - 1) * 1.4)),
+      zv * (1.02 + 0.1 * p)
+    );
     g.globalAlpha = 1;
     return P;
   }
@@ -91,15 +102,8 @@ export function createRady(K) {
     g.beginPath();
     g.rect(0, y, K.W, h);
     g.clip();
+    kresliOblak(g, jadro ? 'zlaty' : 'modry', cx, cy, A, ti, a * (jadro ? 0.7 : 0.95));
     g.globalCompositeOperation = 'lighter';
-    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, A * 3.2);
-    for (let i = 0; i <= 12; i++) {
-      const u = i / 12;
-      gr.addColorStop(u, `rgba(${jadro ? '214, 160, 74' : '78, 126, 255'}, ${(0.62 * Math.exp(-2 * u * 3.2 * 0.62) * (1 - u)).toFixed(4)})`);
-    }
-    g.globalAlpha = a * zl;
-    g.fillStyle = gr;
-    g.fillRect(cx - A * 3.2, cy - A * 3.2, A * 6.4, A * 6.4);
     const v = Math.max(1.1, R / 210);
     for (let i = 0; i < OBLAK.length; i++) {
       const [x, yy, z, p, q] = OBLAK[i],
@@ -108,7 +112,7 @@ export function createRady(K) {
         u = (ti * (0.08 + 0.05 * q) + p) % 1,
         j = (u < 0.05 ? u / 0.05 : Math.pow(1 - (u - 0.05) / 0.95, 1.4)) * (0.72 + 0.28 * Z);
       if (j < 0.06) continue;
-      g.globalAlpha = Math.min(1, a * zl * j * 0.85);
+      g.globalAlpha = Math.min(1, a * zl * j * 0.6);
       g.fillStyle = jadro ? (i % 6 ? '#e8b665' : '#fff0c9') : i % 7 ? '#8db2ff' : '#e6eeff';
       const s = v * (1 + 0.35 * Z);
       g.fillRect(cx + X * A, cy + yy * A * 0.98, s, s);
@@ -116,58 +120,114 @@ export function createRady(K) {
     g.restore();
     if (jadro) stopy(cx, cy, R, a, now);
   }
+  /* částice alfa letí zleva. Skoro všechny projdou rovně, ostře se stočí jen ty, které míří skoro přesně na jádro (dráha =
+     Rutherfordova hyperbola); po odrazu její stopa chvíli svítí */
+  function drahy() {
+    const d = 0.05;
+    return [-0.78, 0.49, -0.31, 0.0035, 0.74, -0.52, 0.27, -0.12, 0.016, 0.62, -0.64, 0.38].map((b, i) => {
+      const ostra = Math.abs(b) < 0.06,
+        p = ostra
+          ? stopa(b, d, -2.2, 2.2)
+          : [
+              [-2.4, b],
+              [2.6, b],
+            ],
+        l = [0];
+      for (let k = 1; k < p.length; k++) l.push(l[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
+      return {
+        ostra,
+        p,
+        l,
+        t0: ostra ? (b < 0.01 ? 1.6 : 4.4) : 0.2 + i * 0.41,
+        T: ostra ? 6.4 : 2.5 + (i % 4) * 0.37,
+      };
+    });
+  }
+  /* bod dráhy ve vzdálenosti s od začátku */
+  const naDraze = (o, s) => {
+    let k = 1;
+    while (k < o.l.length - 1 && o.l[k] < s) k++;
+    const u = sat((s - o.l[k - 1]) / (o.l[k] - o.l[k - 1]));
+    return [mix(o.p[k - 1][0], o.p[k][0], u), mix(o.p[k - 1][1], o.p[k][1], u)];
+  };
   function stopy(cx, cy, R, a, now) {
     const tf = (now - st.tf0) / 1000,
-      d = 0.05;
-    if (!st.tracks)
-      st.tracks = [-0.78, -0.52, -0.31, 0.0035, 0.016, -0.12, 0.27, 0.49, 0.74].map((b, i) => ({
-        ostra: Math.abs(b) < 0.06,
-        p: Math.abs(b) < 0.06 ? stopa(b, d, -2.2, 2.2) : Array.from({ length: 80 }, (_, k) => [mix(-2.2, 2.2, k / 79), b]),
-        t0: 0.4 + i * 0.55,
-      }));
+      V = 1.9; /* poloměrů obrazu za sekundu */
+    if (!st.tracks) st.tracks = drahy();
     const { y, h } = jev();
     g.save();
     g.beginPath();
     g.rect(0, y, K.W, h);
     g.clip();
     g.globalAlpha = a;
-    K.zar(cx, cy, 26, 'rgba(255, 176, 96, 0.95)');
-    K.kruh(cx, cy, 2.8, '#fff1cf');
     g.globalCompositeOperation = 'lighter';
-    g.lineCap = 'round';
-    for (const s of st.tracks) {
-      const u = sat((tf - s.t0) / 1.3);
-      if (u <= 0) continue;
-      const m = Math.max(2, Math.floor(s.p.length * u));
-      const cesta = () => {
+    g.lineCap = 'butt';
+    g.lineJoin = 'round';
+    const useky = (o, s0, s1, w, barva, al, n = 14) => {
+      for (let i = 0; i < n; i++) {
+        const [ax, ay] = naDraze(o, mix(s0, s1, i / n)),
+          [bx, by] = naDraze(o, mix(s0, s1, (i + 1) / n));
+        g.strokeStyle = `rgba(${barva}, ${(al * ((i + 1) / n) ** 1.6).toFixed(3)})`;
+        g.lineWidth = w * (0.35 + (0.65 * (i + 1)) / n);
         g.beginPath();
-        for (let i = 0; i < m; i++) {
-          const X = cx + s.p[i][0] * R,
-            Y = cy + s.p[i][1] * R;
-          i ? g.lineTo(X, Y) : g.moveTo(X, Y);
-        }
+        g.moveTo(cx + ax * R, cy + ay * R);
+        g.lineTo(cx + bx * R, cy + by * R);
         g.stroke();
-      };
-      /* stopa: široká slabá záře a tenké jádro; odražené částice svítí víc */
-      for (const [w, c] of s.ostra
-        ? [
-            [9, 'rgba(255, 170, 70, 0.16)'],
-            [3, 'rgba(255, 206, 120, 0.7)'],
-            [1.2, 'rgba(255, 246, 220, 1)'],
-          ]
-        : [
-            [6, 'rgba(150, 200, 255, 0.07)'],
-            [1.3, 'rgba(186, 214, 255, 0.55)'],
-          ]) {
-        g.strokeStyle = c;
-        g.lineWidth = w;
-        cesta();
       }
-      if (u < 1) {
-        const [hx, hy] = s.p[m - 1];
-        K.zar(cx + hx * R, cy + hy * R, 15, s.ostra ? 'rgba(255, 220, 150, 1)' : 'rgba(190, 216, 255, 0.95)');
+    };
+    for (const o of st.tracks) {
+      if (tf < o.t0) continue;
+      const u = (tf - o.t0) % o.T,
+        s = u * V,
+        L = o.l[o.l.length - 1];
+      if (o.ostra) {
+        /* svítící stopa celé dráhy, dokud nevyletí další */
+        const sl = a * sat(1 - (s - L) / 3.4) * 0.85;
+        if (sl > 0.01) useky(o, 0, Math.min(s, L), 2.2, '255, 190, 100', sl * 0.75, 60);
+      }
+      if (s < L) {
+        const [hx, hy] = naDraze(o, s);
+        if (o.ostra) useky(o, Math.max(0, s - 0.9), s, 5.5, '255, 214, 140', 0.95);
+        else {
+          /* rovná dráha: jeden tah s přechodem */
+          const x1 = cx + hx * R,
+            x0 = x1 - 0.7 * R,
+            gr = g.createLinearGradient(x0, 0, x1, 0);
+          gr.addColorStop(0, 'rgba(120, 180, 255, 0)');
+          gr.addColorStop(1, 'rgba(176, 214, 255, 0.85)');
+          g.strokeStyle = gr;
+          g.lineWidth = 2.6;
+          g.beginPath();
+          g.moveTo(x0, cy + hy * R);
+          g.lineTo(x1, cy + hy * R);
+          g.stroke();
+        }
+        K.zar(
+          cx + hx * R,
+          cy + hy * R,
+          o.ostra ? 20 : 13,
+          o.ostra ? 'rgba(255, 224, 160, 1)' : 'rgba(190, 220, 255, 0.95)',
+          a
+        );
+        K.kruh(cx + hx * R, cy + hy * R, o.ostra ? 3 : 2.1, '#fffaf0');
+      }
+      if (o.ostra) {
+        /* záblesk v okamžiku odrazu */
+        const z = u - 2.2 / V;
+        if (z > -0.05 && z < 0.8) {
+          K.zar(cx, cy, 40 + 190 * z, 'rgba(255, 196, 110, 0.95)', a * (1 - z / 0.8) ** 1.5);
+          g.strokeStyle = `rgba(255, 226, 170, ${(0.7 * (1 - z / 0.8)).toFixed(3)})`;
+          g.lineWidth = 1.6;
+          g.beginPath();
+          g.arc(cx, cy, Math.max(0, 10 + 150 * z), 0, TAU);
+          g.stroke();
+        }
       }
     }
+    const p = 0.85 + 0.15 * Math.sin(now / 320);
+    K.zar(cx, cy, 42, 'rgba(255, 150, 60, 0.6)', a * p);
+    K.zar(cx, cy, 15, 'rgba(255, 214, 140, 1)', a);
+    K.kruh(cx, cy, 2.8, '#fff6dc');
     g.restore();
   }
   function meritko(x, y, L, t, a) {
@@ -189,8 +249,9 @@ export function createRady(K) {
     const { cx, cy, B, R } = geo();
     if (a <= 0.02) return;
     if (f === 'jadro') {
-      K.textPill('atom zlata z fólie a stopy částic alfa', cx, B - 2, 15, '#fff0d0', 'center', 600);
-      K.textPill('jádro by ve skutečnosti bylo menší než jeden bod obrazovky', cx, B + 25, 13, '#ffe2b0', 'center', 500);
+      K.stitek('jádro', cx, cy, cx + (K.W > 700 ? 74 : 52), cy + (K.W > 700 ? 62 : 92), a, 16);
+      K.textPill('atom zlata; částice alfa letí zleva', cx, B - 2, 15, '#fff0d0', 'center', 600);
+      K.textPill('skutečné jádro by bylo menší než jeden bod obrazovky', cx, B + 25, 13, '#ffe2b0', 'center', 500);
       return;
     }
     const o = OBRAZ[level(f)];

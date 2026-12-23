@@ -1,5 +1,6 @@
-// Soustava 200 – P16 Kulička na Václaváku: kostka cukru (F-ATO-04) a dotek zblízka (F-ATO-05), 3.2. Lidé na Zemi jsou body podle
-// velikosti sídel (Natural Earth, src/data/lide_svet.json); slétnou se do kostky, kterou vykreslil Cycles (predmety.py). Celé
+// Soustava 200 – P16 Kulička na Václaváku: kostka cukru (F-ATO-04) a dotek zblízka (F-ATO-05), 3.2. Noční Země je ze skutečné
+// mapy světel (NASA Black Marble, tools/ilustrace/zeme_noc.py), jiskry nad ní jsou lidé podle velikosti sídel (Natural Earth,
+// src/data/lide_svet.json); slétnou se do kostky, kterou vykreslil Cycles (predmety.py). Celé
 // lidstvo bez prázdna: asi 5·10¹¹ kg v asi 2 cm³ (hustota jader 2,3·10¹⁷ kg/m³, OpenStax; lidstvo podle OSN 2024 a Walpole
 // a kol. 2012), hrana 1,26 cm. Neutronová hvězda: kreslená, magnetické pole jako pole dipólu. Dotek: atomy kůže a skla jako
 // oblaka elektronů; když se přiblíží, odpuzují se (elektrická síla a Pauliho princip, Dyson a Lenard 1967) a mezi nimi
@@ -9,34 +10,67 @@ import { obr, prednacti, kryj } from './obrazky.js';
 import D from '../data/ilustrace.json';
 import LIDE from '../data/lide_svet.json';
 
+/* konvexní obal bodů (Andrewův algoritmus) */
+function konvex(b) {
+  const p = [...b].sort((u, v) => u[0] - v[0] || u[1] - v[1]),
+    kr = (o, u, v) => (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0]),
+    pul = (q) => {
+      const o = [];
+      for (const x of q) {
+        while (o.length > 1 && kr(o[o.length - 2], o[o.length - 1], x) <= 0) o.pop();
+        o.push(x);
+      }
+      return o.slice(0, -1);
+    };
+  return [...pul(p), ...pul(p.reverse())];
+}
+
 export function createCukr(K) {
   const g = K.g;
   const st = { f: '1', tl: 0, tk: 0, tn: 0, tv: 0 };
   const r = rng(2024),
     B0 = [];
+  /* natočené jako obraz p16_zeme (střed 46° v. d., 24° s. š., zeme_noc.py STRED) */
+  const F0 = (24 * Math.PI) / 180;
   for (let i = 0; i < LIDE.length; i += 2) {
-    const lo = (LIDE[i] / 10) * (Math.PI / 180),
-      la = (LIDE[i + 1] / 10) * (Math.PI / 180);
-    B0.push([Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo), r(), r(), r(), r()]);
+    const lo = (LIDE[i] / 10 - 46) * (Math.PI / 180),
+      la = (LIDE[i + 1] / 10) * (Math.PI / 180),
+      z = Math.cos(la) * Math.cos(lo),
+      y = Math.sin(la);
+    B0.push([
+      Math.cos(la) * Math.sin(lo),
+      y * Math.cos(F0) - z * Math.sin(F0),
+      y * Math.sin(F0) + z * Math.cos(F0),
+      r(),
+      r(),
+      r(),
+      r(),
+    ]);
   }
-  /* praskliny břidlice pod kostkou: lomené čáry od středu, v centimetrech na desce */
-  const PRASK = Array.from({ length: 9 }, (_, k) => {
-    let f = (k / 9) * TAU + r() * 0.5,
-      x = Math.cos(f) * 0.7,
-      y = Math.sin(f) * 0.7;
-    const o = [[x, y]];
-    for (let i = 0; i < 9; i++) {
-      f += (r() - 0.5) * 0.9;
-      const l = 0.22 + r() * 0.34;
-      ((x += Math.cos(f) * l), (y += Math.sin(f) * l));
-      o.push([x, y]);
+  /* praskliny břidlice pod kostkou: lomené čáry od středu v centimetrech na desce, občas se rozvětví */
+  const PRASK = (() => {
+    const v = [],
+      cara = (x, y, f, n, w, z) => {
+        const o = { z, b: [[x, y, w]] };
+        for (let i = 0; i < n; i++) {
+          f += (r() - 0.5) * 0.95;
+          const l = 0.14 + r() * 0.3;
+          ((x += Math.cos(f) * l), (y += Math.sin(f) * l));
+          o.b.push([x, y, w * (1 - (i + 1) / n) ** 0.8]);
+          if (w > 0.03 && i > 1 && r() < 0.34) cara(x, y, f + (r() < 0.5 ? -0.8 : 0.8), 4, w * 0.5, z + (i + 1) / n);
+        }
+        v.push(o);
+      };
+    for (let k = 0; k < 13; k++) {
+      const f = (k / 13) * TAU + r() * 0.35;
+      cara(Math.cos(f) * 0.5, Math.sin(f) * 0.5, f, 11 + Math.floor(r() * 5), 0.05 + 0.03 * r(), r() * 0.25);
     }
-    return o;
-  });
+    return v;
+  })();
   const vysku = () => K.H > K.W * 1.1,
     V = (jm) => (vysku() ? jm + '_v' : jm),
     jev = () => ({ y: K.H * 0.09, h: K.H * 0.82 });
-  prednacti(V('p16_cukr'));
+  prednacti('p16_zeme', V('p16_cukr'));
   function promitni() {
     const im = obr(V('p16_cukr')),
       d = D[V('p16_cukr')],
@@ -52,40 +86,25 @@ export function createCukr(K) {
     const { y, h } = jev(),
       cx = K.W / 2,
       cy = y + h * 0.45,
-      R = Math.min(h * 0.37, K.W * 0.4),
-      ot = now / 9000,
-      co = Math.cos(ot),
-      si = Math.sin(ot),
+      R = Math.min(h * 0.4, K.W * 0.43) * (1 + 0.05 * hl(sat((now - st.tl) / 14000))),
       kx = cx,
-      ky = y + h * (vysku() ? 0.5 : 0.47);
-    /* tmavá koule s tenkým lemem ovzduší */
+      ky = y + h * (vysku() ? 0.5 : 0.47),
+      im = obr('p16_zeme');
     const p = 1 - hl(sat(sber * 2.2));
-    if (p > 0) {
+    if (p > 0 && im) {
+      const q = R / 0.4464;
       g.globalAlpha = a * p;
-      const gr = g.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.1, cx, cy, R);
-      gr.addColorStop(0, '#0c1830');
-      gr.addColorStop(1, '#050a16');
-      K.kruh(cx, cy, R, gr);
-      const l = g.createRadialGradient(cx, cy, R * 0.97, cx, cy, R * 1.09);
-      l.addColorStop(0, 'rgba(110, 165, 255, 0.55)');
-      l.addColorStop(1, 'rgba(110, 165, 255, 0)');
-      g.fillStyle = l;
-      g.beginPath();
-      g.arc(cx, cy, R * 1.09, 0, TAU);
-      g.arc(cx, cy, R * 0.985, 0, TAU, true);
-      g.fill();
+      g.drawImage(im, cx - q / 2, cy - q / 2, q, q);
     }
     g.globalCompositeOperation = 'lighter';
     const v = Math.max(1.2, R / 170);
     for (let i = 0; i < B0.length; i++) {
-      const [X, Y, Z, q1, q2, q3, q4] = B0[i],
-        x = X * co + Z * si,
-        z = Z * co - X * si,
+      const [x, Y, z, q1, q2, q3, q4] = B0[i],
         zd = 0.5 + q4 * 0.5;
       /* sběr do kostky: každý bod vyrazí jindy a letí spirálou */
       const u = hl(sat((sber - q1 * 0.45) / 0.55));
       if (u >= 1) continue;
-      const vid = z > -0.12 ? 1 : 0;
+      const vid = z > 0.02 ? 1 : 0;
       if (u <= 0 && !vid) continue;
       const x0 = cx + x * R,
         y0 = cy - Y * R,
@@ -93,7 +112,9 @@ export function createCukr(K) {
         d = Math.hypot(x0 - kx, y0 - ky) * (1 - u) + 2;
       const px = kx + Math.cos(f) * d,
         py = ky + Math.sin(f) * d * mix(1, 0.75, u);
-      g.globalAlpha = a * zd * (u > 0 ? 1 : 0.35 + 0.65 * sat(z + 0.2)) * (0.75 + 0.25 * Math.sin(now / 300 + q3 * 40));
+      /* v klidu jen občas zajiskří nad skutečnými světly, při sběru svítí všechny */
+      const jis = Math.max(0, Math.sin(now / 700 + q3 * 60)) ** 6;
+      g.globalAlpha = a * zd * (u > 0 ? 1 : jis * 0.9 * sat(z * 3));
       g.fillStyle = q3 < 0.75 ? '#ffd58c' : '#fff4dc';
       const s = v * (1 + q2 * 0.8) * (1 - u * 0.4);
       g.fillRect(px, py, s, s);
@@ -119,8 +140,8 @@ export function createCukr(K) {
       const co = Math.cos(0.62),
         si = Math.sin(0.62),
         q = (x, y, z) => P(x * co - y * si, x * si + y * co, z),
-        [ax, ay] = q(-0.63, -0.70, -0.02),
-        [bx, by] = q(0.63, -0.70, -0.02);
+        [ax, ay] = q(-0.63, -0.7, -0.02),
+        [bx, by] = q(0.63, -0.7, -0.02);
       g.globalAlpha = b;
       g.strokeStyle = 'rgba(255, 243, 216, 0.95)';
       g.lineWidth = 1.6;
@@ -146,25 +167,47 @@ export function createCukr(K) {
         otr = u < 0.5 ? Math.sin(u * 70) * 3 * (0.5 - u) : 0;
       g.save();
       g.translate(otr, 0);
-      for (const [w, c] of [
-        [5, 'rgba(255, 186, 110, 0.16)'],
-        [1.6, 'rgba(255, 214, 160, 0.75)'],
-        [0.8, 'rgba(6, 6, 8, 1)'],
-      ]) {
-        g.strokeStyle = c;
-        g.lineWidth = w;
-        for (let k = 0; k < PRASK.length; k++) {
-          const b = PRASK[k],
-            n = sat((u - 0.15 - k * 0.05) / 1.1) * (b.length - 1);
-          if (n <= 0) continue;
-          g.beginPath();
-          g.moveTo(...P(...b[0], 0));
-          for (let i = 1; i <= Math.ceil(n); i++) {
-            const v = Math.min(1, n - i + 1);
-            g.lineTo(...P(mix(b[i - 1][0], b[i][0], v), mix(b[i - 1][1], b[i][1], v), 0));
-          }
-          g.stroke();
+      /* kreslit jen mimo obrys kostky (osm rohů, konvexní obal) */
+      const co = Math.cos(0.62),
+        si = Math.sin(0.62),
+        rohy = [];
+      for (const x of [-0.66, 0.66])
+        for (const y of [-0.66, 0.66]) for (const z of [0, 1.29]) rohy.push(P(x * co - y * si, x * si + y * co, z));
+      const obal = konvex(rohy);
+      g.beginPath();
+      g.rect(0, 0, K.W, K.H);
+      obal.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.closePath();
+      g.clip('evenodd');
+      for (const o of PRASK) {
+        const n = sat((u - 0.12 - o.z * 0.55) / 0.75) * (o.b.length - 1);
+        if (n <= 0) continue;
+        const L = [],
+          Q = [];
+        for (let i = 0; i <= Math.ceil(n); i++) {
+          const v = i <= n ? 1 : n - i + 1,
+            q0 = o.b[Math.max(0, i - 1)],
+            q1 = o.b[i],
+            x = mix(q0[0], q1[0], v),
+            y = mix(q0[1], q1[1], v),
+            w = i >= n ? 0 : q1[2] / 2,
+            n0 = o.b[Math.min(o.b.length - 1, i + 1)],
+            f = Math.atan2(n0[1] - q0[1], n0[0] - q0[0]) + Math.PI / 2;
+          L.push(P(x + Math.cos(f) * w, y + Math.sin(f) * w, 0));
+          Q.push(P(x - Math.cos(f) * w, y - Math.sin(f) * w, 0));
         }
+        g.fillStyle = '#030304';
+        g.beginPath();
+        L.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        for (let i = Q.length - 1; i >= 0; i--) g.lineTo(Q[i][0], Q[i][1]);
+        g.closePath();
+        g.fill();
+        /* hrana, na kterou dopadá světlo */
+        g.strokeStyle = 'rgba(255, 232, 200, 0.62)';
+        g.lineWidth = 1.1;
+        g.beginPath();
+        Q.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.stroke();
       }
       g.restore();
       const [tx, ty] = P(0, 0, 1.5);
@@ -205,10 +248,10 @@ export function createCukr(K) {
       g.globalAlpha = a;
       g.fillStyle = gr;
       g.beginPath();
-      g.moveTo(-R * 0.10, -s * R * 0.8);
-      g.lineTo(-L * 0.10, -s * L);
-      g.lineTo(L * 0.10, -s * L);
-      g.lineTo(R * 0.10, -s * R * 0.8);
+      g.moveTo(-R * 0.1, -s * R * 0.8);
+      g.lineTo(-L * 0.1, -s * L);
+      g.lineTo(L * 0.1, -s * L);
+      g.lineTo(R * 0.1, -s * R * 0.8);
       g.closePath();
       g.fill();
     }
@@ -250,7 +293,15 @@ export function createCukr(K) {
     g.globalAlpha = a;
     K.stitek('neutronová hvězda', cx + R * 0.72, cy + R * 0.66, cx + R * (vysku() ? 1.1 : 2.1), cy + R * 1.75, a, 16);
     g.globalAlpha = a;
-    K.text('hmota hustá jako jádra atomů', cx + R * (vysku() ? 1.1 : 2.1) + 10, cy + R * 1.75 + 24, 13.5, '#dfe8ff', 'left', 500);
+    K.text(
+      'hmota hustá jako jádra atomů',
+      cx + R * (vysku() ? 1.1 : 2.1) + 10,
+      cy + R * 1.75 + 24,
+      13.5,
+      '#dfe8ff',
+      'left',
+      500
+    );
     g.globalAlpha = 1;
   }
   return {
@@ -280,7 +331,15 @@ export function createCukr(K) {
         K.hvezdy(8, 160, 0.5);
         zeme(now, hl(sat(t / 1.4)), 0);
         g.globalAlpha = hl(sat((t - 1.6) / 0.9));
-        K.text('víc než 8 miliard lidí', K.W / 2, y + h * 0.45 + Math.min(h * 0.37, K.W * 0.4) + 34, vysku() ? 18 : 22, '#ffe9bd', 'center', 700);
+        K.text(
+          'víc než 8 miliard lidí',
+          K.W / 2,
+          y + h * 0.45 + Math.min(h * 0.4, K.W * 0.43) * 1.05 + (vysku() ? 40 : 30),
+          vysku() ? 18 : 22,
+          '#ffe9bd',
+          'center',
+          700
+        );
         g.globalAlpha = 1;
         return;
       }
@@ -328,7 +387,7 @@ export function createDotek(K) {
       cy = (T + B) / 2,
       h = B - T,
       ra = Math.min(K.W, h) * 0.062 /* poloměr oblaku jednoho atomu */,
-      xs = K.W * 0.60 /* povrch skla */,
+      xs = K.W * 0.6 /* povrch skla */,
       mez0 = ra * 5.4,
       mezMin = ra * 1.15;
     return { T, B, cy, h, ra, xs, mez0, mezMin };
@@ -349,11 +408,27 @@ export function createDotek(K) {
       for (let j = 0; j * dx < xs + ra * 3; j++) {
         const u = r(),
           d = j === 0 ? 'H' : u < 0.36 ? 'C' : u < 0.78 ? 'H' : u < 0.88 ? 'N' : 'O';
-        o.push({ s: 0, d, x: -j * dx - (i % 2 ? dx / 2 : 0) + vlna * Math.exp(-j / 5) + (r() - 0.5) * ra * 0.5, y: y + (r() - 0.5) * ra * 0.5, j, f: r() * TAU, z: 0.55 + 0.45 * r() });
+        o.push({
+          s: 0,
+          d,
+          x: -j * dx - (i % 2 ? dx / 2 : 0) + vlna * Math.exp(-j / 5) + (r() - 0.5) * ra * 0.5,
+          y: y + (r() - 0.5) * ra * 0.5,
+          j,
+          f: r() * TAU,
+          z: 0.55 + 0.45 * r(),
+        });
       }
       for (let j = 0; j * dx < K.W - xs + ra * 3; j++) {
         const u = r();
-        o.push({ s: 1, d: (i + j) % 3 ? 'Os' : 'Si', x: j * dx + (i % 2 ? dx / 2 : 0) + (r() - 0.5) * ra * 0.36, y: y + (r() - 0.5) * ra * 0.36, j, f: u * TAU, z: 0.55 + 0.45 * r() });
+        o.push({
+          s: 1,
+          d: (i + j) % 3 ? 'Os' : 'Si',
+          x: j * dx + (i % 2 ? dx / 2 : 0) + (r() - 0.5) * ra * 0.36,
+          y: y + (r() - 0.5) * ra * 0.36,
+          j,
+          f: u * TAU,
+          z: 0.55 + 0.45 * r(),
+        });
       }
     }
     st.at = o;
@@ -436,7 +511,11 @@ export function createDotek(K) {
           g.lineWidth = w;
           g.beginPath();
           for (let y = T - 4; y <= B + 4; y += 6) {
-            const x = xm + Math.sin(y * 0.011 + 0.6) * ra * 0.42 + Math.sin(y * 0.06 + t * 5) * 2.2 * k + Math.sin(y * 0.023 - t * 3.3) * 2.6 * k;
+            const x =
+              xm +
+              Math.sin(y * 0.011 + 0.6) * ra * 0.42 +
+              Math.sin(y * 0.06 + t * 5) * 2.2 * k +
+              Math.sin(y * 0.023 - t * 3.3) * 2.6 * k;
             y < T ? g.moveTo(x, y) : g.lineTo(x, y);
           }
           g.stroke();
@@ -447,7 +526,16 @@ export function createDotek(K) {
       const ty = T + (K.W > 760 ? 34 : 64);
       K.textPill('tvoje kůže', K.W * 0.17, ty, 16, '#ffe2d6', 'center', 700);
       K.textPill('sklo', Math.min(K.W - 50, xs + (K.W - xs) / 2), ty, 16, '#dcefff', 'center', 700);
-      if (tlak < 0.3) K.stitek('oblak elektronů kolem jádra', xk - ra * 0.2, cy - ra * 1.1, xk - ra * 2.6, cy - ra * 3.4, 1 - tlak * 3.3, 14.5);
+      if (tlak < 0.3)
+        K.stitek(
+          'oblak elektronů kolem jádra',
+          xk - ra * 0.2,
+          cy - ra * 1.1,
+          xk - ra * 2.6,
+          cy - ra * 3.4,
+          1 - tlak * 3.3,
+          14.5
+        );
       if (tlak > 0.05) {
         /* odpuzování: šipky od mezery do obou stran, tepou */
         const p = (t * 1.3) % 1;
@@ -471,7 +559,16 @@ export function createDotek(K) {
         g.globalAlpha = 1;
         if (st.d > 0.75) K.textPill('mezera zůstane', xm, B - (K.W > 760 ? 104 : 138), 14.5, '#fff8e8', 'center', 600);
       }
-      if (st.f === '1' && st.d < 0.05 && !st.tah) K.textPill('táhni kůži doprava ke sklu', K.W * (K.W > 760 ? 0.24 : 0.4), B - (K.W > 760 ? 104 : 138), 15, '#fff2d0', 'center', 600);
+      if (st.f === '1' && st.d < 0.05 && !st.tah)
+        K.textPill(
+          'táhni kůži doprava ke sklu',
+          K.W * (K.W > 760 ? 0.24 : 0.4),
+          B - (K.W > 760 ? 104 : 138),
+          15,
+          '#fff2d0',
+          'center',
+          600
+        );
     },
   };
 }

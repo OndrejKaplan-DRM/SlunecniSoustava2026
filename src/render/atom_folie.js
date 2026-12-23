@@ -10,11 +10,22 @@ import D from '../data/ilustrace.json';
 
 const ZS = 0.34 /* výška svazku nad deskou */,
   RS = 0.965 /* poloměr stínítka */,
-  XZ = -1.44 /* ústí zdroje */;
+  XZ = -1.44; /* ústí zdroje */
 
 export function createFolie(K) {
   const g = K.g;
-  const st = { f: '1', tf0: 0, cast: [], zab: [], tapy: 0, naTap: null, poc: null, vel: null, r: rng(1909), thomson: 0 };
+  const st = {
+    f: '1',
+    tf0: 0,
+    cast: [],
+    zab: [],
+    tapy: 0,
+    naTap: null,
+    poc: null,
+    vel: null,
+    r: rng(1909),
+    thomson: 0,
+  };
   const vysku = () => K.H > K.W * 1.1,
     V = (jm) => (vysku() ? jm + '_v' : jm),
     jev = () => ({ y: K.H * 0.09, h: K.H * 0.82 });
@@ -27,9 +38,19 @@ export function createFolie(K) {
     return u * 1.6;
   };
   function vystrel(uhel, rychlost = 1) {
-    st.cast.push({ x: XZ, dy: (st.r() - 0.5) * 0.05, dz: (st.r() - 0.5) * 0.05, l: 0, ph: 0, uh: uhel, v: rychlost, t: performance.now() });
+    st.cast.push({
+      x: XZ,
+      dy: (st.r() - 0.5) * 0.05,
+      dz: (st.r() - 0.5) * 0.05,
+      l: 0,
+      ph: 0,
+      uh: uhel,
+      v: rychlost,
+      t: performance.now(),
+    });
   }
-  const zablesk = (uhel, sila = 1, velky = false, dz = 0) => st.zab.push({ uh: uhel, dz, t: performance.now(), s: sila, velky });
+  const zablesk = (uhel, sila = 1, velky = false, dz = 0) =>
+    st.zab.push({ uh: uhel, dz, t: performance.now(), s: sila, velky });
   function krokCastic(now, dt) {
     for (const c of st.cast) {
       const d = 1.7 * c.v * dt;
@@ -139,9 +160,9 @@ export function createFolie(K) {
         const [x, y] = P(X, Y, Z);
         K.stitek(t, x, y, x + dx, y + dy, a, v);
       };
-    q('zdroj částic v olovu', -1.70, -0.1, 0.52, 12, vysku() ? -70 : -64);
+    q('zdroj částic v olovu', -1.7, -0.1, 0.52, 12, vysku() ? -70 : -64);
     q('zlatá fólie', 0.0, 0.04, ZS + 0.16, 34, vysku() ? -104 : -86);
-    q('stínítko: bliká', Math.cos(-0.95) * RS, Math.sin(-0.95) * RS, 0.30, vysku() ? 10 : 62, vysku() ? 84 : 46);
+    q('stínítko: bliká', Math.cos(-0.95) * RS, Math.sin(-0.95) * RS, 0.3, vysku() ? 10 : 62, vysku() ? 84 : 46);
     if (!vysku()) q('mikroskop', 1.45, 0, ZS + 0.06, 20, -62);
     if (st.f === 'hra' && st.tapy === 0) {
       const [x, y] = P(XZ, 0, ZS),
@@ -188,7 +209,7 @@ export function createFolie(K) {
       vystrel(128, 1.4);
     }
     const x = vysku() ? K.W / 2 : K.W * 0.115,
-      yy = vysku() ? y + h - 172 : y + h * 0.60;
+      yy = vysku() ? y + h - 172 : y + h * 0.6;
     K.text(n.toLocaleString('cs-CZ'), x, yy, vysku() ? 30 : 36, '#ffe9bd', 'center', 700);
     K.text('vystřelených částic (zrychleně)', x, yy + 27, 13, '#e8dcc4', 'center', 500);
   }
@@ -198,14 +219,17 @@ export function createFolie(K) {
       t = (now - st.tf0) / 1000,
       cx = K.W * (vysku() ? 0.66 : 0.62),
       cy = y + h * 0.43,
-      vp = h * (vysku() ? 0.22 : 0.30),
+      vp = h * (vysku() ? 0.22 : 0.3),
       T = 2.2 /* náraz */,
       u = t - T,
       a = hl(sat(t / 0.8)),
       /* papír se prohne a zase narovná */
       pr = u < 0 ? 0 : 0.34 * vp * Math.exp(-u * 1.5) * Math.cos(u * 6.5) + (u < 0.3 ? 0 : 0),
       L = vp * 0.92;
-    const xs = u < 0 ? mix(-L * 1.4, cx - L * 0.5, Math.pow(sat(t / T), 1.0)) : cx - L * 0.5 + (u < 0.22 ? Math.sin((u / 0.22) * Math.PI) * vp * 0.10 : -(u - 0.22) * K.W * 0.42);
+    const xs =
+      u < 0
+        ? mix(-L * 1.4, cx - L * 0.5, Math.pow(sat(t / T), 1.0))
+        : cx - L * 0.5 + (u < 0.22 ? Math.sin((u / 0.22) * Math.PI) * vp * 0.1 : -(u - 0.22) * K.W * 0.42);
     /* papír: jemná svislá látka s prosvítajícím světlem */
     g.save();
     g.globalAlpha = a;
@@ -231,27 +255,35 @@ export function createFolie(K) {
         g.beginPath();
         g.moveTo(-L / 2, -r * 0.92);
         g.lineTo(L * 0.08, -r);
-        g.bezierCurveTo(L * 0.30, -r * 0.94, L * 0.42, -r * 0.42, L / 2, 0);
-        g.bezierCurveTo(L * 0.42, r * 0.42, L * 0.30, r * 0.94, L * 0.08, r);
+        g.bezierCurveTo(L * 0.3, -r * 0.94, L * 0.42, -r * 0.42, L / 2, 0);
+        g.bezierCurveTo(L * 0.42, r * 0.42, L * 0.3, r * 0.94, L * 0.08, r);
         g.lineTo(-L / 2, r * 0.92);
         g.closePath();
       };
     const gr = g.createLinearGradient(0, -r, 0, r);
     gr.addColorStop(0, '#fff0cc');
-    gr.addColorStop(0.10, '#c08a48');
+    gr.addColorStop(0.1, '#c08a48');
     gr.addColorStop(0.45, '#5a3a1e');
     gr.addColorStop(0.8, '#1f140c');
     gr.addColorStop(1, '#6f86b8');
     g.fillStyle = gr;
     tvar();
     g.fill();
-    for (const x of [-0.40, -0.33]) {
+    for (const x of [-0.4, -0.33]) {
       g.fillStyle = 'rgba(255, 190, 110, 0.75)';
       g.fillRect(L * x, -r * 0.97, L * 0.028, r * 1.94);
     }
     g.restore();
     g.globalAlpha = a;
-    K.text('Ernest Rutherford, přednáška v Cambridgi, 1936', K.W / 2, y + 34, vysku() ? 13 : 15, '#f6ecd6', 'center', 600);
+    K.text(
+      'Ernest Rutherford, přednáška v Cambridgi, 1936',
+      K.W / 2,
+      y + 34,
+      vysku() ? 13 : 15,
+      '#f6ecd6',
+      'center',
+      600
+    );
     g.globalAlpha = 1;
   }
   let posl = 0;

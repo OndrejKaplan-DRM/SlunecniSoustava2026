@@ -143,7 +143,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
         +x.a[0],
         +x.a[1],
         +x.o.slunce,
-        false,
+        x.a.includes('zapad'),
         Date.parse(x.o.od + 'T12:00:00Z') / 86400000 + 2440587.5
       );
     },
