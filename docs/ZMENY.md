@@ -43,6 +43,9 @@ Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amat�
 - Sledované těleso za domy: pohled se zvedne nad střechy.
 - Pohled z oblaků Jupiteru, Saturnu, Uranu a Neptunu: oblačná moře spočítaná jako skutečné mraky, bouře s kovadlinou, řasy na Neptunu,
   prstence přes celou oblohu Saturnu (v noci svítí místo Měsíce).
+- Soumrak na Zemi: stín Země, Venušin pás a modrá hodina podle výpočtu; města se rozsvěcují už v šeru. Azurový západ na Uranu.
+- Karty úkazů přepočítané dnešním modelem (místa a trvání zatmění), opravené texty.
+- Scénář pátého nového příběhu P17 Elektron není kulička ke schválení (v aplikaci zatím mezi chystanými).
 - Soupis všech změn „dřív → teď“: `docs/KVALITA_3_2.md`; původ obrazů `zdroje/ILUSTRACE.md`.
 
 ## 2.5 až 3.1 – zkušební (5.–22. 12. 2026)

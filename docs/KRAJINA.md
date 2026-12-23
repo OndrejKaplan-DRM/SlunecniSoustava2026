@@ -234,7 +234,10 @@ Zvlněná mřížka se šumem vypadala jako sádrové duny. Oblaka teď počít�
 **Vykreslovač** `tools/ilustrace/oblaka/oblaka.c` (C, bez knihoven; metoda „Nubis“ – A. Schneider, Guerrilla Games):
 
 - Tvar je vzdálenost od plochy moře a věží zmenšená o kupole buněčného šumu v sedmi velikostech (5 km až 30 m). Bouřková věž má několik
-  buněk různě starých a vysokých; nejvyšší se nahoře rozlévá do tenké kovadliny po větru, která k okrajům řídne a třepí se.
+  buněk různě starých a vysokých; nejvyšší se nahoře rozlévá do kovadliny (`kovadlina()`): vršek rovný jako stůl, spodek se zvedá do
+  klínu a u věže z něj visí laloky, v půdorysu vějíř pruhů po větru a každý pruh končí jinde. Led je řidší než kupy, okrajem prosvítá nebe.
+- Když se změní jen věž, stačí přepočítat okno: `./oblaka <planeta> <šířka> <výška> <výstup> az0 az1 el0 el1` se stejným krokem jako
+  panoráma a vložit ho s měkkým okrajem (24. 12. 2026: 5 minut místo 30). Tenká místa bez světla doplní `zabal.py` z okolí.
 - Světlo Slunce v pěti výškách nad obzorem (0,6° 4° 12° 30° 78°) s přiblížením mnohonásobného rozptylu, zvlášť výhled na oblohu,
   barva vrstvy a dálka. Slunce je v azimutu 0, panoráma se v aplikaci natáčí podle něj.
 - První panoráma je z 1,5 km nad vršky (6144 × 1536; pod −12° stačí poloviční krok), druhé z 8 km jen dolů (4096 × 1024) pro sestup.
@@ -260,9 +263,13 @@ python3 -I tools/ilustrace/oblaka/zabal.py /tmp/pano        # nebo jen některé
 
 **Obloha obrů:** přidaný parametr `vr` – podíl rozptýleného světla, které se dalšími rozptyly vrátí do paprsku. Bez něj zbyla u obzoru
 Uranu a Neptunu z modré a metanem ubrané červené jen zelená. U Jupiteru a Saturnu je ubraná zelená složka, aby přechod z modré do
-žluté nešel přes zelenou. Oblohu zevnitř nikdo nevyfotil: západ na Uranu je laděný podle simulace NASA (G. Villanueva 2020 – sytě
+žluté nešel přes zelenou. Uran a Neptun mají navíc `dif`: světlo, které se cestou jen rozptýlilo, osvítí vyšší vrstvy taky, ubývá
+proto jako 1/(1 + τ), ne exponenciálně (jinak byl jejich soumrak mintově zelený). Oblohu zevnitř nikdo nevyfotil: západ na Uranu je laděný podle simulace NASA (G. Villanueva 2020 – sytě
 azurová, výš královsky modrá, náznak tyrkysové), ostatní je odhad. Nad oblaky Venuše je obloha tmavě modrá: horní opar tvoří hlavně
 kapky o poloměru 0,1–0,3 µm (Wilquet a kol. 2009) a ty rozptylují modrou víc než červenou.
+
+**Expozice u Slunce:** záře kolem Slunce se počítá do expozice plynule podle toho, jak daleko je Slunce od okraje obrazu (váha klesá
+na nulu 20° za okrajem). Dřív rozhodoval kruh 0,6 × zorné pole: na široké obrazovce bylo Slunce vidět, ale expozice ho nepočítala.
 
 **Stín planety v oparu:** ve výpočtu oblohy (`atmo.js`, `SKY_FS`) se u každého kroku paprsku počítá, jak velká jeho část je mimo stín.
 Dřívější ano/ne podle středu kroku kreslilo v řídkém vzduchu po západu schody a oblouky (nejvíc nad Venuší).

@@ -47,7 +47,9 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
 - `iterace-34` – verze 3.2 (zkušební, od 23. 12. 2026, z `iterace-33`): iterace kvality (`docs/KVALITA_3_2.md`). Obrazy všech pěti příběhů
   z Blenderu, skutečných panoramat a skenů (`dist/obr/`, `tools/ilustrace/`), Průvodce s plakáty, vlastní písmo ikon, titulky v pruhu kina,
   skutečná oblačnost Země, světlo oblohy v krajině, celá tělesa na telefonu. Scény a přístroje příběhů jsou v `src/render/pribehy/`
-  a `src/ui/pribehy/`. Namluvený text beze změny. Do `main` jen s Ondřejovým „ano“.
+  a `src/ui/pribehy/`. Namluvený text beze změny. Do `main` jen s Ondřejovým „ano“. 24. 12.: oblačná moře obrů z panoramat
+  (`oblaka.js`, `tools/ilustrace/oblaka/`), soumrak Země (`psi.json`, `npm run obloha`), karty úkazů podle dnešního modelu, scénář P17
+  „Elektron není kulička“ ke schválení. Dál: města podle repa `Barrandov` (jen číst, pracuje na něm jiná sešna).
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 
 ## Spuštění
@@ -63,6 +65,8 @@ node tools/test/t_krajina.mjs /tmp/tk # krajina a obloha z povrchu (2.2): režim
 node tools/test/krajina_snimky.mjs /tmp/kraj [jméno,…]   # 25 pohledů z povrchu (den, západ, noc, Grónsko v noci, Mars, Měsíc, obři…)
 node tools/test/pristani_snimky.mjs /tmp/pr            # tok přistání v 5 snímcích (karta, míření, sestup, povrch, vzlet kolečkem)
 node tools/test/t_mesta.mjs /tmp/tm                     # 3.2: města, vesnice, duny – půdorys 120 měst bez prohlížeče, pak v aplikaci
+node tools/test/t_oblaka.mjs /tmp/ob                    # 3.2: oblačná moře obrů, prstence Saturnu, sestup, telefon (asi 6 min)
+npm run obloha && npm run obloha:spektrum               # 3.2: tabulka vícenásobného rozptylu Země a její měřítko (po změně ZEME v krajiny.js)
 node tools/test/t_23.mjs /tmp/t23                       # 2.3: úvod, řada karty, dvojklik, sestup, zajímavosti, chůze, oblaka, prstence
 node tools/test/t_24.mjs /tmp/t24                       # 2.4: předání kamer, žádný odlet omylem, dvojí Esc, let napodruhé, oslnění, Měsíc v noci
 node tools/test/t_nahravani.mjs /tmp/tn                 # 2.6: Screenshoter 0.3 z ☰ (WebP+XMP, svg, série, 5 cyklů), pás úplného zatmění
@@ -145,6 +149,12 @@ se dá dál sestavovat. Příběh na telefonu `MOB=1 OKNO=390x844 RYCHLE=1 t_pri
   Marsu nesmí být velký rozdíl asymetrie (duhové kruhy, hlídá `t_krajina`). Výška očí = `hOff` (sestup) + `vez` (vyhlídka nad domy).
 - Obraz příběhu (3.2): dřív než vlastní model hledej předlohu (`tools/predlohy/hledej.py`, Poly Haven, Smithsonian, PhyloPic) a deník STANDARDS.
   Pózu lidské ruky nikdy od oka. Nový obraz = řádek v `src/data/obrazy.js`, jinak `test:pribehy` neprojde.
+- Obloha (3.2): `SKY_FS` v `krajina.js` a `skyDir` v `atmo.js` jsou tentýž výpočet dvakrát – změna vždy v obou. Stín planety počítat jako
+  podíl kroku (`osvit`), ne ano/ne podle středu (schody a oblouky). Koeficienty Země ladit podle `reference.json`, ne od oka.
+- Panoramata oblaků: tenká místa mají krytí bez světla – `zabal.py` je doplní z okolí; rovina se roztahuje na celý rozsah bajtu, meze
+  jsou v `more.json`. Změna věže = přepočítat jen okno a vložit s měkkým okrajem (`docs/KRAJINA.md` 15).
+- Text, který popisuje chybu modelu („pás je o 100 km jinde“), zestárne: hlídat ho výpočtem (`test:fakta`).
+- Ikony v textech jen ze seznamu `tools/ikony/znaky.txt`, jinak prázdný čtvereček (hlídá `test:fakta`).
 - Mezipaměť světla v krajině (`hemi`) musí mít v klíči i výšku pozorovatele; přestavba krajiny pod chodcem musí hned posunout oči (`walk.nova`).
 - Nová vrstva popisků: vyhnout se `S.labRects`, `S.sipRects` a `S.okna()`; přes kotouč Slunce nebo Měsíce text na tmavém štítku.
 - Vzdálenost ke kotouči vždy přes `S.celeAlt(i, alt)` – scénáře jsou psané pro obraz na šířku, na telefonu by těleso přeteklo.

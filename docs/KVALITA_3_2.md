@@ -304,7 +304,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 249. „Věděl jsi“: Měsíc v noci −170 a jinde −180 °C, pád z útesu na Mirandě 10 minut (správně 12), „stačilo by se rozběhnout a skočit“
      u úniku 40 km/h → opraveno; kde to vychází, „do vesmíru odtud hodíš míč rukou“.
 250. Jupiter z oblaků: sádrové duny s vroubkovanými hřebeny → moře oblaků s bílými vršky a hnědými propady, spočítané jako skutečný mrak.
-251. Věže na obzoru se vzorem žirafy → bouřkové mraky z několika kup, jeden s kovadlinou přes třetinu oblohy.
+251. Věže na obzoru se vzorem žirafy → bouřkové mraky z několika kup; nejvyšší má kovadlinu z ledových pruhů táhnoucí se po větru.
 252. Saturn: hladké písečné kopce → zlaté moře v mírných vlnách; Uran: bledá mlha; Neptun: modrá hloubka pod bílou vrstvou.
 253. Uran a Neptun měly zelený obzor → bledě modrozelený a blankytný.
 254. Obloha Jupiteru a Saturnu byla večer do olivova → z modré přes bílou do oranžové.
@@ -317,4 +317,22 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 261. První pohled po přistání mířil přímo do Slunce → Slunce vlevo, bouře vpravo.
 262. Venuše nad oblaky a Titan nad oparem: stejná sádra → hladká žlutobílá a oranžová vrstva.
 263. Neosvětlená strana prstenců a noční oblaka mají barvy tlumené, jako je vidí oko ve tmě.
+
+## Soumrak, obloha obrů a karty úkazů (23. 12. v noci a 24. 12.)
+
+264. Země po západu: hnědofialová obloha a růžový nadhlavník → oranžová u obzoru, výš žlutá, azurová a modrá, podle spektrálního výpočtu.
+265. Proti západu stál černý pás → šedomodrý stín Země a nad ním růžový Venušin pás.
+266. Modrá hodina opravdu modrá (dělá ji ozon) a zajímavost po přistání řekne proč; druhá nová věta ukáže stín Země.
+267. Město v modré hodině bez jediného světla → okna se rozsvěcují jedno po druhém už od Slunce −1°, lampy kolem −3°.
+268. Uran večer mintově zelený → azurová obloha, výš královská modř, jak ji spočítala NASA. Neptun po západu sytě modrý.
+269. Nad oblaky Venuše šedá obloha → tmavě modrá, dole žlutavý opar.
+270. Schody a světlé oblouky v soumraku (stín planety se počítal jen ano/ne) → plynulý přechod.
+271. Kovadlina bouře na Jupiteru a Saturnu jako vzducholoď → vějíř pruhů různé délky, tenký konec, prosvítá nebe.
+272. Na široké obrazovce obloha vedle nízkého Slunce zbělela a při otáčení poskočila → oko se přizpůsobuje plynule podle šířky obrazu.
+273. Řasy se u obzoru sbíhaly do svítící koule → v dálce se rozplynou v nebi.
+274. Kostky a svislé vlasy v oblacích Uranu a Neptunu (komprese) → hladké přechody.
+275. Karty úkazů: „pás o 100 km jinde, než ukazuje model“ už neplatilo → místa a trvání zatmění přepočítané dnešním modelem.
+276. „zatmění trvá :42“ → 0:42; desetinné čárky; „právě teď“ u konjunkce z listopadu 2026 → minulý čas; „pyramidy“ v Luxoru → chrámy.
+277. Panel „Obloha odsud“: barvy oblohy obrů popsané podle nového vzhledu; „vymyšlené“ detaily se jmenují „dokreslené“.
+278. Prázdný čtvereček místo ikony ⛅ → existující ikona; každá ikona v textech se teď hlídá proti písmu.
 

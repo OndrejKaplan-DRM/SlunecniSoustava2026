@@ -606,3 +606,14 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
 - **Parametr `vr` v atmosféře obrů** (část rozptýleného světla se vrací do paprsku) místo skutečného mnohonásobného rozptylu: dvě
   násobení navíc, a zmizel zelený obzor Uranu a Neptunu. Země a Mars beze změny.
 - **První pohled po přistání na obrech míří 24° vpravo od Slunce:** Slunce vlevo, hlavní bouře vpravo. Moje volba, bez Ondřejova zadání.
+- **Soumrak na Zemi z tabulky vícenásobného rozptylu** (Hillaire 2020, 12 kB), ne doladění barev od oka: jednonásobný rozptyl nemá čím
+  osvítit stín Země, takže žádné ladění koeficientů modrou hodinu nedá. Tři kanály jsou proložené spektrálním výpočtem s 35 vlnovými
+  délkami; odchylka 4 % místo 19 % a hlídá ji `test:fakta`. Zavrženo: celý Brunetonův model (4D tabulky, desítky MB) a hotová
+  fotografie oblohy (jedno světlo). Ostatní tělesa mají dál přibližnou opravu, pro Uran a Neptun s pomalejším úbytkem rozptýleného světla.
+- **Světla města řídí výška Slunce, ne noční vidění oka.** Lidé rozsvěcují podle šera: okna od −1°, lampy kolem −3° (průběh je odhad).
+- **Karty úkazů se počítají dnešním modelem a zkouška hlídá, že text a model souhlasí.** Ručně psaná poznámka „model je o 100 km jinde“
+  přežila zpřesnění Měsíce o měsíc a byla lež.
+- **Města dál podle repa Barrandov** (Ondřej 24. 12. 00:12: „Klidně si z toho vytáhni nějaké struktury“): repo je jeho, licence MIT; vedlejší
+  sešna na něm pracuje, odsud se do něj nepíše. K převzetí: pokoj za sklem počítaný paprskem, zatékání a sokl, modely aut.
+- **P17 = A2 „Elektron není kulička“:** kostra schválená 24. 12. 00:15. V textu je mlhovina „asi třináct set světelných let“ (Gaia 390 pc
+  = 1 272), ne 1 350 z kostry, a „žádnou dráhu nikdo nenaměřil a rovnice žádnou nezná“ místo „žádná není“ (existují výklady s drahami).

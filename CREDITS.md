@@ -91,6 +91,12 @@ Stav k 23. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 dopln�
   Worlds (NASA Goddard, 22. 6. 2020); opar nad Venuší podle V. Wilquet a kol. (2009), J. Geophys. Res. 114, E00B42,
   doi:10.1029/2008JE003186. Předlohou vzhledu byly snímky a ilustrace NASA/JPL-Caltech PIA21647, PIA24303 (Juno) a PIA00058 (Voyager 2);
   v aplikaci nejsou.
+- **Soumrak na Zemi (3.2):** vícenásobný rozptyl podle S. Hillaire (2020), A Scalable and Production Ready Sky and Atmosphere Rendering
+  Technique, Computer Graphics Forum 39(4), doi:10.1111/cgf.14050 (vlastní kód). Sluneční spektrum (ASTM G-173), průřez ozonu (Univerzita
+  Brémy) a množství molekul a prachu opsané z ukázky E. Brunetona (2017), precomputed_atmospheric_scattering, licence BSD 3-Clause,
+  https://github.com/ebruneton/precomputed_atmospheric_scattering; citlivost oka CIE 1931 vzorci C. Wyman, P.-P. Sloan, P. Shirley (2013),
+  Journal of Computer Graphics Techniques 2(2). Ozon a modrá hodina: E. O. Hulburt (1953), J. Opt. Soc. Am. 43, 113; A. Lange a kol. (2023),
+  Atmos. Chem. Phys. 23, 14829. Porovnání okem: 16 panoramat soumraku z Poly Haven (CC0), v aplikaci nejsou.
 - **Podnebí pro skladbu lesa:** Köppen-Geigerova mapa Beck a kol. (2018), Scientific Data 5:180214, doi:10.1038/sdata.2018.214,
   CC BY 4.0, data figshare doi:10.6084/m9.figshare.6396959 – mapa 1980–2016 (1/12°) zmenšená na 1/6° (`dist/krajina/koppen.png`,
   87 kB, `tools/data/koppen.py`, legenda a citace v `zdroje/koppen/`).

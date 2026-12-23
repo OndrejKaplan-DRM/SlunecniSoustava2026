@@ -142,6 +142,7 @@ ikony `tools/ikony/build.py`, plakáty `tools/pribehy/plakaty.mjs`. Náhled scé
 | `render/fasady.js` (3.2) | textury fasád (`dist/krajina/fasady.webp`), shader domu `dum()`, ulice na zemi `ulice()`, náhradní dlaždice do načtení |
 | `render/duny.js` (3.2) | písečná moře: tvar dun z `dist/krajina/duny.png`, kde písek je (`ergV`) |
 | `render/oblaka.js` (3.2) | oblačná moře obrů z panoramat: `priprav`, `nastav` za snímek, `obzor`, `uklid`; data `dist/krajina/more_*`, `src/data/more.json` |
+| `render/atmo.js`, `data/psi.json` (2.2, 3.2) | rozptyl světla v JavaScriptu (světlo krajiny, expozice, zkoušky), stejný výpočet jako `SKY_FS`; `psi.json` = tabulka vícenásobného rozptylu Země z `tools/krajina/obloha/rozptyl.mjs` (`npm run obloha`), měřítko `spektrum.mjs` → `reference.json` |
 | `render/prstence.js` (3.2) | prstence Saturnu na jeho obloze: GLSL pro skládání oblohy, světlo prstenců, pás nad obzorem |
 | `render/puda.js` (3.2) | drobný reliéf půdy bez vzduchu a desky Venuše: `pudaTex(typ)`, `silaPudy(typ)`, `PUDA_NORM` |
 | `ui/povrch.js`: `q.vez` (3.2) | vyhlídka nad střechami, když je sledované těleso za domy (`S.krajina.domyEl`) |

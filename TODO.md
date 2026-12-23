@@ -16,8 +16,11 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
 ### Čeká na Ondřeje
 - [ ] **Vyzkoušet 3.2** (složka a zip): hlavně P16, potom P15, P14, P02, P01. Zvuk ani skutečné zařízení v sandboxu ověřit nejde:
       plynulost obrazů na T460, telefon a tablet, poslech.
-- [ ] **Kostra A2 „Elektron není kulička“** (`docs/pribehy/A2_kostra.md`): schválit nebo upravit, čtyři rychlé volby.
-- [ ] **Repo Atelier** pro ChatGPT a Gemini: založit podle `NAVOD_ONDREJ.md` (zip poslán 23. 12.) a napsat „repo je“; pak ho naplním.
+- [x] **Kostra A2 „Elektron není kulička“** schválena 24. 12. 00:15 („Schvaluji kostru A2“), volby podle doporučení a, a, a, a.
+- [ ] **Scénář P17 (A2)** `docs/pribehy/P17_scenar.md`: 85 replik, 8:13, 5 080 znaků (asi 2 240 kreditů). Schválit nebo upravit; namluvení
+      jen s výslovným „namluv“.
+- [ ] **Repo Atelier** pro ChatGPT a Gemini: Ondřej ho založí podle `NAVOD_ONDREJ.md` (24. 12. 00:12 „Jasně, založím repo podle návodu“)
+      a napíše „repo je“; pak ho naplním.
 - [ ] Sloučení do `main` a web jen s výslovným „ano“.
 ### Hotovo
 - [x] Všech pět příběhů má vlastní velké obrazy (Blender, skutečná panoramata, skeny, snímky ESA/Webb a NASA); namluvený text beze změny.
@@ -31,7 +34,15 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
 - [x] Příběhy v podsložkách `src/render/pribehy/` a `src/ui/pribehy/`.
 - [x] Města a vesnice z povrchu (`budovy.js`, `fasady.js`), písečná moře (`duny.js`), přílet nad střechami; zkouška `t_mesta`.
 - [x] Povrchy těles: drobný reliéf (`puda.js`), obloha Marsu podle snímku, Venuše, Io, sníh; vyhlídka nad střechami.
+- [x] Pohled z oblaků obrů: panoramata z vlastního výpočtu, bouře s kovadlinou, řasy, prstence Saturnu, sestup; Ondřej 24. 12. 00:12:
+      „To je úplně jiná liga. Jen tak dál“.
+- [x] Soumrak na Zemi podle vícenásobného rozptylu (stín Země, Venušin pás, modrá hodina), světla měst v šeru, azurový Uran.
+- [x] Karty úkazů přepočítané dnešním modelem a hlídané zkouškou.
 ### Zbývá
+- [ ] **Města podle repa Barrandov** (Ondřej 24. 12. 00:12): pokoj za sklem se závěsy a květinami, zatékání, sokl a špína u země, zaparkovaná
+      auta (`auta2.bin`, MIT, autor Ondřej), stromy v ulicích. Do repa Barrandov nepsat, pracuje na něm jiná sešna.
+- [ ] Karta mlhoviny M 42 uvádí 1 350 světelných let (ESO); podle družice Gaia je to 1 270 (Maíz Apellániz a kol. 2022) – opravit i
+      s kontrolou ostatních vzdáleností v `src/data/obloha.json`.
 - [ ] Zbylé dopady 3.2 na velikost: `dist/obr/` a mapy, celá složka viz `docs/ZMENY.md`.
 - [ ] Tvar archeona podle Imachi a kol. (2020) mám z paměti – ověřit v článku.
 - [ ] Jazyková kontrola nenamluvených textů (karty, Průvodce) přes Gemini, až bude Atelier.
@@ -303,9 +314,10 @@ Formát: `Z-MMDD-NNN` (den relace, pořadí snímku) – co Ondřej říká, co 
 - [ ] Voda: jen Země (jezera Titanu ne), bez odrazu břehů, příboje a pěny. Oslnění nastavené podle vzhledu (neověřeno).
 - [ ] Chůze na telefonu a tabletu (jen rozhlížení tahem); stromy jen kolem místa přistání; „feel“ chůze doladit (`FEEL`).
 - [ ] Směr větrů podle šířky a vítr na Titanu, vyvýšená oblaka Neptunu, bouře Saturnu – z paměti, neověřeno.
-- [ ] Oblačné moře obrů vypadá jako sněhové kopce; stín věží obrů jen do 70 km.
+- [x] Oblačné moře obrů vypadá jako sněhové kopce – od 3.2 panoramata z výpočtu mraků (`docs/KRAJINA.md` 15).
 - [ ] Krajina: řidší při nízké kvalitě; textury půdy z fotek sond; stíny terénu na terénu dál než 110 m; Země bez výškové mapy.
-- [ ] Mars při západu: obloha dál od Slunce světlejší a žlutější než na PIA19400; obloha za soumraku nezná směr ke Slunci.
+- [ ] Mars při západu: obloha dál od Slunce světlejší a žlutější než na PIA19400; obloha za soumraku nezná směr ke Slunci
+      (Země už ano, 3.2; Mars má dál jen přibližný vícenásobný rozptyl).
 - [ ] Model: Ceres a Vesta (rotace proti Horizons ~0,02–0,06°/rok), planetky bez poruch od Jupiteru, nepravidelné měsíce
       a Hyperion bez slunečních poruch; silueta Phobosu na Slunci hnědá místo černé.
 - [ ] Telefon a tablet: snímky panelu „Obloha odsud“ (`mobshot.mjs`), nápověda k panelu.
