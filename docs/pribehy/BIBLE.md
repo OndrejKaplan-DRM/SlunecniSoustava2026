@@ -116,6 +116,8 @@ Nejvýš dvě metafory na díl a vždy z této sady, ať se posluchači skládaj
 7. **Štafeta** (P01) a **detektivka** (P02): štafeta pro cestu energie, detektivka pro vědecký postup – podezřelí, stopy, důkaz.
 8. **Nehty a Měsíc.** Měsíc se vzdaluje o 3,8 cm za rok, zhruba tak rychle, jak ti rostou nehty (asi 4 cm za rok).
 9. **Okno.** Domov série: konec se vrací k oknu a posluchač stejný výhled vidí jinak.
+10. **Struna** (P17, schváleno s kostrou A2 24. 12. 2026). Na strunu s pevnými konci se vejdou jen celé vlny; stejně tak do atomu jen
+    některé vlny elektronu. Odtud hladiny a barvy vodíku.
 
 Nepoužíváme přirovnání, která fyzikálně nesedí (planetární model atomu, „nafukovací balónek s tečkami“ bez vysvětlení),
 a novotvary (pravidla P01 po Ondřejově připomínce 17. 12.).

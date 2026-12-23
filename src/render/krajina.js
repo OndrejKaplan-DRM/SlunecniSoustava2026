@@ -30,7 +30,17 @@ import { buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi, snih, t
 import { buildBudovy, nactiSvetla, zastavenost, mestoKruh, ZADNE } from './budovy.js';
 import { pudaTex, silaPudy, PUDA_NORM } from './puda.js';
 import { nactiDuny, dunyJsou, ergV, duna } from './duny.js';
-import { FA, ULICE_PARS, ULICE_BARVA, ULICE_NORM, budovyPatch, nactiFasady, nastavUlice, nastavVecer, sviti } from './fasady.js';
+import {
+  FA,
+  ULICE_PARS,
+  ULICE_BARVA,
+  ULICE_NORM,
+  budovyPatch,
+  nactiFasady,
+  nastavUlice,
+  nastavVecer,
+  sviti,
+} from './fasady.js';
 import HI_IDS from '../data/hi.json';
 import DEM from '../data/dem.json';
 const DEG = Math.PI / 180,
@@ -77,7 +87,7 @@ layout(location = 0) out vec4 oL;
 layout(location = 1) out vec4 oT;
 uniform vec3 uRt, uUp, uFw, uS, uBR, uBM, uAM, uOZ, uAB, uG, uOcC;
 uniform vec2 uTan;
-uniform float uPR, uTop, uH0, uHR, uHM, uMode, uOcGlow, uPre, uVr, uPsi;
+uniform float uPR, uTop, uH0, uHR, uHM, uMode, uOcGlow, uPre, uVr, uDif, uPsi;
 uniform sampler2D tPsi;
 const int NS = 20, NL = 6;
 const float PI = 3.14159265;
@@ -94,9 +104,10 @@ float osvit(vec3 p, vec3 d, float du){
 }
 vec3 sunT(vec3 p){
   float L = max(0.0, sph(p, uS, uPR + uTop).y), dt = L / float(NL);
-  vec3 od = vec3(0.0);
-  for (int j = 0; j < NL; j++){ vec3 x = p + uS * ((float(j) + 0.5) * dt); od += ext(dens(max(0.0, length(x) - uPR))) * dt; }
-  return exp(-od);
+  vec3 od = vec3(0.0), z = vec3(0.0);
+  for (int j = 0; j < NL; j++){ vec3 x = p + uS * ((float(j) + 0.5) * dt), dn = dens(max(0.0, length(x) - uPR)); od += ext(dn) * dt; z += (uBR * dn.x + uBM * dn.y) * dt; }
+  z *= (1.0 - uVr) * uDif; /* Uran a Neptun: rozptýlené světlo ubývá pomalu (atmo.js) */
+  return exp(z - od) / (1.0 + z);
 }
 /* světlo po druhém a dalších rozptylech: tabulka Ψ (řádky odmocnina výšky, sloupce výška Slunce v daném místě; atmo.js) */
 vec3 psi(vec3 p, float h){
@@ -739,6 +750,7 @@ export function createKrajina(S, renderer) {
       uAM: v3(),
       uOZ: v3(),
       uVr: { value: 0 },
+      uDif: { value: 0 },
       uPsi: { value: 0 },
       tPsi: { value: null },
       uAB: v3(),
@@ -1819,13 +1831,23 @@ export function createKrajina(S, renderer) {
         mx = (c) => Math.max(0.6 * lum(c), 0.45 * Math.max(c[0], c[1], c[2])),
         l1 = mx(skyDir(atm, b.R, h0, [hz[0] * Math.cos(el), hz[1] * Math.cos(el), Math.sin(el)], sE).L),
         l2 = mx(skyDir(atm, b.R, h0, [hz[0], hz[1], 0.035], sE).L),
-        /* Slunce v záběru: světlá aureola kolem něj (10° od Slunce směrem k nadhlavníku) */
-        sIn = tmp[0] * sE[0] + tmp[1] * sE[1] + tmp[2] * sE[2] > Math.cos((v.fov * 0.6 * Math.PI) / 180),
+        /* Slunce v záběru nebo do 20° za jeho okrajem: světlá aureola kolem něj (10° od Slunce směrem k nadhlavníku). Váha je
+           plynulá a bere v úvahu šířku obrazu – do 24. 12. 2026 rozhodoval kruh 0,6 × zorné pole: na široké obrazovce bylo Slunce
+           ještě vidět, ale expozice ho už nepočítala, obloha vedle něj zbělela a při otáčení obraz poskočil. */
+        kraj = (uhel, pul) => {
+          const t = Math.max(0, Math.min(1, 1 - (Math.abs(uhel) - pul) / (20 * DEG)));
+          return t * t * (3 - 2 * t);
+        },
+        dAz = Math.atan2(sE[0] * hz[1] - sE[1] * hz[0], sE[0] * hz[0] + sE[1] * hz[1]),
+        dEl = Math.asin(Math.max(-1, Math.min(1, sE[2]))) - Math.asin(Math.max(-1, Math.min(1, tmp[2]))),
+        pulV = (v.fov * DEG) / 2,
+        sIn = kraj(dAz, Math.atan((Math.tan(pulV) * v.W) / v.H)) * kraj(dEl, pulV),
         an = [sE[0] * 0.985, sE[1] * 0.985, sE[2] * 0.985 + 0.17],
         anl = Math.hypot(an[0], an[1], an[2]),
         l3 =
-          sIn && sE[2] > -0.05
-            ? mx(skyDir(atm, b.R, h0, [an[0] / anl, an[1] / anl, an[2] / anl], sE).L) *
+          sIn > 0 && sE[2] > -0.05
+            ? sIn *
+              mx(skyDir(atm, b.R, h0, [an[0] / anl, an[1] / anl, an[2] / anl], sE).L) *
               (atm.proti
                 ? atm.proti[1] + (atm.proti[0] - atm.proti[1]) * Math.max(0, Math.min(1, (0.45 - sE[2]) / 0.35))
                 : 0.7)
@@ -1975,6 +1997,7 @@ export function createKrajina(S, renderer) {
       su.uOZ.value.fromArray(atm.oz || [0, 0, 0]);
       su.uAB.value.fromArray(atm.ab || [0, 0, 0]);
       su.uVr.value = atm.vr || 0;
+      su.uDif.value = atm.dif || 0;
       su.uPsi.value = atm.psi ? 1 : 0;
       if (atm.psi) su.tPsi.value = psiTex(atm.psi);
       su.uG.value.fromArray(atm.g);

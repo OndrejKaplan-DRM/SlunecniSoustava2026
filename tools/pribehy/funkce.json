@@ -37,5 +37,10 @@
   {"id": "F-ATO-03", "n": "Atom na náměstí", "co": "plánek Václavského náměstí (750 m) s oblakem elektronu, lupa na kuličku 1,2 cm uprostřed, hledání ťukáním (10× blíž) a tahem, pohled z boku a jádro zlata ve stejném měřítku (asi 4 cm)", "soubor": "src/render/pribehy/atom_namesti.js", "potom": "–"},
   {"id": "F-ATO-04", "n": "Kostka cukru", "co": "celé lidstvo bez prázdna v kostce cukru (asi 2 cm³, 500 miliard kg)", "soubor": "src/render/pribehy/atom_dotek.js", "potom": "–"},
   {"id": "F-ATO-05", "n": "Dotek zblízka", "co": "dlaň a sklo zblízka: dva elektronové oblaky se při přitlačení odpuzují (elektromagnetická interakce a Pauliho princip)", "soubor": "src/render/pribehy/atom_dotek.js", "potom": "–"},
-  {"id": "F-ATO-06", "n": "Dlaň na skle", "co": "průsvitná dlaň položená na sklo okna přes pohled z povrchu, lupa se zrnkem z jader ruky a bakterií; bod Jupiteru na obloze v kině (poloha z aplikace)", "soubor": "src/render/pribehy/atom_scena.js", "potom": "–"}
+  {"id": "F-ATO-06", "n": "Dlaň na skle", "co": "průsvitná dlaň položená na sklo okna přes pohled z povrchu, lupa se zrnkem z jader ruky a bakterií; bod Jupiteru na obloze v kině (poloha z aplikace)", "soubor": "src/render/pribehy/atom_scena.js", "potom": "–"},
+  {"id": "F-SER-05", "n": "Spektroskop", "co": "rozloží světlo svíčky, trubice s vodíkem, mlhoviny a Slunce na pruh barev; čáry na změřených vlnových délkách, Balmerovo pravidlo s posuvníkem 3 až 7", "soubor": "návrh (P17)", "potom": "karta hvězdy (podle bible, až na zadání)"},
+  {"id": "F-ATO-07", "n": "Zeptej se atomu", "co": "každé klepnutí = jedno měření = jedna tečka podle hustoty stavu 1s; po tisíci dotazech oblak", "soubor": "návrh (P17)", "potom": "díly A4 a A7"},
+  {"id": "F-ATO-08", "n": "Elektrony po jednom", "co": "dvě štěrbiny a stínítko: dopady po jednom podle spočítaného obrazce, počítadlo zrychleně", "soubor": "návrh (P17)", "potom": "–"},
+  {"id": "F-ATO-09", "n": "Struna a hladiny", "co": "stojaté vlny na struně, z nich hladiny vodíku a přechod ze třetí na druhou s červenou vlnkou", "soubor": "návrh (P17)", "potom": "–"},
+  {"id": "F-ATO-10", "n": "Pád elektronu", "co": "elektron na dráze podle klasické fyziky vyzařuje a po spirále spadne do jádra; hodiny v biliontinách sekundy", "soubor": "návrh (P17)", "potom": "–"}
 ]

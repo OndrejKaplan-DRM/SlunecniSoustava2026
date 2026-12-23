@@ -1,8 +1,8 @@
 # A2 – Elektron není kulička (kostra)
 
-Stav: **návrh ke schválení**, 23. 12. 2026. Napsala Kristína na Ondřejovo zadání „potom navrhni kostru A2 podle BIBLE.md“. Druhý díl
-oblouku Uvnitř atomu (bible, oddíl 11), navazuje na poslední větu P16. Číslo dílu dostane až po schválení. Metafory: kulička na
-Václaváku (ze sady) a **struna** (nová, prosím o schválení do sady jako č. 10).
+Stav: **schváleno Ondřejem 24. 12. 2026** („Schvaluji kostru A2“). Písmena u čtyř otázek nenapsal, platí doporučené varianty a, a, a, a.
+Další krok: scénář ke schválení (`A2_scenar.md`). Druhý díl oblouku Uvnitř atomu (bible, oddíl 11), navazuje na poslední větu P16.
+Metafory: kulička na Václaváku (ze sady) a **struna** (nová, č. 10 v sadě).
 
 | | |
 |---|---|

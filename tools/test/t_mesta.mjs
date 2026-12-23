@@ -4,8 +4,10 @@ import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/i
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
+import sharp from 'sharp';
 import { buildBudovy, mestoKruh, mestoDc } from '../../src/render/budovy.js';
 import { ergV } from '../../src/render/duny.js';
+import { nastavVecer } from '../../src/render/fasady.js';
 let n = 0,
   bad = 0;
 const ok = (c, t) => {
@@ -110,6 +112,14 @@ ok(
     ergV(28.3, 2.5, 4, [196, 156, 122]) === 0 &&
     ergV(50, 14, 15, [240, 200, 150]) === 0,
   'písečná moře: Rub al-Chálí a Namib ano, štěrkový Tademaït a Praha ne'
+);
+ok(
+  nastavVecer(5) === 0 &&
+    nastavVecer(-1) === 0 &&
+    nastavVecer(-3.5) > 0.4 &&
+    nastavVecer(-3.5) < 0.6 &&
+    nastavVecer(-6) === 1,
+  'světla města: ve dne ne, při Slunci −3,5° napůl, na konci občanského soumraku (−6°) všechna'
 );
 
 /* --- v aplikaci --- */
@@ -262,6 +272,12 @@ const zed = await page.evaluate(async () => {
   return { vz: (v.x - m[0]) * m[2] + (v.z - m[1]) * m[3], dom: !!S.krajina.zed(v.x, v.z, 0.4) };
 });
 ok(zed.vz > 0.3 && zed.vz < 0.9 && !zed.dom, `do zdi se nedá vejít: chodec stojí ${zed.vz.toFixed(2)} m od ní`);
+/* modrá hodina: okna, lampy a kostel svítí teple proti modré obloze (do 24. 12. 2026 bylo město tmavé až do −8°) */
+await na('praha_modra', 50.09, 14.42, '2026-12-24', -5.5, 40);
+const { data: obr } = await sharp(`${out}/praha_modra.jpg`).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+let sviti = 0;
+for (let k = 0; k < obr.length; k += 3) if (obr[k] > 140 && obr[k] > obr[k + 2] + 35) sviti++;
+ok(sviti > 400, `v modré hodině svítí okna a lampy (${sviti} teplých bodů z ${obr.length / 3})`);
 q = await na('praha_noc', 50.09, 14.42, '2026-06-21', -14, 40);
 ok(q.glare[0] < 0.02, 'v noci bez oslnění');
 q = await na('touggourt', 33.1, 6.06, '2026-03-21', 30, 120);

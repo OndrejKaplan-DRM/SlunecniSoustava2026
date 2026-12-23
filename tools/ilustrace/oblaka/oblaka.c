@@ -139,15 +139,15 @@ static void vez(float az, float dal, float rb, float h, float naklon, float kova
   v->nk = v->n;
   v->kov = kovadlina; v->sx = sx; v->sy = sy; v->vit = naklon * h * 0.85f;
   for (int i = 0; kovadlina > 0 && i < KOVN; i++) { /* hrdlo: věž se nahoře trychtýřovitě rozšiřuje do kovadliny */
-    float rr = rb * (0.66f + 0.17f * i), vit = v->vit + rb * 0.10f * i; int k = v->n++;
-    v->k[k] = (v3){v->c.x + sx * vit, v->c.y + sy * vit, v->c.z + h * (0.74f + 0.040f * i)};
+    float rr = rb * (0.66f + 0.10f * i), vit = v->vit + rb * 0.10f * i; int k = v->n++;
+    v->k[k] = (v3){v->c.x + sx * vit, v->c.y + sy * vit, v->c.z + h * (0.74f + 0.036f * i)};
     v->r[k] = rr; v->pl[k] = 1.6f + 1.0f * i;
   }
   for (int k = 0; k < v->n; k++) {
     float q = sqrtf(powf(v->k[k].x - v->c.x, 2) + powf(v->k[k].y - v->c.y, 2) + powf(v->k[k].z - v->c.z - h * 0.45f, 2)) + v->r[k];
     if (q > ob) ob = q;
   }
-  if (kovadlina > 0) ob = fmaxf(ob, rb * (0.4f + 1.75f * kovadlina));
+  if (kovadlina > 0) ob = fmaxf(ob, rb * (0.95f + 1.95f * kovadlina));
   v->ob = ob;
 }
 static inline float smin(float a, float b, float k) { float h = fmaxf(k - fabsf(a - b), 0) / k; return fminf(a, b) - h * h * k * 0.25f; }
@@ -170,6 +170,22 @@ static float moreH(float x, float y, float lod) {
     if (r2 < 9) h += VZ[j].h * 0.10f * expf(-r2) + VZ[j].h * 0.07f * expf(-r2 * 5);
   }
   return h;
+}
+/* Kovadlina (incus): vršek rovný jako stůl, spodek se od věže zvedá do klínu a u věže z něj visí laloky. V půdorysu vějíř, který
+   se po větru rozšiřuje; skládá se z pruhů a každý končí jinde, takže okraj nemá hranu. Vrací odhad vzdálenosti, *hus = podíl
+   hustoty (led je řidší než kupy a k okraji řídne, až prosvítá nebe). */
+static float kovadlina(const Vez *v, v3 p, float *hus) {
+  float X = p.x - v->c.x, Y = p.y - v->c.y, al = X * v->sx + Y * v->sy - v->vit, bl = -X * v->sy + Y * v->sx;
+  float s = al / (v->rb * (0.70f + 1.55f * v->kov)), sp = clampf(s, 0, 1.3f), n = bl / (v->rb * (1.15f + 0.46f * v->kov * sst(0, 1.1f, sp)));
+  float p1 = bi(G2[2], s * 0.10f + 0.3f, n * 0.42f + 0.11f), p2 = bi(G2[3], s * 0.24f + 0.7f, n * 1.6f + 0.4f);
+  float a = fminf(al, 0) / (v->rb * 1.05f); /* proti větru se list uzavírá obloukem */
+  float qk = (0.98f + 0.42f * p1 + 0.16f * p2 - 0.38f * n * n - s) / 0.45f, qb = (1 - sqrtf(a * a + n * n) + 0.25f * p1 + 0.10f * p2) / 0.45f, q = fminf(qk, qb);
+  float q1 = clampf(q, 0, 1), T = q > 0 ? v->h * mixf(0.155f, 0.030f, powf(sp, 0.65f)) * powf(q1, 0.6f) * fmaxf(0.25f, 0.85f + 0.55f * p1 + 0.30f * p2) : v->h * 0.05f * q;
+  float zt = v->c.z + v->h * (0.985f - 0.015f * sp) + 400 * p1, hor = p.z - zt, dol = zt - T - p.z;
+  if (dol > -5000 && dol < 5000 && q > 0) dol -= v->h * 0.040f * q1 * (1 - 0.75f * fminf(sp, 1)) * (tri(W3b, X / 46e3f, Y / 46e3f, 0.3f) - 0.35f);
+  float ap = al - v->rb * 0.7f, jadro = expf(-(ap * ap * 0.42f + bl * bl) / (v->rb * v->rb * 2.6f)); /* nad věží a kus po větru je list ještě hustý mrak */
+  *hus = mixf((0.030f + 0.24f * q1 * (1 - 0.75f * fminf(sp, 1))) * clampf(0.75f + 0.9f * p1 + 0.7f * p2, 0.25f, 1.4f), 1, jadro * q1);
+  return fmaxf(hor, dol) * 0.6f;
 }
 static __thread float HUS = 1; /* hustota místa z posledního volání sdf: kovadlina je z ledu a řidší než kupy */
 /* vzdálenost od povrchu oblaku (záporná uvnitř); lod = nejmenší kupa, která se počítá, v metrech */
@@ -196,18 +212,9 @@ static float sdf(v3 p, float lod, int svetlo, float *vyska, float *veze) {
     }
     if (ek < 1e8) e = smin(e, ek, v->rb * 0.16f);
     if (v->kov > 0) {
-      /* kovadlina: list ledových krystalků po větru. V půdorysu elipsa s třásněmi, uprostřed silná asi osminu výšky věže, k okraji
-         se ztenčuje do nuly a řídne, takže nemá hranu jako talíř */
-      float X = p.x - v->c.x, Y = p.y - v->c.y, al = X * v->sx + Y * v->sy - v->vit, bl = -X * v->sy + Y * v->sx;
-      float La = v->rb * (0.55f + 0.95f * v->kov), Lb = v->rb * (0.95f + 0.38f * v->kov), a0 = v->rb * (0.12f + 0.62f * v->kov);
-      float u = (al - a0) / La, w = bl / (Lb * (0.90f + 0.42f * clampf(u, -1.1f, 1.3f))); /* po větru se rozšiřuje */
-      float tr = (tri(W3, al / 190e3f, bl / 34e3f, 0.37f) - 0.45f) * 0.75f + (tri(W3b, al / 80e3f, bl / 11e3f, 0.61f) - 0.45f) * 0.42f + (tri(W3, al / 36e3f, bl / 4.2e3f, 0.13f) - 0.45f) * 0.18f;
-      float o2 = u * u * (0.35f + 0.65f * u * u) + w * w, q = 1 - o2 - tr * 1.35f * sst(-0.3f, 1.0f, o2); /* 1 uprostřed, 0 na okraji (tupý roztřepený konec) */
-      float T = v->h * 0.14f * (q > 0 ? powf(q, 0.70f) : 1.6f * q);
-      float zc = v->c.z + v->h * (0.915f + 0.012f * u - 0.012f * (1 - q)) + (tri(W3, al / 150e3f, bl / 60e3f, 0.8f) - 0.5f) * 900;
-      float dk = (fabsf(p.z - zc) - T * 0.5f) * 0.6f;
+      float q, dk = kovadlina(v, p, &q);
       kj = sst(-600, 1600, e - dk);
-      hj = mixf(1, 0.045f + 0.30f * sst(0.05f, 0.9f, q), kj);
+      hj = mixf(1, q, kj);
       e = smin(e, dk, 1400);
     }
     if (e < dv) { dv = e; kd = kj; hu = hj; }

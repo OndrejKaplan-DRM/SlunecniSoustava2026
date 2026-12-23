@@ -73,20 +73,23 @@ def planeta(k, slozka, data):
     el[:] = np.where(v < 0.48, 30 - 42 * v / 0.48, -12 - 45.5 * s - 32.5 * s * s)
     # profil obzoru po stupni azimutu (od Slunce): nejvyšší neprůhledné místo věže
     plne = w > 0.5
+    # tenká vlákna kovadliny mají krytí, ale výpočet v nich světlo přeskočil (příspěvek kroku pod prahem): hodnotu jim dá okolí,
+    # jinak jsou v obloze tmavé záplaty s ostrým okrajem
+    ws = np.where(np.array(a[1]) + np.array(a[2]) > 1e-5, w, 0).astype(np.float32)
     obz = []
     for st in range(360):
         radek = plne[:, int(st * W / 360):int((st + 1) * W / 360)].mean(1) > 0.4
         obz.append(round(float(el[np.argmax(radek)]), 2))
     prum, r, rv, rh, rhv = [], [], [], [], []
     for n in range(5):
-        L = vypln(np.array(a[4 + n], np.float32), w)
+        L = vypln(np.array(a[4 + n], np.float32), ws)
         prum.append(round(float(np.median(L[el < -20])), 3))
-        b = roztahni(np.sqrt(np.clip(L / 1.6, 0, 1)), w, r)
+        b = roztahni(np.sqrt(np.clip(L / 1.6, 0, 1)), ws, r)
         celkem += uloz(f'more_{i}_{n}', b, 86) + uloz(f'more_{i}_m{n}', cv2.resize(b, (W // 2, H // 2), interpolation=cv2.INTER_AREA), 82)
     b = np.clip(w[:KV] * 255 + 0.5, 0, 255).astype(np.uint8)
     celkem += uloz(f'more_{i}_k', b, 88) + uloz(f'more_{i}_mk', cv2.resize(b, (W // 2, KV // 2), interpolation=cv2.INTER_AREA), 84)
-    dil = [cv2.resize(vypln(np.array(a[n], np.float32), w), (W // 2, H // 2), interpolation=cv2.INTER_AREA) for n in (1, 2, 3)]
-    w2 = cv2.resize(w, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+    dil = [cv2.resize(vypln(np.array(a[n], np.float32), ws), (W // 2, H // 2), interpolation=cv2.INTER_AREA) for n in (1, 2, 3)]
+    w2 = cv2.resize(ws, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
     dil = [roztahni(np.clip(x, 0, 1), w2, rv) for x in dil]
     celkem += uloz(f'more_{i}_v', np.vstack(dil), 88)
     celkem += uloz(f'more_{i}_mv', np.vstack([cv2.resize(x, (W // 4, H // 4), interpolation=cv2.INTER_AREA) for x in dil]), 86)

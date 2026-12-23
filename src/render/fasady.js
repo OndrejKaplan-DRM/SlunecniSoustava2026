@@ -65,7 +65,7 @@ export const FA = {
 };
 export const nastavVecer = (vyskaSlunce) => {
   const t = Math.max(0, Math.min(1, (-1 - vyskaSlunce) / 5));
-  FA.uVec.value = t * t * (3 - 2 * t);
+  return (FA.uVec.value = t * t * (3 - 2 * t));
 };
 /* nastaví ulice a silnice podle toho, co postavil generátor domů (bud = výsledek buildBudovy, null = žádné) */
 export function nastavUlice(bud) {

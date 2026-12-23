@@ -88,7 +88,9 @@ export function osvit(R, px, py, pz, dx, dy, dz, du, s) {
     sirka = Math.max(0.5, (Math.abs(dx * x + dy * y + dz * z) / r) * du);
   return Math.max(0, Math.min(1, 0.5 + (r - R) / sirka));
 }
-/* propustnost z bodu p (km od středu) ke Slunci ve směru s; stin = vrátit 0 ve stínu tělesa */
+/* propustnost z bodu p (km od středu) ke Slunci ve směru s; stin = vrátit 0 ve stínu tělesa. a.dif (Uran, Neptun): světlo, které
+   se cestou jen rozptýlilo, vzduch osvítí taky – ubývá ho proto jako 1/(1 + τ), ne exponenciálně; pohlcené (červená v metanu) je
+   pryč. Bez toho zmizela za soumraku modrá i červená a zbyla mintově zelená záře. */
 function sunTrans(a, R, px, py, pz, sx, sy, sz, out, stin) {
   const g = stin && sphere(px, py, pz, sx, sy, sz, R * 0.99999);
   if (g && g[1] > 0) {
@@ -100,7 +102,9 @@ function sunTrans(a, R, px, py, pz, sx, sy, sz, out, stin) {
     dt = L / NL;
   let o0 = 0,
     o1 = 0,
-    o2 = 0;
+    o2 = 0,
+    r0 = 0,
+    r1 = 0;
   for (let j = 0; j < NL; j++) {
     const u = (j + 0.5) * dt,
       x = px + sx * u,
@@ -111,10 +115,17 @@ function sunTrans(a, R, px, py, pz, sx, sy, sz, out, stin) {
     o0 += ext(a, dd, 0) * dt;
     o1 += ext(a, dd, 1) * dt;
     o2 += ext(a, dd, 2) * dt;
+    r0 += dd[0] * dt;
+    r1 += dd[1] * dt;
   }
   out[0] = Math.exp(-o0);
   out[1] = Math.exp(-o1);
   out[2] = Math.exp(-o2);
+  if (a.dif)
+    for (let k = 0; k < 3; k++) {
+      const z = (1 - (a.vr || 0)) * (a.bR[k] * r0 + a.bM[k] * r1);
+      out[k] *= Math.exp(z) / (1 + z);
+    }
   return out;
 }
 /**

@@ -483,4 +483,81 @@ export const ZDROJE = {
     n: 'NASA Science: Neutron Stars Are Weird – kostka cukru hmoty neutronové hvězdy by vážila asi bilion kilogramů',
     u: 'https://science.nasa.gov/universe/stories/quick-reads/neutron-stars-are-weird/',
   },
+  /* P17 Elektron není kulička (24. 12. 2026) */
+  horizons_p17: {
+    n: 'JPL Horizons: z Českého ráje (50,52° s. š., 15,22° v. d.) 8. 1. 2027 ve 20:30 UT je Slunce 49° a Měsíc 42° pod obzorem (osvětlený z 1 %); mlhovina M 42 podle katalogu 33° nad jihojihovýchodem',
+    u: 'https://ssd.jpl.nasa.gov/horizons/',
+  },
+  maiz2022: {
+    n: 'Maíz Apellániz a kol. (2022), Astronomy & Astrophysics 657, A131 (projekt Villafranca, Gaia EDR3): hvězdokupa v mlhovině v Orionu je daleko 390 ± 2 pc, tedy 1 272 světelných let',
+    u: 'https://arxiv.org/abs/2110.01464',
+  },
+  purves_tycinky: {
+    n: 'Purves a kol., Neuroscience, 2. vyd. (NCBI Bookshelf): za slabého světla vidí jen tyčinky, barvy rozlišují až čípky',
+    u: 'https://www.ncbi.nlm.nih.gov/books/NBK10850/',
+  },
+  nist_vodik: {
+    n: 'NIST Atomic Spectra Database: čáry vodíku 656,28 · 486,13 · 434,05 · 410,17 · 397,01 nm (ve vzduchu)',
+    u: 'https://physics.nist.gov/PhysRefData/ASD/lines_form.html',
+  },
+  nist_kyslik: {
+    n: 'NIST Atomic Spectra Database: zakázané čáry dvakrát ionizovaného kyslíku 495,89 a 500,68 nm (zelené čáry mlhovin)',
+    u: 'https://physics.nist.gov/PhysRefData/ASD/lines_form.html',
+  },
+  balmer1885: {
+    n: 'J. J. Balmer (1885), Annalen der Physik 25, 80 (anglicky v knize The World of the Atom, 1966): čtyři čáry podle Ångströma, výpočet páté čáry, o které nevěděl, a odpověď profesora Hagenbacha, že další čáry už změřili Vogel a Huggins, i ve světle bílých hvězd',
+    u: 'https://web.lemoyne.edu/giunta/balmer.html',
+  },
+  mactutor_balmer: {
+    n: 'MacTutor (Univerzita St Andrews): Johann Balmer, 1. 5. 1825 – 12. 3. 1898, od roku 1859 až do smrti učitel matematiky na dívčí škole v Basileji',
+    u: 'https://mathshistory.st-andrews.ac.uk/Biographies/Balmer/',
+  },
+  hls_balmer: {
+    n: 'Historisches Lexikon der Schweiz, heslo Balmer, Johann Jakob: poměry čísel ho zajímaly ve stavbách (Šalamounův chrám, bosácký kostel v Basileji) i ve vzdálenostech čar vodíku',
+    u: 'https://hls-dhs-dss.ch/de/articles/028774/',
+  },
+  bohr1913: {
+    n: 'N. Bohr (1913), Philosophical Magazine 26, 1: Balmerovo pravidlo vysvětlené přechody elektronu mezi hladinami',
+    u: 'https://doi.org/10.1080/14786441308634955',
+  },
+  olsen_mcdonald: {
+    n: 'J. D. Olsen a K. T. McDonald (Princeton, 2005): Classical Lifetime of a Bohr Atom – elektron na dráze by podle klasické fyziky spadl do jádra za 1,6·10⁻¹¹ s',
+    u: 'https://home.agh.edu.pl/~czapli/Classical%20Lifetime%20of%20a%20Bohr%20Atom_Olsen.pdf',
+  },
+  nobel1906: {
+    n: 'Nobelova cena za fyziku 1906: J. J. Thomson za výzkum vedení elektřiny plyny (při něm roku 1897 objevil elektron)',
+    u: 'https://www.nobelprize.org/prizes/physics/1906/summary/',
+  },
+  nobel1937: {
+    n: 'Nobelova cena za fyziku 1937: C. Davisson a G. P. Thomson za objev ohybu elektronů na krystalech',
+    u: 'https://www.nobelprize.org/prizes/physics/1937/summary/',
+  },
+  tonomura1989: {
+    n: 'A. Tonomura a kol. (1989), American Journal of Physics 57, 117: elektrony po jednom, mezi dvěma po sobě jdoucími průměrně 150 km, ze zdroje ke stínítku 1,5 m; pruhy se ukázaly po tisících dopadů (místo dvou štěrbin tenké nabité vlákno)',
+    u: 'https://doi.org/10.1119/1.16104',
+  },
+  bach2013: {
+    n: 'R. Bach a kol. (2013), New Journal of Physics 15, 033018: elektrony po jednom přes dvě skutečné štěrbiny, které jde zakrývat',
+    u: 'https://doi.org/10.1088/1367-2630/15/3/033018',
+  },
+  openstax_vlny: {
+    n: 'OpenStax University Physics 1, kap. 16.6 Standing Waves and Resonance: na struně s pevnými konci vznikají jen vlny s celým počtem půlvln',
+    u: 'https://openstax.org/books/university-physics-volume-1/pages/16-6-standing-waves-and-resonance',
+  },
+  openstax_vodik: {
+    n: 'OpenStax University Physics 3, kap. 8.1 The Hydrogen Atom: hladiny −13,6 eV / n², hustota pravděpodobnosti stavů s a p; elektron nemá dráhu, jen oblak',
+    u: 'https://openstax.org/books/university-physics-volume-3/pages/8-1-the-hydrogen-atom',
+  },
+  born1926: {
+    n: 'M. Born (1926), Zeitschrift für Physik 37, 863: vlna dává jen pravděpodobnost, kde se částice najde',
+    u: 'https://doi.org/10.1007/BF01397477',
+  },
+  hrad_cz: {
+    n: 'Správa Pražského hradu: Pražský hrad založil kolem roku 880 kníže Bořivoj',
+    u: 'https://www.hrad.cz/cs/prazsky-hrad-pro-navstevniky',
+  },
+  nasa_protuberance: {
+    n: 'NASA (APOD 4. 3. 2014, Sun and Prominence): protuberance je oblak plynu, který nad povrchem Slunce drží jeho magnetické pole; snímek v jediné barvě světla vodíku',
+    u: 'https://science.nasa.gov/image-article/apod-2014-march-4-sun-and-prominence/',
+  },
 };

@@ -5,7 +5,8 @@ import p01 from './p01_slunce.js';
 import p02 from './p02_pulnoc.js';
 import p14 from './p14_slza.js';
 import p15 from './p15_bunka.js';
-import p16 from './p16_kulicka.js'; /* scénář ke schválení: pole `scenar`, ne `bloky` */
+import p16 from './p16_kulicka.js';
+import p17 from './p17_elektron.js'; /* scénář ke schválení: pole `scenar`, ne `bloky` */
 
 export const PRIBEHY = [
   p01,
@@ -15,5 +16,6 @@ export const PRIBEHY = [
   p14,
   p15,
   p16,
+  p17,
 ];
 export const pribeh = (id) => PRIBEHY.find((p) => p.id === String(id).toLowerCase()) || null;

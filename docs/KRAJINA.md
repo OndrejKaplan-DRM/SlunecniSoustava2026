@@ -9,7 +9,8 @@ počítá, z čeho vychází a co je jen ilustrace.
 
 1. **Scéna** (hvězdy, Mléčná dráha, Slunce, planety, měsíce) se vykreslí do pomocného obrazu.
 2. **Obloha**: pro každý směr pohledu shader `SKY_FS` spočítá jas oblohy L a propustnost atmosféry T (ve čtvrtinovém rozlišení,
-   dva obrazy najednou). Výpočet je jednonásobný rozptyl světla: 20 kroků po paprsku pohledu, z každého 6 kroků ke Slunci.
+   dva obrazy najednou): 20 kroků po paprsku pohledu, z každého 6 kroků ke Slunci. Na Zemi se v každém kroku přičte i světlo,
+   které se ve vzduchu rozptýlilo víckrát (tabulka Ψ, oddíl 16); jinde je to jednonásobný rozptyl s přibližnou opravou.
 3. **Složení** (`COMP_FS`): obraz scény × T (zeslabení a zčervenání u obzoru) + L. Lom světla u obzoru posune obraz scény
    (Slunce a hvězdy jsou vidět výš, než skutečně jsou, kotouč u obzoru je zploštělý). Hvězda zmizí, když je slabší než jas oblohy
    kolem ní (práh kontrastu oka); kotouč Slunce je v obraze zesílený, ať po zeslabení zůstane jasnější než záře kolem.
@@ -38,7 +39,7 @@ Koeficienty rozptylu v km⁻¹ u povrchu, výškové škály v km. Jas oblohy vy
 
 | Těleso          | Plyn (Rayleigh)                                                                     | Prach / opar (Mie)                                               | Zdroj čísel                                                                                     |
 | --------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Země            | 5,8 / 13,6 / 33,1 ·10⁻³, H = 8 km; ozon 1,2 / 1,88 / 0,085 ·10⁻³ ve vrstvě 10–40 km | 4,0·10⁻³, H = 1,2 km, g = 0,8                                    | Bruneton & Neyret 2008 (ozon v kanálu R zvýšený – viz rozhodnutí)                               |
+| Země            | 7,03 / 14,2 / 32,0 ·10⁻³, H = 8 km; ozon 2,49 / 1,74 / 0,013 ·10⁻³ ve vrstvě 10–40 km | 4,0·10⁻³ (+ 0,44·10⁻³ pohlcení), H = 1,2 km, g = 0,8           | tři kanály proložené spektrálním výpočtem (35 vlnových délek), viz oddíl 16                     |
 | Mars            | CO₂ 6,4 hPa, 210 K → 0,86 % hustoty Země, CO₂ rozptyluje 2,4× víc než vzduch        | prach τ ≈ 0,5, H = 11 km; pohlcuje modrou; g = 0,6 / 0,66 / 0,78 | tlak a teplota NSSDCA; prach kalibrovaný na snímky Curiosity (PIA21842, PIA19400), viz oddíl 14 |
 | Titan           | N₂ 1,5 baru, 94 K, H = 20 km                                                        | oranžový opar τ 4–10                                             | Huygens DISR (Tomasko a kol. 2005 – z paměti, neověřeno); pod oparem „zataženo“                 |
 | Jupiter, Saturn | H₂ (0,23× rozptyl vzduchu), pozorovatel nad oblaky u ~1 baru                        | slabý opar                                                       | odhad – oblohu zevnitř nikdo nevyfotil; barvy laděné ve verzi 3.2 (oddíl 15)                    |
@@ -46,13 +47,18 @@ Koeficienty rozptylu v km⁻¹ u povrchu, výškové škály v km. Jas oblohy vy
 | Pluto, Triton   | plyn zanedbatelný                                                                   | modrý opar ve vrstvách                                           | New Horizons (PIA19947) – odhad                                                                 |
 | Venuše          | zatažená obloha, 3 % slunečního světla, barva podle Veněr 13 a 14                   | –                                                                | Moroz 1983, Pieters a kol. 1986 (z paměti, neověřeno)                                           |
 
-Mnohonásobný rozptyl je přidaný jen přibližně (rovnoměrná záře úměrná světlu oblohy, za soumraku slábne). Čistý jednonásobný
-Rayleighův rozptyl dává pozemskou oblohu asi 3× tmavší, než je skutečná (Preetham a kol. 1999: nadhlavník asi 8 000 cd/m²,
-výpočet 1 300 cd/m²), proto má Země zesílení jasu oblohy 2,4 (`gain`).
-Od verze 3.2 platí totéž zesílení i pro světlo, kterým obloha svítí na zem. Podíl rozptýleného světla na vodorovné zemi vychází 13 %
-při Slunci 60°, 22 % při 29°, 35 % při 16° a 53 % při 8°. Tabulky CIBSE pro jasný den (30° s. š., 29. března, zákal podle Linkeho 3,5;
-https://www.cibse.org/media/p4djhwrr/latitude-30.pdf) dávají 14 % při Slunci 62°, 17 % při 46°, 21 % při 34°, 28 % při 21° a 48 % při 8°.
-Hodnoty v tabulce platí pro půlhodiny slunečního času, výšky Slunce k nim jsou náš výpočet.
+Mnohonásobný rozptyl má od verze 3.2 výpočtem jen Země (tabulka Ψ, oddíl 16). Na ostatních tělesech je dál přidaný přibližně
+(rovnoměrná záře úměrná světlu oblohy, za soumraku slábne).
+Podíl rozptýleného světla na vodorovné zemi (Země, čistý vzduch) proti tabulkám CIBSE pro jasný den (30° s. š., 29. března, zákal podle
+Linkeho 3,5; https://www.cibse.org/media/p4djhwrr/latitude-30.pdf); výšky Slunce k půlhodinám v tabulce jsou náš výpočet:
+
+| Výška Slunce | 62°  | 46°  | 34°  | 21°  | 8°   |
+| ------------ | ---- | ---- | ---- | ---- | ---- |
+| aplikace     | 15 % | 18 % | 22 % | 31 % | 56 % |
+| CIBSE        | 14 % | 17 % | 21 % | 28 % | 48 % |
+
+U nízkého Slunce vychází rozptýleného světla víc, protože aplikace zesiluje jas oblohy 1,9× (`gain`): expozice obrazu jinak ukáže oblohu
+tmavší, než ji vidí oko. Přímé světlo zesílené není.
 Do verze 3.1 zůstávalo světlo oblohy po sestupu spočítané ve výšce 12 km (chyba mezipaměti), takže při stojícím čase byly stíny černé.
 
 Co vychází samo z výpočtu, bez kreslení „na míru“: modrá denní obloha a bělavý obzor; oranžové a červené Slunce u obzoru; soumrak
@@ -233,7 +239,7 @@ Zvlněná mřížka se šumem vypadala jako sádrové duny. Oblaka teď počít�
   barva vrstvy a dálka. Slunce je v azimutu 0, panoráma se v aplikaci natáčí podle něj.
 - První panoráma je z 1,5 km nad vršky (6144 × 1536; pod −12° stačí poloviční krok), druhé z 8 km jen dolů (4096 × 1024) pro sestup.
   Na dvou jádrech 10–25 minut na planetu. Řasy jsou samostatná periodická dlaždice.
-- Do aplikace je převede `zabal.py` (šedé WebP, 2–4 MB na planetu; poloviční verze pro telefony) a zapíše `src/data/more.json`
+- Do aplikace je převede `zabal.py` (šedé WebP i s poloviční verzí pro telefony: Jupiter 5,5 MB, Saturn 3,3 MB, Uran 3,2 MB, Neptun 3,7 MB) a zapíše `src/data/more.json`
   (průměrné světlo, meze rovin a obzor podle věží po stupni). Každá rovina se roztahuje na celý rozsah bajtu: jemné stíny Uranu a
   Neptunu mají rozdíl jen pár stupňů z 255 a komprese z nich bez roztažení dělala kostky.
 
@@ -272,3 +278,33 @@ Dřívější ano/ne podle středu kroku kreslilo v řídkém vzduchu po západu
 
 **Co je ilustrace:** tvary oblaků, rozmístění a velikost věží, řasy (hojnost na Neptunu podle Voyageru, PIA00058). **Z měření:** výška
 věží desítky kilometrů (Juno, PIA21647, PIA24303), profil a rozměry prstenců, polohy Slunce a měsíců.
+
+## 16. Soumrak na Zemi, stín Země a modrá hodina (3.2, `src/render/atmo.js`, `tools/krajina/obloha/`)
+
+**Co bylo špatně.** Obloha po západu byla hnědofialová, nadhlavník růžový a nad východním obzorem stál černý pás. Příčiny byly dvě:
+výpočet znal jen světlo, které se ve vzduchu odrazilo jednou (za soumraku ho je menšina), a tři barevné kanály brané jako vlnové délky
+680, 550 a 440 nm neodpovídají tomu, jak barvy skládá oko a monitor.
+
+**Vícenásobný rozptyl.** S. Hillaire (2020, doi:10.1111/cgf.14050): tabulka Ψ říká, kolik světla v dané výšce a při dané výšce Slunce
+přichází po druhém a dalších rozptylech ze všech stran. Tabulka má 24 výšek × 64 výšek Slunce a je spočítaná předem (`npm run obloha`,
+3 s, `src/data/psi.json`, 12 kB); shader i výpočet v JavaScriptu ji jen čtou. V kódu je proto místo dalších smyček jedno čtení textury na krok.
+
+**Měřítko.** `npm run obloha:spektrum` spočítá totéž pro 35 vlnových délek (380–720 nm) a převede výsledek přes citlivost oka CIE 1931
+do barev obrazovky; vyjde `tools/krajina/obloha/reference.json` (8 výšek Slunce × 25 směrů). Podle něj jsou tři kanály Země proložené
+(Nelder–Mead). Průměrná odchylka barev: dřív 19 %, tři kanály při 32 krocích 2,5 %, v aplikaci při 20 krocích 4,0 % (hlídá `test:fakta`).
+Pro kontrolu okem byl výsledek porovnaný s poměry barev na 16 volných panoramatech soumraku z Poly Haven (CC0; v aplikaci nejsou).
+
+**Stín Země.** `osvit()` počítá, jaká část kroku leží mimo stín planety (dřív celý krok ano/ne: v obraze byly schody a na Venuši světlé
+oblouky). Nad obzorem proti Slunci tak stoupá šedomodrý pás – stín Země – a nad ním růžový Venušin pás. Do zajímavostí po přistání přibyly
+dvě věty, které se ukážou, jen když je co vidět: 🌅 při Slunci 0,5° až −5° a 🎨 při −1° až −9°.
+
+**Proč je modrá hodina modrá.** Nadhlavník po západu barví hlavně ozon. Popsal to E. O. Hulburt (1953, J. Opt. Soc. Am. 43, 113; při
+západu dvě třetiny modré) a potvrdili A. Lange a kol. (2023, Atmos. Chem. Phys. 23, 14829). V našem výpočtu bez ozonu zmizí z převahy
+modré nad červenou v nadhlavníku 23 % při Slunci 10°, 76 % na obzoru a 92 % při −4°.
+
+**Osvětlení země** v čistém vzduchu podle výpočtu: Slunce na obzoru 1 160 lx, −2° 344 lx, −4° 61 lx, −6° (konec občanského soumraku) 8 lx.
+
+**Světla měst.** Okna, lampy a kostely se rozsvěcují podle výšky Slunce, ne podle nočního vidění oka: od −1° přibývají okna jedno po druhém,
+lampy naskočí kolem −3°, při −6° svítí všechno (`nastavVecer` ve `fasady.js`; průběh je odhad). Do 23. 12. 2026 bylo město tmavé až do −8°.
+
+**Co není:** barvy soumraku po sopečné erupci, mraky na obloze Země, světelné znečištění nad městem.

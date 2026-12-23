@@ -105,9 +105,11 @@ void main(){
   if (uCir > 0.0 && d.z > 0.003 && H < 30000.0) {
     float pas = textureGrad(tRp, r1, a1x, a1y).r, v = 0.62 * textureGrad(tRv, r2, a2x, a2y).r + 0.45 * textureGrad(tRv, r3, a3x, a3y).r,
       tau = smoothstep(0.78 - 0.5 * uCir, 1.25 - 0.45 * uCir, pas) * v * v * 1.6 * uCir / max(d.z + 0.05, 0.08),
-      k = (1.0 - exp(-tau)) * 0.94 * smoothstep(0.004, 0.08, d.z), mu = max(dot(d, uS), 0.0);
+      dl = 0.001 * uZc / max(d.z, 0.05), /* vzdálenost řas v tomhle směru, km */
+      /* daleké řasy se rozplynou v nebi za sebou. Dřív dostaly barvu obzoru a tam, kde se pruhy sbíhají, svítila v obloze koule. */
+      k = (1.0 - exp(-tau)) * 0.94 * smoothstep(0.004, 0.10, d.z) * min(1.0, 1.35 * exp(-0.0030 * dl)), mu = max(dot(d, uS), 0.0);
     vec3 r = uP2 * (uSv * (0.55 + 0.55 * pow(mu, 6.0) + 0.1 * mu * mu) * (0.8 + 0.25 * exp(-tau)) + uNb);
-    r = vzduch(r, 0.001 * uZc / max(d.z, 0.05), 0.001 * uZc, Lh, d.z);
+    r = vzduch(r, dl, 0.001 * uZc, Lh, d.z);
     c = r * k; a = k;
   }
   if (more) {

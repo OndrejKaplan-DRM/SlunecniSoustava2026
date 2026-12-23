@@ -136,7 +136,7 @@ const NEPSAT = [
 ];
 /* hotový díl má `bloky`; scénář ke schválení má `scenar` – u něj se hlídá text, zdroje a čísla, akce zatím ne (jsou návrh) */
 const CEKA_RE =
-  /(^|\|)(tip:(stari|watt|slza|bunka|prazdno)(?!\w)|odhad:den|nit:hra|folie:hra|noc:(hledej|dolu)|druhy:[1-3])/;
+  /(^|\|)(tip:(stari|watt|slza|bunka|prazdno|elektron)(?!\w)|odhad:den|nit:hra|folie:hra|noc:(hledej|dolu)|druhy:[1-3]|(spektro|balmer|pad|sterbiny|struna|zeptej|halfa):hra|zeptej:deset)/;
 // 3.2: obrazy – každý soubor z dist/obr má v src/data/obrazy.js původ, kapitoly a podklady existují a soupis je čerstvý
 const { OBRAZY, PODKLADY, soubory } = await nacti('src/data/obrazy.js');
 {
@@ -484,12 +484,40 @@ const CISLA5 = [
   ],
   ['skoro dva tisíckrát těžší', 1836.15, 1700, 2000, '× (proton : elektron)'],
 ];
+/* 3.2: P17 Elektron není kulička (scénář ke schválení 24. 12. 2026) – čáry z Rydbergovy konstanty, pád elektronu z klasické fyziky */
+const p17 = PRIBEHY.find((p) => p.id === 'p17'),
+  txt6 = ((p17 && (p17.bloky || p17.scenar)) || []).flatMap((b) => b.r.map((r) => r.t)).join(' ');
+const R_H = 10967758.3 /* m⁻¹, Rydbergova konstanta vodíku (CODATA 2018) */,
+  cara = (m) => 1e9 / (R_H * (1 / 4 - 1 / (m * m))) / 1.000277 /* nm ve vzduchu */,
+  R_E = 2.8179403e-15 /* klasický poloměr elektronu, m */,
+  PAD = A0 ** 3 / (4 * R_E ** 2 * 299792458) /* s (Olsen a McDonald) */,
+  LY_M42 = 390 * 3.26156; /* Maíz Apellániz a kol. 2022 */
+const CISLA6 = [
+  ['Šest set padesát šest, čtyři sta osmdesát šest', cara(3), 656, 656.6, 'nm (Hα)'],
+  ['čtyři sta osmdesát šest', cara(4), 485.9, 486.4, 'nm (Hβ)'],
+  ['čtyři sta třicet čtyři', cara(5), 433.8, 434.3, 'nm (Hγ)'],
+  ['čtyři sta deset nanometrů', cara(6), 409.9, 410.4, 'nm (Hδ)'],
+  ['Sedmička ukáže na čáru', cara(7), 396.8, 397.2, 'nm (Hε, na kraji viditelného světla)'],
+  ['Je mu šedesát let', 1885 - 1825, 59, 60, 'let (Balmer nar. 1. 5. 1825)'],
+  ['až patnáct let po jeho smrti', 1913 - 1898, 15, 15, 'let (Bohr 1913, Balmer † 12. 3. 1898)'],
+  ['šestnáct biliontin sekundy', PAD * 1e12, 15, 16.5, 'ps (a₀³ / 4 r_e² c)'],
+  ['necelého půl centimetru', PAD * 299792458 * 100, 0.4, 0.499, 'cm (světlo za dobu pádu)'],
+  ['devatenáct set šest', 1906, 1906, 1906, '(Nobelova cena J. J. Thomson)'],
+  ['devatenáct set třicet sedm', 1937, 1937, 1937, '(Nobelova cena G. P. Thomson)'],
+  ['devatenáct set osmdesát devět', 1989, 1989, 1989, '(Tonomura a kol.)'],
+  ['průměrně sto padesát kilometrů', 150, 150, 150, 'km (Tonomura a kol. 1989, s. 119)'],
+  ['metr a půl', 1.5, 1.5, 1.5, 'm (Tonomura a kol. 1989, s. 119)'],
+  ['asi třináct set světelných let', LY_M42, 1250, 1350, 'světelných let (Gaia EDR3)'],
+  ['Pražský hrad ještě nestál', 2027 - LY_M42, 600, 879, 'rok, kdy světlo vyletělo (Hrad kolem roku 880)'],
+  ['i na tisíc světelných let', LY_M42 / 1000, 1, 1.4, '× tisíc světelných let'],
+];
 for (const [t, v, a, b, j, tx] of [
   ...CISLA.map((x) => [...x, txt]),
   ...CISLA2.map((x) => [...x, txt2]),
   ...CISLA3.map((x) => [...x, txt3]),
   ...CISLA4.map((x) => [...x, txt4]),
   ...CISLA5.map((x) => [...x, txt5]),
+  ...CISLA6.map((x) => [...x, txt6]),
 ]) {
   ok(tx.includes(t), `číslo „${t}“ už v textu není – oprav zkoušku`);
   ok(v >= a && v <= b, `„${t}“: model dává ${v.toPrecision(4)} ${j}, čekáno ${a}–${b}`);
