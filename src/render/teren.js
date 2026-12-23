@@ -5,6 +5,7 @@
 // les, poušť, led). Kameny, oblázky a stromy jako InstancedMesh. Vše je ze semínka místa: stejné místo = stejná krajina.
 import * as THREE from 'three';
 import { mestoDc } from './budovy.js';
+import { duna as dunaV, dunyJsou } from './duny.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 const TAU = Math.PI * 2;
 /* ---------- šum ---------- */
@@ -113,6 +114,17 @@ export function biome(r, g, b) {
   return 'poust';
 }
 const lin = (v) => Math.pow(v / 255, 2.2);
+/* podíl Slunce nad terénem z úhlové vůle paprsku: měkký okraj stínu (polostín přes ~1°); stejně počítá shader (krajina.js) */
+export const svit = (m) => {
+  const u = Math.max(0, Math.min(1, (m + 0.004) / 0.02));
+  return u * u * (3 - 2 * u);
+};
+/* podíl písku s dunami v místě (m od přistání, z na jih): 1 duny, 0 štěrková pláň mezi nimi */
+export function ergMaska(o, x, z) {
+  const f = fbm(x / 9000, z / 9000, o.seed + 91, 3) + 0.25 * fbm(x / 900, z / 900, o.seed + 92, 2) + 0.42,
+    t = Math.max(0, Math.min(1, f / 0.2));
+  return t * t * (3 - 2 * t);
+}
 /**
  * Stavba krajiny. o = { T (typ z krajiny.js), R (km), seed, map: {w, h, d (RGBA)} nebo null, lat, lon (°), col (barva tělesa 0–1), id, eye (m) }
  * Vrací { group, eyeY, minDist, info }.
@@ -180,8 +192,9 @@ export function* buildTerenGen(o) {
     rMax = Math.min(Math.max(150000, o.rFar || 0), Rm * (T.maly ? 0.9 : 0.6)),
     rMin = 0.35,
     /* telefon: řidší mřížka */
-    NA = o.lite ? 256 : 384,
-    NR = o.lite ? 130 : 170,
+    /* 3.2: v písečném moři hustší, ať mají hřebeny dun čistou čáru i v dálce */
+    NA = o.lite ? 256 : o.erg ? 448 : 384,
+    NR = o.lite ? 130 : o.erg ? 250 : 170,
     q = Math.pow(rMax / rMin, 1 / (NR - 1)),
     map = o.map,
     alb = o.alb || 1,
@@ -270,32 +283,12 @@ export function* buildTerenGen(o) {
     /* „květák“ na povrchu věže */
     return h > 0 ? h * (0.84 + 0.16 * Math.abs(fbm(x / 3200, y / 3200, seed + 47, 3))) : 0;
   };
-  /* 3.0b: písečné moře (erg) v pravé poušti: příčné duny kolmo na pasát (hřbety SZ–JV), rozestup ~300 m, výška do ~18 m,
-     návětrný svah mírný, závětrný strmý; mezi ergy štěrkové pláně (reg) s kameny. Maska stejná jako v kameny.js (bez kamenů). */
-  const ergM = (x, y) => {
-      /* písečná moře o rozměrech desítek km, okraje rozeklané (Ondřej: v Sahaře nebyly duny vůbec vidět – maska po 420 m) */
-      const f = fbm(x / 9000, -y / 9000, seed + 91, 3) + 0.25 * fbm(x / 900, -y / 900, seed + 92, 2) + 0.12;
-      return f <= 0 ? 0 : f >= 0.2 ? 1 : (f / 0.2) * (f / 0.2) * (3 - (2 * f) / 0.2);
-    },
+  /* písečné moře (o.erg = mohutnost dun, 0 = není): 3.2 tvar dun z buněčného automatu větru a písku (duny.js); mezi dunami
+     místy štěrkové pláně */
+  const ergM = (x, y) => (o.erg ? ergMaska(o, x, -y) : 0),
     dunaF = [0, 0],
-    /* profil duny: návětrný svah mírný, závětrný (sesuvný) svah u úhlu sypání ~33°; s = fáze 0–1 */
-    prof = (s, lee) => (s < 1 - lee ? Math.pow(s / (1 - lee), 1.25) : Math.pow(1 - (s - 1 + lee) / lee, 1.3)),
-    /* útlum tvarů menších, než mřížka v dálce udrží (jinak moaré) */
-    utlum = (minD, lam) => Math.max(0, Math.min(1, 1 - (minD - 0.12 * lam) / (0.2 * lam))),
-    duna = (x, y, minD = 1) => {
-      const w = 0.3 * fbm(x / 1500, y / 1500, seed + 95, 3) + 0.12 * fbm(x / 500, y / 500, seed + 96, 2),
-        u = (x * 0.83 + y * 0.56) / 280 + w,
-        s = u - Math.floor(u),
-        p = prof(s, 0.09),
-        U = (x * 0.8 + y * 0.6) / 1400 + 0.6 * fbm(x / 6000, y / 6000, seed + 99, 2),
-        S2 = U - Math.floor(U),
-        P2 = prof(S2, 0.07),
-        hg = 15 * (0.55 + 0.45 * fbm(x / 2500, y / 2500, seed + 97, 2)),
-        H2 = 55 * Math.max(0, 0.35 + fbm(x / 12000, y / 12000, seed + 98, 2));
-      dunaF[0] = p;
-      dunaF[1] = s > 0.91 || S2 > 0.93 ? 1 : 0;
-      return p * hg * utlum(minD, 280) + P2 * H2 * utlum(minD, 1400);
-    },
+    jih = lat0 < 0,
+    duna = (x, y, minD, out) => (dunyJsou() ? dunaV(x, y, minD, o.erg, jih, out) : 0),
     smR = [0, 0, 0, 0];
   /* reliéf (m) v bodě (x východ, y sever); minD = nejmenší kráter, který má smysl při hustotě mřížky */
   const ej = [0];
@@ -320,7 +313,16 @@ export function* buildTerenGen(o) {
     else if (T.far)
       h += T.far * (0.65 * ridged(x / 26000, y / 26000, seed, 5) + 0.35 * fbm(x / 9000, y / 9000, seed + 3, 4));
     /* 3.2: ve městě jsou ulice srovnané: zůstanou jen velké tvary (kopce), drobné vlny a hrboly ne */
-    let me = 0;
+    let me = 0,
+      er = 0;
+    if (earth && o.erg && la !== undefined) {
+      er = ergM(x, y);
+      if (er > 0.005) {
+        sample(la, lo, smR);
+        if (/les|more/.test(biome(smR[0], smR[1], smR[2]))) er = 0;
+        else h += er * duna(x, y, minD);
+      }
+    }
     if (o.mesto) {
       const d = mestoDc(o.mesto, x, -y);
       me = d < 0.95 ? 1 : d > 1.15 ? 0 : (1.15 - d) / 0.2;
@@ -328,15 +330,9 @@ export function* buildTerenGen(o) {
     if (T.mid)
       h +=
         T.mid *
+        (1 - 0.8 * er) *
         ((me < 1 ? (1 - me) * fbm(x / 600, y / 600, seed + 5, 5) : 0) + (me > 0 ? 0.7 * me * fbm(x / 900, y / 900, seed + 5, 2) : 0));
     if (T.near && me < 1) h += (1 - me) * T.near * fbm(x / 7, y / 7, seed + 11, 4);
-    if (earth && o.erg && la !== undefined) {
-      const m = ergM(x, y);
-      if (m > 0.005) {
-        sample(la, lo, smR);
-        if (biome(smR[0], smR[1], smR[2]) === 'poust') h += m * duna(x, y, minD);
-      }
-    }
     if (T.duny) {
       /* lineární duny ve směru západ–východ (Titan: výška asi 100 m, rozestup 2–3 km) */
       const w = y / 2600 + 0.35 * fbm(x / 9000, y / 9000, seed + 13, 3);
@@ -470,7 +466,7 @@ export function* buildTerenGen(o) {
         c1 += (c1 * 0.6 - c1) * gv;
         c2 += (c2 * 0.7 - c2) * gv;
         if (er > 0.01) {
-          duna(x, y);
+          duna(x, y, minD, dunaF);
           const p = dunaF[0],
             lee = dunaF[1],
             b = er * (0.14 * p - 0.1 * (1 - p) - 0.08 * lee);
@@ -592,7 +588,9 @@ export function* buildTerenGen(o) {
     geo.attributes.color.needsUpdate = true;
   }
   /* stín terénu: vidí vrchol Slunce? (pochod paprskem k Slunci nad mřížkou; 1 = ano, 0 = ve stínu kopce nebo hrany kráteru) */
-  const visA = new Float32Array(nV).fill(1);
+  /* 3.2: uložená je úhlová vůle paprsku nad terénem (rad, ±0,03), na podíl světla ji převádí až shader v každém bodě obrazu –
+     z hotového podílu měla hranice stínu dun schody po vrcholech mřížky */
+  const visA = new Float32Array(nV).fill(0.03);
   geo.setAttribute('vis', new THREE.BufferAttribute(visA, 1));
   const lq = Math.log(q);
   const gridY = (x, z) => {
@@ -616,12 +614,12 @@ export function* buildTerenGen(o) {
   /* viditelnost Slunce v bodě (x, z) podle nejbližšího vrcholu mřížky – pro kameny */
   const visAt = (x, z) => {
     const r = Math.hypot(x, z);
-    if (r <= rMin) return visA[0];
+    if (r <= rMin) return svit(visA[0]);
     if (r >= rMax) return 1;
     const k = Math.min(NR - 1, Math.max(0, Math.round(Math.log(r / rMin) / lq))),
       th = (Math.atan2(x, -z) + TAU) % TAU,
       a = Math.round((th / TAU) * NA - (k & 1) * 0.5);
-    return visA[1 + k * NA + (((a % NA) + NA) % NA)];
+    return svit(visA[1 + k * NA + (((a % NA) + NA) % NA)]);
   };
   /* 3.1 (tráva): výška viditelné mřížky, druh krajiny, barva půdy a stín terénu v jednom bodě najednou
      out = [y, druh, r, g, b, viditelnost Slunce]; (x, z) vůči středu mřížky */
@@ -638,14 +636,14 @@ export function* buildTerenGen(o) {
     out[2] = col[v * 3];
     out[3] = col[v * 3 + 1];
     out[4] = col[v * 3 + 2];
-    out[5] = visA[v];
+    out[5] = svit(visA[v]);
   };
   /* s = směr ke Slunci v soustavě krajiny (x východ, y nahoru, z jih), jednotkový */
   /* po kouscích (slice): vrací řízení po každých 1 500 vrcholech */
   const computeVisGen = function* (s, slice) {
     const sh = Math.hypot(s[0], s[2]);
     if (s[1] <= -0.05 || sh < 1e-6) {
-      visA.fill(s[1] > 0 ? 1 : 0);
+      visA.fill(s[1] > 0 ? 0.03 : -0.03);
       geo.attributes.vis.needsUpdate = true;
       return;
     }
@@ -664,11 +662,9 @@ export function* buildTerenGen(o) {
         if (gy < -1e8) break;
         const c = (py + te * t - gy) / t;
         if (c < m) m = c;
-        if (m < -0.004) break;
+        if (m < -0.03) break;
       }
-      /* měkký okraj stínu (polostín přes ~1°) */
-      const u = Math.max(0, Math.min(1, (m + 0.004) / 0.02));
-      visA[v] = u * u * (3 - 2 * u);
+      visA[v] = Math.max(-0.03, Math.min(0.03, m));
       if (slice && v % 400 === 399) yield 0;
     }
     geo.attributes.vis.needsUpdate = true;

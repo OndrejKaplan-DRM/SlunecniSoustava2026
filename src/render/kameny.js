@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { mestoDc } from './budovy.js';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { fbm } from './teren.js';
+import { fbm, ergMaska } from './teren.js';
 
 const TAU = Math.PI * 2;
 export function hS(ix, iy, s) {
@@ -237,8 +237,8 @@ function zemeOk(o, ter, x, z) {
   if (kd === 3) {
     if (!o.erg) return 1;
     /* písečné moře (erg) bez kamenů – stejná maska jako duny v teren.js */
-    const f = fbm(x / 9000, z / 9000, o.seed + 91, 3) + 0.25 * fbm(x / 900, z / 900, o.seed + 92, 2) + 0.12;
-    return f > 0.1 ? 0 : f > 0 ? 0.35 : 1;
+    const m = ergMaska(o, x, z);
+    return m > 0.4 ? 0 : m > 0 ? 0.35 : 1;
   }
   /* 3.1: pod souvislým sněhem jsou drobné kameny zasypané (P14: kameny na holé pláni sněhu vypadaly jako poušť) */
   const zas = 1 - 0.85 * Math.min(1, o.snih || 0);

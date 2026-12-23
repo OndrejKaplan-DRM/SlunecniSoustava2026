@@ -271,6 +271,7 @@ export function createPovrch(S, A, ui) {
         q.desc.tH = performance.now();
         q.desc.f = za > 1 ? 1.9 : 1.4;
       }
+      if (!za && S.krajina && S.krajina.vyhled) q.desc.gD = S.krajina.vyhled(i, lat, lon, q.desc.azT, q.desc.gD);
       q.gx = q.gz = undefined;
       /* 3.2: kde kamera dosedne a začne chodec – tam město (budovy.js) položí náměstí */
       q.stan = [Math.sin(q.desc.azT) * q.desc.gD, -Math.cos(q.desc.azT) * q.desc.gD];

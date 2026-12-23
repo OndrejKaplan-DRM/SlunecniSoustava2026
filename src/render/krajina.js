@@ -10,11 +10,12 @@ import { B, P, SUN, par, kids, AU, MOON, EARTH } from '../core/sim.js';
 import { AS } from '../core/asset.js';
 import { ATM, ATM_NAD, OVERCAST, OBRI, krajinaMista, KR } from '../data/krajiny.js';
 import { skyDir, sunAt, hemi, groundExt, ssa } from './atmo.js';
-import { buildTeren, buildTerenGen, buildTrees, seedOf, biome, fbm } from './teren.js';
+import { buildTeren, buildTerenGen, buildTrees, seedOf, biome, fbm, svit } from './teren.js';
 import { buildRocks, nearRocks, rockGeos, rockMat, usadit, zem } from './kameny.js';
 import { createTrava } from './trava.js';
 import { buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi, snih, travaBarva } from './stromy.js';
 import { buildBudovy, nactiSvetla, zastavenost, mestoKruh, ZADNE } from './budovy.js';
+import { nactiDuny, dunyJsou, ergV, duna } from './duny.js';
 import { FA, ULICE_PARS, ULICE_BARVA, ULICE_NORM, budovyPatch, nactiFasady, nastavUlice, sviti } from './fasady.js';
 import HI_IDS from '../data/hi.json';
 import DEM from '../data/dem.json';
@@ -363,6 +364,14 @@ if (vWat > 0.5) {
   reflectedLight.directDiffuse = body * (1.0 - F) + Ls * F + spec;
   reflectedLight.indirectDiffuse = vec3(0.0);
 }`;
+/* 3.2: čeřiny v písku mají reliéf – sklon z textury půdy (kanál G), jen v písku a do 40 m */
+const CERINY = `
+  { float kc = vPz.x * (1.0 - clamp(vPz.y, 0.0, 1.0)) * (1.0 - smoothstep(6.0, 40.0, length(vWp - cameraPosition))) * (0.35 + 1.1 * texture2D(uDet, vWp.xz * 0.043).r);
+    if (kc > 0.01) {
+      vec2 uc = vWp.xz * uDetS; float c0 = texture2D(uDet, uc).g;
+      vec2 sc = vec2(texture2D(uDet, uc + vec2(0.012, 0.0)).g, texture2D(uDet, uc + vec2(0.0, 0.012)).g) - c0;
+      normal = normalize(normal - (viewMatrix * vec4(sc.x, 0.0, sc.y, 0.0)).xyz * kc * 3.6);
+    } }`;
 export function createKrajina(S, renderer) {
   nactiKoppen(); /* 3.0b: podnebí pro skladbu lesa (86 kB), dřív než se poprvé přistane */
   nactiSvetla(); /* 3.0b: noční světla (zástavba) z pomocné mapy Země */
@@ -403,6 +412,8 @@ export function createKrajina(S, renderer) {
     uDetS: { value: 0.5 },
     uDetR: { value: 1.2 },
     uNight: { value: 0 },
+    /* 3.2: světlo odražené od osvětleného písku do stinných svahů dun (mimo písečné moře nula) */
+    uOdraz: { value: new THREE.Vector3() },
     uNG: { value: new THREE.Vector3() },
     uSunFrac: { value: 1 },
     uLS: { value: 0 },
@@ -451,7 +462,7 @@ export function createKrajina(S, renderer) {
       sh.fragmentShader = sh.fragmentShader
         .replace(
           '#include <common>',
-          `#include <common>\nvarying vec3 vWp;${vis ? '\nvarying float vVis;' : ''}\nuniform sampler2D uSkyL, uDet;\nuniform vec2 uRes;\nuniform float uExpS, uFogOn, uDetK, uDetS, uDetR, uNight, uSunFrac, uLS, uHobs, uHsc;\nuniform vec3 uExt, uNG, uSunV, uPros;\n${TONE}${deck ? DECK_PARS : ''}${water ? WATER_PARS : ''}${zeme ? '\nvarying vec2 vPz;\n#define ZEME_PZ 1' + ULICE_PARS : ''}`
+          `#include <common>\nvarying vec3 vWp;${vis ? '\nvarying float vVis;' : ''}\nuniform sampler2D uSkyL, uDet;\nuniform vec2 uRes;\nuniform float uExpS, uFogOn, uDetK, uDetS, uDetR, uNight, uSunFrac, uLS, uHobs, uHsc;\nuniform vec3 uExt, uNG, uSunV, uPros;\n${TONE}${deck ? DECK_PARS : ''}${water ? WATER_PARS : ''}${zeme ? '\nvarying vec2 vPz;\nuniform vec3 uOdraz;\n#define ZEME_PZ 1' + ULICE_PARS : ''}`
         )
         .replace(
           '#include <color_fragment>',
@@ -476,10 +487,10 @@ export function createKrajina(S, renderer) {
                diffuseColor.rgb *= mix(1.0, (0.55 + 0.9 * t1) * (0.8 + 0.4 * t2), fd); }${zeme ? ULICE_BARVA : ''}`
                 : '#include <color_fragment>'
         )
-        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${deck ? DECK_BUMP : zeme ? ULICE_NORM : ''}`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${deck ? DECK_BUMP : zeme ? CERINY + ULICE_NORM : ''}`)
         .replace(
           '#include <lights_fragment_end>',
-          `#include <lights_fragment_end>${vis ? '\n reflectedLight.directDiffuse *= mix(1.0, vVis, uSunFrac);' : ''}${deck ? DECK_LIGHT : ''}${water ? WATER_LIGHT : ''}
+          `#include <lights_fragment_end>${vis ? '\n reflectedLight.directDiffuse *= mix(1.0, smoothstep(-0.004, 0.016, vVis), uSunFrac);' : ''}${deck ? DECK_LIGHT : ''}${water ? WATER_LIGHT : ''}
            /* prachový regolit bez vzduchu nesvítí jako Lambertova plocha, ale podle Lommela a Seeligera (jas ~ μ0/(μ0+μ)):
               Měsíc je i při nízkém Slunci a při pohledu k obzoru světlý, směrem od Slunce ještě světlejší (opoziční efekt) */
            if (uLS > 0.0) {
@@ -490,6 +501,9 @@ export function createKrajina(S, renderer) {
              reflectedLight.directDiffuse *= mix(1.0, ls, uLS * uSunFrac);
            }
            /* 3.1: protisvětlo – listí a tráva světlo propouštějí, proti nízkému Slunci se okraje korun a stébla rozzáří */
+           #ifdef ZEME_PZ
+           reflectedLight.indirectDiffuse += uOdraz * diffuseColor.rgb * RECIPROCAL_PI * vPz.x * (1.35 - 0.6 * max(0.0, dot(normalize(normal), normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz))));
+           #endif
            #if defined(STROM) || defined(ZEME_PZ) || defined(TRAVA)
            { float pr = pow(max(dot(-normalize(vViewPosition), uSunV), 0.0), 7.0); vec3 sb = mix(uPros, vec3(dot(uPros, vec3(0.2126, 0.7152, 0.0722))), 0.30);
              #ifdef STROM
@@ -1046,12 +1060,25 @@ export function createKrajina(S, renderer) {
     terScene = null;
     ter = null;
   }
+  /* průměrná barva mapy kolem místa (5 × 5 bodů), 0–255 */
+  const barvaMapy = (m, lat, lon) => {
+    if (!m) return null;
+    const x0 = Math.floor(((((lon / 360 + 0.5) % 1) + 1) % 1) * m.w),
+      y0 = Math.floor((0.5 - lat / 180) * m.h),
+      s = [0, 0, 0];
+    for (let j = -2; j <= 2; j++)
+      for (let i = -2; i <= 2; i++) {
+        const k = (Math.max(0, Math.min(m.h - 1, y0 + j)) * m.w + (((x0 + i) % m.w) + m.w) % m.w) * 4;
+        for (let c = 0; c < 3; c++) s[c] += m.d[k + c] / 25;
+      }
+    return s;
+  };
   /* méně domů, stromů a menší dlaždice: telefon a úsporná kvalita */
   const uspora = () => document.body.classList.contains('mob') || S.quality < 1;
   function build(q) {
     const b = B[q.i],
       md = modeOf(b, q),
-      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}${b.id === 'earth' ? '|' + obdobi(q.lat, S.jd) + (kgAt(0, 0) >= 0 ? 'k' : '') + (zastavenost(0, 0) >= 0 ? 'z' : '') + (q.stan ? q.stan.map((v) => v.toFixed(0)) : '') : ''}${q.snih !== undefined ? '|s' + q.snih : ''}`;
+      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}${b.id === 'earth' ? '|' + obdobi(q.lat, S.jd) + (kgAt(0, 0) >= 0 ? 'k' : '') + (zastavenost(0, 0) >= 0 ? 'z' : '') + (dunyJsou() ? 'd' : '') + (q.stan ? q.stan.map((v) => v.toFixed(0)) : '') : ''}${q.snih !== undefined ? '|s' + q.snih : ''}`;
     if (k === key && terScene) return;
     key = k;
     dispose();
@@ -1141,7 +1168,7 @@ export function createKrajina(S, renderer) {
     /* 3.0b: podnebí místa (Köppen) už pro terén: duny jen v pravé poušti (BWh, BWk), barva trávy podle podnebí a období */
     if (b.id === 'earth') {
       o.kg = kgAt(q.lat, q.lon);
-      o.erg = o.kg === 4 || o.kg === 5 ? 1 : 0;
+      o.erg = ergV(q.lat, q.lon, o.kg, barvaMapy(map, q.lat, q.lon));
       o.trava = travaBarva(o.kg, q.lat, S.jd);
       o.zima = obdobi(q.lat, S.jd) === 2;
     }
@@ -1420,7 +1447,7 @@ export function createKrajina(S, renderer) {
     {
       const va = ter.geo.attributes.vis.array;
       let sm = 0;
-      for (let k = 0; k < va.length; k++) sm += va[k];
+      for (let k = 0; k < va.length; k++) sm += svit(va[k]);
       stat.visMean = sm / va.length;
     }
   }
@@ -1693,6 +1720,14 @@ export function createKrajina(S, renderer) {
     /* světlo oblohy: polokoule (three dělí π stejně jako u přímého světla) */
     const sky = [0, 1, 2].map((k) => (Esky[k] * toa + Eoc[k]) * K),
       gr = Eh.map((c) => c * 0.12 * K);
+    /* odraz od písku: okolní svahy přivrácené ke Slunci × odrazivost písku × podíl výhledu, který zabírají (v údolí dun asi čtvrtina) */
+    {
+      const er = lastO && b.id === 'earth' && lastO.erg ? Math.min(1, 0.6 + 0.2 * lastO.erg) : 0,
+        co = ter && er ? ter.geo.attributes.color : null,
+        n = Math.max(0, sz) + 0.3 * Math.sqrt(Math.max(0, 1 - sz * sz)) * Math.min(1, Math.max(0, sz) * 12);
+      if (co) U.uOdraz.value.set(co.getX(0) * Edir[0], co.getY(0) * Edir[1], co.getZ(0) * Edir[2]).multiplyScalar(0.25 * er * n * K);
+      else U.uOdraz.value.set(0, 0, 0);
+    }
     /* noční vidění: chybějící světlo do jasu NIGHT_B doplní namodralé „okolní světlo“ (oko přivyklé tmě) */
     const Bn = NIGHT_B * gm,
       have = 0.2 * E * X * kL,
@@ -2136,7 +2171,7 @@ export function createKrajina(S, renderer) {
     /* 3.0b: atlas stromů načíst už při přípravě přistání na Zemi (ve složce z file:// trvá dekódování pár sekund) */
     if (i >= 0 && B[i] && B[i].id === 'earth') stromyTex(() => S.wake && S.wake());
     if (i >= 0 && B[i] && B[i].id === 'mars') fotoDet('mars');
-    if (i >= 0 && B[i]) return Promise.all([loadMap(B[i].id), loadDem(B[i].id), B[i].id === 'earth' ? nactiFasady(uspora()) : null]);
+    if (i >= 0 && B[i]) return Promise.all([loadMap(B[i].id), loadDem(B[i].id), ...(B[i].id === 'earth' ? [nactiFasady(uspora()), nactiDuny()] : [])]);
     return Promise.resolve(null);
   }
   return {
@@ -2171,6 +2206,22 @@ export function createKrajina(S, renderer) {
       if (!ter) return 0;
       const y = ter.gridY(x - ter.cx, z + ter.cy);
       return y < -1e8 ? ter.yAt(x, z) : y;
+    },
+    /* 3.2: v písečném moři dosednout na hřeben s výhledem: jak daleko (m) od místa ve směru az; jinak d */
+    vyhled: (i, lat, lon, az, d) => {
+      if (B[i].id !== 'earth' || !dunyJsou()) return d;
+      const k = ergV(lat, lon, kgAt(lat, lon), barvaMapy(mapNow('earth'), lat, lon));
+      if (!k) return d;
+      const h = (r) => duna(Math.sin(az) * r, Math.cos(az) * r, 4, k, lat < 0);
+      let nej = -1e9,
+        o = d;
+      for (let r = Math.max(60, d - 900); r <= d; r += 12) {
+        let p = 0;
+        for (const q of [40, 90, 160, 260, 400]) p += h(r + q) / 5;
+        const s = h(r) - p;
+        if (s > nej) ((nej = s), (o = r));
+      }
+      return o;
     },
     /* 3.2: co stojí v místě na Zemi: 0 nic, 1 vesnice, 2 město (podle nočních světel; výška příletu v ui/povrch.js) */
     zastavba: (i, lat, lon) => {
