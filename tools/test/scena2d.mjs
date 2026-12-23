@@ -1,6 +1,6 @@
 // Rychlá náhledovna 2D ilustrací příběhů (3.2): vykreslí scénu bez aplikace a bez WebGL, čas je řízený – jeden snímek za zlomek
 // sekundy místo minuty. node tools/test/scena2d.mjs <složka> '<JSON kroků>'
-// krok = [jméno, scéna, [[fáze, po kolika s další], …], "ŠÍŘKAxVÝŠKA"?]; scéna = rady | folie | namesti | cukr | dotek | ruka | stin
+// krok = [jméno, scéna, [[fáze, po kolika s další], …], "ŠÍŘKAxVÝŠKA"?]; scéna = rady | folie | namesti | cukr | dotek | ruka | stin | rod
 // Příklad: ["zlato","namesti",[["zlato",4]]]; fáze „klik:x,y“ klepne do scény (podíl šířky a výšky okna).
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import { build } from 'esbuild';
@@ -18,8 +18,9 @@ import { createCukr, createDotek } from './src/render/atom_dotek.js';
 import { createRuka } from './src/render/atom_ruka.js';
 import { createStinohra } from './src/ui/stinohra.js';
 import { obrStav } from './src/render/obrazky.js';
+import { createCesta } from './src/render/bunka_cesta.js';
 import * as NAVIC from './src/render/_nahled.js';
-window.Q = { kit, obrStav, createStinohra, S: { rady: createRady, folie: createFolie, namesti: createNamesti, cukr: createCukr, dotek: createDotek, ruka: createRuka, ...(NAVIC.S || {}) } };
+window.Q = { kit, obrStav, createStinohra, S: { rady: createRady, folie: createFolie, namesti: createNamesti, cukr: createCukr, dotek: createDotek, ruka: createRuka, rod: createCesta, ...(NAVIC.S || {}) } };
 `;
 const nav = 'src/render/_nahled.js',
   docasny = !fs.existsSync(nav);
@@ -27,7 +28,7 @@ if (docasny) fs.writeFileSync(nav, 'export const S = {};\n');
 const r = await build({ stdin: { contents: vstup, resolveDir: process.cwd() }, bundle: true, write: false, format: 'iife', loader: { '.json': 'json' }, logLevel: 'error' });
 if (docasny) fs.unlinkSync(nav);
 const js = r.outputFiles[0].text;
-const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000;overflow:hidden;font-family:system-ui}#c{position:fixed;inset:0;width:100vw;height:100vh}.kino{position:fixed;left:0;right:0;height:9vh;background:#000;z-index:90}</style><canvas id="c"></canvas><div class="kino" style="top:0"></div><div class="kino" style="bottom:0"></div><script>const PN=performance.now.bind(performance);let T=100000;performance.now=()=>T;window.cas=(v)=>{T+=v};</script><script src="/b.js"></script>`;
+const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000;overflow:hidden;font-family:system-ui}@font-face{font-family:"S200 Titul";font-weight:300 500;src:url(/fonts/fraunces-420.woff2)}@font-face{font-family:"S200 Titul";font-weight:600 800;src:url(/fonts/fraunces-650.woff2)}@font-face{font-family:"S200 Titul";font-style:italic;font-weight:300 500;src:url(/fonts/fraunces-420i.woff2)}@font-face{font-family:"S200 Ikony";src:url(/fonts/ikony.woff2);unicode-range:U+2600-27FF,U+E000-E0FF,U+1F000-1FFFF}#c{position:fixed;inset:0;width:100vw;height:100vh}.kino{position:fixed;left:0;right:0;height:9vh;background:#000;z-index:90}</style><canvas id="c"></canvas><div class="kino" style="top:0"></div><div class="kino" style="bottom:0"></div><script>const PN=performance.now.bind(performance);let T=100000;performance.now=()=>T;window.cas=(v)=>{T+=v};</script><script src="/b.js"></script>`;
 const srv = http
   .createServer((q, s) => {
     const u = decodeURIComponent(q.url.split('?')[0]);
@@ -46,6 +47,7 @@ for (const [jm, sc, faze, okno = '1280x720'] of JSON.parse(kj)) {
   await p.setViewportSize({ width: w, height: h });
   await p.goto(`http://localhost:${srv.address().port}/`);
   await p.waitForFunction(() => window.Q);
+  await p.evaluate(() => Promise.all(['650 20px "S200 Titul"', '420 20px "S200 Titul"', 'italic 420 20px "S200 Titul"'].map((f) => document.fonts.load(f, 'Příběh'))));
   const chybi = await p.evaluate(
     async ([sc, faze, w, h]) => {
       const c = document.querySelector('#c'),

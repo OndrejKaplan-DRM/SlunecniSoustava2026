@@ -328,7 +328,7 @@ const SCENY = {
     const u = sat((t - 0.5) / 4.2) * (SOSKA - 1),
       i = Math.min(SOSKA - 2, Math.floor(u)),
       a = hl(sat((u - i) * 1.25)),
-      w = G.uz ? 640 : 860,
+      w = (G.uz ? 640 : 860) * 1.786 /* záběr 56 mm: předloktí sahají až za okraj světla */,
       h = w * 0.86,
       z = 1 + Math.min(0.10, t * 0.012);
     g.save();

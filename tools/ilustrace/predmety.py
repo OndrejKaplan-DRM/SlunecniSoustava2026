@@ -349,17 +349,95 @@ def clovek(out, W=380, vz=64):
     X = np.stack([X[:, 0], -X[:, 2], X[:, 1]], -1)
     X[:, 2] -= X[:, 2].min()
     o = sit('clovek', X, ix[F], None, 2)
-    o.data.materials.append(sklenena('kuze', (0.95, 0.62, 0.42), (1.0, 0.62, 0.34), 0.42, 1.25, 0.9))
-    o.visible_shadow = False
-    # teplo uvnitř: jádro trupu, hlava, svaly
-    for p, r, e in (((0, 0, 1.22), 0.105, 2.4), ((0, 0.0, 1.04), 0.10, 1.6), ((0, 0, 1.62), 0.075, 1.5)):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=r, location=p)
-        bpy.context.object.data.materials.append(lesk('t', (1.0, 0.42, 0.14), 0.5, em=e))
-        bpy.ops.object.shade_smooth()
-    svetlo('AREA', (-2, -3, 3), (0, 0, 1), 120, (1.0, 0.95, 0.9), 1.5)
-    svetlo('AREA', (2.4, 1.5, 2), (0, 0, 1), 150, (0.6, 0.8, 1.0), 1.5)
+    # sklo: hrany svítí studeně, dovnitř prosvítá teplo trupu a hlavy (jako na termosnímku)
+    m = bpy.data.materials.new('sklo')
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    n.clear()
+
+    def N(typ, op=None, **k):
+        q = n.new(typ)
+        if op:
+            q.operation = op
+        for a, v in k.items():
+            q.inputs[int(a[1:])].default_value = v
+        return q
+
+    ven = n.new('ShaderNodeOutputMaterial')
+    g = n.new('ShaderNodeNewGeometry')
+    w = N('ShaderNodeLayerWeight', _0=0.5)
+    okraj = N('ShaderNodeMath', 'POWER', _1=2.6)
+    l.new(w.outputs['Facing'], okraj.inputs[0])
+    stred = N('ShaderNodeMath', 'SUBTRACT', _0=1.0)
+    l.new(w.outputs['Facing'], stred.inputs[1])
+    stred2 = N('ShaderNodeMath', 'POWER', _1=1.5)
+    l.new(stred.outputs[0], stred2.inputs[0])
+    teplo = None
+    for p, r, e in (((0, 0, 1.26), 0.17, 1.0), ((0, 0, 1.02), 0.16, 0.62), ((0, 0, 1.62), 0.12, 0.72), ((0, 0, 0.62), 0.34, 0.20)):
+        d = N('ShaderNodeVectorMath', 'DISTANCE', _1=p)
+        l.new(g.outputs['Position'], d.inputs[0])
+        q = N('ShaderNodeMath', 'DIVIDE', _1=r)
+        l.new(d.outputs['Value'], q.inputs[0])
+        q2 = N('ShaderNodeMath', 'MULTIPLY')
+        l.new(q.outputs[0], q2.inputs[0])
+        l.new(q.outputs[0], q2.inputs[1])
+        q3 = N('ShaderNodeMath', 'MULTIPLY', _1=-0.8)
+        l.new(q2.outputs[0], q3.inputs[0])
+        q4 = N('ShaderNodeMath', 'EXPONENT')
+        l.new(q3.outputs[0], q4.inputs[0])
+        q5 = N('ShaderNodeMath', 'MULTIPLY', _1=e)
+        l.new(q4.outputs[0], q5.inputs[0])
+        if teplo:
+            s = N('ShaderNodeMath', 'ADD')
+            l.new(teplo.outputs[0], s.inputs[0])
+            l.new(q5.outputs[0], s.inputs[1])
+            q5 = s
+        teplo = q5
+    zar = N('ShaderNodeMath', 'MULTIPLY')
+    l.new(teplo.outputs[0], zar.inputs[0])
+    l.new(stred2.outputs[0], zar.inputs[1])
+    ra = n.new('ShaderNodeValToRGB')
+    el = ra.color_ramp.elements
+    el.new(0.4)
+    for q, (p, c) in zip(el, ((0.0, (0.10, 0.012, 0.004)), (0.42, (0.95, 0.20, 0.03)), (1.0, (1.0, 0.70, 0.30)))):
+        q.position, q.color = p, (*c, 1)
+    l.new(zar.outputs[0], ra.inputs[0])
+    e1 = N('ShaderNodeEmission', _1=1.35)
+    l.new(ra.outputs[0], e1.inputs[0])
+    e2 = N('ShaderNodeEmission', _0=(0.62, 0.84, 1.0, 1), _1=1.7)
+    les = n.new('ShaderNodeBsdfGlossy')
+    les.inputs['Roughness'].default_value = 0.16
+    mx = N('ShaderNodeMixShader')
+    l.new(okraj.outputs[0], mx.inputs[0])
+    l.new(e1.outputs[0], mx.inputs[1])
+    l.new(e2.outputs[0], mx.inputs[2])
+    mx2 = N('ShaderNodeMixShader', _0=0.10)
+    l.new(mx.outputs[0], mx2.inputs[1])
+    l.new(les.outputs[0], mx2.inputs[2])
+    # krytí: hrana plná, střed průsvitný, teplé místo víc
+    kr = N('ShaderNodeMath', 'MULTIPLY_ADD', _1=0.85, _2=0.10)
+    l.new(okraj.outputs[0], kr.inputs[0])
+    kr2 = N('ShaderNodeMath', 'MULTIPLY_ADD', _1=0.95)
+    l.new(zar.outputs[0], kr2.inputs[0])
+    l.new(kr.outputs[0], kr2.inputs[2])
+    kr2.use_clamp = True
+    pr = n.new('ShaderNodeBsdfTransparent')
+    # zadní strany nekreslit
+    zad = N('ShaderNodeMath', 'SUBTRACT', _0=1.0)
+    l.new(g.outputs['Backfacing'], zad.inputs[1])
+    kr3 = N('ShaderNodeMath', 'MULTIPLY')
+    l.new(kr2.outputs[0], kr3.inputs[0])
+    l.new(zad.outputs[0], kr3.inputs[1])
+    mx3 = N('ShaderNodeMixShader')
+    l.new(kr3.outputs[0], mx3.inputs[0])
+    l.new(pr.outputs[0], mx3.inputs[1])
+    l.new(mx2.outputs[0], mx3.inputs[2])
+    l.new(mx3.outputs[0], ven.inputs['Surface'])
+    o.data.materials.append(m)
+    svetlo('AREA', (-2, -3, 3), (0, 0, 1), 160, (1.0, 0.95, 0.9), 1.5)
+    svetlo('AREA', (2.4, -1.5, 2), (0, 0, 1), 150, (0.6, 0.8, 1.0), 1.5)
     B.sc.cycles.transparent_max_bounces = 10
-    kamera((0, -7, 1.05), (0, 0, 0.87), 66)
+    kamera((0, -7, 1.0), (0, 0, 0.885), 134)
     rendruj(out, W, W * 2, vz, expozice=0.3, look='AgX - Medium High Contrast')
 
 

@@ -288,7 +288,7 @@ def soska(out, W=900, vz=32, snimek=0, snimku=8):
     svetlo('AREA', (4.6, 2.6, 1.6), (0, 0, 0), 520, (1.0, 0.56, 0.22), 1.4)
     svetlo('AREA', (-2.4, -5.0, 3.2), (0, 0, 0), 210, (1.0, 0.64, 0.38), 2.2)
     H = int(W * 0.86)
-    kamera((0, -6.2, 2.0), (0.0, 0, -0.14), 100)
+    kamera((0, -6.2, 2.0), (0.0, 0, -0.14), float(os.environ.get("SOSKA_OHN", 100)))
     rendruj(out, W, H, vz, expozice=-0.1, look='AgX - Medium High Contrast')
 
 

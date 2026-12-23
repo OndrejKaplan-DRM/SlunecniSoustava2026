@@ -47,6 +47,21 @@ def rampa(N, body):
     return c
 
 
+def mista(out, **b):
+    """polohy bodů scény v obraze (0–1) do JSON vedle PNG: aplikace podle nich kreslí popisky"""
+    import json
+
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    from mathutils import Vector
+
+    bpy.context.view_layer.update()
+    o = {}
+    for k, p in b.items():
+        q = w2c(B.sc, B.sc.camera, Vector([float(x) for x in p]))
+        o[k] = [round(q.x, 4), round(1 - q.y, 4)]
+    json.dump(o, open(os.path.splitext(out)[0] + '.json', 'w'))
+
+
 def koule_planety(m, r=1.0, seg=256):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=seg // 2, radius=r)
     o = bpy.context.object
@@ -104,7 +119,7 @@ def koule(out, W=900, vz=48):
     g = N('ShaderNodeNewGeometry')
     s = N('ShaderNodeTexNoise', Scale=2.2, Detail=12, Roughness=0.62, Distortion=0.4)
     l.new(g.outputs['Position'], s.inputs['Vector'])
-    c = rampa(N, [(0.30, (0.30, 0.46, 0.62)), (0.45, (0.72, 0.82, 0.90)), (0.62, (0.93, 0.95, 0.97)), (0.8, (0.80, 0.84, 0.88))])
+    c = rampa(N, [(0.28, (0.16, 0.36, 0.56)), (0.43, (0.50, 0.70, 0.85)), (0.58, (0.90, 0.94, 0.97)), (0.8, (0.70, 0.80, 0.88))])
     l.new(s.outputs['Fac'], c.inputs['Fac'])
     # trhliny v ledu: hrany dvou velikostí buněk
     v = N('ShaderNodeTexVoronoi', Scale=5.5, feature='DISTANCE_TO_EDGE')
@@ -171,22 +186,23 @@ def lava(out, W=900, vz=48):
     l.new(sm.outputs['Value'], u.inputs['Height'])
     l.new(u.outputs['Normal'], b.inputs['Normal'])
     koule_planety(m)
-    planeta(out, W, vz, m, ((1.0, 0.42, 0.16), 1.05, 1.4, 4.0), 2.6)
+    planeta(out, W, vz, m, ((1.0, 0.36, 0.12), 1.04, 0.9, 6.5), 2.2)
 
 
-def ocean(out, W=900, vz=48):
+def ocean(out, W=900, vz=48, pevnina=0):
     """Země krátce po svém vzniku: oceán, pár sopečných ostrovů, narudlý opar a mraky"""
     cisto()
     m, b, N, l = uzly('more')
     g = N('ShaderNodeNewGeometry')
     s = N('ShaderNodeTexNoise', Scale=2.4, Detail=12, Roughness=0.58, Distortion=0.3)
     l.new(g.outputs['Position'], s.inputs['Vector'])
-    c = rampa(N, [(0.0, (0.004, 0.030, 0.060)), (0.60, (0.010, 0.075, 0.115)), (0.655, (0.030, 0.20, 0.21)), (0.668, (0.10, 0.065, 0.045)), (0.80, (0.045, 0.030, 0.025))])
+    k0 = -0.105 if pevnina else 0.0  # Země před sněhovou koulí: holé pevniny a modrý vzduch
+    c = rampa(N, [(0.0, (0.004, 0.030, 0.075)), (0.60 + k0, (0.008, 0.070, 0.125)), (0.655 + k0, (0.030, 0.20, 0.21)), (0.668 + k0, (0.20, 0.125, 0.080)), (0.80, (0.10, 0.062, 0.045))])
     l.new(s.outputs['Fac'], c.inputs['Fac'])
     l.new(c.outputs['Color'], b.inputs['Base Color'])
     r = N('ShaderNodeMapRange')
-    r.inputs['From Min'].default_value, r.inputs['From Max'].default_value = 0.655, 0.67
-    r.inputs['To Min'].default_value, r.inputs['To Max'].default_value = 0.22, 0.9
+    r.inputs['From Min'].default_value, r.inputs['From Max'].default_value = 0.655 + k0, 0.67 + k0
+    r.inputs['To Min'].default_value, r.inputs['To Max'].default_value = 0.46, 0.9
     l.new(s.outputs['Fac'], r.inputs['Value'])
     l.new(r.outputs['Result'], b.inputs['Roughness'])
     koule_planety(m)
@@ -202,10 +218,10 @@ def ocean(out, W=900, vz=48):
     q.inputs['To Max'].default_value = 0.92
     l2.new(n2.outputs['Fac'], q.inputs['Value'])
     l2.new(q.outputs['Result'], b2.inputs['Alpha'])
-    b2.inputs['Base Color'].default_value = (0.86, 0.70, 0.56, 1)
+    b2.inputs['Base Color'].default_value = (0.92, 0.94, 0.96, 1) if pevnina else (0.86, 0.70, 0.56, 1)
     b2.inputs['Roughness'].default_value = 1
     koule_planety(k, 1.012)
-    planeta(out, W, vz, m, ((1.0, 0.62, 0.40), 1.045, 1.5, 4.0), 4.4)
+    planeta(out, W, vz, m, ((0.35, 0.62, 1.0) if pevnina else (1.0, 0.62, 0.40), 1.04, 1.0, 6.5), 4.4)
 
 
 def srazka(out, W=1500, vz=48):
@@ -237,13 +253,13 @@ def srazka(out, W=1500, vz=48):
     n1 = N('ShaderNodeTexNoise', Scale=5, Detail=11, Roughness=0.62)
     l.new(g.outputs['Position'], n1.inputs['Vector'])
     a = N('ShaderNodeMath', operation='MULTIPLY_ADD')
-    a.inputs[1].default_value = 1.15
+    a.inputs[1].default_value = 0.95
     l.new(n1.outputs['Fac'], a.inputs[0])
     l.new(sb.outputs['Value'], a.inputs[2])
     c = rampa(N, [(0.50, (1.0, 0.92, 0.70)), (0.66, (1.0, 0.52, 0.12)), (0.86, (0.75, 0.10, 0.012)), (1.12 / 1.2, (0.05, 0.004, 0.0)), (1.0, (0, 0, 0))])
     l.new(a.outputs['Value'], c.inputs['Fac'])
     l.new(c.outputs['Color'], b.inputs['Emission Color'])
-    b.inputs['Emission Strength'].default_value = 7
+    b.inputs['Emission Strength'].default_value = 4.2
     cb = rampa(N, [(0.35, (0.055, 0.035, 0.028)), (0.6, (0.17, 0.11, 0.085)), (0.75, (0.26, 0.19, 0.15))])
     l.new(n1.outputs['Fac'], cb.inputs['Fac'])
     l.new(cb.outputs['Color'], b.inputs['Base Color'])
@@ -263,7 +279,7 @@ def srazka(out, W=1500, vz=48):
     d = 0.42 + r.gamma(1.6, 0.33, n)
     P = kon + (np.cos(f)[:, None] * e1 + np.sin(f)[:, None] * e2) * d[:, None] + osa * (r.normal(0.10, 0.10, n) * (0.4 + d))[:, None]
     R = 0.004 + 0.014 * r.random(n) ** 5
-    for jm, od, do_, bar, em in (('t1', 0, 0.72, (1.0, 0.72, 0.36), 9), ('t2', 0.72, 1.15, (1.0, 0.34, 0.07), 5), ('t3', 1.15, 9, (0.55, 0.08, 0.015), 2.2)):
+    for jm, od, do_, bar, em in (('t1', 0, 0.66, (1.0, 0.50, 0.15), 3.6), ('t2', 0.66, 1.05, (1.0, 0.24, 0.04), 2.6), ('t3', 1.05, 9, (0.60, 0.07, 0.012), 1.6)):
         s = (d >= od) & (d < do_)
         koule_sit(jm, P[s], R[s], lesk(jm, bar, 0.6, em=em), 1)
     svetlo('SUN', (-5, -3.4, 2.6), (0, 0, 0), 2.0, (1.0, 0.96, 0.9), 0.01)
@@ -278,7 +294,7 @@ def prst(out, W=1500, vz=64):
 
     cisto()
     r = Ruka('L', B.OBOJI)
-    V = r.poza(natoc('L', (0.10, -0.42, 0.90), (-1, 0.02, 0.02)), (1.02, 0, 0), [(0, 4, 6, 4), (2, 74, 88, 52), (0, 80, 92, 54), (-3, 84, 94, 54)], (24, 26, 30, 34), (-4, 0))
+    V = r.poza(natoc('L', (0.10, -0.42, 0.90), (-1, 0.02, -0.16)), (1.16, 0, -0.34), [(0, 4, 6, 4), (2, 74, 88, 52), (0, 80, 92, 54), (-3, 84, 94, 54)], (24, 26, 30, 34), (-4, 0))
     v, f = r.sit(V)
     o = sit('ruka', v, f, r.UV, 3)
     o.data.materials.append(B.kuze('kuze', 'young_lightskinned_male_diffuse2.png', 0.98, 0.98, vras=0.34))
@@ -343,17 +359,20 @@ def prst(out, W=1500, vz=64):
             q.scale = (0.32, 0.25, 1.5)
             q.data.materials.append(lesk('zabra', (0.42, 0.07, 0.06), 0.4))
             q.parent = par
-    par.location = (-0.12, -0.02, 0.27)
+    par.location = (0.155, -0.02, 0.235)
     par.rotation_euler = (0, 0.10, 0.12)
     svetlo('AREA', (-2.5, -3.0, 3.2), (0.3, 0, 0), 190, (1.0, 0.94, 0.86), 1.0)
     svetlo('AREA', (2.2, 2.6, 2.4), (0.2, 0, 0), 210, (0.42, 0.72, 1.0), 1.4)
     svetlo('AREA', (-2.6, 2.2, -0.6), (0, 0, 0), 90, (0.3, 0.9, 0.8), 1.2)
-    kamera((0.34, -6.4, 0.55), (0.34, 0, 0.055), 168)
+    kamera((0.26, -6.4, 0.55), (0.26, 0, 0.075), 178)
+    mista(out, hlava=(0.155, 0, 0.235), ocas=(0.155 + 0.28, 0, 0.235 - 0.028))
     rendruj(out, W, int(W * 9 / 16), vz, expozice=0.15, look=LOOK)
 
 
 def stopy(out, W=1600, vz=64):
     """bahnitá mělčina s otisky: dvě řady stop s prsty, čeřiny, nízké slunce (podle Zachełmie, ilustrace)"""
+    from scipy.ndimage import gaussian_filter
+
     cisto()
     r = np.random.default_rng(395)
     nx, ny = 1100, 760
@@ -366,7 +385,7 @@ def stopy(out, W=1600, vz=64):
             Z += a / 2.4 * np.sin((np.cos(u) * X + np.sin(u) * Y) * f * 2 + p)
     # čeřiny po odlivu
     w = 0.5 + 0.5 * np.tanh(np.sin(X * 0.7 + 1) * 2 + np.cos(Y * 0.9))
-    Z += 0.012 * w * np.sin(Y * 21 + 1.4 * np.sin(X * 1.6) + 0.5 * np.sin(X * 4.1))
+    Z += 0.008 * w * np.sin(Y * 25 + 1.4 * np.sin(X * 1.6) + 0.5 * np.sin(X * 4.1))
     # dráha: krok 0,95, rozchod 0,85, přední a zadní noha
     kr = lambda t: (t, 0.55 + 0.30 * np.sin(t * 0.42))
     for k in range(-6, 7):
@@ -376,20 +395,22 @@ def stopy(out, W=1600, vz=64):
                 px, py = cx + dd + r.normal(0, 0.03), cy + s * 0.46 + r.normal(0, 0.03)
                 a = r.normal(0, 0.10) + s * 0.25
                 ca, sa = math.cos(a), math.sin(a)
-                U, V = (X - px) * ca + (Y - py) * sa, -(X - px) * sa + (Y - py) * ca
-                m = (np.abs(U) < 0.6) & (np.abs(V) < 0.6)
-                if not m.any():
+                i0, i1 = np.searchsorted(x, (px - 0.55, px + 0.55))
+                j0, j1 = np.searchsorted(y, (py - 0.55, py + 0.55))
+                if i1 - i0 < 9 or j1 - j0 < 9:
                     continue
-                U, V = U[m] / vel, V[m] / vel
-                q = np.exp(-(((U + 0.03) / 0.115) ** 2 + (V / 0.13) ** 2) ** 1.6)
+                w = (slice(i0, i1), slice(j0, j1))
+                U, V = ((X[w] - px) * ca + (Y[w] - py) * sa) / vel, (-(X[w] - px) * sa + (Y[w] - py) * ca) / vel
+                q = 0.85 * np.exp(-(((U + 0.035) / 0.085) ** 2 + (V / 0.105) ** 2) ** 2)
                 for p in range(6):
                     f = (p - 2.5) * 0.36
                     du, dv = math.cos(f), math.sin(f)
-                    l = U * du + V * dv
-                    n = -U * dv + V * du
-                    q = np.maximum(q, np.exp(-((n / 0.026) ** 2)) * np.clip((l - 0.05) / 0.05, 0, 1) * np.clip((0.245 - 0.02 * abs(p - 2.5) - l) / 0.03, 0, 1))
-                ok = np.exp(-((np.hypot(U + 0.0, V) - 0.20) / 0.05) ** 2)
-                Z[m] += -0.075 * q * vel + 0.018 * ok * (1 - q)
+                    l, n = U * du + V * dv, -U * dv + V * du
+                    dl = 0.235 - 0.018 * abs(p - 2.5) + r.normal(0, 0.008)
+                    q = np.maximum(q, np.exp(-((n / 0.0185) ** 4)) * np.clip((l + 0.02) / 0.05, 0, 1) * np.clip((dl - l) / 0.02, 0, 1))
+                q = gaussian_filter(q, 1.1)
+                val = np.maximum(0, gaussian_filter(q, 5.0) - q)  # vytlačené bahno kolem otisku
+                Z[w] = Z[w] * (1 - 0.8 * np.clip(q, 0, 1)) - 0.058 * q * vel + 0.050 * val
     V = np.stack([X, Y, Z], -1).reshape(-1, 3)
     i = np.arange(nx * ny).reshape(nx, ny)
     F = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)
@@ -431,8 +452,8 @@ def stopy(out, W=1600, vz=64):
     next(z for z in w.node_tree.nodes if z.type == 'BSDF_PRINCIPLED').inputs['Alpha'].default_value = 0.72
     bpy.context.object.data.materials.append(w)
     svetlo('SUN', (-6, 5.5, 1.9), (0, 0, 0), 4.2, (1.0, 0.70, 0.42), 0.02)
-    svetlo('AREA', (0, 9, 5), (0, 0, 0), 260, (0.95, 0.62, 0.42), 9)
-    kamera((0.4, -4.4, 2.75), (0.1, 0.95, 0), 40)
+    svetlo('AREA', (0, 9, 5), (0, 0, 0), 260, (0.95, 0.62, 0.42), 9).visible_camera = False
+    kamera((0.35, -3.1, 2.25), (0.05, 0.62, 0), 40)
     rendruj(out, W, int(W * 9 / 16), vz, pozadi=(0.30, 0.42, 0.62), sila=0.55, pruhledne=False, expozice=0.0, look=LOOK)
 
 
@@ -454,7 +475,7 @@ def trubka(body, ra, m, uz=False, rozl=3):
     return o
 
 
-def kapsle(p, d, l, r, m, ohyb=0.0, sem=0):
+def kapsle(p, d, l, r, m, ohyb=0.0, ost=5.0):
     """zaoblená tyčinka: střed p, směr d, délka l, poloměr r, lehce prohnutá"""
     d = np.array(d, float)
     d /= np.linalg.norm(d)
@@ -467,7 +488,7 @@ def kapsle(p, d, l, r, m, ohyb=0.0, sem=0):
         t = i / T
         a = -math.cos(t * math.pi)
         s = a * l / 2
-        rr = r * (1 - abs(a) ** 9) ** 0.5 if abs(a) < 1 else 0
+        rr = r * (1 - abs(a) ** ost) ** (1 / 2.2) if abs(a) < 1 else 0
         c = np.array(p) + d * s + h * ohyb * (a * a - 0.4) * l
         for k in range(S):
             f = k / S * 2 * math.pi
@@ -512,10 +533,10 @@ def bunka(out, W=1600, vz=48):
     er = lesk('er', (0.16, 0.46, 0.62), 0.35, 0.3)
     for k in range(5):
         R = 1.17 + 0.135 * k
-        a0, a1 = -0.7 + 0.12 * k + r.uniform(-0.1, 0.1), 1.9 - 0.10 * k
-        U, Vv = np.meshgrid(np.linspace(a0, a1, 60), np.linspace(-0.52 + 0.03 * k, 0.62 - 0.05 * k, 26), indexing='ij')
+        a0, a1 = -0.62 + 0.10 * k + r.uniform(-0.1, 0.1), 2.3 - 0.10 * k
+        U, Vv = np.meshgrid(np.linspace(a0, a1, 60), np.linspace(-0.78 + 0.05 * k, 0.80 - 0.07 * k, 26), indexing='ij')
         q = R * (1 + 0.035 * np.sin(U * 9 + k * 2) * np.cos(Vv * 8))
-        X = jp + np.stack([np.cos(U) * np.cos(Vv) * q, np.sin(U) * np.cos(Vv) * q * -1, np.sin(Vv) * q], -1).reshape(-1, 3)
+        X = jp + np.stack([np.cos(U) * np.cos(Vv) * q, np.sin(U) * np.cos(Vv) * q, np.sin(Vv) * q], -1).reshape(-1, 3)
         F = [(i * 26 + j, (i + 1) * 26 + j, (i + 1) * 26 + j + 1, i * 26 + j + 1) for i in range(59) for j in range(25)]
         o = sit('er', X, F, None, 0)
         s = o.modifiers.new('s', 'SOLIDIFY')
@@ -526,15 +547,15 @@ def bunka(out, W=1600, vz=48):
     # mitochondrie
     mt, b, N, l = uzly('mito')
     g = N('ShaderNodeTexCoord')
-    w = N('ShaderNodeTexWave', Scale=5.5, Distortion=1.6)
+    w = N('ShaderNodeTexWave', Scale=4.2, Distortion=5.0)
     l.new(g.outputs['Object'], w.inputs['Vector'])
-    c = rampa(N, [(0.2, (0.58, 0.13, 0.04)), (0.8, (0.98, 0.42, 0.13))])
+    c = rampa(N, [(0.1, (0.72, 0.19, 0.055)), (0.9, (0.94, 0.36, 0.11))])
     l.new(w.outputs['Fac'], c.inputs['Fac'])
     l.new(c.outputs['Color'], b.inputs['Base Color'])
     l.new(c.outputs['Color'], b.inputs['Emission Color'])
     b.inputs['Emission Strength'].default_value = 0.16
     b.inputs['Roughness'].default_value = 0.3
-    u = N('ShaderNodeBump', Strength=0.35, Distance=0.03)
+    u = N('ShaderNodeBump', Strength=0.22, Distance=0.03)
     l.new(w.outputs['Fac'], u.inputs['Height'])
     l.new(u.outputs['Normal'], b.inputs['Normal'])
     n = 0
@@ -548,18 +569,19 @@ def bunka(out, W=1600, vz=48):
     P = r.normal(0, 1.35, (420, 3)) * np.array([1.18, 1, 0.9])
     P = P[(np.linalg.norm(P / np.array([1.18, 1, 0.9]), axis=1) < 2.6) & (np.linalg.norm(P - jp, axis=1) > 1.25)]
     koule_sit('vacky', P, r.uniform(0.025, 0.10, len(P)), lesk('vacek', (0.45, 0.85, 0.62), 0.25, 0.3, em=0.05), 2)
-    vl = lesk('vlakno', (0.35, 0.80, 0.85), 0.4, em=0.12)
-    for k in range(46):
+    vl = lesk('vlakno', (0.20, 0.58, 0.62), 0.5, em=0.05)
+    for k in range(90):
         a = r.normal(size=3)
-        a = a / np.linalg.norm(a) * np.array([1.18, 1, 0.9]) * 2.75
+        a = a / np.linalg.norm(a) * np.array([1.18, 1, 0.9]) * r.uniform(2.2, 2.62)
         b0 = jp + (a - jp) / np.linalg.norm(a - jp) * 1.1
         q = [b0 + (a - b0) * t + r.normal(0, 0.10, 3) * math.sin(t * 3.1) for t in np.linspace(0, 1, 6)]
-        trubka(q, 0.0095, vl, rozl=1)
+        trubka(q, 0.0065, vl, rozl=1)
     svetlo('AREA', (-5, -6, 6), (0, 0, 0), 900, (1.0, 0.93, 0.84), 3)
     svetlo('AREA', (6, 2, 3), (0, 0, 0), 900, (0.35, 0.75, 1.0), 4)
     svetlo('AREA', (0, 5, -5), (0, 0, 0), 700, (0.6, 0.35, 1.0), 4)
     B.sc.cycles.transparent_max_bounces = 8
-    kamera((0.4, -8.6, 1.5), (0.35, 0, 0.0), 54, 0.5, 7.7)
+    kamera((0.5, -9.4, 1.9), (0.1, 0, -0.02), 42, 0.35, 8.4)
+    mista(out, jadro=jp, blana=(2.6, 0, 1.45), kostra=(0.9, 0, 1.9))
     rendruj(out, W, int(W * 9 / 16), vz, pozadi=(0.006, 0.030, 0.040), sila=0.8, pruhledne=False, expozice=0.1, look=LOOK)
 
 
@@ -600,7 +622,7 @@ def sinice(out, W=1600, vz=48):
     svetlo('AREA', (-2, 5, 9), (0, 1, 0), 2600, (0.90, 1.0, 0.80), 5)
     svetlo('AREA', (5, -5, 3), (0, 0, 0), 360, (0.45, 0.9, 1.0), 4)
     kamera((0, -9.5, -0.4), (0, 0, -0.35), 52, 0.22, 9.2)
-    rendruj(out, W, int(W * 9 / 16), vz, pozadi=(0.02, 0.20, 0.24), sila=0.9, pruhledne=False, expozice=0.05, look=LOOK)
+    rendruj(out, W, int(W * 9 / 16), vz, pozadi=(0.02, 0.20, 0.24), sila=0.9, expozice=0.05, look=LOOK)
 
 
 def luca(out, W=1600, vz=56):
@@ -637,7 +659,7 @@ def luca(out, W=1600, vz=56):
     c0 = np.array([0.55, 0.0, 0.05])
     d = np.array([0.94, 0.1, 0.30])
     for rr, mat in ((1.02, sklenena('stena', (0.35, 0.80, 0.62), (0.55, 1.0, 0.78), 0.03, 2.8, 0.7)), (0.95, sklenena('blana', (0.9, 0.75, 0.4), (1.0, 0.86, 0.5), 0.02, 3.4, 0.35))):
-        o = kapsle(c0, d, 3.4 * rr, rr, mat, 0.05)
+        o = kapsle(c0, d, 3.7 * rr, rr * 0.98, mat, 0.05, 3.6)
         o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
     d /= np.linalg.norm(d)
     e = np.cross(d, [0, 0, 1.0])
@@ -650,7 +672,8 @@ def luca(out, W=1600, vz=56):
     # ribozomy a bílkoviny
     P = r.uniform(-1, 1, (1900, 3))
     P = P[(np.linalg.norm(P[:, 1:], axis=1) < 0.92) & (np.abs(P[:, 0]) < 0.93)]
-    X = c0 + P[:, :1] * 1.45 * d + P[:, 1:2] * 0.86 * e + P[:, 2:] * 0.86 * h2
+    P[:, 1:] *= (1 - np.abs(P[:, :1]) ** 3.6) ** 0.45
+    X = c0 + P[:, :1] * 1.62 * d + P[:, 1:2] * 0.86 * e + P[:, 2:] * 0.86 * h2
     s = r.random(len(X))
     koule_sit('rib', X[s < 0.4], 0.042, lesk('rib', (0.95, 0.55, 0.22), 0.35, 0.2, em=0.10), 2)
     koule_sit('bil', X[s >= 0.4], r.uniform(0.012, 0.028, (s >= 0.4).sum()), lesk('bil', (0.40, 0.80, 0.70), 0.35, 0.2, em=0.10), 1)
@@ -711,6 +734,113 @@ def mito(out, W=1100, vz=56):
     rendruj(out, W, int(W * 0.62), vz, expozice=0.1, look=LOOK)
 
 
-SCENY = dict(koule=koule, lava=lava, ocean=ocean, srazka=srazka, prst=prst, stopy=stopy, bunka=bunka, sinice=sinice, luca=luca, mito=mito)
+def bricho(out, W=1300, vz=64, zn=-1):
+    """bříško ukazováku zblízka: papilární linie jako vypouklost nad skutečnou rukou (úvod mikroskopu)"""
+    from ruce import Ruka, natoc
+
+    cisto()
+    r = Ruka('L', B.OBOJI)
+    V = r.poza(natoc('L', (zn, 0.0, 0.0), (0, 0.10, 1)), (0, 0, -0.62), [(0, 3, 5, 4), (4, 52, 74, 44), (0, 56, 78, 46), (-3, 60, 80, 46)], (10, 20, 26, 30), (0, 0))
+    v, f = r.sit(V)
+    o = sit('ruka', v, f, r.UV, 3)
+    m = B.kuze('kuze', 'young_lightskinned_male_diffuse2.png', 0.98, 1.0, sss=0.22, vras=0.10)
+    o.data.materials.append(m)
+    X = np.array(v)
+    s = X[(X[:, 2] > X[:, 2].max() - 0.16)]
+    cx, cz = s[:, 0].mean(), X[:, 2].max() - 0.115
+    n, l = m.node_tree.nodes, m.node_tree.links
+    b = next(x for x in n if x.type == 'BSDF_PRINCIPLED')
+
+    def U(op, a, c=None, d=None):
+        q = n.new('ShaderNodeMath')
+        q.operation = op
+        for i, z in enumerate((a, c, d)):
+            if z is None:
+                continue
+            if isinstance(z, (int, float)):
+                q.inputs[i].default_value = z
+            else:
+                l.new(z, q.inputs[i])
+        return q.outputs[0]
+
+    g = n.new('ShaderNodeNewGeometry')
+    sp = n.new('ShaderNodeSeparateXYZ')
+    l.new(g.outputs['Position'], sp.inputs[0])
+    su = n.new('ShaderNodeTexNoise')
+    su.inputs['Scale'].default_value, su.inputs['Detail'].default_value = 9, 2
+    l.new(g.outputs['Position'], su.inputs['Vector'])
+    x = U('SUBTRACT', sp.outputs['X'], float(cx))
+    z = U('SUBTRACT', sp.outputs['Z'], float(cz))
+    # vír, který dole přechází ve vodorovné oblouky
+    zz = U('MULTIPLY', z, U('ADD', 0.80, U('MULTIPLY', U('LESS_THAN', z, 0.0), 0.55)))
+    rr = U('SQRT', U('ADD', U('MULTIPLY', x, x), U('MULTIPLY', zz, zz)))
+    rr = U('ADD', rr, U('MULTIPLY', U('SUBTRACT', su.outputs['Fac'], 0.5), 0.030))
+    vl = U('SINE', U('MULTIPLY', rr, 2 * math.pi / 0.0062))
+    vl = U('MULTIPLY', U('ADD', vl, 1.0), 0.5)
+    vl = U('POWER', vl, 0.7)
+    # jen na bříšku (odvrácené boky a hřbet bez linií)
+    no = n.new('ShaderNodeSeparateXYZ')
+    l.new(g.outputs['Normal'], no.inputs[0])
+    ma = U('MULTIPLY', no.outputs['Y'], -1.6)
+    ma = U('MINIMUM', U('MAXIMUM', ma, 0.0), 1.0)
+    bu = n.new('ShaderNodeBump')
+    bu.inputs['Strength'].default_value, bu.inputs['Distance'].default_value = 0.85, 0.0030
+    l.new(U('MULTIPLY', vl, ma), bu.inputs['Height'])
+    st = b.inputs['Normal'].links
+    if st:
+        l.new(st[0].from_socket, bu.inputs['Normal'])
+    l.new(bu.outputs['Normal'], b.inputs['Normal'])
+    svetlo('AREA', (-2.6, -1.4, 1.4), (cx, 0, cz), 120, (1.0, 0.93, 0.84), 0.7)
+    svetlo('AREA', (2.0, 1.8, 1.0), (cx, 0, cz), 130, (0.40, 0.72, 1.0), 1.0)
+    svetlo('AREA', (0.4, -2.6, 2.4), (cx, 0, cz), 26, (1.0, 0.92, 0.86), 1.5)
+    kamera((cx, -5.0, cz + 0.05), (cx, 0, cz - 0.055), 285)
+    rendruj(out, W, int(W * 9 / 16), vz, expozice=0.1, look=LOOK)
+
+
+def zirkon(out, W=700, vz=64):
+    """krystal zirkonu z Jack Hills (asi 0,3 mm): čtyřboký hranol s jehlany, uvnitř růstové zóny"""
+    cisto()
+    a, h, p = 0.42, 0.62, 0.40
+    V = [(0, 0, -h - p)] + [(sx * a, sy * a * 0.92, -h) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    V += [(sx * a, sy * a * 0.92, h) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))] + [(0.02, 0, h + p)]
+    F = [(0, 2, 1), (0, 3, 2), (0, 4, 3), (0, 1, 4)] + [(1 + i, 1 + (i + 1) % 4, 5 + (i + 1) % 4, 5 + i) for i in range(4)] + [(9, 5 + i, 5 + (i + 1) % 4) for i in range(4)]
+    m, b, N, l = uzly('zirkon')
+    b.inputs['Base Color'].default_value = (1.0, 0.70, 0.62, 1)
+    b.inputs['Transmission Weight'].default_value = 1
+    b.inputs['IOR'].default_value = 1.93
+    b.inputs['Roughness'].default_value = 0.04
+    g = N('ShaderNodeNewGeometry')
+    n1 = N('ShaderNodeTexNoise', Scale=7, Detail=8)
+    l.new(g.outputs['Position'], n1.inputs['Vector'])
+    u = N('ShaderNodeBump', Strength=0.20, Distance=0.03)
+    l.new(n1.outputs['Fac'], u.inputs['Height'])
+    l.new(u.outputs['Normal'], b.inputs['Normal'])
+    o = sit('zirkon', np.array(V, float), F, None, 0)
+    for q in o.data.polygons:
+        q.use_smooth = False
+    be = o.modifiers.new('b', 'BEVEL')
+    be.width, be.segments = 0.022, 3
+    o.data.materials.append(m)
+    # růstové zóny: vnořené tenké slupky
+    for k, c in ((0.78, (1.0, 0.42, 0.30)), (0.56, (1.0, 0.62, 0.40)), (0.34, (1.0, 0.80, 0.55))):
+        q = sit('z', np.array(V, float) * k, F, None, 0)
+        q.data.materials.append(sklenena('z', c, c, 0.10, 2.0, 0.5))
+        for w in q.data.polygons:
+            w.use_smooth = False
+    par = bpy.data.objects.new('p', None)
+    B.sc.collection.objects.link(par)
+    for q in list(B.sc.collection.objects):
+        if q.type == 'MESH':
+            q.parent = par
+    par.rotation_euler = (0.30, 0.42, 0.55)
+    svetlo('AREA', (-2.5, -3, 3), (0, 0, 0), 260, (1.0, 0.95, 0.9), 1.6)
+    svetlo('AREA', (2.5, 2.5, -1), (0, 0, 0), 360, (0.5, 0.75, 1.0), 2.0)
+    svetlo('AREA', (0, 3, 2.5), (0, 0, 0), 300, (1.0, 0.66, 0.44), 2.0)
+    B.sc.cycles.transparent_max_bounces = 10
+    kamera((0, -7, 0.6), (0, 0, 0), 108)
+    rendruj(out, W, W, vz, pozadi=(0.05, 0.08, 0.14), sila=1.0, expozice=0.1, look=LOOK)
+
+
+SCENY = dict(koule=koule, lava=lava, ocean=ocean, srazka=srazka, prst=prst, stopy=stopy, bunka=bunka, sinice=sinice, luca=luca, mito=mito, bricho=bricho, zirkon=zirkon)
 if __name__ == '__main__':
     SCENY[sys.argv[1]](os.path.abspath(sys.argv[2]), *[int(x) for x in sys.argv[3:]])

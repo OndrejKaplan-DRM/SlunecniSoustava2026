@@ -32,7 +32,7 @@ if (fs.existsSync('dist/vypravy/foto'))
     if (f.endsWith('.webp')) A['vypravy/foto/' + f] = uri('vypravy/foto/' + f);
 /* 3.0b: atlas stromů krajiny Země (1,8 MB) */
 /* 3.1: proudění ve vařící vrstvě Slunce a obrázky příběhů */
-for (const d of ['nitro', 'pribehy'])
+for (const d of ['nitro', 'pribehy', 'obr'])
   if (fs.existsSync('dist/' + d))
     for (const f of fs.readdirSync('dist/' + d)) if (f.endsWith('.webp')) A[d + '/' + f] = uri(d + '/' + f);
 if (fs.existsSync('dist/krajina'))
@@ -70,14 +70,7 @@ if (
   throw new Error('index.html má jinou podobu, než čekám');
 html = html
   .replace('url(icons.webp)', `url(${uri('icons.webp')})`)
-  .replace(
-    'url(fonts/baloo2.woff2)',
-    `url(data:font/woff2;base64,${fs.readFileSync('dist/fonts/baloo2.woff2').toString('base64')})`
-  )
-  .replace(
-    'url(fonts/ikony.woff2)',
-    `url(data:font/woff2;base64,${fs.readFileSync('dist/fonts/ikony.woff2').toString('base64')})`
-  )
+  .replace(/url\((fonts\/[\w-]+\.woff2)\)/g, (_, p) => `url(data:font/woff2;base64,${fs.readFileSync('dist/' + p).toString('base64')})`)
   .replace(/<meta property="og:(url|image)[^>]*>\n/g, '')
   .replace('<body>', '<body class="offline">')
   .replace('</style>', '#zvb { display: none !important; }\n</style>')

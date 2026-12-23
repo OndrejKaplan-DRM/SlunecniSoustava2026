@@ -10,6 +10,7 @@ export const TAU = Math.PI * 2,
 export function kit(g, R) {
   const K = {
     g,
+    R /* rozměr okna a poloha myši (R.mx, R.my od −1 do 1) */,
     get W() {
       return R.W;
     },
