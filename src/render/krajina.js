@@ -14,7 +14,8 @@ import { buildTeren, buildTerenGen, buildTrees, seedOf, biome, fbm } from './ter
 import { buildRocks, nearRocks, rockGeos, rockMat, usadit, zem } from './kameny.js';
 import { createTrava } from './trava.js';
 import { buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi, snih, travaBarva } from './stromy.js';
-import { buildBudovy, budovyPatch, nactiSvetla, zastavenost, mestoKruh } from './budovy.js';
+import { buildBudovy, nactiSvetla, zastavenost, mestoKruh, ZADNE } from './budovy.js';
+import { FA, ULICE_PARS, ULICE_BARVA, ULICE_NORM, budovyPatch, nactiFasady, nastavUlice, sviti } from './fasady.js';
 import HI_IDS from '../data/hi.json';
 import DEM from '../data/dem.json';
 const DEG = Math.PI / 180,
@@ -379,7 +380,15 @@ export function createKrajina(S, renderer) {
     mapCache = new Map(),
     stat = {},
     stromStat = null,
-    budStat = null;
+    budStat = null,
+    budNaraz = null,
+    /* obrys domů nad obzorem po půl stupni (z místa očí) */
+    budObzor = null,
+    hbx = 1e9,
+    hby = 0,
+    hbz = 0,
+    hbT = 0;
+  const hBud = new Float32Array(720).fill(-2);
   const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
   black.needsUpdate = true;
   /* společné uniformy materiálů krajiny: mlha (vzdušná perspektiva) z obrazu oblohy, expozice, detail u nohou */
@@ -421,18 +430,19 @@ export function createKrajina(S, renderer) {
     uProjW: { value: new THREE.Matrix4() },
   };
   const patch = (mat, detail, vis, deck, water) => {
+    const zeme = water && detail === true;
     if (deck) mat.defines = { ...(mat.defines || {}), DECK: 1 };
     mat.customProgramCacheKey = () => `kraj${detail | 0}${vis ? 1 : 0}${deck ? 1 : 0}${water ? 1 : 0}`;
     mat.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, U);
+      Object.assign(sh.uniforms, U, zeme ? FA : null);
       sh.vertexShader = sh.vertexShader
         .replace(
           '#include <common>',
-          `#include <common>\nvarying vec3 vWp;${vis ? '\nattribute float vis;\nvarying float vVis;' : ''}${deck ? DECK_PARS : ''}${water ? '\nattribute float wat;\nvarying float vWat;' : ''}${water && detail === true ? '\nattribute vec2 pz;\nvarying vec2 vPz;' : ''}`
+          `#include <common>\nvarying vec3 vWp;${vis ? '\nattribute float vis;\nvarying float vVis;' : ''}${deck ? DECK_PARS : ''}${water ? '\nattribute float wat;\nvarying float vWat;' : ''}${zeme ? '\nattribute vec2 pz;\nvarying vec2 vPz;' : ''}`
         )
         .replace(
           '#include <begin_vertex>',
-          `#include <begin_vertex>${vis ? '\n vVis = vis;' : ''}${deck ? '\n transformed.y += deckBig(transformed.xz);' : ''}${water ? '\n vWat = wat;' : ''}${water && detail === true ? '\n vPz = pz;' : ''}`
+          `#include <begin_vertex>${vis ? '\n vVis = vis;' : ''}${deck ? '\n transformed.y += deckBig(transformed.xz);' : ''}${water ? '\n vWat = wat;' : ''}${zeme ? '\n vPz = pz;' : ''}`
         )
         .replace(
           '#include <project_vertex>',
@@ -441,7 +451,7 @@ export function createKrajina(S, renderer) {
       sh.fragmentShader = sh.fragmentShader
         .replace(
           '#include <common>',
-          `#include <common>\nvarying vec3 vWp;${vis ? '\nvarying float vVis;' : ''}\nuniform sampler2D uSkyL, uDet;\nuniform vec2 uRes;\nuniform float uExpS, uFogOn, uDetK, uDetS, uDetR, uNight, uSunFrac, uLS, uHobs, uHsc;\nuniform vec3 uExt, uNG, uSunV, uPros;\n${TONE}${deck ? DECK_PARS : ''}${water ? WATER_PARS : ''}${water && detail === true ? '\nvarying vec2 vPz;\n#define ZEME_PZ 1' : ''}`
+          `#include <common>\nvarying vec3 vWp;${vis ? '\nvarying float vVis;' : ''}\nuniform sampler2D uSkyL, uDet;\nuniform vec2 uRes;\nuniform float uExpS, uFogOn, uDetK, uDetS, uDetR, uNight, uSunFrac, uLS, uHobs, uHsc;\nuniform vec3 uExt, uNG, uSunV, uPros;\n${TONE}${deck ? DECK_PARS : ''}${water ? WATER_PARS : ''}${zeme ? '\nvarying vec2 vPz;\n#define ZEME_PZ 1' + ULICE_PARS : ''}`
         )
         .replace(
           '#include <color_fragment>',
@@ -463,10 +473,10 @@ export function createKrajina(S, renderer) {
                /* 3.0b: Země – tráva (R), písek s čeřinami (G), štěrk (B) podle podílů pz */
                t1 = mix(d1.r, mix(d1.g, d1.b, clamp(vPz.y, 0.0, 1.0)), vPz.x);
                #endif
-               diffuseColor.rgb *= mix(1.0, (0.55 + 0.9 * t1) * (0.8 + 0.4 * t2), fd); }`
+               diffuseColor.rgb *= mix(1.0, (0.55 + 0.9 * t1) * (0.8 + 0.4 * t2), fd); }${zeme ? ULICE_BARVA : ''}`
                 : '#include <color_fragment>'
         )
-        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${deck ? DECK_BUMP : ''}`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${deck ? DECK_BUMP : zeme ? ULICE_NORM : ''}`)
         .replace(
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>${vis ? '\n reflectedLight.directDiffuse *= mix(1.0, vVis, uSunFrac);' : ''}${deck ? DECK_LIGHT : ''}${water ? WATER_LIGHT : ''}
@@ -520,6 +530,7 @@ export function createKrajina(S, renderer) {
              #endif
            }`
         );
+      if (zeme) sh.fragmentShader = sviti(sh.fragmentShader, 'gUe');
     };
     return mat;
   };
@@ -1038,7 +1049,7 @@ export function createKrajina(S, renderer) {
   function build(q) {
     const b = B[q.i],
       md = modeOf(b, q),
-      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}${b.id === 'earth' ? '|' + obdobi(q.lat, S.jd) + (kgAt(0, 0) >= 0 ? 'k' : '') + (zastavenost(0, 0) >= 0 ? 'z' : '') : ''}${q.snih !== undefined ? '|s' + q.snih : ''}`;
+      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}${b.id === 'earth' ? '|' + obdobi(q.lat, S.jd) + (kgAt(0, 0) >= 0 ? 'k' : '') + (zastavenost(0, 0) >= 0 ? 'z' : '') + (q.stan ? q.stan.map((v) => v.toFixed(0)) : '') : ''}${q.snih !== undefined ? '|s' + q.snih : ''}`;
     if (k === key && terScene) return;
     key = k;
     dispose();
@@ -1133,7 +1144,8 @@ export function createKrajina(S, renderer) {
       o.zima = obdobi(q.lat, S.jd) === 2;
     }
     /* 3.0b: město (podle nočních světel) – v něm šedá dlažba a asfalt místo louky */
-    o.mesto = b.id === 'earth' ? mestoKruh(seed, Math.max(0, zastavenost(q.lat, q.lon))) : null;
+    o.stan = q.stan || [0, 0];
+    o.mesto = b.id === 'earth' ? mestoKruh(seed, Math.max(0, zastavenost(q.lat, q.lon)), o.stan) : null;
     const t0 = performance.now();
     ter = buildTeren(o);
     ter.ls = T.ls || 0;
@@ -1193,13 +1205,20 @@ export function createKrajina(S, renderer) {
     o.kg = b.id === 'earth' ? kgAt(q.lat, q.lon) : -1;
     /* 3.0b: vesnice a města podle nočních světel; stromy pak mimo zástavbu */
     o.urb = b.id === 'earth' ? Math.max(0, zastavenost(q.lat, q.lon)) : 0;
-    const bud = b.id === 'earth' ? buildBudovy(o, ter, fbm) : { meshes: [], nechat: () => -1, n: 0 };
+    const bud = b.id === 'earth' ? buildBudovy(o, ter) : ZADNE;
     o.nechat = bud.nechat;
+    /* 3.2: ulice a silnice na zemi ve stejné síti, fasády z atlasu, chodec neprojde zdí */
+    nastavUlice(bud);
+    budNaraz = bud.zed;
+    budObzor = bud.obzor;
+    hBud.fill(-2);
+    hbx = 1e9;
+    if (bud.n) nactiFasady(() => S.wake && S.wake());
     let trees = b.id === 'earth' ? buildStromy(o, ter, fbm, () => S.wake && S.wake()) : [];
     if (b.id === 'earth' && !trees.length && stromyTex().chyba) trees = buildTrees(o, ter);
     stromStat = trees[0] && trees[0].userData.stat;
     rockMeshes = rocks;
-    budStat = bud.n ? { n: bud.n, domy: bud.domy, bloky: bud.bloky, urb: Math.round(o.urb * 100) / 100 } : null;
+    budStat = bud.n ? { n: bud.n, bloky: bud.bloky, kusy: bud.kusy, urb: Math.round(o.urb * 100) / 100 } : null;
     for (const m of [...rocks, ...trees, ...bud.meshes]) {
       patch(m.material, m.material.userData.kamen ? 2 : false);
       if (m.material.userData.strom) stromyPatch(m.material);
@@ -1420,6 +1439,23 @@ export function createKrajina(S, renderer) {
     }
     trava.stin(ter);
   }
+  /* 3.2: výška obzoru v azimutu az (rad): terén a domy; bez krajiny null */
+  function obzorV(az) {
+    if (!hProf) return null;
+    const a = ((((az * 180) / Math.PI) % 360) + 360) % 360,
+      b = a * 2,
+      k = Math.floor(b),
+      t = b - k;
+    return Math.max(hProf[Math.min(359, Math.floor(a))], hBud[k % 720] * (1 - t) + hBud[(k + 1) % 720] * t);
+  }
+  function obzorDomu() {
+    if (!budObzor) return;
+    const e = terCam.matrix.elements,
+      t = performance.now();
+    if (t - hbT < 90 || (Math.hypot(e[12] - hbx, e[14] - hbz) < 0.25 && Math.abs(e[13] - hby) < 0.15)) return;
+    [hbx, hby, hbz, hbT] = [e[12], e[13], e[14], t];
+    budObzor(hbx, hby, hbz, hBud);
+  }
   /* 2.4: oslnění – směry a síla zdrojů (Slunce, nejjasnější těleso) */
   const gB = [0, 0, 0];
   function glareSet(v, f, Edir, X, bestJ, Epl, Eall) {
@@ -1442,10 +1478,11 @@ export function createKrajina(S, renderer) {
     gu.uCore.value = sm(6, 20, v.fov);
     /* ve vzduchu se k rozptylu v oku přidá rozptyl na prachu a kapičkách (aureola) – jádro je větší */
     gu.uCoreS.value = atm ? 1.7 : 1;
-    /* viditelnost nad obzorem krajiny (za kopcem není) */
+    /* viditelnost nad obzorem krajiny (za kopcem ani za domem není) */
+    obzorDomu();
     const vis = (d, r) => {
       const el = Math.asin(Math.max(-1, Math.min(1, d[2]))),
-        hz = Math.max(-0.05, hProf ? hProf[Math.min(359, Math.floor((Math.atan2(d[0], d[1]) / DEG + 360) % 360))] : 0);
+        hz = Math.max(-0.05, hProf ? obzorV(Math.atan2(d[0], d[1])) : 0);
       return Math.max(0, Math.min(1, (el - hz + r) / (2 * r + 0.002)));
     };
     const rS0 = Math.max(0.0012, Math.atan(RS / Math.max(1, S.R[SUN].dist))),
@@ -2097,7 +2134,7 @@ export function createKrajina(S, renderer) {
     /* 3.0b: atlas stromů načíst už při přípravě přistání na Zemi (ve složce z file:// trvá dekódování pár sekund) */
     if (i >= 0 && B[i] && B[i].id === 'earth') stromyTex(() => S.wake && S.wake());
     if (i >= 0 && B[i] && B[i].id === 'mars') fotoDet('mars');
-    if (i >= 0 && B[i]) return Promise.all([loadMap(B[i].id), loadDem(B[i].id)]);
+    if (i >= 0 && B[i]) return Promise.all([loadMap(B[i].id), loadDem(B[i].id), B[i].id === 'earth' ? nactiFasady() : null]);
     return Promise.resolve(null);
   }
   return {
@@ -2133,6 +2170,8 @@ export function createKrajina(S, renderer) {
       const y = ter.gridY(x - ter.cx, z + ter.cy);
       return y < -1e8 ? ter.yAt(x, z) : y;
     },
+    /* 3.2: náraz do domu: bod posunutý ven a normála zdi [x, z, nx, nz], nebo null */
+    zed: (x, z, r) => (budNaraz ? budNaraz(x, z, r) : null),
     /* 2.4: je v bodě moře? (chodec do vody nevejde) */
     water: (x, z) => !!(ter && ter.kindAt && ter.kindAt(x - ter.cx, z + ter.cy) === 1),
     /* kameny v okolí bodu: [{ x, z, r, top }] */
@@ -2190,9 +2229,7 @@ export function createKrajina(S, renderer) {
     },
     /* 2.3: výška obzoru krajiny v azimutu az (rad, od severu k východu) v radiánech, null bez krajiny */
     horizonEl: (az) => {
-      if (!hProf || !ter) return null;
-      const a = ((((az * 180) / Math.PI) % 360) + 360) % 360;
-      return hProf[Math.min(359, Math.floor(a))];
+      return ter ? obzorV(az) : null;
     },
     /* výška krajiny v bodě (m, místní soustava) – zkoušky */
     yAt: (x, z) => (ter ? ter.yAt(x, z) : null),

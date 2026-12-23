@@ -261,6 +261,8 @@ export function createPovrch(S, A, ui) {
         gD: Math.max(60, Math.min(1500, 60 * hS)),
       };
       q.gx = q.gz = undefined;
+      /* 3.2: kde kamera dosedne a začne chodec – tam město (budovy.js) položí náměstí */
+      q.stan = [Math.sin(q.desc.azT) * q.desc.gD, -Math.cos(q.desc.azT) * q.desc.gD];
       q.walk = null;
       q.el = EL_DOWN;
       q.az = tr.az0;

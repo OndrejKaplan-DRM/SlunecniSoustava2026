@@ -1,7 +1,9 @@
 // Soustava 200 – vesnice a města v krajině Země (3.0b). Kde a jak hustě se staví, se řídí nočními světly v místě
 // přistání (modrý kanál pomocné mapy earth_aux, NASA Black Marble ~20 km): tma = žádné domy, slabé světlo = vesnice
 // (shluky domů se sedlovou střechou na loukách), silné = město (bloky a výškové domy v pravoúhlé síti ulic).
-// Domy jsou kvádry se střechou; okna, barva omítky a tašek a večerní svícení oken kreslí shader (bez textur).
+// 3.2: město = obytné bloky kolem dvorů (činžovní domy v řadě, na okraji i paneláky, ve velkoměstech mimo Evropu skleněné věže)
+// ve stejné síti ulic, jakou kreslí na zem fasady.js; pozorovatel stojí na náměstí. Vesnice má náves s kostelem a domy
+// podél silnic. Fasády, střechy a večerní okna: dlaždice a shader v fasady.js.
 import * as THREE from 'three';
 import { AS } from '../core/asset.js';
 
@@ -52,275 +54,555 @@ function hash(ix, iy, s) {
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
-/* dům: kvádr 1 × 1 × 1 (spodek v y = 0) a sedlová střecha nad ním (hřeben podél osy x); atribut 'cast' 0 zeď, 1 střecha */
-function domGeo(stit) {
+/* --- tvary (jednotkové, měřítko dává instance): aCast 0 zeď, 1 taška, 2 plochá střecha a podhled, 3 světlo --- */
+function tvar(plochy) {
   const pos = [],
     cast = [],
     nrm = [];
-  const quad = (a, b, c, d, n, k) => {
-    for (const p of [a, b, c, a, c, d]) (pos.push(...p), nrm.push(...n), cast.push(k));
-  };
-  const x0 = -0.5,
-    x1 = 0.5,
-    z0 = -0.5,
-    z1 = 0.5;
-  quad([x0, 0, z1], [x1, 0, z1], [x1, 1, z1], [x0, 1, z1], [0, 0, 1], 0);
-  quad([x1, 0, z0], [x0, 0, z0], [x0, 1, z0], [x1, 1, z0], [0, 0, -1], 0);
-  quad([x1, 0, z1], [x1, 0, z0], [x1, 1, z0], [x1, 1, z1], [1, 0, 0], 0);
-  quad([x0, 0, z0], [x0, 0, z1], [x0, 1, z1], [x0, 1, z0], [-1, 0, 0], 0);
-  if (stit) {
-    /* střecha: výška 0,5 nad zdí (v násobku výšky domu se upraví měřítkem), přesah 0,06 */
-    const h = 1.5,
-      o = 0.06,
-      s = Math.SQRT1_2;
-    quad([x0 - o, 1 - o * 0.5, z1 + o], [x1 + o, 1 - o * 0.5, z1 + o], [x1 + o, h, 0], [x0 - o, h, 0], [0, s, s], 1);
-    quad([x1 + o, 1 - o * 0.5, z0 - o], [x0 - o, 1 - o * 0.5, z0 - o], [x0 - o, h, 0], [x1 + o, h, 0], [0, s, -s], 1);
-    /* štíty */
-    for (const [x, n] of [
-      [x1, 1],
-      [x0, -1],
-    ]) {
-      const t =
-        n > 0
-          ? [
-              [x, 1, z1],
-              [x, 1, z0],
-              [x, h, 0],
-            ]
-          : [
-              [x, 1, z0],
-              [x, 1, z1],
-              [x, h, 0],
-            ];
-      for (const p of t) (pos.push(...p), nrm.push(n, 0, 0), cast.push(0));
+  for (const [k, ...b] of plochy) {
+    const [p, q, r] = b,
+      u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]],
+      v = [r[0] - p[0], r[1] - p[1], r[2] - p[2]],
+      n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
+      l = Math.hypot(...n);
+    for (const c of b.length === 4 ? [b[0], b[1], b[2], b[0], b[2], b[3]] : b) {
+      pos.push(...c);
+      nrm.push(n[0] / l, n[1] / l, n[2] / l);
+      cast.push(k);
     }
-  } else quad([x0, 1, z1], [x1, 1, z1], [x1, 1, z0], [x0, 1, z0], [0, 1, 0], 1);
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
   g.setAttribute('aCast', new THREE.Float32BufferAttribute(cast, 1));
   return g;
 }
+const steny = (x, z, y0, y1, k = 0) => [
+  [k, [-x, y0, z], [x, y0, z], [x, y1, z], [-x, y1, z]],
+  [k, [x, y0, -z], [-x, y0, -z], [-x, y1, -z], [x, y1, -z]],
+  [k, [x, y0, z], [x, y0, -z], [x, y1, -z], [x, y1, z]],
+  [k, [-x, y0, -z], [-x, y0, z], [-x, y1, z], [-x, y1, -z]],
+];
+const TVAR = {
+  zed: () => tvar([...steny(0.5, 0.5, 0, 1), [2, [-0.5, 1, 0.5], [0.5, 1, 0.5], [0.5, 1, -0.5], [-0.5, 1, -0.5]]]),
+  /* sedlová střecha: hřeben podél x v y = 1, štíty o kousek zapuštěné pod krytinou, zespodu podhled přesahu */
+  strecha: () => {
+    const k = 0.478;
+    return tvar([
+      [1, [-0.5, 0, 0.5], [0.5, 0, 0.5], [0.5, 1, 0], [-0.5, 1, 0]],
+      [1, [0.5, 0, -0.5], [-0.5, 0, -0.5], [-0.5, 1, 0], [0.5, 1, 0]],
+      [0, [k, 0, k], [k, 0, -k], [k, 2 * k, 0]],
+      [0, [-k, 0, -k], [-k, 0, k], [-k, 2 * k, 0]],
+      [2, [-0.5, 0, -0.5], [0.5, 0, -0.5], [0.5, 0, 0.5], [-0.5, 0, 0.5]],
+    ]);
+  },
+  /* vzdálený blok: čtyři křídla kolem dvora v jednom kuse */
+  kvartal: () => {
+    const v = 0.26,
+      h = 0.38,
+      y = 1.235,
+      p = [];
+    for (const [c, s] of [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ]) {
+      /* strana s vnější normálou (s, 0, c) */
+      const b = (a, w, yy) => [a * c + w * s, yy, w * c - a * s];
+      p.push(
+        [0, b(-0.5, 0.5, 0), b(0.5, 0.5, 0), b(0.5, 0.5, 1), b(-0.5, 0.5, 1)],
+        [0, b(v, v, 0), b(-v, v, 0), b(-v, v, 1), b(v, v, 1)],
+        [1, b(-0.5, 0.5, 1), b(0.5, 0.5, 1), b(h, h, y), b(-h, h, y)],
+        [1, b(v, v, 1), b(-v, v, 1), b(-h, h, y), b(h, h, y)]
+      );
+    }
+    return tvar(p);
+  },
+  /* pouliční lampa: sloup 4,4 m, na něm lucerna (svítí shader) a stříška */
+  lampa: () =>
+    tvar([
+      ...steny(0.09, 0.09, 0, 0.9, 2),
+      ...steny(0.05, 0.05, 0.9, 4.3, 2),
+      ...steny(0.17, 0.17, 4.3, 4.85, 3),
+      [2, [-0.24, 4.85, 0.24], [0.24, 4.85, 0.24], [0, 5.1, 0]],
+      [2, [0.24, 4.85, 0.24], [0.24, 4.85, -0.24], [0, 5.1, 0]],
+      [2, [0.24, 4.85, -0.24], [-0.24, 4.85, -0.24], [0, 5.1, 0]],
+      [2, [-0.24, 4.85, -0.24], [-0.24, 4.85, 0.24], [0, 5.1, 0]],
+    ]),
+};
 
-/* kruh města (střed, poloměr, natočení ulic) – stejný pro barvu země (teren.js) i pro domy */
-export function mestoKruh(seed, urb) {
-  if (!(urb > 0.45)) return null;
+/* rozteč ulic (m); blok má 50 m, ulice i s chodníky 20 m */
+const ST = 70;
+/* kruh města: střed, poloměr, natočení ulic – stejný pro barvu země (teren.js), ulice (fasady.js) i domy. Síť je posunutá tak,
+   aby pozorovatel (stan = kde dosedne kamera) stál uprostřed bloku [ni, nj] – ten zůstane prázdný jako náměstí */
+export function mestoKruh(seed, urb, stan = [0, 0]) {
+  if (!(urb > 0.3)) return null;
+  const ax = hash(7, 7, seed + 601) * Math.PI,
+    c = Math.cos(ax),
+    s = Math.sin(ax),
+    x = (hash(1, 1, seed + 602) - 0.5) * 1200,
+    z = (hash(2, 2, seed + 602) - 0.5) * 1200,
+    ni = Math.round((c * x + s * z) / ST),
+    nj = Math.round((c * z - s * x) / ST);
   return {
-    cx: (hash(1, 1, seed + 602) - 0.5) * 1200,
-    cz: (hash(2, 2, seed + 602) - 0.5) * 1200,
+    cx: stan[0] - (c * ni - s * nj) * ST,
+    cz: stan[1] - (s * ni + c * nj) * ST,
     R: 900 + 3200 * (urb - 0.45),
-    ax: hash(7, 7, seed + 601) * Math.PI,
+    ax,
+    ni,
+    nj,
   };
 }
 
+/* krajina bez zástavby */
+export const ZADNE = { meshes: [], nechat: () => -1, zed: () => null, obzor: null, silnice: [], n: 0 };
+
 /**
- * Domy kolem místa přistání (jen Země). o = { seed, lat, lon, urb (0–1), lite }, ter = krajina (yAt, kindAt).
- * Vrací { meshes, vol(x, z) → je tu zástavba? } – stromy se pak v městě řídí.
+ * Domy kolem místa přistání (jen Země). o = { seed, lat, lon, kg, urb (0–1), lite, mesto, stan }, ter = krajina (yAt, gridY, kindAt).
+ * Vrací { meshes, nechat(x, z) = hustota stromů na m² (−1 bez omezení, 0 nic), zed(x, z, r) = náraz do domu, obzor = obrys domů, silnice, n… }.
  */
-export function buildBudovy(o, ter, fbm) {
+export function buildBudovy(o, ter) {
   const urb = o.urb || 0,
     seed = o.seed,
-    out = [];
-  /* 3.0b: v suchém podnebí (Köppen B) ploché střechy a hliněné zdi, a jen kde opravdu svítí sídlo (Ondřej 17. 12.: evropská
-     vesnice uprostřed Sahary) */
-  const sucho = o.kg >= 4 && o.kg <= 7;
-  if (urb < (sucho ? 0.12 : 0.04)) return { meshes: out, nechat: () => -1, n: 0 };
-  const domy = [],
-    bloky = [];
-  const volne = (x, z, r) => {
-    if (Math.hypot(x, z) < 45 + r) return false;
-    const k = ter.kindAt(x, z);
-    return k === 2 || k === 3;
-  };
-  /* vesnice a předměstí: shluky domů podél ulice; první shluk blízko místa přistání (ať jsou domy vidět) */
-  const nV = Math.round(2 + 10 * Math.min(1, urb * 2.2)),
-    NMAX = o.lite ? 900 : 2600,
-    kruhy = [];
-  for (let v = 0; v < nV && domy.length < NMAX; v++) {
-    const r = v === 0 ? 160 + 260 * hash(v, 1, seed + 501) : 350 + 4300 * Math.sqrt(hash(v, 1, seed + 501)),
-      th = hash(v, 2, seed + 501) * TAU,
-      cx = r * Math.sin(th),
-      cz = -r * Math.cos(th),
-      ax = hash(v, 3, seed + 501) * Math.PI,
-      n = Math.round(12 + 70 * hash(v, 4, seed + 501) * (0.4 + urb)),
-      R = 60 + 3.2 * n;
-    kruhy.push([cx, cz, R + 30, 0.004]);
-    for (let k = 0; k < n * 3 && domy.length < NMAX; k++) {
-      /* domy po obou stranách hlavní ulice a několika příčných */
-      const t = (hash(k, 5, seed + v) - 0.5) * 2 * R,
-        side = hash(k, 6, seed + v) < 0.5 ? -1 : 1,
-        lane = Math.floor(hash(k, 7, seed + v) * 3) - 1,
-        off = side * (9 + 7 * hash(k, 8, seed + v)) + lane * 48,
-        x = cx + Math.cos(ax) * t - Math.sin(ax) * off,
-        z = cz + Math.sin(ax) * t + Math.cos(ax) * off;
-      if (Math.hypot(x - cx, z - cz) > R || !volne(x, z, 8)) continue;
-      const w = (sucho ? 6 : 8) + 5 * hash(k, 9, seed + v),
-        d = (sucho ? 6 : 7) + 4 * hash(k, 10, seed + v),
-        h = sucho ? 3.2 + 2.6 * hash(k, 11, seed + v) : 4.5 + 3.5 * hash(k, 11, seed + v);
-      domy.push([
-        x,
-        z,
-        w,
-        h,
-        d,
-        ax + (lane ? Math.PI / 2 : 0) + (hash(k, 12, seed) - 0.5) * 0.12,
-        hash(k, 13, seed + v),
-      ]);
-    }
-  }
-  /* město: pravoúhlá síť ulic, bloky domů, k centru výš */
-  const M = mestoKruh(seed, urb);
-  if (M) {
-    const ax = M.ax,
-      Rm = M.R,
-      st = 70,
-      cxm = M.cx,
-      czm = M.cz,
-      BMAX = o.lite ? 900 : 3200;
-    kruhy.push([cxm, czm, Rm, 0.0012]);
-    /* všechny bloky v kruhu, pak jen BMAX nejbližších k pozorovateli (jinak by limit uťal půlku města) */
-    const kand = [];
-    for (let i = -Math.ceil(Rm / st); i <= Math.ceil(Rm / st); i++)
-      for (let j = -Math.ceil(Rm / st); j <= Math.ceil(Rm / st); j++) {
-        const bx = i * st,
-          bz = j * st,
-          x0 = cxm + Math.cos(ax) * bx - Math.sin(ax) * bz,
-          z0 = czm + Math.sin(ax) * bx + Math.cos(ax) * bz,
-          dc = Math.hypot(bx, bz) / Rm;
-        if (dc > 1 || hash(i, j, seed + 603) < 0.08 + 0.4 * dc * dc) continue; /* parky a řidší okraj */
-        /* blok 50 × 50 m: 2–4 domy po obvodu */
-        const nb = 2 + Math.floor(hash(i, j, seed + 604) * 3);
-        for (let k = 0; k < nb; k++) {
-          const u = (k + 0.5) / nb - 0.5,
-            x = x0 + Math.cos(ax) * u * 46,
-            z = z0 + Math.sin(ax) * u * 46;
-          if (!volne(x, z, 12)) continue;
-          /* výška: většinou 4–9 pater (evropské město), jen v samém centru velkoměsta občas výšková budova */
-          const hr = hash(i * 7 + k, j, seed + 605),
-            vez = urb > 0.9 && dc < 0.2 && hash(i, j * 3 + k, seed + 608) < 0.02,
-            hh = vez ? 45 + 110 * hr : 11 + 16 * hr + 8 * (1 - dc);
-          kand.push([x, z, 46 / nb - 3, hh, 22 + 20 * hash(k, j, seed + 606), ax, hash(i, k + j, seed + 607)]);
-        }
-      }
-    kand.sort((p, q) => p[0] * p[0] + p[1] * p[1] - q[0] * q[0] - q[1] * q[1]);
-    for (const b of kand.slice(0, BMAX)) bloky.push(b);
-  }
+    H = (a, b, s) => hash(a, b, seed + s),
+    /* suché podnebí (Köppen B): ploché střechy a hliněné zdi, a jen kde opravdu svítí sídlo (Ondřej 17. 12.: evropská vesnice
+       uprostřed Sahary) */
+    sucho = o.kg >= 4 && o.kg <= 7,
+    [px, pz] = o.stan || [0, 0],
+    odsud = (x, z) => Math.hypot(x - px, z - pz),
+    lon = ((((o.lon + 180) % 360) + 360) % 360) - 180,
+    evropa = o.lat > 35 && o.lat < 72 && lon > -12 && lon < 45,
+    /* věže: hlavně Amerika, východní Asie a Austrálie; v Africe a na Blízkém východě jen výjimečně */
+    vezi = evropa ? 0 : sucho ? 0.15 : o.lat > -36 && o.lat < 38 && lon > -20 && lon < 60 ? 0.35 : 1,
+    kostely = !sucho && (evropa || lon < -30 || (o.lat < -10 && lon > 110));
+  if (urb < (sucho ? 0.12 : 0.04)) return ZADNE;
+  /* seznamy instancí: [x, y, z, natočení, w, h, d, r, styl, valba] */
+  const L = { zed: [], strecha: [], kvartal: [], lampa: [] },
+    obrys = new Map() /* půdorysy blízkých domů pro chodce (buňky 16 m) */,
+    plne = new Set() /* buňky 10 m s domem: nerostou v nich stromy ani tráva */;
+  let domy = 0;
   /* výška viditelné mřížky (jemný reliéf v dálce mřížka nemá) */
   const yG = (a, b) => {
     const g = ter.gridY ? ter.gridY(a, b) : -1e9;
     return g < -1e8 ? ter.yAt(a, b) : g;
   };
-  const mk = (list, stit, styl = 0) => {
-    if (!list.length) return null;
-    const g = domGeo(stit),
-      aB = new Float32Array(list.length * 4),
+  const pevnina = (x, z) => {
+    const k = ter.kindAt(x, z);
+    return k === 2 || k === 3;
+  };
+  /* dům: střed, šířka × výška zdí × hloubka, natočení (místní +z = průčelí), styl (fasady.js), střecha { hr, valba, ox, oz },
+     slepe = zdi k sousedům bez oken (1 vlevo, 2 vpravo) */
+  const dum = (x, z, w, h, d, rot, r, styl, st, kolize, slepe = 0) => {
+    const c = Math.cos(rot),
+      s = Math.sin(rot),
+      R = (a, b) => [x + a * c + b * s, z - a * s + b * c];
+    let y = 1e9;
+    for (const [a, b] of [
+      [-w / 2, -d / 2],
+      [w / 2, -d / 2],
+      [-w / 2, d / 2],
+      [w / 2, d / 2],
+    ])
+      y = Math.min(y, yG(...R(a, b)));
+    y -= 0.3;
+    L.zed.push([x, y, z, rot, w, h, d, r, styl, slepe]);
+    if (st) {
+      const ox = st.ox || 0,
+        oz = st.oz === undefined ? 0.35 : st.oz,
+        sk = st.hr / (d / 2);
+      L.strecha.push([x, y + h - sk * oz, z, rot, w + 2 * ox, st.hr + sk * oz, d + 2 * oz, r, styl + 7, st.valba || 0]);
+    }
+    if (kolize) {
+      const q = [x, z, c, s, w / 2, d / 2],
+        m = Math.hypot(w, d) / 2 + 0.6;
+      for (let i = Math.floor((x - m) / 16); i <= Math.floor((x + m) / 16); i++)
+        for (let j = Math.floor((z - m) / 16); j <= Math.floor((z + m) / 16); j++) {
+          const k = i + ',' + j;
+          if (!obrys.has(k)) obrys.set(k, []);
+          obrys.get(k).push(q);
+        }
+    }
+    for (let a = -w / 2; a <= w / 2 + 0.1; a += Math.min(8, w / 2))
+      for (let b = -d / 2; b <= d / 2 + 0.1; b += Math.min(8, d / 2)) {
+        const [u, v] = R(a, b);
+        plne.add(Math.floor(u / 10) + ',' + Math.floor(v / 10));
+      }
+    return y;
+  };
+  /* komín nebo strojovna výtahu: a, b = místo v půdorysu domu, y0 = kde začíná */
+  const nastavba = (x, z, rot, a, b, y0, w, h, d, beton) =>
+    L.zed.push([
+      x + a * Math.cos(rot) + b * Math.sin(rot),
+      y0,
+      z - a * Math.sin(rot) + b * Math.cos(rot),
+      rot,
+      w,
+      h,
+      d,
+      beton ? 0.2 : 0.05 + 0.09 * hash(Math.round(x), Math.round(z), seed),
+      6,
+      0,
+    ]);
+
+  /* --- město: bloky 50 × 50 m kolem dvorů, od pozorovatele ven; blízké po domech, vzdálené v jednom kuse --- */
+  const M = o.mesto !== undefined ? o.mesto : mestoKruh(seed, urb),
+    kruhy = [],
+    silnice = [],
+    BMAX = o.lite ? 1100 : 3600,
+    cm = M ? Math.cos(M.ax) : 1,
+    sm = M ? Math.sin(M.ax) : 0,
+    /* ze sítě ulic do krajiny a zpět */
+    ven = (a, b) => [M.cx + cm * a - sm * b, M.cz + sm * a + cm * b],
+    dov = (x, z) => [cm * (x - M.cx) + sm * (z - M.cz), cm * (z - M.cz) - sm * (x - M.cx)];
+  const park = new Set();
+  let bloky = 0;
+  if (M) {
+    const n = Math.ceil(M.R / ST),
+      B = [],
+      L1 = o.lite ? 2.3 : 4.3,
+      L2 = o.lite ? 4.5 : 9.5;
+    for (let i = -n; i <= n; i++)
+      for (let j = -n; j <= n; j++) {
+        const dc = Math.hypot(i, j) * (ST / M.R),
+          di = i - M.ni,
+          dj = j - M.nj;
+        if (dc > 1 || (!di && !dj)) continue;
+        B.push([di * di + dj * dj, i, j, dc]);
+      }
+    B.sort((p, q) => p[0] - q[0]);
+    for (const [q2, i, j, dc] of B) {
+      const vzd = Math.sqrt(q2),
+        [x0, z0] = ven(i * ST, j * ST),
+        r0 = H(i, j, 607);
+      if (!pevnina(x0, z0) || L.zed.length > BMAX) continue;
+      /* parky a řidší okraj; kolem náměstí vždy domy */
+      if (q2 > 2.5 && H(i, j, 603) < 0.07 + 0.35 * dc * dc) {
+        park.add(i + ',' + j);
+        continue;
+      }
+      bloky++;
+      const t = H(i, j, 604),
+        vez = urb > 0.6 && t < vezi * Math.min(0.55, (urb - 0.5) * 1.5) * Math.max(0, 1 - dc * 2.2),
+        panel = !vez && q2 > 10 && dc > (evropa ? 0.6 : 0.4) && H(i, j, 605) < (sucho ? 0.25 : 0.5),
+        plocha = sucho || !evropa,
+        patra = (sucho ? 1 : evropa ? 3 : 4) + Math.floor(H(i, j, 606) * (sucho ? 2.4 : 2.2) + 0.8 * (1 - dc)),
+        styl = sucho ? 1 : 0,
+        vyska = (p) => (styl === 1 ? 0.6 + 3 * p : 5.5 + 3.4 * p),
+        blizko = vzd < L2;
+      if (vez) {
+        /* skleněné věže na společné podnoži */
+        const k = H(i, j, 608),
+          a = 24 + 12 * H(i, j, 609),
+          v = 38 + 150 * k * k * Math.min(1, urb) * (1 - dc) + 20 * H(i, j, 610),
+          [x, z] = ven(i * ST + (18 - a / 2) * (k < 0.5 ? -1 : 1) * 0.6, j * ST + (18 - a / 2) * 0.4);
+        dum(x0, z0, 48, 7.5, 48, -M.ax, r0, 4, null, blizko);
+        const y = dum(x, z, a, v, a * (0.8 + 0.3 * k), -M.ax, r0, 4, null, false);
+        nastavba(x, z, -M.ax, 0, 0, y + v, a * 0.55, 4.5, a * 0.4, true);
+        domy += 2;
+        continue;
+      }
+      if (panel) {
+        /* sídliště: jeden nebo dva dlouhé domy, na střeše strojovny výtahů */
+        const dva = H(i, j, 611) < 0.6,
+          p = 5 + Math.floor(7 * H(i, j, 612)),
+          kol = H(i, j, 613) < 0.5 ? 0 : Math.PI / 2;
+        for (const b of dva ? [-16, 16] : [0]) {
+          const [x, z] = ven(i * ST + (kol ? b : 0), j * ST + (kol ? 0 : b)),
+            v = 0.3 + 2.8 * (p + 1) + 0.6,
+            rot = -M.ax + kol,
+            y = dum(x, z, 48, v, 12, rot, (r0 * 7.7 + b * 0.01 + 1) % 1, 2, null, blizko);
+          if (blizko) for (const a of [-12, 12]) nastavba(x, z, rot, a, 0, y + v, 5, 2.6, 4, true);
+          domy++;
+        }
+        continue;
+      }
+      if (!blizko) {
+        /* daleko: celý blok jedním kusem */
+        const v = vyska(patra),
+          y = Math.min(...[-20, 20].flatMap((a) => [-20, 20].map((b) => yG(...ven(i * ST + a, j * ST + b))))) - 0.3;
+        if (plocha) L.zed.push([x0, y, z0, -M.ax, 50, v, 50, r0, styl, 0]);
+        else L.kvartal.push([x0, y, z0, -M.ax, 50, v, 50, r0, styl, 0]);
+        domy++;
+        continue;
+      }
+      /* čtyři řady domů kolem dvora; vedle sebe různě vysoké a různě barevné */
+      const D = 12.5,
+        cele = vzd < L1;
+      for (let e = 0; e < 4; e++) {
+        const boc = e > 1,
+          del = boc ? 50 - 2 * D : 50,
+          nd = cele ? (boc ? 2 : 3) : boc ? 1 : 2,
+          th = [0, Math.PI, Math.PI / 2, -Math.PI / 2][e],
+          rez = [0];
+        for (let k = 1; k < nd; k++) rez.push((k + 0.32 * (H(i * 5 + k, j * 5 + e, 614) - 0.5)) / nd);
+        rez.push(1);
+        /* na okraji města bloky otevřené, bez jedné strany */
+        if (dc > 0.62 && boc && H(i, j * 2 + e, 615) < 0.6 && q2 > 2.5) continue;
+        for (let k = 0; k < nd; k++) {
+          const u = ((rez[k] + rez[k + 1]) / 2 - 0.5) * del,
+            w = (rez[k + 1] - rez[k]) * del,
+            h1 = H(i * 11 + k, j * 11 + e, 616),
+            r = (h1 * 13.7 + r0) % 1,
+            p = Math.max(1, patra + (h1 < 0.24 ? -1 : h1 > 0.76 ? 1 : 0)),
+            v = vyska(p),
+            b = 25 - D / 2,
+            /* místo v síti: podél strany u, ven b */
+            [x, z] = ven(i * ST + Math.cos(th) * u + Math.sin(th) * b, j * ST - Math.sin(th) * u + Math.cos(th) * b),
+            rot = -M.ax + th,
+            hr = 4.3 + 0.9 * ((h1 * 7) % 1),
+            slepe = (k || boc ? 1 : 0) + (k < nd - 1 || boc ? 2 : 0),
+            y = dum(x, z, w, v, D, rot, r, styl, plocha ? null : { hr }, true, slepe);
+          domy++;
+          if (cele && !sucho) {
+            const kk = plocha ? 0 : hr - 0.7;
+            nastavba(x, z, rot, w * (0.5 - 0.06), -0.9, y + v + kk - 0.6, 0.95, 2.1, 0.6);
+            if (h1 > 0.4) nastavba(x, z, rot, -w * 0.18, 1.0, y + v + kk - 0.6, 1.5, 1.9, 0.6);
+          }
+        }
+      }
+    }
+    /* lampy po obou stranách ulic v okolí náměstí (ve stejných místech svítí kaluže světla na zemi, fasady.js) */
+    const dl = o.lite ? 2 : 4;
+    for (let a = -dl; a < dl; a++)
+      for (let b = -2 * dl; b < 2 * dl; b++)
+        for (const st of [-6, 6])
+          for (const smer of [0, 1]) {
+            const u = (smer ? M.nj : M.ni) * ST + ST / 2 + a * ST + st,
+              v = (smer ? M.ni : M.nj) * ST + 17.5 + b * (ST / 2),
+              [x, z] = smer ? ven(v, u) : ven(u, v);
+            if (Math.hypot(u, v) > M.R * 0.93 || !pevnina(x, z)) continue;
+            L.lampa.push([x, yG(x, z) - 0.05, z, -M.ax, 1, 1, 1, 0.2, 6, 0]);
+          }
+  }
+
+  /* --- vesnice a předměstí: hlavní silnice s příčnými, domy na parcelách po obou stranách, uprostřed kostel --- */
+  const nV = Math.round(2 + 10 * Math.min(1, urb * 2.2)),
+    NMAX = L.zed.length + (o.lite ? 700 : 2400),
+    mimoMesto = (x, z, r) => !M || Math.hypot(x - M.cx, z - M.cz) > M.R + r;
+  for (let v = 0; v < nV && L.zed.length < NMAX; v++) {
+    const r = v === 0 && !M ? 130 + 190 * H(v, 1, 501) : 420 + 4300 * Math.sqrt(H(v, 1, 501)),
+      th = H(v, 2, 501) * TAU,
+      cx = px + r * Math.sin(th),
+      cz = pz - r * Math.cos(th),
+      ax = H(v, 3, 501) * Math.PI,
+      n = Math.round(14 + 60 * H(v, 4, 501) * (0.4 + urb)),
+      R = 70 + 2.6 * n,
+      ca = Math.cos(ax),
+      sa = Math.sin(ax);
+    if (!mimoMesto(cx, cz, R)) continue;
+    kruhy.push([cx, cz, R + 30, 0.004]);
+    /* silnice: [střed, směr, půldélka] – hlavní a dvě příčné */
+    const cesty = [[cx, cz, ax, R]];
+    for (const [t, d] of [
+      [-0.3, 0.5],
+      [0.38, 0.42],
+    ])
+      cesty.push([cx + ca * t * R, cz + sa * t * R, ax + Math.PI / 2, d * R]);
+    if (silnice.length < 6) silnice.push(...cesty);
+    const obsaz = [];
+    if (kostely && v % 2 === 0 && n > 20) {
+      /* kostel: loď se strmou střechou, věž s jehlanem a apsida */
+      const kx = cx - sa * 21 + ca * 6,
+        kz = cz + ca * 21 + sa * 6,
+        rot = -ax,
+        kr = 0.9 * H(v, 8, 501);
+      if (odsud(kx, kz) > 60 && pevnina(kx, kz)) {
+        const y = dum(kx, kz, 17, 7.6, 8.6, rot, kr, 5, { hr: 6.2, ox: 0.2, oz: 0.4 }, true);
+        const tx = kx - Math.cos(rot) * 10.6,
+          tz = kz + Math.sin(rot) * 10.6,
+          vv = 15.5 + 4 * H(v, 9, 501);
+        dum(tx, tz, 5, vv + (y - (yG(tx, tz) - 0.3)), 5, rot, kr, 5, { hr: 8.5, valba: 1, ox: 0.25, oz: 0.25 }, true);
+        dum(kx + Math.cos(rot) * 10.2, kz - Math.sin(rot) * 10.2, 4, 6.4, 6, rot, kr, 5, { hr: 3.4, valba: 0.55, ox: 0.2, oz: 0.3 }, true);
+        obsaz.push([kx, kz, 21]);
+        domy++;
+      }
+    }
+    for (const [ci, [sx, sz, sm2, del]] of cesty.entries()) {
+      const c = Math.cos(sm2),
+        s = Math.sin(sm2);
+      for (const str of [-1, 1]) {
+        let t = -del + (ci ? 6 : 0) + 8 * H(ci, str + 3, 520 + v);
+        for (let k = 0; t < del && k < 60; k++) {
+          const h = (q) => H(k * 4 + ci, str + 2 + v * 5, 530 + q),
+            w = (sucho ? 6.5 : 9) + 4.5 * h(0),
+            d = (sucho ? 6 : 8) + 2.4 * h(1),
+            mez = 6 + 9 * h(2),
+            stitem = !sucho && h(3) < 0.35 /* štítem do ulice */,
+            sir = stitem ? d : w,
+            hl = stitem ? w : d,
+            m = t + sir / 2,
+            off = str * (6.5 + 4 * h(4) + hl / 2),
+            x = sx + c * m - s * off,
+            z = sz + s * m + c * off;
+          t += sir + mez;
+          /* ne přes jinou silnici, kostel, vodu ani na pozorovateli */
+          if (!ci && cesty.slice(1).some(([ax2, az2]) => Math.abs((ax2 - sx) * c + (az2 - sz) * s - m) < sir / 2 + 5)) continue;
+          if (ci && Math.abs((x - cx) * -sa + (z - cz) * ca) < 22 + hl / 2) continue;
+          if (obsaz.some(([a, b, q]) => Math.hypot(a - x, b - z) < q + sir / 2)) continue;
+          if (odsud(x, z) < 42 + sir / 2 || !pevnina(x, z)) continue;
+          if (L.zed.length >= NMAX) break;
+          /* průčelí k silnici */
+          const rot = -sm2 + (str > 0 ? Math.PI : 0) + (stitem ? Math.PI / 2 : 0) + (h(5) - 0.5) * 0.08,
+            rr = h(6),
+            pat = sucho ? 1 + Math.floor(h(7) * 1.8) : h(7) < 0.55 ? 1 : 2,
+            vys = sucho ? 0.6 + 3 * pat : 0.45 + 2.9 * pat,
+            hr = d * (0.36 + 0.1 * h(8)),
+            bl = odsud(x, z) < 700;
+          const y = dum(x, z, w, vys, d, rot, rr, sucho ? 1 : 3, sucho ? null : { hr, valba: h(9) < 0.22 ? 0.3 : 0, ox: 0.3, oz: 0.45 }, bl);
+          domy++;
+          if (bl && !sucho) nastavba(x, z, rot, w * 0.22, -0.5, y + vys + hr - 1.3, 0.6, 2.2, 0.6);
+          /* kůlna nebo garáž za domem */
+          if (bl && h(10) < 0.45) {
+            const za = 5 + 4 * h(11),
+              b = stitem ? d * 0.5 * (h(12) - 0.5) : -(d / 2 + za),
+              a = stitem ? w / 2 + za : w * (h(12) - 0.5);
+            dum(
+              x + a * Math.cos(rot) + b * Math.sin(rot),
+              z - a * Math.sin(rot) + b * Math.cos(rot),
+              4.6,
+              2.6,
+              5.5,
+              rot,
+              (rr + 0.3) % 1,
+              sucho ? 1 : 3,
+              sucho ? null : { hr: 1.7, ox: 0.2, oz: 0.3 },
+              true
+            );
+          }
+        }
+      }
+    }
+  }
+
+  /* --- instance --- */
+  const meshes = [],
+    m4 = new THREE.Matrix4(),
+    qt = new THREE.Quaternion(),
+    ps = new THREE.Vector3(),
+    sc = new THREE.Vector3(),
+    ay = new THREE.Vector3(0, 1, 0);
+  for (const jm of Object.keys(L)) {
+    const sez = L[jm];
+    if (!sez.length) continue;
+    const g = TVAR[jm](),
+      a1 = new Float32Array(sez.length * 4),
+      a2 = new Float32Array(sez.length * 2),
       mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-    mat.userData.budova = { stit: stit ? 1 : 0, styl };
-    const im = new THREE.InstancedMesh(g, mat, list.length),
-      m4 = new THREE.Matrix4(),
-      qt = new THREE.Quaternion(),
-      ps = new THREE.Vector3(),
-      sc = new THREE.Vector3(),
-      ay = new THREE.Vector3(0, 1, 0);
-    list.forEach(([x, z, w, h, d, rot, r], k) => {
-      /* spodek o kus pod terénem (svah) */
-      const y = Math.min(yG(x - w / 2, z), yG(x + w / 2, z), yG(x, z - d / 2), yG(x, z + d / 2)) - 0.3;
-      ps.set(x, y, z);
-      qt.setFromAxisAngle(ay, rot);
-      sc.set(w, h, d);
-      m4.compose(ps, qt, sc);
+    mat.userData.budova = jm;
+    const im = new THREE.InstancedMesh(g, mat, sez.length);
+    sez.forEach(([x, y, z, rot, w, h, d, r, styl, valba], k) => {
+      m4.compose(ps.set(x, y, z), qt.setFromAxisAngle(ay, rot), sc.set(w, h, d));
       im.setMatrixAt(k, m4);
-      aB[k * 4] = r;
-      aB[k * 4 + 1] = w;
-      aB[k * 4 + 2] = h;
-      aB[k * 4 + 3] = d;
+      a1.set([r, w, h, d], k * 4);
+      a2.set([styl, valba], k * 2);
     });
-    g.setAttribute('aBud', new THREE.InstancedBufferAttribute(aB, 4));
-    im.count = list.length;
-    im.castShadow = true;
+    g.setAttribute('aBud', new THREE.InstancedBufferAttribute(a1, 4));
+    g.setAttribute('aBu2', new THREE.InstancedBufferAttribute(a2, 2));
+    im.castShadow = jm !== 'kvartal';
     im.receiveShadow = true;
     im.instanceMatrix.needsUpdate = true;
-    return im;
-  };
-  const a = sucho ? mk(domy, false, 1) : mk(domy, true),
-    b = mk(bloky, false, sucho ? 1 : 0);
-  if (a) out.push(a);
-  if (b) out.push(b);
-  /* kde je město, stromy jen v parcích (vrací true = tady nestavět strom) */
-  const all = domy.concat(bloky);
-  const cell = new Map(),
-    key = (x, z) => Math.floor(x / 40) + ',' + Math.floor(z / 40);
-  for (const [x, z] of all) cell.set(key(x, z), 1);
-  /* zástavba = buňka s domem nebo plocha vesnice či města (stromy tam jen jako zahrady a parky) */
-  /* hustota stromů v zástavbě (stromů na m²): ve vesnici zahrady 0,004, ve městě parky a stromořadí 0,0012, na místě domu 0;
-     mimo zástavbu −1 (bez omezení) */
+    meshes.push(im);
+  }
+
+  /* hustota stromů v zástavbě (na m²): na ulicích, náměstí a místě domu 0, v parku 0,006, v pruhu stromořadí hustě, ve vesnici
+     zahrady 0,004; mimo zástavbu −1 (bez omezení) */
   const nechat = (x, z) => {
-    if (cell.has(key(x, z))) return 0;
+    if (plne.has(Math.floor(x / 10) + ',' + Math.floor(z / 10))) return 0;
+    if (M && Math.hypot(x - M.cx, z - M.cz) < M.R) {
+      const [a, b] = dov(x, z),
+        i = Math.round(a / ST),
+        j = Math.round(b / ST),
+        u = Math.abs(a - i * ST),
+        w = Math.abs(b - j * ST);
+      if (i === M.ni && j === M.nj && Math.max(u, w) < 25.5) return 0;
+      if (Math.max(u, w) < 24.5) return park.has(i + ',' + j) ? 0.006 : 0.002;
+      /* stromořadí: pruh u obrubníku v každé čtvrté ulici */
+      const s = ST / 2 - Math.max(u, w),
+        ul = u > w ? Math.floor(a / ST) * 2 : Math.floor(b / ST) * 2 + 1;
+      return s > 6.6 && s < 7.6 && Math.min(u, w) < 24 && H(ul, 5, 617) < 0.25 ? 0.07 : 0;
+    }
+    for (const [sx, sz, ax, del] of silnice) {
+      const dx = x - sx,
+        dz = z - sz,
+        t = dx * Math.cos(ax) + dz * Math.sin(ax);
+      if (Math.abs(t) < del + 4 && Math.abs(dz * Math.cos(ax) - dx * Math.sin(ax)) < 4) return 0;
+    }
     let p = -1;
     for (const [a, b, R, q] of kruhy) if ((x - a) * (x - a) + (z - b) * (z - b) < R * R) p = p < 0 ? q : Math.min(p, q);
     return p;
   };
-  return {
-    meshes: out,
-    nechat,
-    n: all.length,
-    domy: domy.length,
-    bloky: bloky.length,
-  };
-}
-
-/* materiál domů: barva omítky a střechy podle náhody, okna v síti 3 × 3 m, večer svítí */
-export function budovyPatch(mat) {
-  const ob = mat.onBeforeCompile,
-    key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '',
-    stit = mat.userData.budova ? mat.userData.budova.stit : 1,
-    styl = mat.userData.budova ? mat.userData.budova.styl || 0 : 0;
-  mat.customProgramCacheKey = () => key + 'bud' + stit + styl;
-  mat.onBeforeCompile = (sh, r) => {
-    if (ob) ob(sh, r);
-    sh.uniforms.uStit = { value: stit };
-    sh.uniforms.uStyl = { value: styl };
-    sh.vertexShader = sh.vertexShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nattribute float aCast; attribute vec4 aBud; varying float vCast; varying vec4 vBud; varying vec3 vLp; varying vec3 vLn;'
-      )
-      .replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\n  vCast = aCast; vBud = aBud; vLp = position * vec3(aBud.y, aBud.z, aBud.w); vLn = normal;'
-      );
-    sh.fragmentShader = sh.fragmentShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nuniform float uStit, uStyl; varying float vCast; varying vec4 vBud; varying vec3 vLp; varying vec3 vLn;'
-      )
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-  {
-    float r = vBud.x;
-    vec3 om = mix(mix(vec3(0.62, 0.58, 0.50), vec3(0.70, 0.62, 0.42), fract(r * 7.3)), vec3(0.78, 0.76, 0.72), step(0.6, fract(r * 3.1)));
-    vec3 st = uStit > 0.5 ? mix(vec3(0.42, 0.16, 0.10), vec3(0.30, 0.22, 0.20), step(0.7, fract(r * 5.7))) : vec3(0.34, 0.34, 0.35);
-    if (uStit < 0.5) om = mix(om, vec3(0.55, 0.60, 0.66), step(0.75, fract(r * 11.3)) * step(30.0, vBud.z)); /* skleněné věže */
-    /* suché podnebí: hliněné a omítnuté zdi v barvě písku, plochá střecha stejně */
-    if (uStyl > 0.5) { om = mix(vec3(0.70, 0.58, 0.42), vec3(0.82, 0.73, 0.58), fract(r * 7.3)); om = mix(om, vec3(0.62, 0.45, 0.31), step(0.72, fract(r * 3.1))); st = om * 0.9; }
-    vec3 c = vCast > 0.5 ? st : om;
-    float win = 0.0;
-    if (vCast < 0.5 && abs(vLn.y) < 0.5) {
-      float u = abs(vLn.x) > 0.5 ? vLp.z : vLp.x, v = vLp.y;
-      vec2 g = vec2(fract(u / 3.0), fract(v / 3.0));
-      win = step(0.3, g.x) * step(g.x, 0.75) * step(0.35, g.y) * step(g.y, 0.8) * step(1.2, v) * step(v, vBud.z - 0.8);
-      c = mix(c, vec3(0.08, 0.09, 0.11), win * 0.85);
+  /* náraz chodce do domu: nejkratší cesta ven z půdorysu zvětšeného o r → [x, z, nx, nz], jinak null */
+  const zed = (x, z, r) => {
+    const c = obrys.get(Math.floor(x / 16) + ',' + Math.floor(z / 16));
+    if (!c) return null;
+    for (const [cx, cz, co, si, hw, hd] of c) {
+      const dx = x - cx,
+        dz = z - cz,
+        a = dx * co - dz * si,
+        b = dx * si + dz * co,
+        pa = hw + r - Math.abs(a),
+        pb = hd + r - Math.abs(b);
+      if (pa <= 0 || pb <= 0) continue;
+      const na = pa < pb ? Math.sign(a) || 1 : 0,
+        nb = pa < pb ? 0 : Math.sign(b) || 1,
+        nx = na * co + nb * si,
+        nz = nb * co - na * si,
+        k = Math.min(pa, pb);
+      return [x + nx * k, z + nz * k, nx, nz];
     }
-    diffuseColor.rgb *= c;
-    vWinK = win * step(0.45, fract(r * 13.7 + floor(vLp.y / 3.0) * 0.37 + floor((abs(vLn.x) > 0.5 ? vLp.z : vLp.x) / 3.0) * 0.61));
-  }`
-      )
-      .replace(
-        '#include <emissivemap_fragment>',
-        '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vec3(1.0, 0.72, 0.38) * vWinK * smoothstep(0.1, 0.6, uNight) * 0.9;'
-      )
-      .replace('void main() {', 'float vWinK = 0.0;\nvoid main() {');
+    return null;
   };
-  return mat;
+  /* výška obrysu domů nad obzorem z bodu (x, y, z) po půl stupni azimutu (od severu k východu, radiány): za domem nesvítí
+     oslnění Sluncem a neukazují se jména hvězd */
+  const N = 720,
+    kr = TAU / N,
+    SI = Float64Array.from({ length: N }, (_, k) => Math.sin(k * kr)),
+    CO = Float64Array.from({ length: N }, (_, k) => Math.cos(k * kr)),
+    /* půdorysy do 900 m od pozorovatele: x, z, cos, sin, půlšířka, půlhloubka, vršek, výška sedla (0 = zeď), poloměr */
+    PU = [L.zed, L.strecha, L.kvartal].flatMap((sez, j) =>
+      sez
+        .filter(([x, , z]) => odsud(x, z) < 900)
+        .map(([x, y, z, rot, w, h, d]) => [x, z, Math.cos(rot), Math.sin(rot), w / 2, d / 2, y + h, j === 1 ? h : 0, Math.sqrt(w * w + d * d) / 2])
+    );
+  const obzor = (ox, oy, oz, out) => {
+    /* v průběhu tangenty úhlů, nakonec převod; domy jsou seřazené od nejbližších, takže vzdálené většinou jen neprojdou testem */
+    out.fill(-9);
+    for (const [x, z, c, s, w, d, vr, sedlo, r] of PU) {
+      const dx = ox - x,
+        dz = oz - z,
+        D = Math.sqrt(dx * dx + dz * dz),
+        top = vr - oy;
+      if (top < 0) continue;
+      const nej = top / Math.max(D - r, 0.05),
+        uh = D > r ? Math.asin(r / D) : Math.PI,
+        az = Math.atan2(-dx, dz),
+        a0 = dx * c - dz * s,
+        b0 = dx * s + dz * c;
+      for (let k = Math.ceil((az - uh) / kr); k * kr <= az + uh; k++) {
+        const i = ((k % N) + N) % N;
+        if (out[i] >= nej) continue;
+        const da = SI[i] * c + CO[i] * s || 1e-9,
+          db = SI[i] * s - CO[i] * c || 1e-9,
+          p1 = (-w - a0) / da,
+          p2 = (w - a0) / da,
+          q1 = (-d - b0) / db,
+          q2 = (d - b0) / db,
+          t1 = Math.max(Math.min(p1, p2), Math.min(q1, q2), 0.05),
+          t2 = Math.min(Math.max(p1, p2), Math.max(q1, q2));
+        if (t2 <= t1) continue;
+        /* nejvyšší bod nad paprskem: u zdi blízká hrana, u sedlové střechy hřeben */
+        let t = t1,
+          v0 = top;
+        if (sedlo) {
+          t = Math.max(t1, Math.min(t2, -b0 / db));
+          v0 -= sedlo * Math.min(1, Math.abs(b0 + db * t) / d);
+        }
+        if (v0 / t > out[i]) out[i] = v0 / t;
+      }
+    }
+    for (let i = 0; i < N; i++) out[i] = out[i] < -8 ? -2 : Math.atan(out[i]);
+    return out;
+  };
+  return { meshes, nechat, zed, obzor, silnice, mesto: M, n: domy, domy, bloky, kusy: Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v.length])) };
 }

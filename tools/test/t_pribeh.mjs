@@ -220,7 +220,9 @@ const prekryvy = () =>
       } else if (
         q === '#vy-tit' &&
         document.body.classList.contains('vy-klid') &&
-        !document.body.classList.contains('land')
+        !document.body.classList.contains('land') &&
+        /* právě sjíždějí od lišty do pruhu (lišta se zrovna schovala) */
+        !document.querySelector('#vy-tit').getAnimations().length
       ) {
         /* tři řádky na telefonu smějí přečnívat o kousek do obrazu, ne za okraj obrazovky */
         if (r.top < innerHeight - ph - 16 || r.bottom > innerHeight + 1 || r.left < -2 || r.right > innerWidth + 2)

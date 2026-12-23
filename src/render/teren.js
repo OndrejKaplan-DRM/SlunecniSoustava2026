@@ -318,8 +318,17 @@ export function* buildTerenGen(o) {
     if (dem && la !== undefined) h += dem.at(la, lo);
     else if (T.far)
       h += T.far * (0.65 * ridged(x / 26000, y / 26000, seed, 5) + 0.35 * fbm(x / 9000, y / 9000, seed + 3, 4));
-    if (T.mid) h += T.mid * fbm(x / 600, y / 600, seed + 5, 5);
-    if (T.near) h += T.near * fbm(x / 7, y / 7, seed + 11, 4);
+    /* 3.2: ve městě jsou ulice srovnané: zůstanou jen velké tvary (kopce), drobné vlny a hrboly ne */
+    let me = 0;
+    if (o.mesto) {
+      const d = Math.hypot(x - o.mesto.cx, -y - o.mesto.cz) / o.mesto.R;
+      me = d < 0.95 ? 1 : d > 1.15 ? 0 : (1.15 - d) / 0.2;
+    }
+    if (T.mid)
+      h +=
+        T.mid *
+        ((me < 1 ? (1 - me) * fbm(x / 600, y / 600, seed + 5, 5) : 0) + (me > 0 ? 0.7 * me * fbm(x / 900, y / 900, seed + 5, 2) : 0));
+    if (T.near && me < 1) h += (1 - me) * T.near * fbm(x / 7, y / 7, seed + 11, 4);
     if (earth && o.erg && la !== undefined) {
       const m = ergM(x, y);
       if (m > 0.005) {
@@ -486,7 +495,7 @@ export function* buildTerenGen(o) {
           dc = Math.hypot(x - cx - M.cx, -(y - cy) - M.cz) / M.R;
         if (dc < 1) {
           const park = fbm(x / 260, y / 260, seed + 93, 3) > 0.22 ? 0.25 : 1,
-            m = (1 - Math.pow(dc, 6)) * 0.5 * park /* 3.0b: ulice a dvory, mezi nimi zahrady (dřív souvislý asfalt) */,
+            m = (1 - Math.pow(dc, 6)) * 0.28 * park /* dvory a zahrady; ulice kreslí od 3.2 shader (fasady.js) */,
             g = 0.085 + 0.03 * fbm(x / 9, y / 9, seed + 94, 2);
           c0 += (g - c0) * m;
           c1 += (g - c1) * m;

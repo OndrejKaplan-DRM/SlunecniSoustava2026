@@ -1768,7 +1768,7 @@ export function createEngine(canvas, overlay) {
     if (!S.surf) return false;
     const l = Math.hypot(v.x, v.y, v.z) || 1,
       el = Math.asin(Math.max(-1, Math.min(1, (v.x * sN.x + v.y * sN.y + v.z * sN.z) / l)));
-    if (el > 0.6) return false;
+    if (el > 1.3) return false;
     const az = Math.atan2(v.x * sE.x + v.y * sE.y + v.z * sE.z, v.x * sNo.x + v.y * sNo.y + v.z * sNo.z),
       hz = S.krajina && S.krajina.on() && S.krajina.horizonEl ? S.krajina.horizonEl(az) : 0;
     return el < (hz === null ? 0 : hz) - 0.0015;

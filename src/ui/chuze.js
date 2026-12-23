@@ -298,6 +298,22 @@ export function createChuze(S, A, ui) {
         }
       }
     }
+    /* 3.2: dům – chodec klouže podél zdi, v koutě se zastaví */
+    if (ok && S.krajina.zed) {
+      const n = S.krajina.zed(nx, nz, 0.45);
+      if (n) {
+        ok = false;
+        if (!S.krajina.zed(n[0], n[1], 0.44)) {
+          W.x = n[0];
+          W.z = n[1];
+        }
+        const vn = W.vx * n[2] + W.vz * n[3];
+        if (vn < 0) {
+          W.vx -= vn * n[2];
+          W.vz -= vn * n[3];
+        }
+      }
+    }
     if (ok) {
       W.x = nx;
       W.z = nz;
