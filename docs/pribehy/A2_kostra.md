@@ -43,7 +43,7 @@ Ne proto, že bychom to neuměli změřit. Žádná cesta mezi nimi není.
 V trubici na stole, na Slunci (posluchač si zapne filtr H-alfa a na okraji vyskočí protuberance) i v mlhovině 1 350 světelných let
 daleko. **Návrat k oknu:** tvoje oko tu červenou nevidí, protože za tmy nerozlišuje barvy. Ale teď víš, že tam je. Vyletěla kolem
 roku 680, dvě stě let před založením Pražského hradu.
-Pointa: **„Kudy elektron chodí, ti nikdo neřekne. Ale jeho podpis přečteš přes půl Galaxie.“**
+Pointa: **„Kudy elektron chodí, ti nikdo neřekne. Ale jeho podpis přečteš i na tisíc světelných let.“**
 Háček: Slunce má v duze podpisy desítek prvků naráz. Jakou má potom barvu doopravdy? *„To je příběh dílu Barva, kterou nemá
 nikdo.“* (P12)
 
@@ -110,5 +110,5 @@ kreslí aplikace z výpočtu. Portréty Balmera a Thomsonů nebudou, stačí jm�
 1. **Noc:** a) 8. 1. 2027 bez Měsíce (doporučuji) · b) stejný večer jako v P16
 2. **Struna v sadě metafor:** a) ano (doporučuji) · b) ne, vysvětlit bez přirovnání
 3. **Balmer:** a) vlastní kapitola (doporučuji) · b) dvě věty v kapitole 2
-4. **Pointa:** a) „Kudy elektron chodí, ti nikdo neřekne. Ale jeho podpis přečteš přes půl Galaxie.“ (doporučuji) ·
+4. **Pointa:** a) „Kudy elektron chodí, ti nikdo neřekne. Ale jeho podpis přečteš i na tisíc světelných let.“ (doporučuji) ·
    b) „Elektron nemá dráhu. Má podpis.“
