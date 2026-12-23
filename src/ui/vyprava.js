@@ -4,14 +4,14 @@
 // se výprava vrátí přesně do rozehrané věty (scéna se obnoví skokem). Občas výprava „navnadí“: Vyzkoušej sám.
 // Obsah (scény, repliky, akce, zdroje): src/data/vypravy/, skládání dílů: src/ui/vyprava_sklad.js.
 import { createHlas } from '../audio/hlas.js';
-import { AS } from '../core/asset.js';
 import { createAkce, rozeber } from './vyprava_akce.js';
 import { vety } from '../core/rec.js';
 import { seznam, epizoda, ZDROJE } from './vyprava_sklad.js';
 import { FOTO as FOTKY } from '../data/vypravy/foto.js';
-import { PRIBEHY, pribeh } from '../data/pribehy/index.js';
+import { pribeh } from '../data/pribehy/index.js';
 import { createPribehAkce } from './pribeh_akce.js';
 import { h } from './dom.js';
+import { createPruvodce } from './pruvodce.js';
 
 const CSS = `
 .vy-ui { position: fixed; z-index: 60; font-family: inherit; }
@@ -27,6 +27,7 @@ body.mob #vy-tit { font-size: 15.5px; bottom: calc(9vh + 8px); max-width: 92vw; 
   padding: 6px 10px; border-radius: 22px; background: rgba(8, 12, 22, 0.72); border: 1px solid rgba(255, 200, 87, 0.35);
   color: #e9e4d6; font-size: 13px; backdrop-filter: blur(6px); }
 #vy-pill.on { display: flex; }
+#vy-pill button, #vy-pill .jmk { white-space: nowrap; flex: none; } #vy-pill .jmk { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; }
 #vy-pill b { color: #ffd98a; font-weight: 600; }
 #vy-pill button, #vy-konec button, #vy-vyber button, #vy-kviz button, #vy-nav button, #vy-zdroje button {
   font: inherit; color: inherit; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
@@ -57,24 +58,6 @@ body.mob #vy-okno { width: 70vw; right: 15vw; top: 14vh; transform: none; }
 #vy-kviz .od button.ne { background: rgba(230, 90, 80, 0.3); border-color: rgba(240, 110, 100, 0.8); }
 #vy-zdroje ol { margin: 0; padding-left: 20px; max-height: 50vh; overflow: auto; font-size: 13px; line-height: 1.45; }
 #vy-zdroje a { color: #8fd0ff; word-break: break-all; }
-#vy-vyber { left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; width: min(980px, 94vw); max-height: 86vh;
-  overflow: auto; padding: 16px 18px 18px; border-radius: 16px; background: rgba(8, 12, 22, 0.95);
-  border: 1px solid rgba(255, 200, 87, 0.45); color: #e8e4d8; }
-#vy-vyber.on { display: block; animation: vyIn 0.35s ease-out; }
-#vy-vyber h3 { margin: 0 0 4px; font-size: 20px; color: #ffd98a; }
-#vy-vyber .sub { margin: 0 0 10px; font-size: 13px; color: #a9b0c0; }
-#vy-vyber .fil { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
-#vy-vyber .fil button.on { background: rgba(255, 200, 87, 0.3); border-color: rgba(255, 200, 87, 0.8); }
-#vy-vyber .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
-#vy-vyber .e { text-align: left; padding: 8px 10px; border-radius: 12px; font-size: 12.5px; line-height: 1.3; min-height: 62px; }
-#vy-vyber .e b { display: block; font-size: 13.5px; color: #fff1cf; margin: 1px 0 2px; }
-#vy-vyber .e i { font-style: normal; color: #9aa3b5; }
-#vy-vyber .e.hot { border-color: rgba(120, 220, 140, 0.55); }
-#vy-vyber .e.zam { opacity: 0.42; cursor: default; }
-#vy-vyber .x { position: absolute; right: 12px; top: 10px; }
-#vy-vyber .det { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); font-size: 13.5px; display: none; }
-#vy-vyber .det.on { display: block; }
-#vy-vyber .det .pl { margin-top: 8px; font-size: 15px; padding: 7px 16px; background: rgba(255, 200, 87, 0.25); border-color: rgba(255, 200, 87, 0.8); }
 /* 3.1: příběhy – čisté plátno: viditelné je jen to, co je v seznamu povoleného (obraz, titulky, přístroje příběhu) */
 body.pribeh:not(.pb-ui) > *:not(#gl):not(#ov):not(#skyair):not(.vy-ui):not(.pb):not(svg.pb):not(script):not(style):not(#toast) { visibility: hidden !important; pointer-events: none !important; }
 body.pribeh #cineoff { display: none !important; }
@@ -87,17 +70,7 @@ body.pribeh.vy-klid { cursor: none; } body.pribeh.vy-klid #vy-pill { opacity: 0;
 #vy-pill .zk .cd::after { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--zk, 0) * 100%); background: rgba(255, 200, 87, 0.85); transition: width 0.2s linear; }
 #vy-pill .kap button { width: 26px; height: 9px; padding: 0; border-radius: 5px; border: none; background: rgba(255, 255, 255, 0.24); position: relative; }
 #vy-pill .kap button::before { content: ""; position: absolute; inset: -9px -2px; } #vy-pill .kap button.ted { background: #ffc857; } #vy-pill .kap button.byl { background: rgba(255, 200, 87, 0.55); }
-#vy-titul { inset: 0; z-index: 70; background: #030303; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; pointer-events: none; transition: opacity 1.1s; color: #fbeed2; }
-#vy-titul.on { opacity: 1; pointer-events: auto; transition: opacity 0.25s; }
-#vy-titul b { font-size: clamp(30px, 4.6vw, 68px); font-weight: 600; line-height: 1.1; letter-spacing: 0; max-width: 15em; text-wrap: balance; } #vy-titul span { margin-top: 14px; font-size: clamp(15px, 1.5vw, 22px); opacity: 0.75; max-width: 34em; }
-#vy-titul i { width: 64px; height: 64px; margin: 0 0 26px; border-radius: 50%; background: radial-gradient(circle, #fff 0 6%, #ffd98a 12%, rgba(255, 170, 50, 0.45) 30%, transparent 66%); animation: vyZar 2.6s ease-in-out infinite alternate; }
-@keyframes vyZar { from { transform: scale(0.85); } to { transform: scale(1.2); } }
-#vy-vyber .pbh { display: grid; grid-template-columns: minmax(230px, 1.1fr) 1.4fr; gap: 18px; align-items: center; margin: 4px 0 8px; padding: 0; width: 100%; text-align: left; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 200, 87, 0.45); background: #120a04; }
-#vy-vyber .pbh:hover { background: #1d1006; } #vy-vyber .pbh .ob { aspect-ratio: 16/9; background: #1b0d04 center/cover; } #vy-vyber .pbh .tx { padding: 14px 18px 14px 0; font-size: 14px; line-height: 1.45; color: #e9dcc2; }
-#vy-vyber .pbh .tx b { display: block; font-size: 23px; line-height: 1.15; color: #ffe3a6; margin-bottom: 6px; } #vy-vyber .pbh .tx em { display: block; font-style: normal; margin-bottom: 9px; } #vy-vyber .pbh .tx .sp { display: inline-block; padding: 7px 16px; border-radius: 14px; background: #ffc857; color: #2a1600; font-weight: 600; }
-#vy-vyber .chys { margin: 0 0 18px; font-size: 13px; color: #a9b0c0; } #vy-vyber h4 { margin: 18px 0 4px; font-size: 16.5px; color: #ffd98a; }
 body.mob #vy-pill .kap button { width: 13px; } body.mob #vy-pill .jmk { display: none; } body.mob.land.pribeh #vy-tit { bottom: 54px; } body.mob:not(.land).pribeh #vy-tit { bottom: calc(9vh + 14px); }
-body.mob:not(.land) #vy-vyber .pbh { grid-template-columns: 1fr; } body.mob:not(.land) #vy-vyber .pbh .tx { padding: 0 14px 14px; }
 @keyframes vyIn { from { opacity: 0; transform: translateY(8px) translateX(var(--vx, 0)); } }
 body.cine.vy #toast { opacity: 0 !important; }
 body.cine.vy-ov #ov { opacity: 1; }
@@ -105,11 +78,8 @@ body.cine.vy-karta #card { opacity: 1; pointer-events: auto; }
 body.cine.vy-cmp #cmp { opacity: 1; pointer-events: auto; }
 `;
 
-const PRO = { deti: '🧒 pro děti', vsichni: '🔭 pro zvídavé', znalci: '🎓 pro znalce' };
-
 export function createVyprava(S, A, ui, povrch, obloha) {
   const H = createHlas(A);
-  const $ = (s) => document.querySelector(s);
   const el = (tag, id, html) => {
     const e = document.createElement(tag);
     e.id = id;
@@ -136,7 +106,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     kon = el('div', 'vy-konec'),
     zdr = el('div', 'vy-zdroje'),
     vyb = el('div', 'vy-vyber'),
-    ttl = el('div', 'vy-titul', '<i></i><b></b><span></span>');
+    ttl = el('div', 'vy-titul');
   vyb.classList.add('panel');
 
   /* okna, která si výprava volá a zase uklízí */
@@ -493,7 +463,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   function spust(c, odBloku = 0, odRepliky = 0) {
     const e = dil(c);
     if (!e) return;
-    zavriVyber();
+    PR.zavri();
     if (stav !== 'nic') zastav();
     A.unlock();
     H.nacti().then(() => {
@@ -521,8 +491,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     S.conMode = 0;
     S.setGamma(0);
     S.setSunMode(0);
-    ttl.querySelector('b').textContent = ep.nazev;
-    ttl.querySelector('span').textContent = ep.otazka;
+    PR.titul(ep);
     ttl.classList.add('on');
     pb.zacni();
     pb.predem();
@@ -671,8 +640,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   }
   function konec(dohrano) {
     const c = ep && ep.c,
-      pribehu = ep && ep.pribeh,
-      zaver = ep && ep.zaver;
+      pribehu = ep && ep.pribeh;
     zastav();
     pill.classList.remove('on');
     if (dohrano && c) {
@@ -680,24 +648,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       pamet.rozehrano = null;
       uloz();
       if (pribehu) {
-        /* 3.1: „Otevřít nitro Slunce“ jen po příběhu, který nástroje nitra půjčil (P01) – po slze nebo neutrinech nedává smysl */
-        const nitro = (ep.nastroje || []).some((n) => ['rez', 'ponor', 'sklenice'].includes(n));
-        kon.replaceChildren(
-          prv('h4', 'Konec příběhu'),
-          prv('p', zaver),
-          ...(nitro ? [prv('button', 'Otevřít nitro Slunce', 'nitro'), ' '] : []),
-          prv('button', '🎧 Průvodce', 'vyber'),
-          ' ',
-          prv('button', 'Zavřít', 'x')
-        );
-        kon.classList.add('on');
-        kon.onclick = (e) => {
-          const v = e.target.closest('button') && e.target.closest('button').dataset.v;
-          if (!v) return;
-          kon.classList.remove('on');
-          if (v === 'vyber') otevri();
-          if (v === 'nitro' && ui.nitro) ui.nitro.otevri();
-        };
+        PR.zaver(ep);
         ep = null;
         return;
       }
@@ -927,94 +878,9 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     { capture: true }
   );
 
-  /* výběr dílu */
-  let filtr = 'vse';
-  /* rozsah délek „7 až 9“ spočítaný z dílů, ať text a dlaždice říkají totéž */
-  const delkyV = (a) => {
-    const m = a.map((x) => Math.round(x.min)),
-      [p, q] = [Math.min(...m), Math.max(...m)];
-    return p === q ? `${p}` : `${p} až ${q}`;
-  };
-  function otevri() {
-    const hot = seznam().filter((x) => x.ok),
-      rc = pamet.rozehrano && pamet.rozehrano.c,
-      roz = rc && (hot.find((x) => x.c === rc) || (pribeh(rc) && { c: rc, nazev: pribeh(rc).nazev }));
-    /* 3.1: nahoře příběhy (velká karta), pod nimi jen připravené výpravy – dřív tu bylo 100 dlaždic a většina zamčená */
-    const P = PRIBEHY.filter((p) => p.bloky),
-      ch = PRIBEHY.filter((p) => !p.bloky);
-    vyb.innerHTML = `<button class="x" data-v="x" aria-label="Zavřít">×</button><h3>🎧 Průvodce</h3>
-      <p class="sub">Kdykoli jde zastavit mezerníkem a pak pokračovat.${roz ? ` <button data-v="roz">⏯ Pokračovat: ${roz.nazev}</button>` : ''}</p>
-      <h4>Příběhy</h4>
-      ${P.map(
-        (p) =>
-          `<button class="pbh" data-p="${p.id}"><span class="ob" style="background-image:url('${AS('pribehy/' + p.id + '.webp')}')"></span><span class="tx"><b>${p.nazev}</b><em>${p.otazka}</em><span class="sp">${pamet.hotove.includes(p.id) ? '▶ Pustit znovu' : '▶ Pustit'}</span> &nbsp;asi ${Math.round(p.bloky.reduce((x, b) => x + b.r.reduce((y, r) => y + H.info(r.t, r.s).ms + (r.pauza || 420), 0), 0) / 60000)} minut</span></button>`
-      ).join('')}
-      ${ch.length ? `<p class="chys">Další příběhy se píšou: ${ch.map((p) => p.nazev).join(', ')}.</p>` : ''}
-      <h4>Výpravy po planetách</h4><p class="sub">${hot.length} okružních letů Sluneční soustavou, každý na jiné téma a dlouhý asi ${delkyV(hot)} minut. Kdykoli můžeš převzít řízení.</p>
-      <div class="fil">${['vse', 'deti', 'vsichni', 'znalci']
-        .map(
-          (f) => `<button data-f="${f}" class="${filtr === f ? 'on' : ''}">${f === 'vse' ? 'Všechny' : PRO[f]}</button>`
-        )
-        .join('')}<button data-v="nahoda">🎲 Náhodná výprava</button></div>
-      <div class="g">${hot
-        .filter(
-          (x) => filtr === 'vse' || x.pro === filtr || (filtr === 'vsichni' && x.pro !== 'znalci' && x.pro !== 'deti')
-        )
-        .map(
-          (x) =>
-            `<button class="e${pamet.hotove.includes(x.c) ? ' hot' : ''}" data-c="${x.c}"><i>${x.c}${pamet.hotove.includes(x.c) ? ' · ✓' : ''} · ${Math.round(x.min)} min</i><b>${x.nazev}</b><i>${x.podtitul || ''}</i></button>`
-        )
-        .join('')}</div><div class="det"></div>`;
-    vyb.classList.add('on');
-  }
-  function zavriVyber() {
-    vyb.classList.remove('on');
-  }
-  vyb.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.v === 'x') return zavriVyber();
-    if (b.dataset.p) return spust(b.dataset.p);
-    if (b.dataset.f) {
-      filtr = b.dataset.f;
-      return otevri();
-    }
-    if (b.dataset.v === 'nahoda') {
-      const s = seznam().filter((x) => x.ok && !pamet.hotove.includes(x.c));
-      const vse = s.length ? s : seznam().filter((x) => x.ok);
-      return spust(pick(vse).c);
-    }
-    if (b.dataset.v === 'roz' && pamet.rozehrano)
-      return spust(pamet.rozehrano.c, pamet.rozehrano.bi, pamet.rozehrano.ri);
-    if (b.dataset.v === 'hraj') return spust(+b.dataset.c);
-    if (b.dataset.c) {
-      const e2 = epizoda(+b.dataset.c);
-      const det = vyb.querySelector('.det');
-      const cesta = prv(
-          'i',
-          `${PRO[e2.pro] || ''} · ${e2.bloky
-            .filter((x) => x.druh !== 'most')
-            .map((x) => x.nazev)
-            .join(' → ')}`
-        ),
-        pust = prv('button', `▶ Spustit výpravu ${e2.c}`, 'hraj');
-      cesta.style.color = '#9aa3b5';
-      pust.className = 'pl';
-      pust.dataset.c = e2.c;
-      det.replaceChildren(
-        prv('b', `${e2.c} · ${e2.nazev}`),
-        ` – ${e2.podtitul || ''}`,
-        prv('br'),
-        e2.popis || '',
-        prv('br'),
-        cesta,
-        prv('br'),
-        pust
-      );
-      det.classList.add('on');
-      det.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-  });
+  /* výběr příběhů a výprav, titulní a závěrečná karta */
+  const PR = createPruvodce({ vyb, ttl, kon, H, pamet, spust, nitro: () => ui.nitro && ui.nitro.otevri() }),
+    otevri = PR.otevri;
 
   /* 3.0b (Ondřej 17. 12.: „ať scéna není tak statická, planetou občas otáčej“): při vyprávění kamera pomalu obíhá těleso
      (asi 2° za sekundu, s mírným houpáním nahoru a dolů); ne na povrchu, při letu, při zapnutém otáčení a během vět, které
@@ -1042,6 +908,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   };
   requestAnimationFrame(unaseni);
   V.otevri = otevri;
+  V.rada = PR.rada;
   V.spust = spust;
   V.pauza = pauza;
   V.pokracuj = pokracuj;

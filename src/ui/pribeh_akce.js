@@ -41,8 +41,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     (jm) => zvuk(jm)
   );
   const ms = (x, v) => (x.o.za !== undefined ? +x.o.za : v);
-  const ease = (u) => u * u * (3 - 2 * u),
-    hladce = (u) => u * u * u * (u * (6 * u - 15) + 10);
+  const hladce = (u) => u * u * u * (u * (6 * u - 15) + 10);
 
   /* ---- let po paprsku mezi Zemí a Sluncem: t = světelné vteřiny od Země; kamera je na spojnici, hodiny = t ---- */
   const AU_T = () =>

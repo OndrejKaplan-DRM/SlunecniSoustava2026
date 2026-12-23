@@ -156,9 +156,9 @@ export function createCukr(K) {
         g.lineTo(x, y + 16);
       }
       g.stroke();
-      K.text('1,3 cm', (ax + bx) / 2, (ay + by) / 2 + 30, 17, '#ffe9bd', 'center', 700);
+      K.titul('1,3 cm', (ax + bx) / 2, (ay + by) / 2 + 32, 20, '#ffe9bd', 'center');
       const [tx, ty] = P(0, 0, 1.5);
-      K.text('celé lidstvo bez prázdna', tx, ty - (vysku() ? 34 : 22), vysku() ? 18 : 22, '#fff3d8', 'center', 700);
+      K.titul('celé lidstvo bez prázdna', tx, ty - (vysku() ? 34 : 20), vysku() ? 22 : 31, '#fff3d8', 'center');
       g.globalAlpha = 1;
     }
     /* váha celého lidstva: deska praská */
@@ -212,7 +212,7 @@ export function createCukr(K) {
       g.restore();
       const [tx, ty] = P(0, 0, 1.5);
       g.globalAlpha = hl(sat((u - 0.6) / 0.6));
-      K.text('500 000 000 000 kg', tx, ty - (vysku() ? 34 : 22), vysku() ? 21 : 27, '#ffe9bd', 'center', 700);
+      K.titul('500 000 000 000 kg', tx, ty - (vysku() ? 34 : 20), vysku() ? 27 : 38, '#ffe9bd', 'center');
       g.globalAlpha = 1;
     }
   }
@@ -331,15 +331,7 @@ export function createCukr(K) {
         K.hvezdy(8, 160, 0.5);
         zeme(now, hl(sat(t / 1.4)), 0);
         g.globalAlpha = hl(sat((t - 1.6) / 0.9));
-        K.text(
-          'víc než 8 miliard lidí',
-          K.W / 2,
-          y + h * 0.45 + Math.min(h * 0.4, K.W * 0.43) * 1.05 + (vysku() ? 40 : 30),
-          vysku() ? 18 : 22,
-          '#ffe9bd',
-          'center',
-          700
-        );
+        K.titul('víc než 8 miliard lidí', K.W / 2, y + h * 0.45 + Math.min(h * 0.4, K.W * 0.43) * 1.05 + (vysku() ? 40 : 30), vysku() ? 21 : 29, '#ffe9bd', 'center');
         g.globalAlpha = 1;
         return;
       }

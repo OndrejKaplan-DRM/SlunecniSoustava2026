@@ -29,7 +29,7 @@ export function createFolie(K) {
   const vysku = () => K.H > K.W * 1.1,
     V = (jm) => (vysku() ? jm + '_v' : jm),
     jev = () => ({ y: K.H * 0.09, h: K.H * 0.82 });
-  prednacti(V('p16_lab'), 'p16_thomson');
+  prednacti(V('p16_lab'), 'p16_thomson', 'p16_papir0', 'p16_papir1', 'p16_granat');
   let P = null; /* bod přístroje → plátno */
   /* úhel rozptylu ve stupních: skoro vždy kolem 1° (mnoho drobných odchylek), velký jen u velké odchylky */
   const maly = () => {
@@ -210,80 +210,114 @@ export function createFolie(K) {
     }
     const x = vysku() ? K.W / 2 : K.W * 0.115,
       yy = vysku() ? y + h - 172 : y + h * 0.6;
-    K.text(n.toLocaleString('cs-CZ'), x, yy, vysku() ? 30 : 36, '#ffe9bd', 'center', 700);
+    K.titul(n.toLocaleString('cs-CZ'), x, yy - 4, vysku() ? 36 : 46, '#ffe9bd', 'center');
     K.text('vystřelených částic (zrychleně)', x, yy + 27, 13, '#e8dcc4', 'center', 500);
   }
-  /* „jako kdybyste vystřelili patnáctipalcový granát na hedvábný papír a on se vrátil“ */
+  /* „jako kdybyste vystřelili patnáctipalcový granát na hedvábný papír a on se vrátil a zasáhl vás“: papír na šňůře a střela
+     z tools/ilustrace/citat.py (stejná kamera), střela letí po ose x, papír se prohne a střela se vrátí k divákovi */
   function granat(now) {
     const { y, h } = jev(),
       t = (now - st.tf0) / 1000,
-      cx = K.W * (vysku() ? 0.66 : 0.62),
-      cy = y + h * 0.43,
-      vp = h * (vysku() ? 0.22 : 0.3),
-      T = 2.2 /* náraz */,
+      d = D.p16_papir0,
+      i0 = obr('p16_papir0'),
+      i1 = obr('p16_papir1'),
+      im = obr('p16_granat');
+    if (!i0 || !d) return;
+    const T = 1.9 /* náraz */,
       u = t - T,
       a = hl(sat(t / 0.8)),
-      /* papír se prohne a zase narovná */
-      pr = u < 0 ? 0 : 0.34 * vp * Math.exp(-u * 1.5) * Math.cos(u * 6.5) + (u < 0.3 ? 0 : 0),
-      L = vp * 0.92;
-    const xs =
-      u < 0
-        ? mix(-L * 1.4, cx - L * 0.5, Math.pow(sat(t / T), 1.0))
-        : cx - L * 0.5 + (u < 0.22 ? Math.sin((u / 0.22) * Math.PI) * vp * 0.1 : -(u - 0.22) * K.W * 0.42);
-    /* papír: jemná svislá látka s prosvítajícím světlem */
+      v = vysku(),
+      zv = 1.02 + 0.03 * hl(sat(t / 9)),
+      otres = u > 0 && u < 0.5 ? Math.sin(u * 60) * 5 * (0.5 - u) : 0;
     g.save();
-    g.globalAlpha = a;
-    const w = vp * 0.16;
-    for (let i = 0; i < 26; i++) {
-      const q = i / 25,
-        yy = cy - vp + q * 2 * vp,
-        b = pr * Math.exp(-Math.pow((q - 0.5) * 4.2, 2)) + Math.sin(q * 9 + now / 700) * vp * 0.008;
-      const gr = g.createLinearGradient(cx + b - w, 0, cx + b + w, 0);
-      gr.addColorStop(0, 'rgba(255, 246, 230, 0)');
-      gr.addColorStop(0.44, 'rgba(255, 246, 230, 0.10)');
-      gr.addColorStop(0.5, 'rgba(255, 250, 240, 0.86)');
-      gr.addColorStop(0.56, 'rgba(255, 246, 230, 0.10)');
-      gr.addColorStop(1, 'rgba(255, 246, 230, 0)');
-      g.fillStyle = gr;
-      g.fillRect(cx + b - w, yy, w * 2, (2 * vp) / 25 + 0.7);
+    g.beginPath();
+    g.rect(0, y, K.W, h);
+    g.clip();
+    g.translate(otres, 0);
+    /* na výšku se obraz nevejde celý: leží uprostřed v tmě, ať je vidět i let střely, a jeho okraje se do tmy rozplynou */
+    const M = K.W * 1.62 * zv,
+      Hh = (M * i0.height) / i0.width,
+      x0 = K.W * 0.5 - 0.6 * M,
+      y0 = y + h * 0.4 - Hh / 2;
+    if (v) {
+      g.fillStyle = '#020408';
+      g.fillRect(0, y, K.W, h);
     }
-    /* granát: silueta se světlem na horní hraně; vrací se zadkem napřed */
-    g.translate(xs, cy);
-    if (u > 0.22) g.rotate(-Math.min(0.5, (u - 0.22) * 0.35));
-    const r = L * 0.235,
-      tvar = () => {
-        g.beginPath();
-        g.moveTo(-L / 2, -r * 0.92);
-        g.lineTo(L * 0.08, -r);
-        g.bezierCurveTo(L * 0.3, -r * 0.94, L * 0.42, -r * 0.42, L / 2, 0);
-        g.bezierCurveTo(L * 0.42, r * 0.42, L * 0.3, r * 0.94, L * 0.08, r);
-        g.lineTo(-L / 2, r * 0.92);
-        g.closePath();
-      };
-    const gr = g.createLinearGradient(0, -r, 0, r);
-    gr.addColorStop(0, '#fff0cc');
-    gr.addColorStop(0.1, '#c08a48');
-    gr.addColorStop(0.45, '#5a3a1e');
-    gr.addColorStop(0.8, '#1f140c');
-    gr.addColorStop(1, '#6f86b8');
-    g.fillStyle = gr;
-    tvar();
-    g.fill();
-    for (const x of [-0.4, -0.33]) {
-      g.fillStyle = 'rgba(255, 190, 110, 0.75)';
-      g.fillRect(L * x, -r * 0.97, L * 0.028, r * 1.94);
+    const obraz = (im, al) => {
+      g.globalAlpha = al;
+      if (!v) return kryj(g, im, 0, y, K.W, h, 0.5, 0.5, zv);
+      g.drawImage(im, x0, y0, M, Hh);
+      return { x: (p) => x0 + p * M, y: (p) => y0 + p * Hh, m: M };
+    };
+    const Q = obraz(i0, a);
+    /* prohnutí: náraz, doznívající kmitání; v klidu papír jen dýchá */
+    const pr =
+      u < 0
+        ? 0
+        : u < 0.12
+          ? u / 0.12
+          : u < 0.4
+            ? 1
+            : Math.exp(-(u - 0.4) * 1.9) * (0.5 + 0.5 * Math.cos((u - 0.4) * 8));
+    if (i1 && pr > 0.01) obraz(i1, a * pr);
+    if (v) {
+      g.globalAlpha = 1;
+      for (const [k0, k1] of [
+        [y0 - 1, y0 + Hh * 0.13],
+        [y0 + Hh + 1, y0 + Hh * 0.8],
+      ]) {
+        const gr = g.createLinearGradient(0, k0, 0, k1);
+        gr.addColorStop(0, 'rgba(2, 4, 8, 1)');
+        gr.addColorStop(1, 'rgba(2, 4, 8, 0)');
+        g.fillStyle = gr;
+        g.fillRect(0, Math.min(k0, k1), K.W, Math.abs(k1 - k0));
+      }
+    }
+    const bod = (X, Y, Z) => {
+      const q = d.m.map((r) => r[0] * X + r[1] * Y + r[2] * Z + r[3]);
+      return [Q.x((q[0] / q[3] + 1) / 2), Q.y((1 - q[1] / q[3]) / 2), q[3]];
+    };
+    /* špička střely na ose x: přílet, zaboření do papíru, návrat k divákovi (blíž ke kameře a trochu k zemi) */
+    const zpet = Math.max(0, u - 0.34),
+      X =
+        u < 0
+          ? mix(-9, 0, sat((t - 0.3) / (T - 0.3)))
+          : u < 0.34
+            ? 0.42 * Math.sin((u / 0.34) * (Math.PI / 2))
+            : 0.42 - 3.1 * zpet - 2.6 * zpet * zpet,
+      Y = -2.5 * zpet * zpet,
+      Z = 1.42 - 0.12 * zpet;
+    if (im && t > 0.3 && X > -7.5) {
+      const [cx, cy, cw] = bod(-1.0 - 0.725, 0, 1.42),
+        kresli = (dx, al) => {
+          const [px, py, pw] = bod(X - 0.725 + dx, Y, Z),
+            s = cw / Math.max(0.4, pw),
+            W = Q.m * s,
+            H2 = (Q.m * im.height * s) / im.width;
+          if (pw < 0.5) return;
+          g.save();
+          g.globalAlpha = a * al;
+          g.translate(px, py);
+          g.rotate(-0.5 * zpet * zpet - 0.12 * zpet);
+          g.drawImage(im, ((Q.x(0) - cx) / Q.m) * W, ((Q.y(0) - cy) / Q.m) * W, W, H2);
+          g.restore();
+        };
+      /* rozmazání pohybem: dva slabší předchozí obrazy */
+      if (u < 0) (kresli(-0.5, 0.18), kresli(-0.25, 0.34));
+      kresli(0, 1);
+      if (u > 0 && u < 0.3) {
+        const [nx, ny] = bod(0, 0, 1.42);
+        K.zar(nx, ny, K.m() * 0.3, 'rgba(255, 214, 150, 0.7)', a * (1 - u / 0.3));
+      }
     }
     g.restore();
-    g.globalAlpha = a;
-    K.text(
-      'Ernest Rutherford, přednáška v Cambridgi, 1936',
-      K.W / 2,
-      y + 34,
-      vysku() ? 13 : 15,
-      '#f6ecd6',
-      'center',
-      600
-    );
+    const b = hl(sat((t - 2.9) / 1)),
+      x = v ? K.W / 2 : K.W * 0.22,
+      yy = v ? y + h * 0.4 + Hh * 0.62 : y + h * 0.3;
+    g.globalAlpha = b;
+    K.titul('Ernest Rutherford', x, yy, v ? 25 : 38, '#ffe9bd', 'center');
+    g.globalAlpha = b * 0.92;
+    K.text('přednáška v Cambridgi, 1936', x, yy + (v ? 26 : 36), v ? 14 : 17, '#f6ecd6', 'center', 500);
     g.globalAlpha = 1;
   }
   let posl = 0;
@@ -326,7 +360,8 @@ export function createFolie(K) {
       g.fillStyle = '#05070d';
       g.fillRect(0, 0, K.W, K.H);
       const cit = f === 'citat' ? hl(sat((now - st.tf0) / 900)) : 0;
-      if (!laborator(now, cit * 0.84)) return;
+      if (cit >= 1) return granat(now);
+      if (!laborator(now, cit)) return;
       if (cit < 1) castice(now);
       if (!cit) popisky(now, st.f === 'pocitadlo' ? 0.0 : hl(sat((t - 0.8) / 0.9)));
       if (st.thomson && f !== 'pocitadlo' && !cit) thomson(now);

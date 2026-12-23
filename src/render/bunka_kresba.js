@@ -57,6 +57,19 @@ export function kit(g, R) {
       g.fillRect(x - r, y - r, r * 2, r * 2);
       g.globalAlpha = 1;
     },
+    /* velké číslo nebo název: titulkové písmo s měkkým stínem */
+    titul(t, x, y, vel = 28, barva = '#ffe9bd', zarovn = 'left') {
+      g.save();
+      g.font = `650 ${vel}px "S200 Titul", "S200 Ikony", Georgia, serif`;
+      g.textAlign = zarovn;
+      g.textBaseline = 'middle';
+      g.shadowColor = 'rgba(2, 5, 14, 0.9)';
+      g.shadowBlur = Math.max(6, vel * 0.42);
+      g.fillStyle = barva;
+      g.fillText(t, x, y);
+      g.fillText(t, x, y);
+      g.restore();
+    },
     text(t, x, y, vel = 15, barva = '#f6efe0', zarovn = 'left', tucne = 500) {
       g.font = `${tucne} ${vel}px "S200 Ikony", system-ui, sans-serif`;
       g.textAlign = zarovn;

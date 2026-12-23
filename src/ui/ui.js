@@ -2251,7 +2251,7 @@ export function createUI(S, A) {
     /* malá konzole pro každého: co teče do grafické paměti, jak rychle a co je v plánu */
     $('#sp-con').innerHTML =
       `mapy v grafické paměti asi <b>${nf(mem)} z ${DV.rozpocet} MB</b>${sec > 0.3 ? ` · ${nf(mem / sec, 1)} MB/s` : ''}${label && !ok ? ' · ' + label : ''}<br>` +
-      `zařízení: <b>${DV.nazev}</b>${DV.rucne ? ' (ruční volba)' : ''} · ${DV.jadra || '?'} jader · paměť ${DV.pametTxt}<br>` +
+      `zařízení: <b>${DV.nazev}</b>${DV.rucne ? ' (ruční volba)' : ''} · ${DV.jadra || '?'} ${DV.jadra === 1 ? 'jádro' : DV.jadra > 1 && DV.jadra < 5 ? 'jádra' : 'jader'} · paměť ${DV.pametTxt}<br>` +
       (ok
         ? `hotovo za ${nf(sec, 1)} s · ` +
           (st.bonus.length ? `podrobně předem: ${names(st.bonus)}` : 'podrobné mapy se načtou až při přiblížení') +
@@ -2334,6 +2334,8 @@ export function createUI(S, A) {
   /* 3.0: Výpravy vesmírem – výběr namluvené prohlídky hned z úvodní obrazovky */
   if ($('#sp-vy')) $('#sp-vy').onclick = () => begin($('#sp-vy'), () => api.vyprava && api.vyprava.otevri());
   $('#sp-go').onclick = () => begin($('#sp-go'), () => A.play('orbit_on'));
+  /* 3.2: plakáty příběhů přímo na úvodní obrazovce počítače */
+  setTimeout(() => api.vyprava && api.vyprava.rada($('#sp-pb'), (b, id) => begin(b, () => api.vyprava.spust(id))), 0);
   $('#help [data-a="tut"]').onclick = () => act.tut();
   A.kidMood = G.kid;
   S.kid = G.kid;

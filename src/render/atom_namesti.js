@@ -150,7 +150,7 @@ export function createNamesti(K) {
       popis('Národní muzeum', mx, my, 58, -26, a);
       const [sx, sy] = B(0, -20, 1);
       g.globalAlpha = a;
-      K.text('750 m', sx + (vysku() ? 12 : 20), sy - 4, vysku() ? 22 : 30, '#ffe9bd', 'left', 700);
+      K.titul('750 m', sx + (vysku() ? 12 : 20), sy - 4, vysku() ? 27 : 42);
       g.globalAlpha = 1;
     }
   }
@@ -205,7 +205,7 @@ export function createNamesti(K) {
     g.stroke();
     K.kruh(x1, y1, 3.2, '#fff3d8');
     g.globalAlpha = a;
-    K.text('375 m', x0 + 12, mix(y0, y1, 0.62), vysku() ? 19 : 26, '#ffe9bd', 'left', 700);
+    K.titul('375 m', x0 + 14, mix(y0, y1, 0.62), vysku() ? 24 : 36);
     g.globalAlpha = 1;
     const [dx, dy] = B(-176, -170, 26);
     popis('domy asi 25 m', dx, dy, vysku() ? -14 : -60, vysku() ? 46 : 34, a);
@@ -255,7 +255,7 @@ export function createNamesti(K) {
     g.moveTo(x0, y);
     g.lineTo(x1, y);
     g.stroke();
-    K.text(t, (x0 + x1) / 2, y - 15, 17, '#ffe9bd', 'center', 700);
+    K.titul(t, (x0 + x1) / 2, y - 18, vysku() ? 19 : 23, '#ffe9bd', 'center');
     g.globalAlpha = 1;
   }
   /* popisek s tenkou čárkou: dx, dy = kam čárka vede */

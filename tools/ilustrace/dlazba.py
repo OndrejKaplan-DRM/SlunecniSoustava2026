@@ -240,7 +240,7 @@ def shora(out, W=1400, vz=48, sirka=19.0):
     rendruj(out, W, W, vz, pozadi=(0.05, 0.08, 0.17), sila=0.25, pruhledne=False, expozice=0.35, look='AgX - Medium High Contrast')
 
 
-def kulicka(out, W=1920, vz=96, vysku=False, zlato=False):
+def kulicka(out, W=1920, vz=96, vysku=False, zlato=False, plakat=False):
     """záběr od země: kulička mezi kostkami, za ní rozostřená světla náměstí a nasvícené muzeum"""
     cisto()
     sit_kostek(kostky(-0.62, 0.62, -0.35, 1.5), True)
@@ -300,7 +300,9 @@ def kulicka(out, W=1920, vz=96, vysku=False, zlato=False):
     svetlo('AREA', (0.6, -0.6, 0.9), (0, 0, 0), 2.2, (0.50, 0.66, 1.0), 0.7)
     B.sc.cycles.caustics_refractive = True
     H = int(W * 16 / 9) if vysku else int(W * 9 / 16)
-    if vysku:
+    if plakat:  # plakát příběhu: níž a blíž, kulička uprostřed a nad ní světla náměstí
+        kamera((-0.020, -0.128, 0.0235), (0.0085, 0.10, 0.0065), 47, 3.0, 0.130)
+    elif vysku:
         kamera((-0.004, -0.205, 0.058), (0.006 if not zlato else 0.022, 0.1, 0.030), 52, 3.4, 0.205)
     else:
         kamera((-0.030, -0.168, 0.041), (0.016 if not zlato else 0.034, 0.1, 0.020), 44, 3.4, 0.171)
@@ -319,6 +321,6 @@ def kulicka(out, W=1920, vz=96, vysku=False, zlato=False):
     json.dump(o, open(out.rsplit('.', 1)[0] + '.json', 'w'))
 
 
-SCENY = dict(shora2=shora, shora3=lambda *a: shora(*a, sirka=1.9), kulicka=kulicka, kulicka_v=lambda *a: kulicka(*a, vysku=True), zlato=lambda *a: kulicka(*a, zlato=True), zlato_v=lambda *a: kulicka(*a, vysku=True, zlato=True))
+SCENY = dict(shora2=shora, shora3=lambda *a: shora(*a, sirka=1.9), kulicka=kulicka, kulicka_p=lambda *a: kulicka(*a, plakat=True), kulicka_v=lambda *a: kulicka(*a, vysku=True), zlato=lambda *a: kulicka(*a, zlato=True), zlato_v=lambda *a: kulicka(*a, vysku=True, zlato=True))
 if __name__ == '__main__':
     SCENY[sys.argv[1]](os.path.abspath(sys.argv[2]), *[int(x) for x in sys.argv[3:]])
