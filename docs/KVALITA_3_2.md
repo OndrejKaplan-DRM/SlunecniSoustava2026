@@ -274,3 +274,27 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 223. Venuše: hnědá plocha s pár kameny → rozpukané desky lávy a mezi nimi půda, jako na snímcích Venery 13 a 14.
 224. Náměstí v poušti s čistou dlažbou → navátý písek.
 225. Po skončení příběhu zůstal velký plakát v paměti → uklidí se, jakmile dohasne.
+226. Povrch, okno „co je tu jinak“: „1 317 W/m² (sluneční konstanta)“ byla v červenci chyba → aktuální hodnota zvlášť, konstanta 1 361 zvlášť.
+227. Povrch na telefonu: přes text zajímavostí prosvítalo ⓘ karty, která tam není → schované.
+228. Povrch na telefonu: ovládání ve čtyřech řádcích → ve dvou, zorné pole se mění dvěma prsty.
+229. Povrch na počítači: osamocené tlačítko „Praha“ na třetím řádku → vpravo vedle směru pohledu.
+230. „1 317 / W/m²“ a „O₂ / 20,95 %“ zlomené na konci řádku → drží pohromadě.
+231. Okno po přistání „Jsi na tělese Mars!“ → „Jsi na Marsu!“, „Jsi na měsíci Io!“, „Vznášíš se nad oblaky Jupiteru!“ (všech 200 těles).
+232. „Nad obzorem jsou teď 8 měsíců“ → „je teď 8 měsíců“.
+233. „Na nejvíc, Mg hodně“ (Merkur) → „ovzduší: jen stopy (sodík, hořčík)“; plyny všude slovy, ne značkami.
+234. „Po silnějším odrazu z Phobosu odletíš do vesmíru“ byla chyba (úniková rychlost 11 m/s) → „Vyskočíš 920 m vysoko a dolů se vrátíš
+     až za 20 minut“, spočítáno i s tím, jak tíže s výškou slábne. Odletět se dá jen z těles, kde to opravdu jde (Halley, Bennu).
+235. Mraky Jupiteru „rychleji než letadlo – 540 km/h“ byla chyba (letadlo letí 900) → „rychleji než závodní auto“; Saturn a Neptun letadlo
+     opravdu předhoní.
+236. Údaje pod textem v jednom řádku zkratek → popisek a hodnota; děti mají jen teplotu, vzduch a váhu („místo 20 kg ukáže 3,3 kg“).
+237. Nové věty, které jde na místě hned vidět: jak blízko je na malém světě obzor, jak dlouho trvá skok, že Země s tebou letí 1 080 km/h.
+238. Ikona a text zajímavosti: text se lámal pod ikonu → ikona má vlastní sloupec.
+239. Dětská karta Země: „Osmiletý by tu slavil 7. narozeniny“, „kdo má 30 kg, tady váží 30 kg“ → rychlost Země a proč je přestupný rok.
+240. Dětské karty: „den“ Merkuru 58,6 dne a Venuše 243 dne byly otočky vůči hvězdám → „od poledne do poledne 176 dní“ a „117 dní“;
+     u Venuše navíc „Slunce tu vychází na západě!“.
+241. „Jako Česká republika“ u všeho od 80 do 600 km → „jako z Prahy do Plzně / Brna / Ostravy…“ podle skutečných vzdáleností.
+242. „27,3 let“, „4,97 kg“, „1,33 m“ pro děti → „27 let“, „5 kg“, „1,3 m“; počty se správným slovem (5 dní, 1,5 dne).
+243. Dospělá karta: „687 dne“, „76 roku“ → „687 dní“, „76 let“; otočka „23,9 h“ → „23 h 56 min“; „0,591 tisícin g“ → „1 700× menší“.
+244. Karta Slunce: „skok 1,79 cm vysoko“ (není kde stát) → tíže v m/s²; u obrů totéž.
+245. Text a údaj na jedné kartě si odporovaly (Phobos 27 × 22 × 18 km a 26 × 22,8 × 18,2 km, Venuše 465 a 464 °C) → sjednoceno.
+246. „plášť do 2 / 890 km“ zlomené na konci řádku → tisíce drží pohromadě.

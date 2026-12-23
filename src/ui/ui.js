@@ -1,10 +1,15 @@
 // Soustava 200 – ovládání, panely, deník astronoma (hra).
-import { B, N, P, idx, par, kids, root, SUN, EARTH, AU, period, semi, shape } from '../core/sim.js';
+import { B, N, P, idx, par, kids, root, SUN, EARTH, MOON, AU, period, semi, shape } from '../core/sim.js';
 import { factsOf } from '../data/facts.js';
 import { slozeniOf } from '../data/slozeni.js';
 import { PRSTENCE } from '../data/prstence.js';
 import { drawBall, ballSize, loadMap } from '../render/ball.js';
 import { pairView } from './porovnani.js';
+import { dlazdice } from './karta_deti.js';
+import { velkyJako, velikostVeta } from '../data/velikosti.js';
+import { solarDay, obliquity } from '../core/misto.js';
+import { tvar, nadOblaky, DEN, ROK } from '../data/cesky.js';
+import { skok, delka, doba } from '../data/zajimavosti.js';
 import { RATE_LABEL } from '../render/engine.js';
 import { createPruhledna } from '../render/pruhledna_zeme.js';
 import { createTutorial } from './tutorial.js';
@@ -70,11 +75,14 @@ export const fmtDist = (km) =>
           ? sig(km / 1e6) + ' mil. km'
           : sig(km / 1e6) + ' mil. km (' + sig(km / AU) + ' AU)';
 /* 3.2: číslo se neodlomí od jednotky (55,3 cm, 30 kg, 89,3 let) */
-const pevne = (t) =>
-  String(t).replace(
-    /(\d) (?=(?:cm|mm|m|km|kg|g|let|roku|roky|rok|dní|dny|dne|dnů|hodin|hodiny|h|min|s|mil\.|mld\.|AU|%|°C|hPa|barů)(?![a-záčďéěíňóřšťúůýž]))/g,
-    '$1\u00a0'
-  );
+export const pevne = (t) =>
+  String(t)
+    .replace(
+      /(\d) (?=(?:cm|mm|m|km|kg|g|let|roku|roky|rok|dní|dny|dne|dnů|hodin|hodiny|h|min|s|mil\.|mld\.|AU|%|°C|hPa|barů|Pa|W|tis\.)(?![a-záčďéěíňóřšťúůýž]))/g,
+      '$1\u00a0'
+    )
+    /* i mezera mezi tisíci: „2 890“ se nesmí zlomit; letopočet před číslem („v roce 2010 150 m“) zůstává zvlášť */
+    .replace(/(\d) (?=\d{3}(?!\d))/g, (m, d, i, c) => (/\d{4}$/.test(c.slice(0, i + 1)) ? m : d + '\u00a0'));
 // krátká vzdálenost do řádku údajů: Měsíc v kilometrech (0,002 AU nikomu nic neřekne), planety v AU
 const kratka = (km) => (km < 0.02 * AU ? nf(Math.round(km / 1000)) + '\u00a0tis.\u00a0km' : sig(km / AU) + '\u00a0AU');
 // délka v lidských jednotkách: 0,018 m → 1,8 cm
@@ -92,30 +100,28 @@ const fmtLight = (km) => {
           ? nf(s / 3600, 1) + ' h'
           : nf(s / 86400, 1) + ' dne';
 };
-const fmtPer = (d) =>
-  !isFinite(d)
-    ? 'nevrátí se'
-    : d < 2
-      ? nf(d * 24, 1) + ' h'
-      : d < 800
-        ? nf(d, 1) + ' dne'
-        : d < 365.25 * 2000
-          ? sig(d / 365.25) + ' roku'
-          : nf(Math.round(d / 365.25 / 100) * 100) + ' let';
-/* přirovnání velikosti: [horní mez průměru v km, text] */
-const SIZES = [
-  [0.06, 'jako velký dům'],
-  [0.4, 'jako stadion'],
-  [2, 'jako kopec'],
-  [15, 'jako velké město'],
-  [80, 'jako Praha s okolím'],
-  [600, 'jako Česká republika'],
-  [1800, 'jako střední Evropa'],
-  [6000, 'jako celá Evropa'],
-  [9000, 'asi jako půl Země'],
-  [16000, 'podobně jako Země'],
-];
-const sizeLike = (D) => (SIZES.find((x) => D < x[0]) || [0, nf(D / 12742, 1) + '× větší než Země'])[1];
+const fmtPer = (d) => {
+  if (!isFinite(d)) return 'nevrátí se';
+  /* do dvou dnů na minuty („23 h 56 min“), jak to uvádějí tabulky */
+  const m = Math.round(d * 1440);
+  if (d < 2) return m < 120 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+  if (d >= 365.25 * 2000) return nf(Math.round(d / 365.25 / 100) * 100) + ' let';
+  const den = d < 800,
+    r = d / 365.25,
+    n = den ? Math.round(d * 10) / 10 : +r.toPrecision(3);
+  return `${nf(n, 2)} ${tvar(n, den ? DEN : ROK)}`;
+};
+/* tíže do řádku údajů; skok = výška, kam by dolétl skok, který na Zemi měří 50 cm (skok() počítá i s úbytkem tíže) */
+function radekTize(b, i) {
+  const gz = b.g / 9.80665,
+    s = skok(b.g, b.R * 1000);
+  if (!s || s.h > 20 * b.R * 1000) return `skoro žádná <small>(odrazem bys odletěl)</small>`;
+  if (i === EARTH) return `1 g <small>(9,8 m/s²)</small>`;
+  const kolik = gz >= 0.01 ? `${nf(gz, gz < 1 ? 2 : 1)} g` : `${nf(+(1 / gz).toPrecision(2))}× menší než na Zemi`;
+  return i === SUN || nadOblaky(b.id)
+    ? `${kolik} <small>(${nf(b.g, 1)} m/s²)</small>`
+    : `${kolik} <small>(skok ${delka(s.h)} vysoko${s.t > 90 ? `, dolů za ${doba(s.t)}` : ''})</small>`;
+}
 const ICOLS = CAT.iconCols || 16,
   FRAC = { saturn: 0.42, uranus: 0.42, chariklo: 0.42, haumea: 0.42 };
 // ikona = výřez z atlasu podobizen. Průměr kotouče roste s logaritmem poloměru: t = (log10 R + 1) / 6,84, průměr = base · (0,16 + 0,84 · t^2,2)
@@ -570,10 +576,10 @@ export function createUI(S, A) {
     const kid0 =
       b.kid ||
       (b.type === 'moon'
-        ? `${b.cs} je měsíc ${GEN[b.parent] || B[p].cs}. Velikostí ${sizeLike(D)}.`
+        ? `${b.cs} je měsíc ${GEN[b.parent] || B[p].cs}. ${velikostVeta(D)}`
         : b.type === 'comet'
           ? `${b.cs} je kometa – špinavá ledová koule. U Slunce jí naroste ohon.`
-          : `${b.cs} je ${TYPE[b.type]}. Velikostí ${sizeLike(D)}.`);
+          : `${b.cs} je ${TYPE[b.type]}. ${velikostVeta(D)}`);
     /* kometa daleko od Slunce nemá ohon (v modelu od 3,6 au) – ať to nevypadá jako chyba */
     const kid =
       kid0 +
@@ -584,7 +590,7 @@ export function createUI(S, A) {
       'Průměr',
       (b.abc && Math.max(...b.abc) / Math.min(...b.abc) > 1.15
         ? b.abc.map((x) => sig(x * 2)).join(' × ') + ' km'
-        : fmtDist(D)) + (b.kid && i !== EARTH ? ` <small>(${sizeLike(D)})</small>` : ''),
+        : fmtDist(D)) + (b.kid && i !== EARTH ? ` <small>(${velkyJako(D)})</small>` : ''),
     ]);
     if (i !== SUN) rows.push(['Od Slunce teď', `<span id="c-sun">${fmtDist(inf.sun)}</span>`]);
     if (i !== EARTH)
@@ -592,18 +598,10 @@ export function createUI(S, A) {
         ['Od Země teď', `<span id="c-earth">${fmtDist(inf.earth)}</span>`],
         ['Světlo k Zemi letí', `<span id="c-light">${fmtLight(inf.earth)}</span>`]
       );
-    if (p > 0) rows.push([`Od ${GEN[b.parent] || B[p].cs}`, fmtDist(semi[i])]);
+    if (p > 0) rows.push([i === MOON ? 'Průměrně' : `Od ${GEN[b.parent] || B[p].cs}`, fmtDist(semi[i])]);
     if (i !== SUN) rows.push(['Jeden oběh', fmtPer(period[i])]);
     if (b.rot) rows.push(['Otočka', fmtPer(Math.abs(b.rot) / 24) + (b.rot < 0 ? ' (pozpátku)' : '')]);
-    if (b.g)
-      rows.push([
-        'Tíže',
-        b.g > 0.05
-          ? `${sig(b.g / 9.80665)} g <small>(skok ${fmtLen(Math.min(1e6, (0.5 * 9.80665) / b.g))} vysoko)</small>`
-          : b.vesc < 2
-            ? `skoro žádná <small>(odrazem bys odletěl)</small>`
-            : `${sig((b.g / 9.80665) * 1000)} tisícin g`,
-      ]);
+    if (b.g) rows.push(['Tíže', radekTize(b, i)]);
     if (PRSTENCE[b.id])
       rows.push([
         'Prstence',
@@ -669,53 +667,24 @@ export function createUI(S, A) {
           ? `<div class="facts"><h4>💡 ${K() ? 'Věděl jsi, že…' : 'Zajímavosti'}</h4><ul>${fx.map((f) => `<li>${f}</li>`).join('')}</ul></div>`
           : '';
     if (K()) {
-      // dětská karta: tykání, velké dlaždice se zajímavostmi
-      const tiles = [],
-        yrs = period[i] / 365.25,
-        kmh = (v) => {
-          const h = inf.earth / v;
-          return h < 48 ? nf(h, 0) + ' hodin' : h < 24 * 700 ? nf(h / 24, 0) + ' dní' : sig(h / 8766) + ' let';
-        };
-      if (b.g && b.vesc > 3.5)
-        tiles.push([
-          '🦘',
-          `Vyskočil bys <b>${fmtLen((0.5 * 9.80665) / b.g)}</b> vysoko${b.g < 0.02 ? ' a padal bys zpátky dlouhé minuty' : ''}.`,
-        ]);
-      else if (i !== SUN) tiles.push(['🦘', 'Stačí se odrazit a <b>odletíš do vesmíru</b>.']);
-      if (b.g > 0.02) tiles.push(['⚖', `Kdo má na Zemi 30 kg, tady „váží“ <b>${sig((30 * b.g) / 9.80665)} kg</b>.`]);
-      if (par[i] === SUN && isFinite(yrs))
-        tiles.push([
-          '🎂',
-          yrs > 8
-            ? `Rok tu trvá <b>${sig(yrs)} pozemských let</b>. Osmiletý by neoslavil ani první narozeniny.`
-            : yrs > 1.02
-              ? `Rok tu trvá <b>${sig(yrs)} pozemského roku</b>. Osmiletý by tu měl teprve <b>${nf(Math.floor(8 / yrs))}. narozeniny</b>.`
-              : `Osmiletý by tu slavil už <b>${nf(Math.floor(8 / yrs))}. narozeniny</b>.`,
-        ]);
-      if (i !== EARTH)
-        tiles.push(
-          ['✈', `Letadlem ze Země bys sem letěl <b>${kmh(900)}</b>.`],
-          [
-            '🚀',
-            `Nejrychlejší sondou bys sem letěl <b>${kmh(58000)}</b>, světlo to zvládne za <b>${fmtLight(inf.earth)}</b>.`,
-          ]
-        );
-      tiles.push(['📏', `Průměr <b>${fmtDist(D).replace(/ \(.*/, '')}</b>${i === EARTH ? '' : ' – ' + sizeLike(D)}.`]);
-      if (!slz.atm.zadna && slz.atm.kid) tiles.push([i === SUN ? '🔥' : '🌬', slz.atm.kid]);
-      if (slz.nitro && slz.nitro.kid && slz.vlastni) tiles.push(['🪨', slz.nitro.kid]);
-      if (PRSTENCE[b.id])
-        tiles.push([
-          '💍',
-          `Kolem planety jsou <b>prstence</b> – ten „věneček“. <button class="mini" data-a="ring">Co to je?</button>`,
-        ]);
-      if (b.rot)
-        tiles.push([
-          '🌗',
-          `Den tu trvá <b>${fmtPer(Math.abs(b.rot) / 24)}</b>${b.rot < 0 ? ' a točí se pozpátku!' : '.'}`,
-        ]);
+      /* dětská karta: tykání, velké dlaždice se zajímavostmi (karta_deti.js) */
+      const tiles = dlazdice({
+        id: b.id,
+        g: b.g,
+        vesc: b.vesc,
+        R: b.R,
+        rok: par[i] === SUN && isFinite(period[i]) ? period[i] / 365.25 : null,
+        km: inf.earth,
+        prumer: fmtDist(D).replace(/ \(.*/, ''),
+        den: i === SUN ? null : solarDay(i),
+        sklon: obliquity(i, S.jd),
+        vzduch: !slz.atm.zadna && slz.atm.kid,
+        nitro: slz.vlastni && slz.nitro && slz.nitro.kid,
+        prstence: !!PRSTENCE[b.id],
+      });
       $('#card').innerHTML =
         `<div class="hd"><div class="ball">${ico(i, 56)}</div><div><h2>${b.cs}</h2><div class="sub">${sub}</div></div>${ib}<div class="stamp ${seen ? 'on' : ''}">${seen ? '✓' : '?'}</div></div>
-        <p class="kid">${kid}</p><div class="tiles">${tiles.map((t) => `<div><span>${t[0]}</span><p>${pevne(t[1])}</p></div>`).join('')}</div>${b.adult ? `<p class="adult"><b>Pro zvídavé:</b> ${b.adult}</p>` : ''}${b.missions ? `<p class="adult">🛰 <b>Byly tu sondy:</b> ${b.missions}</p>` : ''}${fbox}${sunBox}${earthBox}
+        <p class="kid">${pevne(kid)}</p><div class="tiles">${tiles.map((t) => `<div><span>${t[0]}</span><p>${pevne(t[1])}</p></div>`).join('')}</div>${b.adult ? `<p class="adult"><b>Pro zvídavé:</b> ${pevne(b.adult)}</p>` : ''}${b.missions ? `<p class="adult">🛰 <b>Byly tu sondy:</b> ${b.missions}</p>` : ''}${fbox}${sunBox}${earthBox}
         <p class="src">${b.mk === 'foto' ? '📷 Tak to tam opravdu vypadá – fotily to sondy.' : i === SUN ? '' : '🎨 Zblízka to nikdo nevyfotil, povrch je namalovaný.'}</p>
         <div class="row">${S.focus === i ? `<button data-a="close" class="pri">🔍 Blíž</button><button data-a="far">🔭 Dál</button>` : `<button data-a="go" class="pri">🚀 Leť tam!</button>`}${i === SUN ? '' : surfBtn(i)}${p > 0 ? `<button data-a="parent">↑ ${B[p].cs}</button>` : ''}</div>`;
       cardExtra(i);
@@ -724,7 +693,7 @@ export function createUI(S, A) {
     }
     $('#card').innerHTML =
       `<div class="hd"><div class="ball">${ico(i, 46)}</div><div><h2>${b.cs}</h2><div class="sub">${sub}${b.name !== b.cs && !/[()]/.test(b.name) ? ' · ' + b.name.replace('`', 'ʻ') : ''}</div></div>${ib}<div class="stamp ${seen ? 'on' : ''}" title="${seen ? 'Navštíveno' : 'Ještě nenavštíveno'}">${seen ? '✓' : '?'}</div></div>
-      <p class="kid">${kid}</p><table>${rows.map((r) => `<tr><th>${r[0]}</th><td>${pevne(r[1])}</td></tr>`).join('')}</table>${b.adult ? `<p class="adult">${b.adult}</p>` : ''}${fbox}
+      <p class="kid">${pevne(kid)}</p><table>${rows.map((r) => `<tr><th>${r[0]}</th><td>${pevne(r[1])}</td></tr>`).join('')}</table>${b.adult ? `<p class="adult">${pevne(b.adult)}</p>` : ''}${fbox}
       ${sunBox}${earthBox}<p class="src">${b.mk === 'foto' ? '📷 Povrch: skutečné snímky ze sond.' : i === SUN ? '' : '🎨 Povrch: ilustrace – zblízka ho zatím nikdo nevyfotil celý.'}${b.src === 'pamet' ? ' Dráha jen přibližná.' : ''}${COVER[b.id] ? '<br>🗺 ' + COVER[b.id] : ''}<br>${A.note(i)}</p>
       <div class="row">${S.focus === i ? `<button data-a="close" class="pri">Přiblížit</button><button data-a="far">Oddálit</button>` : `<button data-a="go" class="pri">Leť tam ⏎</button>`}${i === SUN ? '' : surfBtn(i)}${p > 0 ? `<button data-a="parent">↑ ${B[p].cs}</button>` : ''}</div>`;
     cardExtra(i);

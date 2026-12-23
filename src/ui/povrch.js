@@ -20,10 +20,12 @@ import {
   orbitUpAz,
   siteDrop,
 } from './prechod.js';
+import { pevne } from './ui.js';
 import { createPovrchInfo } from './povrch_info.js';
 import { createPristani } from './pristani.js';
 import { zajimavosti, SOL } from '../data/zajimavosti.js';
 import { slozeniOf } from '../data/slozeni.js';
+import { kde, stojis, nadOblaky } from '../data/cesky.js';
 import { AIR } from '../data/mista.js';
 import { OVERCAST } from '../data/krajiny.js';
 const DEG = Math.PI / 180,
@@ -34,10 +36,10 @@ const NOTE = {
     'Venuše je celá pod hustou oblačností: ze skutečného povrchu není vidět Slunce ani hvězdy, jen oranžové šero. Tlačítko „☁ Nad oblaka“ tě vynese nad oblačnost.',
   titan:
     'Titan halí oranžový opar: ze skutečného povrchu není vidět Saturn ani hvězdy, Slunce je jen světlejší skvrna. Tlačítko „☁ Nad oblaka“ tě vynese nad opar.',
-  jupiter: 'Jupiter nemá pevný povrch. Stojíš na horní vrstvě oblak.',
-  saturn: 'Saturn nemá pevný povrch. Stojíš na horní vrstvě oblak.',
-  uranus: 'Uran nemá pevný povrch. Stojíš na horní vrstvě oblak.',
-  neptune: 'Neptun nemá pevný povrch. Stojíš na horní vrstvě oblak.',
+  jupiter: 'Jupiter nemá pevný povrch. Vznášíš se nad vrcholky oblaků.',
+  saturn: 'Saturn nemá pevný povrch. Vznášíš se nad vrcholky oblaků.',
+  uranus: 'Uran nemá pevný povrch. Vznášíš se nad vrcholky oblaků.',
+  neptune: 'Neptun nemá pevný povrch. Vznášíš se nad vrcholky oblaků.',
 };
 const WIND = ['S', 'SV', 'V', 'JV', 'J', 'JZ', 'Z', 'SZ'];
 let nPrist = 0;
@@ -134,11 +136,14 @@ export function createPovrch(S, A, ui) {
       return;
     }
     const b = B[q.i],
-      hasAir = !!AIR[b.id];
+      hasAir = !!AIR[b.id],
+      /* 3.2: „Praha“ na počítači v řádku se směrem – mezi tlačítky se lámala osamocená na třetí řádek */
+      praha = b.id === 'earth' ? `<button data-s="praha" title="Postavit se do Prahy">📍 Praha</button>` : '',
+      nahoru = !touch();
     bar.innerHTML =
-      `<div class="sf-h"><b>🔭 <span class="sf-t">${kid() ? 'Stojíš tady:' : 'Pohled z povrchu:'}</span> ${b.cs}</b> <span class="sf-pl">${place(q)}</span>` +
+      `<div class="sf-h"><b>🔭 <span class="sf-t">${kid() ? 'Jsi tady:' : 'Pohled z povrchu:'}</span> ${b.cs}</b> <span class="sf-pl">${place(q)}</span>` +
       `<button class="sf-x" data-s="exit" title="Vzlétnout zpět na oběžnou dráhu (Esc, nebo kolečkem ven při nejširším poli)">🚀 Vzlétnout</button></div>` +
-      `<div class="sf-r"><span class="sf-dir"></span><span class="sf-sun"></span></div>` +
+      `<div class="sf-r"><span class="sf-dir"></span><span class="sf-sun"></span>${nahoru ? praha : ''}</div>` +
       `<div class="sf-b"><select aria-label="Najít těleso na obloze"></select>` +
       `<button data-s="out" title="Širší zorné pole (kolečko myši)">−</button><span class="sf-fov"></span><button data-s="in" title="Užší zorné pole – dalekohled (kolečko myši)">+</button>` +
       `<button data-s="disc" class="sf-disc${S.realDisc ? ' sel' : ''}" title="Kotouče Slunce, Měsíce a těles jsou zvětšené tak, jak by vypadaly oknem velikosti tvé obrazovky (zorné pole je širší než obrazovka v tvém oku). U Slunce při zatmění a při přiblížení dalekohledem skutečné. Klik = skutečná velikost.">⊙</button>` +
@@ -149,7 +154,7 @@ export function createPovrch(S, A, ui) {
         : '') +
       `<button data-s="grid" class="${info && info.gridOn() ? 'sel' : ''}" title="Mřížka na obloze: azimut a výška ve stupních (G)">⌗ Mřížka</button>` +
       `<button data-s="info" class="${info && info.open() ? 'sel' : ''}" title="Obloha odsud: místo a čas, tělesa a hvězdy nad obzorem, osa a otáčení, barva oblohy, vodítka">📋 Obloha</button>` +
-      (b.id === 'earth' ? `<button data-s="praha" title="Postavit se do Prahy">📍 Praha</button>` : '') +
+      (nahoru ? '' : praha) +
       `</div>`;
     fillFind();
     tick(true);
@@ -296,14 +301,14 @@ export function createPovrch(S, A, ui) {
     if (!opt.quiet) setTimeout(() => facts(i), 700);
     if (!opt.quiet) {
       const b = B[i],
-        walk = !touch() && !/^(jupiter|saturn|uranus|neptune)$/.test(b.id);
+        walk = !touch() && !nadOblaky(b.id);
       /* 3.0b: dlouhá nápověda jen při prvním přistání (Ondřej 17. 12.: obloha samé okno), pak jen místo */
       if (nPrist++ > 0) ui.toast(`📍 ${b.cs}, ${place(q)}`, 3500);
       else
         ui.toast(
           kid()
-            ? `Stojíš na tělese ${b.cs}! Tahej a rozhlížej se. ${touch() ? 'Dvěma prsty' : 'Kolečkem'} si oblohu přiblížíš jako dalekohledem.${walk ? ' Projít se můžeš klávesami W A S D.' : ''}`
-            : `Stojíš na povrchu (${b.cs}, ${place(q)}). Tahem se rozhlížíš, ${touch() ? 'dvěma prsty' : 'kolečkem'} měníš zorné pole jako dalekohledem.${walk ? ' Procházka: W A S D, Shift běh, mezerník skok.' : ''} Zpátky do vesmíru: 🚀 Vzlétnout, dvakrát Esc nebo ${touch() ? 'znovu roztažením prstů' : 'po pauze znovu kolečkem'} ven.`,
+            ? `${stojis(b)}! Tahem se rozhlížíš, ${touch() ? 'dvěma prsty' : 'kolečkem'} si oblohu přiblížíš jako dalekohledem.${walk ? ' Projít se můžeš klávesami W A S D.' : ''}`
+            : `${stojis(b)} (${place(q)}). Tahem se rozhlížíš, ${touch() ? 'dvěma prsty' : 'kolečkem'} měníš zorné pole jako dalekohledem.${walk ? ' Procházka: W A S D, Shift běh, mezerník skok.' : ''} Zpátky do vesmíru: 🚀 Vzlétnout, dvakrát Esc nebo ${touch() ? 'znovu roztažením prstů' : 'po pauze znovu kolečkem'} ven.`,
           6000
         );
     }
@@ -511,7 +516,9 @@ export function createPovrch(S, A, ui) {
       c = {
         id: b.id,
         cs: b.cs,
+        kde: kde(b),
         kid: kid(),
+        R: b.R,
         g: b.g || 0,
         vesc: b.vesc || 0,
         atm: slozeniOf(b).atm,
@@ -522,8 +529,7 @@ export function createPovrch(S, A, ui) {
         podil: OVERCAST[b.id] ? OVERCAST[b.id].podil : 0,
         sunEl: sd ? sd.el / DEG : 0,
         opaque: !!(AIR[b.id] && AIR[b.id].opaque && q.air),
-        deck: /^(jupiter|saturn|uranus|neptune)$/.test(b.id),
-        small: b.R < 50,
+        vzduch: !!(AIR[b.id] && AIR[b.id].k > 0.2 && q.air),
         lat: q.lat,
         relH: st.relH || 0,
       };
@@ -557,11 +563,14 @@ export function createPovrch(S, A, ui) {
     if (k !== 'x' && !k.startsWith(`${i}|${S.surf.lat.toFixed(5)}|`) && n < 8)
       return setTimeout(() => facts(i, n + 1), 400);
     const z = zajimavosti(factsCtx(i));
+    /* ikona ve vlastním sloupci, text se pod ni nezalamuje; čísla jako popisek a hodnota */
+    const veta = (t, c = '') =>
+      `<p${c}><i>${t.slice(0, t.indexOf(' '))}</i><span>${pevne(t.slice(t.indexOf(' ') + 1))}</span></p>`;
     fp.innerHTML =
-      `<button data-x title="Zavřít">✕</button><div class="lf-h">🛸 ${kid() ? `Jsi na tělese ${B[i].cs}!` : `${B[i].cs}: co je tu jinak`}</div>` +
-      z.top.map((t) => `<p>${t}</p>`).join('') +
-      (z.sun ? `<p class="lf-s">${z.sun}</p>` : '') +
-      `<p class="lf-d">${z.data}</p>`;
+      `<button data-x title="Zavřít">✕</button><div class="lf-h">${pevne(z.nadpis)}</div>` +
+      z.top.map((t) => veta(t)).join('') +
+      (z.sun ? veta(z.sun, ' class="lf-s"') : '') +
+      `<div class="lf-d">${z.udaje.map(([n, h]) => `<span><b>${n}</b> ${pevne(h)}</span>`).join('')}</div>`;
     fp.classList.add('on');
     clearTimeout(fpT);
     fpT = setTimeout(() => fp.classList.remove('on'), 26000);

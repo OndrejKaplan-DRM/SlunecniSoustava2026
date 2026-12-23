@@ -130,13 +130,13 @@ body:not(.mob):has(#landfacts.on:not(.zas)) #surf { left: calc((100vw / var(--bk
 @keyframes landPulse { 0%, 100% { box-shadow: 0 0 4px rgba(110, 220, 140, 0.2); } 50% { box-shadow: 0 0 16px rgba(110, 220, 140, 0.55); } }
 @media (prefers-reduced-motion: reduce) { #card button.landb.aim { animation: none; } }
 #surf .sf-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } #surf .sf-pl { color: var(--mu); font-size: 12.5px; } #surf .sf-x { margin-left: auto; }
-#surf .sf-r { display: flex; gap: 6px 16px; flex-wrap: wrap; color: #c9d3e6; font-size: 12.5px; margin: 5px 0 7px; } #surf .sf-sun { color: #ffe7ad; }
+#surf .sf-r { display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; color: #c9d3e6; font-size: 12.5px; margin: 5px 0 7px; } #surf .sf-r button { margin: -3px 0 -3px auto; padding: 3px 10px; font-size: 12.5px; } #surf .sf-sun { color: #ffe7ad; }
 #surf .sf-b { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } #surf .sf-fov { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; color: #ffe7ad; } #surf button.sel { border-color: rgba(255, 214, 102, 0.9); color: #ffe7ad; background: rgba(255, 214, 102, 0.12); }
 #surf select { font: inherit; color: inherit; background: #141a28; border: 1px solid rgba(124, 150, 210, 0.35); border-radius: 8px; padding: 5px 8px; max-width: 250px; cursor: pointer; }
-body.surfon #mission, body.surfon #hud, body.surfon #sunchip, body.surfon #card, body.surfon #cardtab, body.surfon #mini, body.surfon #sub, body.surfpick #mission { display: none !important; } body.surfon:not(.surfq) #toast { top: auto !important; bottom: calc(var(--dk, 120px) + 16px); max-width: min(620px, 86vw); font-size: 12.5px; line-height: 1.35; background: rgba(20, 26, 40, 0.8); } /* 3.0b: na povrchu dole, ne přes oblohu */ body.surfq #surf { display: none !important; } body.surfon.mob #card, body.surfon.tab #card, body.surfon.mob #cardtab, body.surfon.tab #cardtab { display: none !important; }
+body.surfon #mission, body.surfon #hud, body.surfon #sunchip, body.surfon #card, body.surfon #cardtab, body.surfon #minfo, body.surfon #mini, body.surfon #sub, body.surfpick #mission { display: none !important; } body.surfon:not(.surfq) #toast { top: auto !important; bottom: calc(var(--dk, 120px) + 16px); max-width: min(620px, 86vw); font-size: 12.5px; line-height: 1.35; background: rgba(20, 26, 40, 0.8); } /* 3.0b: na povrchu dole, ne přes oblohu */ body.surfq #surf { display: none !important; } body.surfon.mob #card, body.surfon.tab #card, body.surfon.mob #cardtab, body.surfon.tab #cardtab { display: none !important; }
 body.stack #surf, body.stack #landfacts { top: 108px; }
 body.mob #surf { top: calc(100px + env(safe-area-inset-top)); left: 6px; right: 6px; transform: none; width: auto; max-width: none; padding: 7px 9px; font-size: 12.5px; } body.mob #surf .sf-r { margin: 3px 0 5px; } body.mob #surf .sf-t { display: none; } body.mob #surf .sf-h { flex-wrap: nowrap; gap: 6px; } body.mob #surf .sf-h b { white-space: nowrap; } body.mob #surf .sf-pl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } body.mob #surf .sf-x { flex: none; }
-body.mob.land #surf { top: 46px; left: auto; right: 6px; width: min(430px, 52vw); }
+/* 3.2: na telefonu se zorné pole mění dvěma prsty – bez − a + se tlačítka vejdou na dva řádky */ body.mob #surf .sf-b [data-s="out"], body.mob #surf .sf-b [data-s="in"], body.mob #surf .sf-b .sf-fov { display: none; } body.mob:not(.land) #surf select { flex: 1 1 130px; min-width: 0; } body.mob.land #surf { top: 46px; left: auto; right: 6px; width: min(430px, 52vw); }
 body.touch #surf button, body.touch #surf select { min-height: 36px; }
 body.cine #skyair { opacity: 1; } body.spl #surf, body.spl #skyair { display: none !important; }
 body.mob.uksh #ukc .uk-sub, body.mob.uksh #ukc .uk-when small { display: none; } body.mob.uksh #ukc .uk-skyrow { margin: 4px 0; }
@@ -390,12 +390,13 @@ body.mob.land #ukc:not(.min) { left: calc(6px + env(safe-area-inset-left)); righ
 body.cine.tutoring #tut { opacity: 1; }
 
 /* 2.3: zajímavosti po přistání */
-#landfacts p.lf-s { border-top: 1px solid rgba(255, 214, 102, 0.25); padding-top: 6px; color: #ffe6b0; }
+#landfacts p { display: grid; grid-template-columns: 1.35em 1fr; column-gap: 7px; } #landfacts p i { font-style: normal; text-align: center; opacity: 0.9; }
+#landfacts p.lf-s { border-top: 1px solid rgba(255, 214, 102, 0.25); padding-top: 7px; margin-top: 8px; color: #ffe6b0; }
 #landfacts { display: none; top: 62px; right: 10px; width: 350px; padding: 10px 14px 10px; font-size: 13.5px; line-height: 1.45; border-color: rgba(140, 200, 255, 0.45); }
 #landfacts.on { display: block; animation: lfIn 0.5s ease; } @keyframes lfIn { from { opacity: 0; transform: translateY(-8px); } }
-#landfacts .lf-h { font-weight: 700; font-size: 15px; margin: 0 22px 6px 0; color: #cfe6ff; } #landfacts p { margin: 5px 0; } #landfacts .lf-d { font-size: 12px; color: var(--mu); border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 6px; margin-top: 8px; }
+#landfacts .lf-h { font-weight: 700; font-size: 15px; margin: 0 22px 6px 0; color: #cfe6ff; } #landfacts p { margin: 5px 0; } #landfacts .lf-d { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: #dfe8f7; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 7px; margin-top: 8px; } #landfacts .lf-d b { font-weight: 500; color: var(--mu); }
 #landfacts [data-x] { position: absolute; top: 6px; right: 6px; padding: 1px 7px; font-size: 12px; }
-body.kid #landfacts { font-size: 14.5px; } body.mob #landfacts { top: auto; bottom: calc(var(--dk, 84px) + 8px); left: 6px; right: 6px; width: auto; font-size: 12.5px; max-height: 40vh; overflow: auto; }
+body.kid #landfacts { font-size: 14.5px; } body.mob #landfacts { top: auto; bottom: calc(var(--dk, 84px) + 8px); left: 6px; right: 6px; width: auto; font-size: 12.5px; max-height: 46vh; overflow: auto; }
 body.mob.land #landfacts { left: 6px; right: auto; top: 46px; bottom: auto; width: calc(48vw - 18px); max-height: calc(100vh - 58px - var(--dk, 84px)); } body:not(.surfon) #landfacts { display: none !important; } body.big #landfacts { zoom: var(--bk); }
 /* 2.3: vysvětlení prstenců */
 #ringinfo { display: none; top: 110px; left: 50%; transform: translateX(-50%); width: min(520px, 92vw); padding: 12px 16px; font-size: 14px; line-height: 1.5; border-color: rgba(233, 215, 184, 0.5); z-index: 8; }
