@@ -319,6 +319,76 @@ def bakterie(out, W=720, vz=64):
     zapis_kameru(out, W, W)
 
 
+def zavri_oblicej(X, F):
+    """sklo ukáže i dutinu úst a důlky očí (strašidelná maska): vnitřní plochy hlavy, ze kterých není vidět ven, smazat,
+    otvory zaplnit a vyhladit – zůstane klidná tvář se zavřenýma očima"""
+    import bmesh
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    bm = bmesh.new()
+    vs = [bm.verts.new(x) for x in X]
+    for f in F:
+        q = list(dict.fromkeys(int(i) for i in f))
+        if len(q) > 2:
+            try:
+                bm.faces.new([vs[i] for i in q])
+            except ValueError:
+                pass
+    bm.normal_update()
+    T = BVHTree.FromBMesh(bm)
+    vy = max(v.co.z for v in bm.verts)
+    r = np.random.default_rng(1)
+    S = r.normal(size=(90, 3))
+    S /= np.linalg.norm(S, axis=1)[:, None]
+    pryc = []
+    for f in bm.faces:
+        c = f.calc_center_median()
+        if c.z < vy - 0.25:
+            continue
+        n = f.normal
+        ven = cel = 0
+        for d in S:
+            d = Vector(d)
+            if d.dot(n) < 0:
+                d = -d
+            cel += 1
+            ven += T.ray_cast(c + n * 0.0006 + d * 0.0004, d, 0.35)[0] is None
+        if ven / cel < 0.42:
+            pryc.append(f)
+    bmesh.ops.delete(bm, geom=pryc, context='FACES')
+    # po smazání nechat jen největší souvislý kus
+    bm.verts.ensure_lookup_table()
+    vid, kusy = set(), []
+    for v in bm.verts:
+        if v in vid:
+            continue
+        k, z = [], [v]
+        vid.add(v)
+        while z:
+            a = z.pop()
+            k.append(a)
+            for e in a.link_edges:
+                b = e.other_vert(a)
+                if b not in vid:
+                    vid.add(b)
+                    z.append(b)
+        kusy.append(k)
+    nej = max(kusy, key=len)
+    bmesh.ops.delete(bm, geom=[v for k in kusy if k is not nej for v in k], context='VERTS')
+    okraj = [e for e in bm.edges if e.is_boundary]
+    lem = {v for e in okraj for v in e.verts}
+    res = bmesh.ops.holes_fill(bm, edges=okraj, sides=0)
+    bmesh.ops.triangulate(bm, faces=res['faces'])
+    zona = set(lem)
+    for _ in range(3):
+        zona |= {e.other_vert(v) for v in zona for e in v.link_edges}
+    for _ in range(9):
+        bmesh.ops.smooth_vert(bm, verts=list(zona), factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bm.verts.index_update()
+    return np.array([v.co[:] for v in bm.verts]), [[v.index for v in f.verts] for f in bm.faces]
+
+
 def clovek(out, W=380, vz=64):
     """skleněná postava člověka do sklenice (P01): hladké tělo z pomocné sítě MakeHuman, uvnitř teplo"""
     from telo import Ro, Telo
@@ -348,7 +418,8 @@ def clovek(out, W=380, vz=64):
     X = V[u] / 10
     X = np.stack([X[:, 0], -X[:, 2], X[:, 1]], -1)
     X[:, 2] -= X[:, 2].min()
-    o = sit('clovek', X, ix[F], None, 2)
+    X, F2 = zavri_oblicej(X, ix[F])
+    o = sit('clovek', X, F2, None, 2)
     # sklo: hrany svítí studeně, dovnitř prosvítá teplo trupu a hlavy (jako na termosnímku)
     m = bpy.data.materials.new('sklo')
     m.use_nodes = True
@@ -406,7 +477,7 @@ def clovek(out, W=380, vz=64):
     l.new(ra.outputs[0], e1.inputs[0])
     e2 = N('ShaderNodeEmission', _0=(0.62, 0.84, 1.0, 1), _1=1.7)
     les = n.new('ShaderNodeBsdfGlossy')
-    les.inputs['Roughness'].default_value = 0.16
+    les.inputs['Roughness'].default_value = 0.42
     mx = N('ShaderNodeMixShader')
     l.new(okraj.outputs[0], mx.inputs[0])
     l.new(e1.outputs[0], mx.inputs[1])

@@ -1,6 +1,6 @@
 // Rychlá náhledovna 2D ilustrací příběhů (3.2): vykreslí scénu bez aplikace a bez WebGL, čas je řízený – jeden snímek za zlomek
 // sekundy místo minuty. node tools/test/scena2d.mjs <složka> '<JSON kroků>'
-// krok = [jméno, scéna, [[fáze, po kolika s další], …], "ŠÍŘKAxVÝŠKA"?]; scéna = rady | folie | namesti | cukr | dotek | ruka | stin | rod
+// krok = [jméno, scéna, [[fáze, po kolika s další], …], "ŠÍŘKAxVÝŠKA"?]; scéna = rady | folie | namesti | cukr | dotek | ruka | stin | rod | kuze | pocatek | strom
 // Příklad: ["zlato","namesti",[["zlato",4]]]; fáze „klik:x,y“ klepne do scény (podíl šířky a výšky okna).
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import { build } from 'esbuild';
@@ -19,8 +19,11 @@ import { createRuka } from './src/render/atom_ruka.js';
 import { createStinohra } from './src/ui/stinohra.js';
 import { obrStav } from './src/render/obrazky.js';
 import { createCesta } from './src/render/bunka_cesta.js';
+import { createKuze } from './src/render/kuze_scena.js';
+import { createPocatek } from './src/render/pocatek_scena.js';
+import { createStrom } from './src/render/strom_zivota.js';
 import * as NAVIC from './src/render/_nahled.js';
-window.Q = { kit, obrStav, createStinohra, S: { rady: createRady, folie: createFolie, namesti: createNamesti, cukr: createCukr, dotek: createDotek, ruka: createRuka, rod: createCesta, ...(NAVIC.S || {}) } };
+window.Q = { kit, obrStav, createStinohra, S: { rady: createRady, folie: createFolie, namesti: createNamesti, cukr: createCukr, dotek: createDotek, ruka: createRuka, rod: createCesta, kuze: createKuze, pocatek: createPocatek, strom: createStrom, ...(NAVIC.S || {}) } };
 `;
 const nav = 'src/render/_nahled.js',
   docasny = !fs.existsSync(nav);

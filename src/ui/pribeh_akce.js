@@ -536,6 +536,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     },
     skonci() {
       cisto();
+      BK.konec();
       V.on = false;
     },
     /* příprava nitra po krocích mezi snímky, ať první řez ani ponor neškubne */

@@ -34,3 +34,5 @@ Formát: `- [rozsah] pravidlo. (důkaz, datum)`. Nejvýš 40 řádků.
   oblohou počítat fyzikálně a věřit měření ve snímku, ne dojmu (`t_mesic_den`: osvětlená strana +96, dřív +4). (P15, 22. 12.)
 - [telefon] Celý průchod dílem na 390 × 844 našel 17 překryvů, které počítač neměl (štítek tipu a tlačítka pod dlouhými
   titulky). Každý nový díl projít i na telefonu celý. (`t_pribeh` MOB=1, P15, 22. 12.)
+- [ruce, zvířata, postavy] Předloha dřív než vlastní model: sken ruky nebo kostra (`tools/predlohy/hledej.py`, Smithsonian 3D), ne úhly
+  od oka. Vlastní ruce u sošky Ondřej 23. 12. 2026 odmítl, ze skenu byly hotové za 20 minut. Řez skenu schová rukáv.

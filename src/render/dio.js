@@ -232,7 +232,17 @@ export function dio(K) {
         const u = (i + 0.5) / n,
           d = Math.abs(u - hl0),
           dy = A * (0.12 + d * d) * Math.sin(d * (o.vln ?? 5) - t * (o.rych ?? 4));
-        g.drawImage(c, (i / n) * c.width, 0, c.width / n, c.height, -cw / 2 + (i / n) * cw, -ch / 2 + dy, cw / n + 0.6, ch);
+        g.drawImage(
+          c,
+          (i / n) * c.width,
+          0,
+          c.width / n,
+          c.height,
+          -cw / 2 + (i / n) * cw,
+          -ch / 2 + dy,
+          cw / n + 0.6,
+          ch
+        );
       }
       g.restore();
     },
@@ -371,7 +381,8 @@ export function dio(K) {
       const { a = 1, sila = 1, do_ = 1, pulz = 1, barva = '156,242,200', rych = 150 } = o;
       if (B0.length < 2 || a <= 0) return null;
       const s = [0];
-      for (let i = 1; i < B0.length; i++) s.push(s[i - 1] + Math.hypot(B0[i][0] - B0[i - 1][0], B0[i][1] - B0[i - 1][1]));
+      for (let i = 1; i < B0.length; i++)
+        s.push(s[i - 1] + Math.hypot(B0[i][0] - B0[i - 1][0], B0[i][1] - B0[i - 1][1]));
       const L = s[s.length - 1] * do_,
         na = (d) => {
           let i = 1;
@@ -449,6 +460,19 @@ export function dio(K) {
         y = D.T + (D.tel ? 14 : 22),
         u = hl(sat((t - 0.35) / 0.9)),
         v = D.tel ? 25 : Math.round(Math.max(27, Math.min(46, R.W * 0.027)));
+      /* měkký stín pod titulkem, aby byl čitelný i na světlém obrazu */
+      const c = plat('stin', 128, 64, 1, (q) => {
+        q.scale(1, 0.5);
+        const gr = q.createRadialGradient(64, 64, 0, 64, 64, 64);
+        for (let i = 0; i <= 8; i++)
+          gr.addColorStop(i / 8, `rgba(2,8,16,${(0.62 * Math.exp(-((i / 8) ** 2) * 3.4) * (1 - i / 8)).toFixed(3)})`);
+        q.fillStyle = gr;
+        q.fillRect(0, 0, 128, 128);
+      });
+      const sw = Math.max(260, nazev.length * v * 0.62);
+      g.globalAlpha = u;
+      g.drawImage(c, x - sw * 0.3, y - v * 1.7, sw * 1.6, v * 5.2);
+      g.globalAlpha = 1;
       D.napis(kdy.toUpperCase(), x, y - (1 - u) * 6, D.tel ? 12 : 13.5, { barva: '#b6f5d6', prost: 1.6, a: u });
       D.titul(nazev, x - 1, y + v * 0.95 + (1 - hl(sat((t - 0.55) / 1))) * 10, v, { a: hl(sat((t - 0.55) / 1)) });
       return y + v * 1.6;
@@ -468,7 +492,18 @@ export function dio(K) {
       g.stroke();
       g.globalAlpha = 1;
       D.svit(x, y, 9, '255,248,226', u * 0.9);
-      D.napis(txt, tx + (tx >= x ? 9 : -9), ty, vel, { zar: tx >= x ? 'left' : 'right', a: u });
+      const vp = tx >= x;
+      g.font = `600 ${vel}px ${RADKOVE}`;
+      const w = g.measureText(txt).width;
+      let x0 = vp ? tx + 9 : tx - 9 - w;
+      x0 = Math.max(16, Math.min(R.W - 16 - w, x0));
+      g.globalAlpha = u * 0.5;
+      g.fillStyle = '#04101a';
+      g.beginPath();
+      g.roundRect(x0 - 9, ty - vel * 0.86, w + 18, vel * 1.72, vel * 0.5);
+      g.fill();
+      g.globalAlpha = 1;
+      D.napis(txt, x0, ty, vel, { a: u });
     },
     /* ztmavení okrajů, aby oko zůstalo uprostřed */
     vineta(a = 0.55) {

@@ -20,12 +20,12 @@ const CSS = `
 #bk-tip.vysledek button.ok { opacity: 1; background: rgba(60, 160, 120, 0.95); box-shadow: 0 0 22px rgba(150, 255, 200, 0.5); }
 #bk-tip.vysledek button.ok small { display: block; }
 #bk-tip.vysledek button.ja { opacity: 1; outline: 2px dashed rgba(255, 255, 255, 0.85); outline-offset: 4px; }
-#bk-den { left: max(26px, 2.4vw); top: calc(9vh + 18px); display: flex; align-items: center; gap: 12px; padding: 8px 14px 9px 10px; border-radius: 14px; background: rgba(4, 10, 18, 0.5); }
+#bk-den { right: max(26px, 2.4vw); top: calc(9vh + 56px); /* vlevo nahoře je titulek obrazu */ display: flex; align-items: center; gap: 12px; padding: 8px 14px 9px 10px; border-radius: 14px; background: rgba(4, 10, 18, 0.5); }
 #bk-den i { width: 42px; height: 42px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,0.35) inset; }
 #bk-den .l { display: block; font-size: 12.5px; letter-spacing: 0.04em; opacity: 0.8; }
 #bk-den .h { display: block; font-size: clamp(22px, 2.4vw, 34px); line-height: 1.08; font-weight: 600; white-space: nowrap; }
 #bk-den .t { display: block; font-size: 12.5px; opacity: 0.7; }
-body.mob #bk-den { transform: scale(0.85); transform-origin: left top; }
+body.mob #bk-den { transform: scale(0.85); transform-origin: right top; top: calc(9vh + 132px); right: 14px; }
 body.mob #bk-tip { top: calc(9vh + 44px); bottom: auto; width: 92vw; } /* na telefonu nahoře: dole jsou dlouhé titulky */
 body.mob #bk-tip .ot { font-size: 16px; margin-bottom: 6px; } body.mob #bk-tip .od { gap: 6px; }
 body.mob #bk-tip button { min-width: 0; width: calc(50% - 6px); padding: 9px 8px 10px; font-size: 15px; border-radius: 13px; }

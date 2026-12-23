@@ -23,6 +23,14 @@ export function obr(jm) {
   return o.ok ? o.img : null;
 }
 export const prednacti = (...jm) => Promise.all(jm.map((j) => nacti(j).slib));
+/* postupně jeden po druhém, ať se nepřetahují s tím, co je právě vidět */
+export async function prednactiPostupne(jm) {
+  for (const j of jm) await nacti(j).slib;
+}
+/* konec příběhu: obrázky s danou předponou pustit z paměti */
+export function uvolni(predpona) {
+  for (const jm of [...M.keys()]) if (jm.startsWith(predpona)) M.delete(jm);
+}
 /* stav pro zkoušky: které obrázky chybí */
 export const obrStav = () => [...M].map(([jm, o]) => ({ jm, ok: o.ok, chyba: o.chyba }));
 

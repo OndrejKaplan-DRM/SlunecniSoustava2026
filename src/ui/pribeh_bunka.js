@@ -26,8 +26,8 @@ const ROD = {
   zpet1: { sc: 'zpet1' },
   rodice: { sc: 'rodice' },
   kalendar: { sc: 'kalendar', nit: 'zpet' },
-  zeme: { zn: ['zeme'], k: 4.54e9, za: 2600 },
-  zpet: { sc: 'kalendar', nit: 'zpet' },
+  zeme: { sc: 'zeme', zn: ['zeme'], k: 4.54e9, za: 2600 },
+  zpet: { sc: 'zpet', nit: 'zpet' },
   lide: { sc: 'lide', zn: ['lide'], k: 3e5, za: 900 },
   savec: { sc: 'savec', us: ['druhohory'], k: 160e6, za: 1800 },
   ptaci: { sc: 'ptaci' },
@@ -83,7 +83,7 @@ export function createBunkaAkce(S, SL) {
     },
     rod(x, rychle) {
       const f = x.a[0];
-      if (f === '1') return scena('kuze', 'nit', rychle); /* nit vede z buňky v mikroskopu ven z obrazu */
+      if (f === '1') return scena('rod', 'retez', rychle); /* buňka z buňky: dělení za dělením */
       if (f === '0') return (zhasni(rychle), K.nit(''));
       const o = ROD[f];
       if (!o) return;
@@ -144,6 +144,7 @@ export function createBunkaAkce(S, SL) {
       H.cisto();
       Z.cisto();
     },
+    konec: () => Z.konec(),
     ceka: () => H.ceka(),
     novy: () => H.novy(),
     preskoc: () => H.preskoc(),

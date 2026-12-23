@@ -1,7 +1,7 @@
 """Obrazy k příběhu P15 Buňka, která nikdy neumřela (3.2), vlastní modely v Cycles.
 python3 tools/ilustrace/zivot.py <scéna> <výstup.png> [šířka] [vzorků]
-prst (článek prstu a rybka Myllokunmingia asi 2,8 cm), stopy (Zachełmie), koule (sněhová Země), lava, ocean, srazka (Theia),
-bunka (buňka s jádrem), sinice, luca, mito (mitochondrie v řezu)."""
+prst (článek prstu a rybka Myllokunmingia asi 2,8 cm), bricho (papilární linie), stopy (Zachełmie), koule (sněhová Země), lava,
+ocean, srazka (Theia), zirkon, breh (mělčina se stromatolity ve čtyřech světlech), mesic (mladý Měsíc). Buňky: zivot_bunky.py."""
 import math
 import os
 import sys
@@ -460,285 +460,8 @@ def stopy(out, W=1600, vz=64):
     rendruj(out, W, int(W * 9 / 16), vz, pozadi=(0.30, 0.42, 0.62), sila=0.55, pruhledne=False, expozice=0.0, look=LOOK)
 
 
-def trubka(body, ra, m, uz=False, rozl=3):
-    cu = bpy.data.curves.new('v', 'CURVE')
-    cu.dimensions = '3D'
-    cu.bevel_depth = ra
-    cu.bevel_resolution = rozl
-    sp = cu.splines.new('NURBS')
-    sp.points.add(len(body) - 1)
-    for q, p in zip(sp.points, body):
-        q.co = (*p, 1)
-    sp.use_endpoint_u = not uz
-    sp.use_cyclic_u = uz
-    sp.order_u = 4
-    o = bpy.data.objects.new('v', cu)
-    B.sc.collection.objects.link(o)
-    cu.materials.append(m)
-    return o
-
-
-def kapsle(p, d, l, r, m, ohyb=0.0, ost=5.0):
-    """zaoblená tyčinka: střed p, směr d, délka l, poloměr r, lehce prohnutá"""
-    d = np.array(d, float)
-    d /= np.linalg.norm(d)
-    e = np.cross(d, [0.3, 0.2, 0.9])
-    e /= np.linalg.norm(e)
-    h = np.cross(d, e)
-    T, S = 26, 28
-    V = []
-    for i in range(T + 1):
-        t = i / T
-        a = -math.cos(t * math.pi)
-        s = a * l / 2
-        rr = r * (1 - abs(a) ** ost) ** (1 / 2.2) if abs(a) < 1 else 0
-        c = np.array(p) + d * s + h * ohyb * (a * a - 0.4) * l
-        for k in range(S):
-            f = k / S * 2 * math.pi
-            V.append(c + (e * math.cos(f) + h * math.sin(f)) * max(rr, 1e-4))
-    F = [(i * S + k, i * S + (k + 1) % S, (i + 1) * S + (k + 1) % S, (i + 1) * S + k) for i in range(T) for k in range(S)]
-    o = sit('kapsle', np.array(V), F, None, 1)
-    o.data.materials.append(m)
-    return o
-
-
-def bunka(out, W=1600, vz=48):
-    """buňka s jádrem: průsvitná blána, jádro s póry, mitochondrie, vrstvy membrán, vlákna"""
-    cisto()
-    r = np.random.default_rng(16)
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6, radius=2.9)
-    o = bpy.context.object
-    for v in o.data.vertices:
-        q = np.array(v.co)
-        v.co = q * (1 + 0.035 * math.sin(q[0] * 1.6 + 1) * math.cos(q[1] * 1.9) + 0.02 * math.sin(q[2] * 3.1 + q[0])) * np.array([1.18, 1, 0.9])
-    bpy.ops.object.shade_smooth()
-    o.data.materials.append(sklenena('blana', (0.30, 0.72, 0.70), (0.40, 1.0, 0.86), 0.03, 3.0, 0.55))
-    o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
-    # jádro s póry
-    jp = np.array([-0.35, 0.1, 0.15])
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1.02, location=jp)
-    bpy.ops.object.shade_smooth()
-    mj, b, N, l = uzly('jadro')
-    g = N('ShaderNodeNewGeometry')
-    n1 = N('ShaderNodeTexNoise', Scale=3.0, Detail=6)
-    l.new(g.outputs['Position'], n1.inputs['Vector'])
-    c = rampa(N, [(0.35, (0.17, 0.07, 0.40)), (0.62, (0.46, 0.24, 0.72))])
-    l.new(n1.outputs['Fac'], c.inputs['Fac'])
-    l.new(c.outputs['Color'], b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value = 0.4
-    b.inputs['Subsurface Weight'].default_value = 0.3
-    bpy.context.object.data.materials.append(mj)
-    i = np.arange(170) + 0.5
-    f, z = i * 2.39996, 1 - 2 * i / 170
-    P = np.c_[np.cos(f) * np.sqrt(1 - z * z), np.sin(f) * np.sqrt(1 - z * z), z]
-    koule_sit('pory', jp + P * 1.012, 0.042, lesk('por', (0.80, 0.60, 0.95), 0.4), 2)
-    # vrstvy membrán kolem jádra
-    er = lesk('er', (0.16, 0.46, 0.62), 0.35, 0.3)
-    for k in range(5):
-        R = 1.17 + 0.135 * k
-        a0, a1 = -0.62 + 0.10 * k + r.uniform(-0.1, 0.1), 2.3 - 0.10 * k
-        U, Vv = np.meshgrid(np.linspace(a0, a1, 60), np.linspace(-0.78 + 0.05 * k, 0.80 - 0.07 * k, 26), indexing='ij')
-        q = R * (1 + 0.035 * np.sin(U * 9 + k * 2) * np.cos(Vv * 8))
-        X = jp + np.stack([np.cos(U) * np.cos(Vv) * q, np.sin(U) * np.cos(Vv) * q, np.sin(Vv) * q], -1).reshape(-1, 3)
-        F = [(i * 26 + j, (i + 1) * 26 + j, (i + 1) * 26 + j + 1, i * 26 + j + 1) for i in range(59) for j in range(25)]
-        o = sit('er', X, F, None, 0)
-        s = o.modifiers.new('s', 'SOLIDIFY')
-        s.thickness = 0.045
-        o.data.materials.append(er)
-        X2 = X[r.integers(0, len(X), 150)]
-        koule_sit('rib', X2 + (X2 - jp) / np.linalg.norm(X2 - jp, axis=1)[:, None] * 0.035, 0.021, lesk('rib', (0.72, 0.86, 0.95), 0.4), 1)
-    # mitochondrie
-    mt, b, N, l = uzly('mito')
-    g = N('ShaderNodeTexCoord')
-    w = N('ShaderNodeTexWave', Scale=4.2, Distortion=5.0)
-    l.new(g.outputs['Object'], w.inputs['Vector'])
-    c = rampa(N, [(0.1, (0.72, 0.19, 0.055)), (0.9, (0.94, 0.36, 0.11))])
-    l.new(w.outputs['Fac'], c.inputs['Fac'])
-    l.new(c.outputs['Color'], b.inputs['Base Color'])
-    l.new(c.outputs['Color'], b.inputs['Emission Color'])
-    b.inputs['Emission Strength'].default_value = 0.16
-    b.inputs['Roughness'].default_value = 0.3
-    u = N('ShaderNodeBump', Strength=0.22, Distance=0.03)
-    l.new(w.outputs['Fac'], u.inputs['Height'])
-    l.new(u.outputs['Normal'], b.inputs['Normal'])
-    n = 0
-    while n < 17:
-        p = r.uniform((-2.9, -2.2, -1.9), (2.9, 1.9, 1.9))
-        if np.linalg.norm(p / np.array([1.18, 1, 0.9])) > 2.35 or np.linalg.norm(p - jp) < 1.75:
-            continue
-        kapsle(p, r.normal(size=3), r.uniform(0.62, 0.95), r.uniform(0.15, 0.20), mt, r.uniform(-0.2, 0.2))
-        n += 1
-    # váčky a vlákna kostry
-    P = r.normal(0, 1.35, (420, 3)) * np.array([1.18, 1, 0.9])
-    P = P[(np.linalg.norm(P / np.array([1.18, 1, 0.9]), axis=1) < 2.6) & (np.linalg.norm(P - jp, axis=1) > 1.25)]
-    koule_sit('vacky', P, r.uniform(0.025, 0.10, len(P)), lesk('vacek', (0.45, 0.85, 0.62), 0.25, 0.3, em=0.05), 2)
-    vl = lesk('vlakno', (0.20, 0.58, 0.62), 0.5, em=0.05)
-    for k in range(90):
-        a = r.normal(size=3)
-        a = a / np.linalg.norm(a) * np.array([1.18, 1, 0.9]) * r.uniform(2.2, 2.62)
-        b0 = jp + (a - jp) / np.linalg.norm(a - jp) * 1.1
-        q = [b0 + (a - b0) * t + r.normal(0, 0.10, 3) * math.sin(t * 3.1) for t in np.linspace(0, 1, 6)]
-        trubka(q, 0.0065, vl, rozl=1)
-    svetlo('AREA', (-5, -6, 6), (0, 0, 0), 900, (1.0, 0.93, 0.84), 3)
-    svetlo('AREA', (6, 2, 3), (0, 0, 0), 900, (0.35, 0.75, 1.0), 4)
-    svetlo('AREA', (0, 5, -5), (0, 0, 0), 700, (0.6, 0.35, 1.0), 4)
-    B.sc.cycles.transparent_max_bounces = 8
-    kamera((0.5, -9.4, 1.9), (0.1, 0, -0.02), 42, 0.35, 8.4)
-    mista(out, jadro=jp, blana=(2.6, 0, 1.45), kostra=(0.9, 0, 1.9))
-    rendruj(out, W, int(W * 9 / 16), vz, pozadi=(0.006, 0.030, 0.040), sila=0.8, pruhledne=False, expozice=0.1, look=LOOK)
-
-
-def sinice(out, W=1600, vz=48):
-    """vlákna sinic v prosluněné vodě, z nich stoupají bublinky kyslíku"""
-    cisto()
-    r = np.random.default_rng(28)
-    ze = lesk('sinice', (0.045, 0.30, 0.14), 0.28, 0.55)
-    b = next(x for x in ze.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')
-    b.inputs['Subsurface Radius'].default_value = (0.3, 1.0, 0.35)
-    ze2 = lesk('hetero', (0.40, 0.46, 0.10), 0.28, 0.5)
-    A, H = [], []
-    for k in range(15):
-        y = r.uniform(-1.6, 5.5)
-        p = np.array([r.uniform(-6, 6), y, r.uniform(-3.0, 1.4)])
-        d = np.array([math.cos(q := r.uniform(-0.5, 0.5)), r.normal(0, 0.2), math.sin(q) + 0.15])
-        d /= np.linalg.norm(d)
-        os_ = np.cross(d, r.normal(size=3))
-        os_ /= np.linalg.norm(os_)
-        w = r.uniform(-0.05, 0.05)
-        R = r.uniform(0.15, 0.21)
-        for i in range(44):
-            (H if i % 13 == 7 else A).append((*p, R * (1.32 if i % 13 == 7 else r.uniform(0.94, 1.05))))
-            w += r.normal(0, 0.018)
-            w = np.clip(w, -0.11, 0.11)
-            d = d * math.cos(w) + np.cross(os_, d) * math.sin(w)
-            p = p + d * R * 1.62
-    A, H = np.array(A), np.array(H)
-    koule_sit('a', A[:, :3], A[:, 3], ze, 4)
-    koule_sit('h', H[:, :3], H[:, 3], ze2, 4)
-    m, b, N, l = uzly('bublina')
-    b.inputs['Transmission Weight'].default_value = 1
-    b.inputs['Roughness'].default_value = 0.0
-    b.inputs['IOR'].default_value = 0.76
-    C = A[r.integers(0, len(A), 150)]
-    P = np.c_[C[:, 0] + r.normal(0, 0.25, 150), C[:, 1], C[:, 2] + r.uniform(0.2, 4.2, 150)]
-    koule_sit('bubliny', P, 0.03 + 0.13 * r.random(150) ** 3, m, 4)
-    svetlo('AREA', (-2, 5, 9), (0, 1, 0), 2600, (0.90, 1.0, 0.80), 5)
-    svetlo('AREA', (5, -5, 3), (0, 0, 0), 360, (0.45, 0.9, 1.0), 4)
-    kamera((0, -9.5, -0.4), (0, 0, -0.35), 52, 0.22, 9.2)
-    rendruj(out, W, int(W * 9 / 16), vz, pozadi=(0.02, 0.20, 0.24), sila=0.9, expozice=0.05, look=LOOK)
-
-
-def luca(out, W=1600, vz=56):
-    """poslední společný předek: buňka bez jádra s kruhovou DNA a ribozomy u stěny hydrotermálního průduchu"""
-    from skimage import measure
-
-    cisto()
-    r = np.random.default_rng(42)
-    # stěna průduchu: pórovitá minerální hmota vlevo a dole
-    h = 0.06
-    ax = [np.arange(-6.5, 7, h), np.arange(-0.5, 4.5, h), np.arange(-4, 4.2, h)]
-    G = np.stack(np.meshgrid(*ax, indexing='ij'), -1).astype(np.float32)
-    D = 2.3 - G[..., 1] - 0.10 * (G[..., 0] ** 2) * 0.5 + 0.25 * np.abs(G[..., 2]) * 0
-    D = np.minimum(D, 99)
-    for f, a in ((0.55, 0.62), (1.2, 0.34), (2.6, 0.17), (5.5, 0.075), (11, 0.03)):
-        v = r.normal(size=(4, 3)) * f
-        D += a * (np.sin(G @ v[0] + r.uniform(0, 6)) * np.sin(G @ v[1]) + np.sin(G @ v[2] + 2) * np.sin(G @ v[3] + 1))
-    V, F, _, _ = measure.marching_cubes(D, 0, spacing=(h,) * 3)
-    V += [a[0] for a in ax]
-    m, b, N, l = uzly('mineral')
-    g = N('ShaderNodeNewGeometry')
-    n1 = N('ShaderNodeTexNoise', Scale=1.5, Detail=10, Roughness=0.65)
-    l.new(g.outputs['Position'], n1.inputs['Vector'])
-    c = rampa(N, [(0.35, (0.030, 0.034, 0.040)), (0.55, (0.13, 0.115, 0.10)), (0.72, (0.34, 0.27, 0.19))])
-    l.new(n1.outputs['Fac'], c.inputs['Fac'])
-    l.new(c.outputs['Color'], b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value = 0.7
-    u = N('ShaderNodeBump', Strength=0.7, Distance=0.05)
-    l.new(n1.outputs['Fac'], u.inputs['Height'])
-    l.new(u.outputs['Normal'], b.inputs['Normal'])
-    o = sit('stena', V, F, None, 0)
-    o.data.materials.append(m)
-    # buňka
-    c0 = np.array([0.55, 0.0, 0.05])
-    d = np.array([0.94, 0.1, 0.30])
-    for rr, mat in ((1.02, sklenena('stena', (0.35, 0.80, 0.62), (0.55, 1.0, 0.78), 0.03, 2.8, 0.7)), (0.95, sklenena('blana', (0.9, 0.75, 0.4), (1.0, 0.86, 0.5), 0.02, 3.4, 0.35))):
-        o = kapsle(c0, d, 3.7 * rr, rr * 0.98, mat, 0.05, 3.6)
-        o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
-    d /= np.linalg.norm(d)
-    e = np.cross(d, [0, 0, 1.0])
-    e /= np.linalg.norm(e)
-    h2 = np.cross(d, e)
-    # kruhová DNA: zmačkaná smyčka
-    T = np.linspace(0, 2 * np.pi, 420, endpoint=False)
-    q = [c0 + d * (1.02 * np.cos(t) * (1 + 0.22 * np.sin(7 * t)) + 0.10 * np.sin(23 * t)) + e * (0.46 * np.sin(t) + 0.15 * np.sin(11 * t + 1)) + h2 * (0.36 * np.sin(2 * t + 0.5) + 0.15 * np.cos(13 * t)) for t in T]
-    trubka(q, 0.026, lesk('dna', (0.60, 0.86, 1.0), 0.3, em=1.3), True)
-    # ribozomy a bílkoviny
-    P = r.uniform(-1, 1, (1900, 3))
-    P = P[(np.linalg.norm(P[:, 1:], axis=1) < 0.92) & (np.abs(P[:, 0]) < 0.93)]
-    P[:, 1:] *= (1 - np.abs(P[:, :1]) ** 3.6) ** 0.45
-    X = c0 + P[:, :1] * 1.62 * d + P[:, 1:2] * 0.86 * e + P[:, 2:] * 0.86 * h2
-    s = r.random(len(X))
-    koule_sit('rib', X[s < 0.4], 0.042, lesk('rib', (0.95, 0.55, 0.22), 0.35, 0.2, em=0.10), 2)
-    koule_sit('bil', X[s >= 0.4], r.uniform(0.012, 0.028, (s >= 0.4).sum()), lesk('bil', (0.40, 0.80, 0.70), 0.35, 0.2, em=0.10), 1)
-    # částice v horké vodě
-    P = r.uniform((-6, -3, -4), (6, 2.2, 4), (700, 3))
-    P = P[np.linalg.norm((P - c0) * [0.55, 1, 1], axis=1) > 1.3]
-    koule_sit('prach', P, 0.006 + 0.020 * r.random(len(P)) ** 3, lesk('prach', (1.0, 0.82, 0.55), 0.5, em=0.9), 1)
-    svetlo('AREA', (-5.5, 0.6, -3.2), (0, 0.8, 0), 900, (1.0, 0.45, 0.16), 2.5)
-    svetlo('AREA', (4.5, -5, 5), (0, 0, 0), 620, (0.55, 0.85, 1.0), 3)
-    svetlo('POINT', tuple(c0), (0, 0, 0), 55, (0.65, 1.0, 0.85), 0.7)
-    B.sc.cycles.transparent_max_bounces = 8
-    kamera((0.1, -9.0, 0.7), (0.1, 0, 0.05), 50, 0.6, 9.0)
-    rendruj(out, W, int(W * 9 / 16), vz, pozadi=(0.004, 0.012, 0.022), sila=1.0, pruhledne=False, expozice=0.1, look=LOOK)
-
-
-def mito(out, W=1100, vz=56):
-    """mitochondrie v řezu: vnější blána, uvnitř hustě zvrásněná vnitřní"""
-    from skimage import measure
-
-    cisto()
-    h = 0.018
-    ax = [np.arange(-1.75, 1.75, h), np.arange(-0.06, 0.95, h), np.arange(-0.95, 0.95, h)]
-    G = np.stack(np.meshgrid(*ax, indexing='ij'), -1).astype(np.float32)
-    x, y, z = G[..., 0], G[..., 1], G[..., 2] - 0.10 * np.cos(G[..., 0] * 0.9) + 0.06
-    t = np.clip(x, -0.92, 0.92)
-    d = np.sqrt((x - t) ** 2 + y**2 + z**2)
-    vn = np.abs(d - 0.76) - 0.022
-    # hřebeny: přepážky střídavě shora a zdola
-    pr = np.full_like(x, 9)
-    for k in range(17):
-        xk = -1.36 + k * 0.17
-        s = 1 if k % 2 else -1
-        q = np.abs(x - xk - 0.05 * np.sin(z * 5 + k)) - 0.050
-        kon = s * z - (0.46 - 0.12 * ((k * 7) % 3) / 2)
-        pr = np.minimum(pr, np.maximum(np.abs(np.maximum(q, kon - 0.0)) - 0.018, -99))
-    vnitr = np.minimum(np.abs(d - 0.665) - 0.020, np.maximum(pr, d - 0.665))
-    D = np.minimum(vn, vnitr)
-    D = np.maximum(D, -y)  # řez rovinou y = 0
-    V, F, _, _ = measure.marching_cubes(D, 0, spacing=(h,) * 3)
-    V += [a[0] for a in ax]
-    m, b, N, l = uzly('mito')
-    g = N('ShaderNodeNewGeometry')
-    sp = N('ShaderNodeSeparateXYZ')
-    l.new(g.outputs['Position'], sp.inputs[0])
-    c = rampa(N, [(0.0, (1.0, 0.62, 0.26)), (0.04, (0.86, 0.27, 0.07)), (0.6, (0.42, 0.075, 0.02))])
-    l.new(sp.outputs['Y'], c.inputs['Fac'])
-    l.new(c.outputs['Color'], b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value = 0.32
-    b.inputs['Subsurface Weight'].default_value = 0.35
-    b.inputs['Subsurface Radius'].default_value = (1, 0.35, 0.15)
-    b.inputs['Subsurface Scale'].default_value = 0.12
-    o = sit('mito', V, F, None, 0)
-    o.data.materials.append(m)
-    svetlo('AREA', (-3, -5, 4), (0, 0, 0), 420, (1.0, 0.90, 0.78), 2)
-    svetlo('AREA', (4, -2, -2), (0, 0, 0), 260, (0.45, 0.75, 1.0), 2)
-    svetlo('AREA', (0, 5, 3), (0, 0, 0), 420, (1.0, 0.55, 0.3), 2)
-    kamera((0.7, -8, 1.6), (0, 0.1, 0), 72)
-    rendruj(out, W, int(W * 0.62), vz, expozice=0.1, look=LOOK)
-
-
-def bricho(out, W=1300, vz=64, zn=-1):
-    """bříško ukazováku zblízka: papilární linie jako vypouklost nad skutečnou rukou (úvod mikroskopu)"""
+def bricho(out, W=1300, vz=64, cela=0):
+    """bříško ukazováku zblízka: papilární linie jako vypouklost nad skutečnou rukou (úvod mikroskopu); cela=1 celá dlaň s ukazovákem nahoru"""
     from ruce_sken import DLAN, sken
     from ruce_sken import kuze as pokozka
 
@@ -788,6 +511,8 @@ def bricho(out, W=1300, vz=64, zn=-1):
     ma = U('MULTIPLY', no.outputs['Y'], -1.6)
     ma = U('MINIMUM', U('MAXIMUM', ma, 0.0), 1.0)
     ma = U('MULTIPLY', ma, U('LESS_THAN', U('ABSOLUTE', x), 0.115))  # sousední prst bez linií
+    if cela:  # jen poslední článek, dolů se linie ztrácejí
+        ma = U('MULTIPLY', ma, U('MINIMUM', U('MAXIMUM', U('MULTIPLY', U('ADD', z, 0.22), 9.0), 0.0), 1.0))
     bu = n.new('ShaderNodeBump')
     bu.inputs['Strength'].default_value, bu.inputs['Distance'].default_value = 0.85, 0.0030
     l.new(U('MULTIPLY', vl, ma), bu.inputs['Height'])
@@ -798,6 +523,13 @@ def bricho(out, W=1300, vz=64, zn=-1):
     svetlo('AREA', (-2.6, -1.4, 1.4), (cx, 0, cz), 120, (1.0, 0.93, 0.84), 0.7)
     svetlo('AREA', (2.0, 1.8, 1.0), (cx, 0, cz), 130, (0.40, 0.72, 1.0), 1.0)
     svetlo('AREA', (0.4, -2.6, 2.4), (cx, 0, cz), 26, (1.0, 0.92, 0.86), 1.5)
+    if cela:
+        svetlo('AREA', (1.2, -3.0, -1.6), (cx, 0, -0.9), 60, (1.0, 0.80, 0.66), 2.0)
+        kamera((cx - 0.27, -5.0, -0.66), (cx - 0.27, 0, -0.66), 92)
+        B.sc.render.resolution_x = B.sc.render.resolution_y = W
+        i = np.nonzero(np.abs(X[:, 0]) < 0.07)[0]
+        mista(out, spicka=X[i[X[i, 2].argmax()]], brisko=(cx, -0.09, cz))
+        return rendruj(out, W, W, vz, expozice=0.1, look=LOOK)
     kamera((cx, -5.0, cz + 0.05), (cx, 0, cz - 0.055), 285)
     rendruj(out, W, int(W * 9 / 16), vz, expozice=0.1, look=LOOK)
 
@@ -846,6 +578,389 @@ def zirkon(out, W=700, vz=64):
     rendruj(out, W, W, vz, pozadi=(0.05, 0.08, 0.14), sila=1.0, expozice=0.1, look=LOOK)
 
 
-SCENY = dict(koule=koule, lava=lava, ocean=ocean, srazka=srazka, prst=prst, stopy=stopy, bunka=bunka, sinice=sinice, luca=luca, mito=mito, bricho=bricho, zirkon=zirkon)
+def breh(out, W=1600, vz=40, svetla=0):
+    """mělčina se stromatolity; obloha průhledná, kreslí ji aplikace. svetla: 0 oranžový opar bez kyslíku, 1 modrý den, 2 západ, 3 noc"""
+    cisto()
+    r = np.random.default_rng(243)
+
+    def vlny(X, Y, sd, n, f0, q):
+        s = np.random.default_rng(sd)
+        o = 0
+        for k in range(n):
+            a, f = s.uniform(0, 6.28), f0 * q**k
+            o = o + np.sin((X * math.cos(a) + Y * math.sin(a)) * f + s.uniform(0, 6.28)) / q**k
+        return o
+
+    # dno a břeh: vpravo vystupuje z vody
+    X, Y = np.meshgrid(np.linspace(-9, 9, 260), np.linspace(-1.5, 22, 300), indexing='ij')
+    Z = -0.42 + 0.05 * vlny(X, Y, 1, 7, 0.7, 1.75) + 0.16 * np.clip(X - 2.4 - 0.10 * Y, 0, 9) ** 1.25 + 0.05 * np.clip(-X - 5.5 - 0.3 * Y, 0, 9)
+    F = [(i * 300 + j, (i + 1) * 300 + j, (i + 1) * 300 + j + 1, i * 300 + j + 1) for i in range(259) for j in range(299)]
+    m, b, N, l = uzly('dno')
+    g = N('ShaderNodeNewGeometry')
+    s = N('ShaderNodeTexNoise', Scale=1.3, Detail=11, Roughness=0.66)
+    l.new(g.outputs['Position'], s.inputs['Vector'])
+    c = rampa(N, [(0.3, (0.035, 0.026, 0.020)), (0.5, (0.13, 0.085, 0.055)), (0.72, (0.30, 0.20, 0.125))])
+    l.new(s.outputs['Fac'], c.inputs['Fac'])
+    l.new(c.outputs['Color'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.8
+    u = N('ShaderNodeBump', Strength=0.7, Distance=0.05)
+    l.new(s.outputs['Fac'], u.inputs['Height'])
+    l.new(u.outputs['Normal'], b.inputs['Normal'])
+    sit('dno', np.stack([X, Y, Z], -1).reshape(-1, 3), F, None, 0).data.materials.append(m)
+    # stromatolity: kupole na užším krčku, po stranách vrstvy, nahoře zelenavý povlak sinic
+    ms, b, N, l = uzly('stromatolit')
+    g = N('ShaderNodeNewGeometry')
+    sp = N('ShaderNodeSeparateXYZ')
+    l.new(g.outputs['Position'], sp.inputs[0])
+    s = N('ShaderNodeTexNoise', Scale=4.0, Detail=8, Roughness=0.6)
+    l.new(g.outputs['Position'], s.inputs['Vector'])
+    a = N('ShaderNodeMath', operation='MULTIPLY_ADD')
+    a.inputs[1].default_value, a.inputs[2].default_value = 0.16, 0
+    l.new(s.outputs['Fac'], a.inputs[0])
+    a2 = N('ShaderNodeMath', operation='ADD')
+    l.new(a.outputs[0], a2.inputs[0])
+    l.new(sp.outputs['Z'], a2.inputs[1])
+    w = N('ShaderNodeMath', operation='SINE')
+    a3 = N('ShaderNodeMath', operation='MULTIPLY')
+    a3.inputs[1].default_value = 95
+    l.new(a2.outputs[0], a3.inputs[0])
+    l.new(a3.outputs[0], w.inputs[0])
+    c = rampa(N, [(0.0, (0.055, 0.036, 0.026)), (0.55, (0.17, 0.115, 0.075)), (1.0, (0.33, 0.23, 0.15))])
+    mr = N('ShaderNodeMapRange')
+    mr.inputs['From Min'].default_value = -1
+    l.new(w.outputs[0], mr.inputs['Value'])
+    l.new(mr.outputs[0], c.inputs['Fac'])
+    no = N('ShaderNodeSeparateXYZ')
+    l.new(g.outputs['Normal'], no.inputs[0])
+    kr = N('ShaderNodeMapRange')
+    kr.inputs['From Min'].default_value, kr.inputs['From Max'].default_value = 0.45, 0.95
+    l.new(no.outputs['Z'], kr.inputs['Value'])
+    mx = N('ShaderNodeMix', data_type='RGBA')
+    mx.inputs[7].default_value = (0.050, 0.095, 0.036, 1)
+    l.new(kr.outputs[0], mx.inputs['Factor'])
+    l.new(c.outputs['Color'], mx.inputs[6])
+    l.new(mx.outputs[2], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.55
+    u = N('ShaderNodeBump', Strength=0.75, Distance=0.03)
+    l.new(mr.outputs[0], u.inputs['Height'])
+    s3 = N('ShaderNodeTexNoise', Scale=17, Detail=6)
+    l.new(g.outputs['Position'], s3.inputs['Vector'])
+    u2 = N('ShaderNodeBump', Strength=0.8, Distance=0.03)
+    l.new(s3.outputs['Fac'], u2.inputs['Height'])
+    l.new(u.outputs['Normal'], u2.inputs['Normal'])
+    l.new(u2.outputs['Normal'], b.inputs['Normal'])
+    mista_ = []
+    for k in range(9000):
+        y = 0.35 + 15 * r.random() ** 1.7
+        x = r.uniform(-1, 1) * (1.5 + y * 0.72)
+        ra = r.uniform(0.15, 0.40) * (1 if y > 1.4 else 0.75)
+        if y < 2.6 and abs(x - 0.35) < 0.42 + 0.12 * y:  # volná hladina uprostřed vpředu
+            continue
+        if x - 2.4 - 0.10 * y > 0.75:  # na suchém břehu nerostou
+            continue
+        if any((x - p) ** 2 + (y - q) ** 2 < ((ra + s_) * 1.12) ** 2 for p, q, s_ in mista_):
+            continue
+        mista_.append((x, y, ra))
+        if len(mista_) >= 210:
+            break
+    S_, T_ = 44, 22
+    for x, y, ra in mista_:
+        v = 0.40 + r.uniform(-0.10, 0.20) + 0.35 * (ra - 0.25)
+        f = r.uniform(0, 6.28, 6)
+        V = []
+        for j in range(T_ + 1):
+            t = j / T_
+            # profil: krček dole, vypouklá hlava nahoře
+            rr = ra * (0.62 + 0.38 * math.sin(min(1, t * 1.5) * math.pi / 2)) if t < 0.62 else ra * math.sqrt(max(0, 1 - ((t - 0.62) / 0.38) ** 2.4))
+            zz = v * (t if t < 0.62 else 0.62 + 0.38 * math.sin((t - 0.62) / 0.38 * math.pi / 2) ** 1.0)
+            for i in range(S_):
+                q = i / S_ * 2 * math.pi
+                ho = 1 + 0.09 * math.sin(2 * q + f[0]) + 0.06 * math.sin(3 * q + f[1]) + 0.045 * math.sin(6 * q + f[2] + t * 3) + 0.03 * math.sin(11 * q + f[3] - t * 5)
+                V.append((x + math.cos(q) * rr * ho, y + math.sin(q) * rr * ho, zz * (1 + 0.05 * math.sin(4 * q + f[4]))))
+        zd = -0.42 + 0.16 * max(0, x - 2.4 - 0.10 * y) ** 1.25 - 0.06
+        V = np.array(V) + (0, 0, zd)
+        F = [(j * S_ + i, j * S_ + (i + 1) % S_, (j + 1) * S_ + (i + 1) % S_, (j + 1) * S_ + i) for j in range(T_) for i in range(S_)]
+        sit('strom', V, F, None, 1).data.materials.append(ms)
+    # sopečné kopce na obzoru
+    mk, b, N, l = uzly('kopce')
+    b.inputs['Base Color'].default_value = (*((0.30, 0.17, 0.095), (0.20, 0.24, 0.30), (0.17, 0.085, 0.080), (0.030, 0.040, 0.065))[svetla], 1)
+    b.inputs['Roughness'].default_value = 1
+    X, Y = np.meshgrid(np.linspace(-60, 60, 420), np.linspace(60, 90, 40), indexing='ij')
+    hr = 1.0 + 0.62 * vlny(X, Y * 0.4, 5, 7, 0.11, 1.8)
+    for xs, vs, ss in ((-21, 7.4, 24), (30, 4.2, 20)):
+        t = np.clip(1 - np.abs(X - xs) / ss, 0, 1)
+        hr = np.maximum(hr, np.minimum(vs * t**1.9, vs * 0.86 + 0.12 * vlny(X, Y, 9, 4, 1.5, 1.7)) + 0.16 * t * vlny(X, Y, 8, 6, 0.8, 1.9))
+    Z = hr * np.sin(np.clip((Y - 60) / 30, 0, 1) * math.pi) - 0.2
+    F = [(i * 40 + j, (i + 1) * 40 + j, (i + 1) * 40 + j + 1, i * 40 + j + 1) for i in range(419) for j in range(39)]
+    sit('kopce', np.stack([X, Y, Z], -1).reshape(-1, 3), F, None, 0).data.materials.append(mk)
+    # voda: čirá u břehu, dál odráží oblohu
+    mv = bpy.data.materials.new('voda')
+    mv.use_nodes = True
+    n, l = mv.node_tree.nodes, mv.node_tree.links
+    n.clear()
+    ven = n.new('ShaderNodeOutputMaterial')
+    les = n.new('ShaderNodeBsdfGlossy')
+    les.inputs['Roughness'].default_value = 0.045
+    pr = n.new('ShaderNodeBsdfTransparent')
+    pr.inputs[0].default_value = (*((0.52, 0.50, 0.34), (0.42, 0.68, 0.66), (0.48, 0.40, 0.36), (0.16, 0.24, 0.34))[svetla], 1)
+    fr = n.new('ShaderNodeFresnel')
+    fr.inputs['IOR'].default_value = 1.33
+    mx = n.new('ShaderNodeMixShader')
+    te = n.new('ShaderNodeNewGeometry')
+    bump = None
+    sou = n.new('ShaderNodeSeparateXYZ')
+    l.new(te.outputs['Position'], sou.inputs[0])
+    utl = n.new('ShaderNodeMapRange')
+    for a_, v_ in (('From Min', 1), ('From Max', 26), ('To Min', 1), ('To Max', 0.05)):
+        utl.inputs[a_].default_value = v_
+    l.new(sou.outputs['Y'], utl.inputs['Value'])
+    for sc_, si, di in ((1.1, 0.5, 0.10), (4.5, 0.45, 0.028), (14, 0.35, 0.008)):
+        s = n.new('ShaderNodeTexNoise')
+        s.inputs['Scale'].default_value, s.inputs['Detail'].default_value = sc_, 3
+        l.new(te.outputs['Position'], s.inputs['Vector'])
+        q = n.new('ShaderNodeBump')
+        q.inputs['Distance'].default_value = di
+        ss_ = n.new('ShaderNodeMath')
+        ss_.operation = 'MULTIPLY'
+        ss_.inputs[1].default_value = si
+        l.new(utl.outputs[0], ss_.inputs[0])
+        l.new(ss_.outputs[0], q.inputs['Strength'])
+        l.new(s.outputs['Fac'], q.inputs['Height'])
+        if bump:
+            l.new(bump.outputs['Normal'], q.inputs['Normal'])
+        bump = q
+    l.new(bump.outputs['Normal'], les.inputs['Normal'])
+    l.new(bump.outputs['Normal'], fr.inputs['Normal'])
+    l.new(fr.outputs[0], mx.inputs[0])
+    l.new(pr.outputs[0], mx.inputs[1])
+    l.new(les.outputs[0], mx.inputs[2])
+    l.new(mx.outputs[0], ven.inputs['Surface'])
+    o = sit('voda', [(-80, -3, 0), (80, -3, 0), (80, 60, 0), (-80, 60, 0)], [(0, 1, 2, 3)], None, 0)
+    o.data.materials.append(mv)
+    o.visible_shadow = False
+    # světla: Slunce vlevo za scénou; v noci Měsíc
+    P = (
+        ((-7, 9, 4.6), 3.6, (1.0, 0.70, 0.40), (0.72, 0.42, 0.20), 0.95, 0.05),
+        ((-7, 7, 7.5), 4.6, (1.0, 0.95, 0.86), (0.30, 0.52, 0.86), 1.05, 0.0),
+        ((-5.5, 14, 1.5), 4.2, (1.0, 0.48, 0.20), (0.46, 0.24, 0.26), 0.62, 0.1),
+        ((4.5, 13, 6), 0.55, (0.62, 0.76, 1.0), (0.030, 0.055, 0.115), 0.75, 0.35),
+    )[svetla]
+    svetlo('SUN', P[0], (0, 3, 0), P[1], P[2], 0.02)
+    kamera((0.0, -2.7, 0.86), (0.05, 3.2, 0.40), 25)
+    B.sc.cycles.transparent_max_bounces = 10
+    rendruj(out, W, int(W * 9 / 16), vz, pozadi=P[3], sila=P[4], pruhledne=True, expozice=P[5], look=LOOK)
+
+
+def mesic(out, W=900, vz=48):
+    """Měsíc krátce po vzniku: krátery všech velikostí, bez dnešních moří (ta vznikla až později), kůra ještě místy žhne"""
+    cisto()
+    r = np.random.default_rng(4510)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=900, ring_count=450, radius=1)
+    o = bpy.context.object
+    V = np.empty(len(o.data.vertices) * 3, np.float32)
+    o.data.vertices.foreach_get('co', V)
+    V = V.reshape(-1, 3)
+    from scipy.spatial import cKDTree
+
+    T = cKDTree(V)
+    H = np.zeros(len(V), np.float32)
+    n = 1500
+    C = r.normal(size=(n, 3))
+    C /= np.linalg.norm(C, axis=1)[:, None]
+    R = 0.016 * (1 - r.random(n) * 0.985) ** -0.62
+    R = np.sort(np.clip(R, 0, 0.30))[::-1]
+    for c, ra in zip(C, R):
+        i = np.array(T.query_ball_point(c, ra * 1.9))
+        if not len(i):
+            continue
+        d = np.linalg.norm(V[i] - c, axis=1) / ra
+        hl = ra * (0.19 if ra < 0.05 else 0.19 * (0.05 / ra) ** 0.75)
+        dno = np.where(d < 1, np.maximum(np.minimum(d, 1) ** 2.6 - 1, -0.82) * hl, 0)
+        val = np.where(d < 1, d**6, np.exp(-(np.maximum(d - 1, 0) / 0.26) ** 1.2)) * hl * 0.42
+        H[i] = H[i] * np.clip(0.25 + d * 0.75, 0, 1) + dno + val
+    for f, a in ((3, 0.010), (7, 0.006), (15, 0.003), (31, 0.0016)):
+        q = r.normal(size=(5, 3)) * f
+        H += a * sum(np.sin(V @ v + k) for k, v in enumerate(q)) / 2.2
+    V = V * (1 + H[:, None])
+    o.data.vertices.foreach_set('co', V.ravel())
+    o.data.update()
+    bpy.ops.object.shade_smooth()
+    m, b, N, l = uzly('kura')
+    g = N('ShaderNodeNewGeometry')
+    s = N('ShaderNodeTexNoise', Scale=4, Detail=12, Roughness=0.65)
+    l.new(g.outputs['Position'], s.inputs['Vector'])
+    c = rampa(N, [(0.35, (0.10, 0.092, 0.086)), (0.65, (0.27, 0.25, 0.235))])
+    l.new(s.outputs['Fac'], c.inputs['Fac'])
+    l.new(c.outputs['Color'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.95
+    s2 = N('ShaderNodeTexNoise', Scale=60, Detail=8)
+    l.new(g.outputs['Position'], s2.inputs['Vector'])
+    u = N('ShaderNodeBump', Strength=0.35, Distance=0.004)
+    l.new(s2.outputs['Fac'], u.inputs['Height'])
+    l.new(u.outputs['Normal'], b.inputs['Normal'])
+    # čerstvé praskliny ve dnech velkých pánví
+    v = N('ShaderNodeTexVoronoi', Scale=9, feature='DISTANCE_TO_EDGE')
+    ad = N('ShaderNodeVectorMath', operation='ADD')
+    s3 = N('ShaderNodeTexNoise', Scale=7, Detail=6)
+    l.new(g.outputs['Position'], s3.inputs['Vector'])
+    l.new(g.outputs['Position'], ad.inputs[0])
+    sk = N('ShaderNodeVectorMath', operation='SCALE')
+    sk.inputs['Scale'].default_value = 0.25
+    l.new(s3.outputs['Color'], sk.inputs[0])
+    l.new(sk.outputs[0], ad.inputs[1])
+    l.new(ad.outputs[0], v.inputs['Vector'])
+    k1 = N('ShaderNodeMapRange')
+    k1.inputs['From Min'].default_value, k1.inputs['From Max'].default_value = 0.014, 0.0
+    l.new(v.outputs['Distance'], k1.inputs['Value'])
+    s4 = N('ShaderNodeTexNoise', Scale=1.7, Detail=2)
+    l.new(g.outputs['Position'], s4.inputs['Vector'])
+    k2 = N('ShaderNodeMapRange')
+    k2.inputs['From Min'].default_value, k2.inputs['From Max'].default_value = 0.57, 0.68
+    l.new(s4.outputs['Fac'], k2.inputs['Value'])
+    kk = N('ShaderNodeMath', operation='MULTIPLY')
+    l.new(k1.outputs[0], kk.inputs[0])
+    l.new(k2.outputs[0], kk.inputs[1])
+    k3 = N('ShaderNodeMath', operation='MULTIPLY')
+    k3.inputs[1].default_value = 2.6
+    l.new(kk.outputs[0], k3.inputs[0])
+    b.inputs['Emission Color'].default_value = (1.0, 0.20, 0.03, 1)
+    l.new(k3.outputs[0], b.inputs['Emission Strength'])
+    o.data.materials.append(m)
+    svetlo('SUN', (-5, -2.6, 2.2), (0, 0, 0), 5.2, (1.0, 0.95, 0.88), 0.01)
+    svetlo('SUN', (1.5, -3.5, -5), (0, 0, 0), 0.55, (1.0, 0.34, 0.12), 0.4)
+    kamera((0, -9, 0.4), (0, 0, 0), 142)
+    rendruj(out, W, W, vz, expozice=0.15, look=LOOK)
+
+
+def zhava(out, W=1600, vz=32):
+    """krajina mladé Země: chladnoucí kůra s prasklinami, ve kterých svítí láva, na obzoru sopky; obloha průhledná"""
+    cisto()
+    r = np.random.default_rng(4480)
+
+    def fbm(X, Y, sd, n=7, f0=0.35, q=1.9):
+        s = np.random.default_rng(sd)
+        o = 0
+        for k in range(n):
+            a = s.uniform(0, 6.28, 3)
+            f = f0 * q**k
+            o = o + sum(np.sin((X * math.cos(b) + Y * math.sin(b)) * f + s.uniform(0, 6.28)) for b in a) / 1.7 / q ** (k * 0.95)
+        return o
+
+    y = 0.2 + 70 * np.linspace(0, 1, 420) ** 2.6
+    X, Y = np.meshgrid(np.linspace(-1, 1, 420), y, indexing='ij')
+    X = X * (2.2 + Y * 0.95)
+    Z = 0.075 * fbm(X, Y, 3, 8, 0.6, 1.8) + 0.35 * np.clip(fbm(X, Y, 5, 3, 0.10, 1.7) - 0.2, 0, 9) * np.clip(Y / 14, 0, 1)
+    F = [(i * 420 + j, (i + 1) * 420 + j, (i + 1) * 420 + j + 1, i * 420 + j + 1) for i in range(419) for j in range(419)]
+    m, b, N, l = uzly('kura')
+    g = N('ShaderNodeNewGeometry')
+
+    def sum_(sc_, de=10, ro=0.6):
+        q = N('ShaderNodeTexNoise', Scale=sc_, Detail=de, Roughness=ro)
+        l.new(g.outputs['Position'], q.inputs['Vector'])
+        return q
+
+    def mat(op, a, c=None, d=None):
+        q = N('ShaderNodeMath', operation=op)
+        for i, v in enumerate((a, c, d)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                q.inputs[i].default_value = v
+            else:
+                l.new(v, q.inputs[i])
+        return q.outputs[0]
+
+    def prasklina(sc_, wr, sir):
+        """hrany buněk zkreslené šumem → 1 v prasklině"""
+        s = sum_(sc_ * 1.2, 7)
+        k = N('ShaderNodeVectorMath', operation='SCALE')
+        k.inputs['Scale'].default_value = wr
+        l.new(s.outputs['Color'], k.inputs[0])
+        a = N('ShaderNodeVectorMath', operation='ADD')
+        l.new(g.outputs['Position'], a.inputs[0])
+        l.new(k.outputs[0], a.inputs[1])
+        v = N('ShaderNodeTexVoronoi', Scale=sc_, feature='DISTANCE_TO_EDGE')
+        l.new(a.outputs[0], v.inputs['Vector'])
+        t = mat('DIVIDE', v.outputs['Distance'], sir)
+        return mat('EXPONENT', mat('MULTIPLY', mat('MULTIPLY', t, t), -1.0))
+
+    A1, A2, A3 = prasklina(0.42, 1.5, 0.017), prasklina(1.5, 0.6, 0.013), prasklina(0.42, 1.5, 0.085)
+    ma = sum_(0.35, 3)
+    kde = N('ShaderNodeMapRange')
+    kde.inputs['From Min'].default_value, kde.inputs['From Max'].default_value = 0.45, 0.64
+    l.new(ma.outputs['Fac'], kde.inputs['Value'])
+    zr = mat('ADD', mat('MULTIPLY', A1, mat('MULTIPLY_ADD', kde.outputs[0], 0.85, 0.15)), mat('MULTIPLY', A2, mat('MULTIPLY', kde.outputs[0], 0.55)))
+    tep = mat('ADD', zr, mat('MULTIPLY', A3, mat('MULTIPLY', kde.outputs[0], 0.040)))
+    c = rampa(N, [(0.0, (0.0, 0.0, 0.0)), (0.05, (0.10, 0.010, 0.0)), (0.35, (0.62, 0.11, 0.004)), (0.75, (1.0, 0.36, 0.03)), (1.0, (1.0, 0.70, 0.22))])
+    l.new(tep, c.inputs['Fac'])
+    l.new(c.outputs['Color'], b.inputs['Emission Color'])
+    b.inputs['Emission Strength'].default_value = 2.1
+    kr = sum_(3.2, 12, 0.68)
+    c2 = rampa(N, [(0.3, (0.010, 0.009, 0.010)), (0.7, (0.060, 0.050, 0.047))])
+    l.new(kr.outputs['Fac'], c2.inputs['Fac'])
+    l.new(c2.outputs['Color'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.62
+    u = N('ShaderNodeBump', Strength=0.9, Distance=0.10)
+    l.new(mat('SUBTRACT', kr.outputs['Fac'], mat('MULTIPLY', zr, 0.7)), u.inputs['Height'])
+    vl = N('ShaderNodeTexWave', Scale=1.6, Distortion=9.0, Detail=4)
+    l.new(g.outputs['Position'], vl.inputs['Vector'])
+    u2 = N('ShaderNodeBump', Strength=0.45, Distance=0.035)
+    l.new(vl.outputs['Fac'], u2.inputs['Height'])
+    l.new(u.outputs['Normal'], u2.inputs['Normal'])
+    l.new(u2.outputs['Normal'], b.inputs['Normal'])
+    sit('kura', np.stack([X, Y, Z], -1).reshape(-1, 3), F, None, 0).data.materials.append(m)
+    # sopky na obzoru s potoky lávy
+    ms, b, N, l = uzly('sopky')
+    g = N('ShaderNodeNewGeometry')
+    s = N('ShaderNodeTexNoise', Scale=0.32, Detail=8, Roughness=0.62)
+    l.new(g.outputs['Position'], s.inputs['Vector'])
+    s2 = N('ShaderNodeTexNoise', Scale=1.1, Detail=6)
+    s2.inputs['Distortion'].default_value = 1.5
+    sk = N('ShaderNodeMapping')
+    sk.inputs['Scale'].default_value = (1.0, 1.0, 0.16)
+    l.new(g.outputs['Position'], sk.inputs['Vector'])
+    l.new(sk.outputs[0], s2.inputs['Vector'])
+    q = N('ShaderNodeMath', operation='SUBTRACT')
+    q.inputs[1].default_value = 0.5
+    l.new(s2.outputs['Fac'], q.inputs[0])
+    q2 = N('ShaderNodeMath', operation='ABSOLUTE')
+    l.new(q.outputs[0], q2.inputs[0])
+    q3 = N('ShaderNodeMapRange')
+    q3.inputs['From Min'].default_value, q3.inputs['From Max'].default_value = 0.0045, 0.0
+    l.new(q2.outputs[0], q3.inputs['Value'])
+    sp = N('ShaderNodeSeparateXYZ')
+    l.new(g.outputs['Position'], sp.inputs[0])
+    vy = N('ShaderNodeMapRange')
+    vy.inputs['From Min'].default_value, vy.inputs['From Max'].default_value = 2.0, 7.0
+    l.new(sp.outputs['Z'], vy.inputs['Value'])
+    q4 = N('ShaderNodeMath', operation='MULTIPLY')
+    l.new(q3.outputs[0], q4.inputs[0])
+    l.new(vy.outputs[0], q4.inputs[1])
+    q5 = N('ShaderNodeMath', operation='MULTIPLY')
+    q5.inputs[1].default_value = 4.0
+    l.new(q4.outputs[0], q5.inputs[0])
+    b.inputs['Base Color'].default_value = (0.045, 0.026, 0.026, 1)
+    b.inputs['Roughness'].default_value = 1
+    b.inputs['Emission Color'].default_value = (1.0, 0.22, 0.03, 1)
+    l.new(q5.outputs[0], b.inputs['Emission Strength'])
+    u = N('ShaderNodeBump', Strength=1.0, Distance=0.8)
+    l.new(s.outputs['Fac'], u.inputs['Height'])
+    l.new(u.outputs['Normal'], b.inputs['Normal'])
+    X, Y = np.meshgrid(np.linspace(-80, 80, 520), np.linspace(66, 100, 60), indexing='ij')
+    hr = 1.2 + 0.7 * fbm(X, Y, 11, 7, 0.13, 1.8)
+    for xs, vs, ss in ((-27, 10.5, 20), (21, 6.8, 15), (46, 9.0, 20)):
+        d = np.hypot(X - xs, (Y - 82) * 1.0)
+        t = np.clip(1 - d / ss, 0, 1)
+        hr = np.maximum(hr, np.minimum(vs * t**1.7, vs * 0.80 + 0.5 * (d < 3)) + 0.22 * t * fbm(X, Y, 13, 6, 0.6, 1.9))
+    Z = hr * np.clip((Y - 66) / 8, 0, 1) - 0.4
+    F = [(i * 60 + j, (i + 1) * 60 + j, (i + 1) * 60 + j + 1, i * 60 + j + 1) for i in range(519) for j in range(59)]
+    sit('sopky', np.stack([X, Y, Z], -1).reshape(-1, 3), F, None, 0).data.materials.append(ms)
+    svetlo('SUN', (4, 9, 5), (0, 0, 0), 0.9, (1.0, 0.86, 0.74), 0.05)
+    svetlo('AREA', (0, 45, 9), (0, 0, 0), 1500, (1.0, 0.36, 0.14), 30).visible_camera = False
+    kamera((0, -1.6, 1.45), (0, 6, 0.93), 26)
+    rendruj(out, W, int(W * 9 / 16), vz, pozadi=(0.14, 0.040, 0.026), sila=0.55, pruhledne=True, expozice=0.1, look=LOOK)
+
+
+SCENY = dict(koule=koule, lava=lava, ocean=ocean, srazka=srazka, prst=prst, stopy=stopy, bricho=bricho, zirkon=zirkon, breh=breh, mesic=mesic, zhava=zhava)
 if __name__ == '__main__':
     SCENY[sys.argv[1]](os.path.abspath(sys.argv[2]), *[int(x) for x in sys.argv[3:]])

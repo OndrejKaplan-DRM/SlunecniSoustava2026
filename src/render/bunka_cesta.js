@@ -1,13 +1,16 @@
 // Soustava 200 – P15 Buňka, která nikdy neumřela (3.2): cesta po niti rodokmenu. Každá zastávka je dioráma přes celý
-// obraz (cesta_zvirata.js, cesta_zeme.js, cesta_bunky.js); mezi zastávkami kamera popojede: minulý obraz odjíždí
+// obraz (cesta_*.js); mezi zastávkami kamera popojede: minulý obraz odjíždí
 // a mizí, nový přijíždí po téže niti. Do minulosti se jede doleva, cestou zpátky k prstu doprava.
 import { dio, uklidDio } from './dio.js';
 import { hl, sat } from './bunka_kresba.js';
 import { ZVIRATA } from './cesta_zvirata.js';
 import { ZEME } from './cesta_zeme.js';
 import { BUNKY } from './cesta_bunky.js';
+import { ROD } from './cesta_rod.js';
+import { ZIVOT } from './cesta_zivot.js';
+import { KRIZE } from './cesta_krize.js';
 
-const OBRAZY = { ...ZVIRATA, ...ZEME, ...BUNKY };
+const OBRAZY = { ...ZVIRATA, ...ZEME, ...KRIZE, ...BUNKY, ...ROD, ...ZIVOT };
 const VPRED = new Set(['vpred', 'krize_led', 'krize_perm', 'krize_dopad', 'prst']);
 const PREJEZD = 1100; /* ms */
 

@@ -12,7 +12,16 @@ DO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'dist'
 def zapis(jm, A, q):
     os.makedirs(DO, exist_ok=True)
     f = os.path.join(DO, jm + '.webp')
-    cv2.imwrite(f, A, [cv2.IMWRITE_WEBP_QUALITY, q])
+    if A.ndim == 3 and A.shape[2] == 4:  # průhlednost ztrátově a pod průhlednými body klid: třetina velikosti
+        from PIL import Image
+
+        A = A.copy()
+        # odšumovač Blenderu nechá průhlednost zrnitou: vyhladit ji se zachováním hran
+        A[..., 3] = cv2.bilateralFilter(cv2.medianBlur(A[..., 3], 3), 7, 26, 2.2)
+        A[A[..., 3] < 4] = 0
+        Image.fromarray(cv2.cvtColor(A, cv2.COLOR_BGRA2RGBA)).save(f, 'WEBP', quality=q, alpha_quality=min(90, q), method=6)
+    else:
+        cv2.imwrite(f, A, [cv2.IMWRITE_WEBP_QUALITY, q])
     print(f, A.shape[1], A.shape[0], os.path.getsize(f))
 
 
@@ -48,9 +57,24 @@ def mlha(vstup, jm, w=420):
     print('okraj', P / w)
 
 
+def atlas(slozka, jm, sl, q=86):
+    """snímky animace složené do jedné mřížky po řádcích: python3 tools/ilustrace/uloz.py atlas <složka> <jméno> <sloupců> [kvalita]"""
+    import glob
+
+    S = [cv2.imread(f, cv2.IMREAD_UNCHANGED) for f in sorted(glob.glob(slozka + '/*.png'))]
+    h, w, c = S[0].shape
+    rd = (len(S) + sl - 1) // sl
+    G = np.zeros((rd * h, sl * w, c), np.uint8)
+    for i, a in enumerate(S):
+        G[(i // sl) * h : (i // sl + 1) * h, (i % sl) * w : (i % sl + 1) * w] = a
+    zapis(jm, G, q)
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'mlha':
         mlha(sys.argv[2], sys.argv[3], *[int(x) for x in sys.argv[4:5]])
+    elif sys.argv[1] == 'atlas':
+        atlas(sys.argv[2], sys.argv[3], *[int(x) for x in sys.argv[4:6]])
     else:
         A = cv2.imread(sys.argv[1], cv2.IMREAD_UNCHANGED)
         if len(sys.argv) > 5:

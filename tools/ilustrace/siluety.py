@@ -18,6 +18,8 @@ S = dict(
     lystro=('lystro', 1.8, 0, 1), wiwaxia=('wiwaxia', 2.4, 0, 0), gorgon=('gorgon', 1.8, 0, 1), olenel=('olenel', 2.0, 0, 0), vauxia=('vauxia', 2.4, 0, 0),
     kaprad=('kaprad', 2.6, 0.12, 0), kaprad2=('kaprad2', 3.0, 0.22, 0), cykas=('cykas', 2.8, 0.17, 0), cykas3=('cykas3', 3.4, 0.36, 0), arau=('arau', 3.2, 0.36, 0), arau2=('arau2', 3.0, 0.27, 0),
     smrk=('smrk3', 2.4, 0.075, 0), smrk2=('smrk2', 2.6, 0.065, 0), preslicka=('preslicka', 2.6, 0.02, 0), krinoid=('krinoid', 2.6, 0.2, 0), charnia=('charnia', 2.4, 0, 0),
+    goniat=('goniat', 2.4, 0, 1), nautil=('nautil', 2.4, 0, 1), jezek=('jezek', 2.6, 0, 0), lingula=('lingula', 2.6, 0, 0), plz=('plz', 2.0, 0, 1), spirif=('spirif', 2.0, 0, 0),
+    pteran=('pteran', 2.0, 0, 1), hirun=('hirun', 2.0, 0, 1), cheiro=('cheiro', 2.0, 0, 1), houba=('houba', 2.0, 0, 0), dub=('dub', 2.4, 0, 0),
 )
 o = {}
 for jm, (f, tol, rez, zrc) in S.items():

@@ -1,11 +1,11 @@
-// Soustava 200 – P16: ruka na okenním skle (3.2). Fotorealistická ruka vykreslená předem (tools/postavy/blender_ruce.py, tělo
-// MakeHuman CC0) místo kresleného obrysu z 3.1. Kolem prstů se na studeném skle sráží dech a sotva znatelně dýchá; sklo
+// Soustava 200 – P16: ruka na okenním skle (3.2). Sken skutečné ruky („Hand Nadia“, 3dscanservice, CC BY 4.0) vykreslený předem
+// (tools/postavy/ruce_sken.py dlan) místo kresleného obrysu z 3.1. Kolem prstů se na studeném skle sráží dech a sotva znatelně dýchá; sklo
 // ruku zdvojí slabým odrazem. Když příběh řekne, že je ruka skoro celá prázdná, rozplyne se do teček (jádra) a zase se složí.
 import { hl, sat, TAU } from './bunka_kresba.js';
 import { obr, prednacti } from './obrazky.js';
 
 /* kde je v obrázku střed dlaně a jak široká je dlaň (vypsal render); mlha má kolem okraj 1/7 šířky */
-const OB = { cx: 0.4915, cy: 0.3895, sirka: 0.3591, pomer: 1458 / 900, okraj: 1 / 7 },
+const OB = { cx: 0.5115, cy: 0.3452, sirka: 0.3509, pomer: 1458 / 900, okraj: 64 / 450 },
   N = 5200;
 
 export function createRuka() {
