@@ -330,7 +330,7 @@ export function createUI(S, A) {
     const r1 = rank()[0];
     if (r1 !== r0)
       setTimeout(() => {
-        toast(`🎖️ Nová hodnost: <b>${r1[1]}</b>`);
+        toast(`🎖 Nová hodnost: <b>${r1[1]}</b>`);
         A.play('rank');
         if (api.X) api.X.burst(K());
       }, 1800);
@@ -673,7 +673,7 @@ export function createUI(S, A) {
           `Vyskočil bys <b>${fmtLen((0.5 * 9.80665) / b.g)}</b> vysoko${b.g < 0.02 ? ' a padal bys zpátky dlouhé minuty' : ''}.`,
         ]);
       else if (i !== SUN) tiles.push(['🦘', 'Stačí se odrazit a <b>odletíš do vesmíru</b>.']);
-      if (b.g > 0.02) tiles.push(['⚖️', `Kdo má na Zemi 30 kg, tady „váží“ <b>${sig((30 * b.g) / 9.80665)} kg</b>.`]);
+      if (b.g > 0.02) tiles.push(['⚖', `Kdo má na Zemi 30 kg, tady „váží“ <b>${sig((30 * b.g) / 9.80665)} kg</b>.`]);
       if (par[i] === SUN && isFinite(yrs))
         tiles.push([
           '🎂',
@@ -685,14 +685,14 @@ export function createUI(S, A) {
         ]);
       if (i !== EARTH)
         tiles.push(
-          ['✈️', `Letadlem ze Země bys sem letěl <b>${kmh(900)}</b>.`],
+          ['✈', `Letadlem ze Země bys sem letěl <b>${kmh(900)}</b>.`],
           [
             '🚀',
             `Nejrychlejší sondou bys sem letěl <b>${kmh(58000)}</b>, světlo to zvládne za <b>${fmtLight(inf.earth)}</b>.`,
           ]
         );
       tiles.push(['📏', `Průměr <b>${fmtDist(D).replace(/ \(.*/, '')}</b>${i === EARTH ? '' : ' – ' + sizeLike(D)}.`]);
-      if (!slz.atm.zadna && slz.atm.kid) tiles.push([i === SUN ? '🔥' : '🌬️', slz.atm.kid]);
+      if (!slz.atm.zadna && slz.atm.kid) tiles.push([i === SUN ? '🔥' : '🌬', slz.atm.kid]);
       if (slz.nitro && slz.nitro.kid && slz.vlastni) tiles.push(['🪨', slz.nitro.kid]);
       if (PRSTENCE[b.id])
         tiles.push([
@@ -706,7 +706,7 @@ export function createUI(S, A) {
         ]);
       $('#card').innerHTML =
         `<div class="hd"><div class="ball">${ico(i, 56)}</div><div><h2>${b.cs}</h2><div class="sub">${sub}</div></div>${ib}<div class="stamp ${seen ? 'on' : ''}">${seen ? '✓' : '?'}</div></div>
-        <p class="kid">${kid}</p><div class="tiles">${tiles.map((t) => `<div><span>${t[0]}</span><p>${t[1]}</p></div>`).join('')}</div>${b.adult ? `<p class="adult"><b>Pro zvídavé:</b> ${b.adult}</p>` : ''}${b.missions ? `<p class="adult">🛰️ <b>Byly tu sondy:</b> ${b.missions}</p>` : ''}${fbox}${sunBox}${earthBox}
+        <p class="kid">${kid}</p><div class="tiles">${tiles.map((t) => `<div><span>${t[0]}</span><p>${t[1]}</p></div>`).join('')}</div>${b.adult ? `<p class="adult"><b>Pro zvídavé:</b> ${b.adult}</p>` : ''}${b.missions ? `<p class="adult">🛰 <b>Byly tu sondy:</b> ${b.missions}</p>` : ''}${fbox}${sunBox}${earthBox}
         <p class="src">${b.mk === 'foto' ? '📷 Tak to tam opravdu vypadá – fotily to sondy.' : i === SUN ? '' : '🎨 Zblízka to nikdo nevyfotil, povrch je namalovaný.'}</p>
         <div class="row">${S.focus === i ? `<button data-a="close" class="pri">🔍 Blíž</button><button data-a="far">🔭 Dál</button>` : `<button data-a="go" class="pri">🚀 Leť tam!</button>`}${i === SUN ? '' : surfBtn(i)}${p > 0 ? `<button data-a="parent">↑ ${B[p].cs}</button>` : ''}</div>`;
       cardExtra(i);
@@ -716,7 +716,7 @@ export function createUI(S, A) {
     $('#card').innerHTML =
       `<div class="hd"><div class="ball">${ico(i, 46)}</div><div><h2>${b.cs}</h2><div class="sub">${sub}${b.name !== b.cs && !/[()]/.test(b.name) ? ' · ' + b.name.replace('`', 'ʻ') : ''}</div></div>${ib}<div class="stamp ${seen ? 'on' : ''}" title="${seen ? 'Navštíveno' : 'Ještě nenavštíveno'}">${seen ? '✓' : '?'}</div></div>
       <p class="kid">${kid}</p><table>${rows.map((r) => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>${b.adult ? `<p class="adult">${b.adult}</p>` : ''}${fbox}
-      ${sunBox}${earthBox}<p class="src">${b.mk === 'foto' ? '📷 Povrch: skutečné snímky ze sond.' : i === SUN ? '' : '🎨 Povrch: ilustrace – zblízka ho zatím nikdo nevyfotil celý.'}${b.src === 'pamet' ? ' Dráha jen přibližná.' : ''}${COVER[b.id] ? '<br>🗺️ ' + COVER[b.id] : ''}<br>${A.note(i)}</p>
+      ${sunBox}${earthBox}<p class="src">${b.mk === 'foto' ? '📷 Povrch: skutečné snímky ze sond.' : i === SUN ? '' : '🎨 Povrch: ilustrace – zblízka ho zatím nikdo nevyfotil celý.'}${b.src === 'pamet' ? ' Dráha jen přibližná.' : ''}${COVER[b.id] ? '<br>🗺 ' + COVER[b.id] : ''}<br>${A.note(i)}</p>
       <div class="row">${S.focus === i ? `<button data-a="close" class="pri">Přiblížit</button><button data-a="far">Oddálit</button>` : `<button data-a="go" class="pri">Leť tam ⏎</button>`}${i === SUN ? '' : surfBtn(i)}${p > 0 ? `<button data-a="parent">↑ ${B[p].cs}</button>` : ''}</div>`;
     cardExtra(i);
     drawSub();
@@ -1541,7 +1541,7 @@ export function createUI(S, A) {
     } else {
       const pr = api.X && api.X.pickProbe(e.clientX, e.clientY);
       if (pr) {
-        toast(`🛰️ <b>${pr.name}</b>: ${pr.info}`);
+        toast(`🛰 <b>${pr.name}</b>: ${pr.info}`);
         A.play('probe');
       }
     }
@@ -2200,6 +2200,7 @@ export function createUI(S, A) {
   api.device = DV;
   S.hiTab = DV.trida !== 'usporna'; /* tablet a dotyková tabule s dostatkem paměti smí podrobné mapy */
   /* úroveň 2 (dlaždice 16k/8k zblízka): počet míst v atlasu podle třídy – úsporná nic, běžná 8 (32 MB), výkonná 16 (64 MB) */
+  S.granMaly = DV.trida === 'usporna'; /* 3.2: zrna Slunce v polovičním rozlišení */
   if (S.l2) S.l2.slots = { usporna: 0, bezna: 12, bohata: 24 }[DV.trida] ?? 12;
   api.loadStat = st;
   const timed = (fn) => () => {

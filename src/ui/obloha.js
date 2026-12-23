@@ -404,8 +404,8 @@ export function createObloha(S, A, ui) {
       ctx.textBaseline = 'top';
       ctx.lineJoin = 'round';
     }
-    const F_OBJ = `500 ${10.5 * tk}px system-ui, sans-serif`,
-      F_STAR = `italic 500 ${10.5 * tk}px system-ui, sans-serif`;
+    const F_OBJ = `500 ${10.5 * tk}px "S200 Ikony", system-ui, sans-serif`,
+      F_STAR = `italic 500 ${10.5 * tk}px "S200 Ikony", system-ui, sans-serif`;
     let font = '';
     for (const o of DRAW) {
       o.vis = o.lab = false;

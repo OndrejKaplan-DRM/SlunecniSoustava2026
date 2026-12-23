@@ -935,7 +935,7 @@ export function createZastavky(K) {
       g.globalAlpha = 1;
     }
     g.globalAlpha = sat((t - 0.3) / 1) * (1 - sat((t - 8) / 1.5));
-    g.font = `300 ${Math.round(Math.min(W, H) * 0.06)}px system-ui, sans-serif`;
+    g.font = `300 ${Math.round(Math.min(W, H) * 0.06)}px "S200 Ikony", system-ui, sans-serif`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillStyle = '#fff6e6';

@@ -154,7 +154,7 @@ export function createPristani(S, A, ui, P0) {
         h = Math.max(0, st.altNow || S.cam.alt),
         t = `🛬 ${kid() ? 'Přistáváme' : 'Sestup'} · ${h >= 10 ? nf(h, 0) + ' km' : nf(h * 1000, 0) + ' m'} nad povrchem`;
       ctx.save();
-      ctx.font = `700 ${17 * k}px system-ui, -apple-system, Segoe UI, sans-serif`;
+      ctx.font = `700 ${17 * k}px "S200 Ikony", system-ui, -apple-system, Segoe UI, sans-serif`;
       ctx.textAlign = 'center';
       ctx.lineWidth = 4;
       ctx.strokeStyle = 'rgba(0,0,0,0.75)';

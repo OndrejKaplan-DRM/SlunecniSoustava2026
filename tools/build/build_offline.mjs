@@ -74,6 +74,10 @@ html = html
     'url(fonts/baloo2.woff2)',
     `url(data:font/woff2;base64,${fs.readFileSync('dist/fonts/baloo2.woff2').toString('base64')})`
   )
+  .replace(
+    'url(fonts/ikony.woff2)',
+    `url(data:font/woff2;base64,${fs.readFileSync('dist/fonts/ikony.woff2').toString('base64')})`
+  )
   .replace(/<meta property="og:(url|image)[^>]*>\n/g, '')
   .replace('<body>', '<body class="offline">')
   .replace('</style>', '#zvb { display: none !important; }\n</style>')

@@ -243,8 +243,8 @@ def hlina(jm):
     s.inputs['Detail'].default_value = 9
     l.new(co.outputs['Object'], s.inputs['Vector'])
     r = n.new('ShaderNodeValToRGB')
-    r.color_ramp.elements[0].color = (0.050, 0.030, 0.020, 1)
-    r.color_ramp.elements[1].color = (0.150, 0.092, 0.060, 1)
+    r.color_ramp.elements[0].color = (0.090, 0.056, 0.038, 1)
+    r.color_ramp.elements[1].color = (0.230, 0.145, 0.096, 1)
     l.new(s.outputs['Fac'], r.inputs['Fac'])
     l.new(r.outputs['Color'], b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = 0.46
@@ -286,7 +286,7 @@ def soska(out, W=900, vz=32, snimek=0, snimku=8):
     svetlo('AREA', (0.4, 5.2, 1.2), (0, 0, 0), 1500, (1.0, 0.52, 0.18), 5.5)
     svetlo('AREA', (-4.6, 2.4, 2.2), (0, 0, 0), 620, (1.0, 0.50, 0.16), 1.4)
     svetlo('AREA', (4.6, 2.6, 1.6), (0, 0, 0), 520, (1.0, 0.56, 0.22), 1.4)
-    svetlo('AREA', (-2.0, -5.5, 3.5), (0, 0, 0), 60, (1.0, 0.60, 0.34), 3)
+    svetlo('AREA', (-2.4, -5.0, 3.2), (0, 0, 0), 210, (1.0, 0.64, 0.38), 2.2)
     H = int(W * 0.86)
     kamera((0, -6.2, 2.0), (0.0, 0, -0.14), 100)
     rendruj(out, W, H, vz, expozice=-0.1, look='AgX - Medium High Contrast')

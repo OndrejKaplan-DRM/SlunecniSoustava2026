@@ -729,7 +729,7 @@ export function createPovrch(S, A, ui) {
           ctx.lineTo(x, yh + (main ? 9 : half ? 6 : 3));
           ctx.stroke();
           if (!half) continue;
-          ctx.font = `${main ? 700 : 500} ${(main ? 14 : 11.5) * tk}px system-ui, -apple-system, Segoe UI, sans-serif`;
+          ctx.font = `${main ? 700 : 500} ${(main ? 14 : 11.5) * tk}px "S200 Ikony", system-ui, -apple-system, Segoe UI, sans-serif`;
           ctx.lineWidth = 3;
           ctx.strokeStyle = 'rgba(0,0,0,0.7)';
           ctx.strokeText(WIND[k / 2], x, yh + 11);
@@ -795,7 +795,7 @@ export function createPovrch(S, A, ui) {
     ctx.beginPath();
     ctx.arc(x, y, 26 * k, -Math.PI / 2, -Math.PI / 2 + g.p * 2 * Math.PI);
     ctx.stroke();
-    ctx.font = `${20 * k}px system-ui, sans-serif`;
+    ctx.font = `${20 * k}px "S200 Ikony", system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(g.kind === 'out' ? '🚀' : '🛬', x, y + 1);

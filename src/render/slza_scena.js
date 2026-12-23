@@ -66,7 +66,7 @@ export function createSlzaScena(S) {
     g.globalAlpha = 1;
   };
   const text = (t, x, y, vel = 15, barva = '#f6efe0', zarovn = 'left', tucne = 500) => {
-    g.font = `${tucne} ${vel}px system-ui, sans-serif`;
+    g.font = `${tucne} ${vel}px "S200 Ikony", system-ui, sans-serif`;
     g.textAlign = zarovn;
     g.textBaseline = 'middle';
     g.fillStyle = 'rgba(0,0,0,0.55)';

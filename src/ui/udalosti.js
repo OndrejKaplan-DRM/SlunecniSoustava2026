@@ -517,7 +517,7 @@ export function createUdalosti(S, A, ui) {
     x.fill();
   };
   const lab = (x, t, px, py, W, col = '#cfd9ee') => {
-    x.font = `${Math.round(W * 0.085)}px system-ui, sans-serif`;
+    x.font = `${Math.round(W * 0.085)}px "S200 Ikony", system-ui, sans-serif`;
     x.textAlign = 'center';
     x.fillStyle = col;
     x.fillText(t, px, py);
@@ -675,7 +675,7 @@ export function createUdalosti(S, A, ui) {
           x.beginPath();
           x.arc(cx, cy, rr(km), 0, 6.2832);
           x.stroke();
-          x.font = `${Math.round(W * 0.062)}px system-ui, sans-serif`;
+          x.font = `${Math.round(W * 0.062)}px "S200 Ikony", system-ui, sans-serif`;
           x.textAlign = 'center';
           x.fillStyle = 'rgba(190,205,235,0.75)';
           x.fillText(t, cx, cy - rr(km) - 2);
@@ -937,9 +937,9 @@ export function createUdalosti(S, A, ui) {
       ['', 'Vše'],
       ['slunce', '🌑 Slunce'],
       ['mesic', '🌕 Měsíc'],
-      ['prechod', '☀️ Přechody'],
+      ['prechod', '☀ Přechody'],
       ['planety', '✨ Planety'],
-      ['blizko', '☄️ Komety'],
+      ['blizko', '☄ Komety'],
       ['hvezda', '💥 Supernovy'],
     ],
     inGrp = (e, g) => !g || e.typ === g || (g === 'planety' && (e.typ === 'dvojice' || e.typ === 'skupina')),
@@ -1266,7 +1266,7 @@ export function createUdalosti(S, A, ui) {
       sinH = Math.sqrt(1 - cosH * cosH),
       rE = vl > RE ? (RE / Math.sqrt(vl * vl - RE * RE)) * F : 1e9 /* poloměr Země na obrazovce */,
       tk = S.txtK || 1,
-      FONT = (px, w = 600) => `${w} ${px * tk}px system-ui, -apple-system, Segoe UI, sans-serif`;
+      FONT = (px, w = 600) => `${w} ${px * tk}px "S200 Ikony", system-ui, -apple-system, Segoe UI, sans-serif`;
     basis(EARTH, S.jd, m9);
     /* bod scény (vůči kameře) → obrazovka */
     const scr = (d) => {
@@ -1656,7 +1656,7 @@ export function createUdalosti(S, A, ui) {
             mx = (qa[0] + qb[0]) / 2,
             my = (qa[1] + qb[1]) / 2;
           ctx.setLineDash([]);
-          ctx.font = `600 ${12.5 * (S.txtK || 1)}px system-ui, -apple-system, Segoe UI, sans-serif`;
+          ctx.font = `600 ${12.5 * (S.txtK || 1)}px "S200 Ikony", system-ui, -apple-system, Segoe UI, sans-serif`;
           ctx.lineWidth = 3;
           ctx.strokeStyle = 'rgba(0,0,0,0.8)';
           ctx.strokeText(t, mx + 10, my - 8);
@@ -1697,7 +1697,7 @@ export function createUdalosti(S, A, ui) {
       ctx.lineTo(q[0], q[1] + r * 1.5);
       ctx.stroke();
       if (!cine) {
-        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.font = '600 12px "S200 Ikony", system-ui, sans-serif';
         ctx.fillStyle = '#ffe7ad';
         ctx.shadowColor = '#000';
         ctx.shadowBlur = 4;

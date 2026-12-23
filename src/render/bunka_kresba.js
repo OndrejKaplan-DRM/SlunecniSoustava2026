@@ -57,7 +57,7 @@ export function kit(g, R) {
       g.globalAlpha = 1;
     },
     text(t, x, y, vel = 15, barva = '#f6efe0', zarovn = 'left', tucne = 500) {
-      g.font = `${tucne} ${vel}px system-ui, sans-serif`;
+      g.font = `${tucne} ${vel}px "S200 Ikony", system-ui, sans-serif`;
       g.textAlign = zarovn;
       g.textBaseline = 'middle';
       g.fillStyle = 'rgba(0,0,0,0.6)';
@@ -67,7 +67,7 @@ export function kit(g, R) {
     },
     /* popisek na tmavém podkladu (čitelný i na světlé kůži) */
     textPill(t, x, y, vel = 16, barva = '#fff8e8', zarovn = 'left', tucne = 600) {
-      g.font = `${tucne} ${vel}px system-ui, sans-serif`;
+      g.font = `${tucne} ${vel}px "S200 Ikony", system-ui, sans-serif`;
       const w = g.measureText(t).width;
       /* popisek nesmí vyjet z obrazu (úzký telefon): posune se dovnitř */
       let x0 = zarovn === 'center' ? x - w / 2 : zarovn === 'right' ? x - w : x;

@@ -45,7 +45,7 @@ body.pb-svetlo #pb-hl .uk .b { background: rgba(255, 255, 255, 0.72); }
 #pb-watt .li { position: absolute; left: 0; right: 0; top: 72px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #7a4a1c, #e08a1e 55%, #c2410c); }
 #pb-watt .v { position: absolute; top: 0; height: 62px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; font-size: 12px; line-height: 1.15; width: 92px; }
 #pb-watt .v::after { content: ''; position: absolute; left: 50%; top: 65px; width: 2px; height: 7px; margin-left: -1px; background: currentColor; opacity: 0.45; }
-#pb-watt .v svg { display: block; width: 28px; height: 28px; margin: 0 0 3px; flex: none; }
+#pb-watt .v .ik { display: block; font-size: 29px; line-height: 1.05; font-style: normal; margin: 0 0 4px; flex: none; }
 #pb-watt .uk { position: absolute; top: 75px; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fffaf0; border: 5px solid #8a2c0a; box-shadow: 0 2px 8px rgba(80,30,0,0.45); }
 #pb-watt .uk::after { content: attr(data-v); position: absolute; left: 50%; bottom: -35px; transform: translateX(-50%); font-size: 17px; font-weight: 700; white-space: nowrap; color: #5a1d05; background: rgba(255,255,255,0.86); padding: 1px 9px; border-radius: 9px; }
 #pb-watt.hra .uk { cursor: grab; }
@@ -132,16 +132,12 @@ const IKO = {
   sklenice: `<svg viewBox="0 0 190 250"><defs><linearGradient id="pbg" x1="0" x2="1"><stop offset="0" stop-color="#cfe6e8" stop-opacity=".55"/><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".8" stop-color="#dff0f1" stop-opacity=".2"/><stop offset="1" stop-color="#a9c9cc" stop-opacity=".6"/></linearGradient></defs>
 <path d="M44 52h102v14c0 10 22 14 22 36v118c0 14-9 22-22 22H44c-13 0-22-8-22-22V102c0-22 22-26 22-36z" fill="url(#pbg)" stroke="#e9f6f6" stroke-width="4"/><rect x="38" y="20" width="114" height="34" rx="7" fill="#c9a24a" stroke="#7c5f20" stroke-width="3"/><path d="M50 22v30M66 22v30M82 22v30M98 22v30M114 22v30M130 22v30" stroke="#8f7029" stroke-width="3"/>
 <rect x="38" y="122" width="114" height="72" rx="4" fill="#f7f1de" stroke="#3d6b4a" stroke-width="4"/><text x="95" y="158" text-anchor="middle" font-size="27" font-weight="700" fill="#2f6b3f">OKURKY</text><text x="95" y="182" text-anchor="middle" font-size="18" fill="#3a3a3a">1 litr</text><path d="M36 96v112" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/></svg>`,
-  dioda:
-    '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 22v-7a7 7 0 0 1 14 0v7zM11 22h18M17 22v13M23 22v9M31 9l4-3M33 15h4M9 9 5 6"/></svg>',
-  zarovka:
-    '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 27c0-4-5-6-5-13a10 10 0 0 1 20 0c0 7-5 9-5 13zM16 32h8M18 36h4M17 18l3 3 3-3v9"/></svg>',
-  konvice:
-    '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12h14l3 20H9zM12 17 5 13l3 9 3 2M28 15c7 0 7 12 2 12M16 12V8h6v4M14 4c0 1-1 1-1 2M22 3c0 1-1 1-1 2"/></svg>',
-  lokomotiva:
-    '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 28V14l5-5h24l3 5v14zM9 14h7v7H9zM22 14h9M22 20h9M4 25h32"/><circle cx="11" cy="32" r="3"/><circle cx="20" cy="32" r="3"/><circle cx="29" cy="32" r="3"/></svg>',
-  elektrarna:
-    '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 35c4-8 4-13 2-20h12c-2 7-2 12 2 20zM24 35V23h11v12M28 23v-8h4v8M8 10c2-4 6-2 7-5M3 35h34"/></svg>',
+  /* 3.2: předměty na ose z vlastního ikonového písma (tools/ikony/build.py) */
+  dioda: '<i class="ik">\ue001</i>',
+  zarovka: '<i class="ik">💡</i>',
+  konvice: '<i class="ik">\ue002</i>',
+  lokomotiva: '<i class="ik">\ue003</i>',
+  elektrarna: '<i class="ik">\ue004</i>',
 };
 /* stupnice tipu ve wattech: 0,01 W až 1 TW (14 řádů) */
 const W0 = -2,

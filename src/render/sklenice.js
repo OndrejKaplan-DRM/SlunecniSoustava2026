@@ -2,6 +2,7 @@
 // svítí ze všech stran stejně, proto tu nic nevrhá stín a tvary drží jen obrys (sklo, smalt). Hodnoty ukazují přístroje
 // v rozhraní (ui/pribeh_hud.js, ui/nitro.js), tady se jen hýbe ručička váhy, hladina a deska. Vlastní kresba z kódu.
 import * as THREE from 'three';
+import { prednacti } from './obrazky.js';
 
 const hl = (u) => u * u * (3 - 2 * u),
   clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -9,18 +10,27 @@ const VS = /* glsl */ `varying vec3 vN; varying vec3 vV; varying vec2 vUv; varyi
 void main(){ vUv = uv; vO = position; vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }`;
 const NO = /* glsl */ `float h31(vec3 p){ p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
-/* smalt, kov, papír: barva, obrysy ztmavené, měkký lesk shora; uJas 0–1 = kolik bílé záře prosvítá */
-const FS_M = /* glsl */ `uniform vec3 uC; uniform float uKov; uniform float uA; uniform sampler2D tT; uniform float uTx; varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vO;
-void main(){ vec3 n = normalize(gl_FrontFacing ? vN : -vN); float f = max(dot(n, vV), 0.0), o = pow(1.0 - f, 2.2); vec3 c = uC; float a = uA;
+/* 3.2: předměty stojí v pomyslném světlém ateliéru – odráží se v nich okno se čtyřmi tabulkami vlevo, svislý pruh světla vpravo
+   a stůl pod nimi. Odraz se počítá z normály, takže smalt, sklo i kov působí jako skutečné, bez mapy okolí a bez zpomalení */
+const ATELIER = /* glsl */ `
+float okno(vec3 r){ vec2 p = r.xy / max(0.22, r.z + 0.55) - vec2(-0.50, 0.55), q = abs(p); float o = smoothstep(0.34, 0.31, q.x) * smoothstep(0.40, 0.37, q.y); return o * smoothstep(0.010, 0.030, q.x) * smoothstep(0.010, 0.030, q.y - 0.02); }
+float pruh(vec3 r){ float x = r.x / max(0.2, r.z + 0.6); return smoothstep(0.10, 0.04, abs(x - 0.92)) * smoothstep(-0.55, -0.2, r.y) * smoothstep(0.95, 0.6, r.y); }
+`;
+/* smalt, kov, papír: barva, obrysy ztmavené, odlesk ateliéru; uKov 0–1 */
+const FS_M = /* glsl */ `uniform vec3 uC; uniform float uKov; uniform float uA; uniform sampler2D tT; uniform float uTx; varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vO; ${ATELIER}
+void main(){ vec3 n = normalize(gl_FrontFacing ? vN : -vN); float f = max(dot(n, vV), 0.0), o = pow(1.0 - f, 2.6); vec3 c = uC; float a = uA;
   if (uTx > 0.5) { vec4 t = texture2D(tT, vUv); c = mix(c, t.rgb, t.a); }
-  vec3 h = normalize(vV + vec3(0.15, 0.95, 0.35)); float s = pow(max(dot(n, h), 0.0), mix(38.0, 14.0, uKov));
-  c *= mix(0.80 + 0.26 * f, 0.50 + 0.85 * pow(abs(n.x * 0.55 + n.y * 0.6 + 0.15), 1.4), uKov); c = mix(c, c * 0.42, o); c += s * mix(0.42, 0.75, uKov);
-  gl_FragColor = vec4(c, a); }`;
-const FS_S = /* glsl */ `uniform float uA; uniform float uPln; varying vec3 vN; varying vec3 vV; varying vec3 vO;
-void main(){ vec3 n = normalize(gl_FrontFacing ? vN : -vN); float f = max(dot(n, vV), 0.0), o = pow(1.0 - f, 2.6);
-  float pr = smoothstep(0.035, 0.0, abs(n.x + 0.62)) * 0.75 + smoothstep(0.015, 0.0, abs(n.x - 0.70)) * 0.45; pr *= smoothstep(0.5, 0.9, abs(n.z) + abs(n.x));
-  vec3 c = mix(vec3(0.60, 0.73, 0.74), vec3(0.16, 0.27, 0.30), o); c = mix(c, vec3(1.0), clamp(pr, 0.0, 1.0) * (1.0 - 0.4 * uPln));
-  gl_FragColor = vec4(c, (0.09 + 0.80 * o + 0.8 * pr) * uA); }`;
+  vec3 r = reflect(-vV, n); float w = okno(r), p = pruh(r), dif = 0.62 + 0.30 * n.y + 0.22 * max(0.0, -n.x * 0.6 + n.z * 0.4);
+  vec3 smalt = c * dif * (1.0 - 0.45 * o); smalt += (0.05 + 0.60 * o) * vec3(0.92, 0.95, 1.0) * smoothstep(-0.3, 0.9, r.y); smalt += vec3(1.0) * (w * (0.34 + 0.4 * o) + p * 0.22) * (1.0 - uTx);
+  float pas = 0.5 + 0.5 * sin(r.y * 5.2 + r.x * 1.6); vec3 kov = c * (0.30 + 0.85 * pas * pas + 0.35 * smoothstep(0.1, 0.8, r.y)) + vec3(1.0, 0.96, 0.88) * (w * 0.75 + p * 0.55); kov *= 1.0 - 0.35 * o;
+  gl_FragColor = vec4(mix(smalt, kov, uKov), a); }`;
+/* sklo: skoro neviditelné uprostřed, na okraji zelenošedé s dvojitou hranou tloušťky, okno a pruh v odlesku */
+const FS_S = /* glsl */ `uniform float uA; uniform float uPln; varying vec3 vN; varying vec3 vV; varying vec3 vO; ${ATELIER}
+void main(){ vec3 n = normalize(gl_FrontFacing ? vN : -vN); float f = max(dot(n, vV), 0.0), o = pow(1.0 - f, 3.0);
+  vec3 r = reflect(-vV, n); float w = okno(r), p = pruh(r), hr = smoothstep(0.40, 0.34, f) * smoothstep(0.20, 0.30, f);
+  if (!gl_FrontFacing) { w = 0.0; p *= 0.4; }
+  vec3 c = mix(vec3(0.70, 0.82, 0.82), vec3(0.13, 0.25, 0.27), o); c = mix(c, vec3(0.86, 0.95, 0.95), hr * 0.8); float l = clamp(w * 0.62 + p * 0.55, 0.0, 1.0); c = mix(c, vec3(1.0), l);
+  gl_FragColor = vec4(c, clamp(0.05 + 0.86 * o + 0.16 * hr + l * (0.85 - 0.25 * uPln), 0.0, 1.0) * uA); }`;
 const FS_P = /* glsl */ `uniform float uT; uniform float uA; uniform float uHl; varying vec3 vN; varying vec3 vV; varying vec3 vO; ${NO}
 void main(){ if (vO.y > uHl) discard; vec3 n = normalize(gl_FrontFacing ? vN : -vN); float f = max(dot(n, vV), 0.0);
   vec3 q = vO * 3.6 + vec3(20.0, 30.0 - uT * 0.30, 20.0 + uT * 0.11); float a = n3(q + 1.5 * n3(q * 0.9 + uT * 0.19)), b = n3(q * 2.6 + 3.1), v = 1.0 - abs(2.0 * a - 1.0);
@@ -38,7 +48,7 @@ const platno = (w, h, f) => {
   t.anisotropy = 4;
   return t;
 };
-const pismo = (px, tuc = 700) => `${tuc} ${px}px "Baloo 2", system-ui, sans-serif`;
+const pismo = (px, tuc = 700) => `${tuc} ${px}px "S200 Ikony", "Baloo 2", system-ui, sans-serif`;
 
 export function createSklenice() {
   const scena = new THREE.Scene(),
@@ -114,6 +124,8 @@ export function createSklenice() {
       for (const [t, px, y, b, sk] of radky) {
         g.fillStyle = b;
         g.font = pismo(px, 700);
+        const sir = g.measureText(t).width;
+        if (sir > w - 84) g.font = pismo((px * (w - 84)) / sir, 700); /* 3.2: delší nápis se zmenší, ať nepřeteče rámeček */
         g.fillText(t, w / 2, y);
         if (sk) {
           const q = g.measureText(t).width / 2 + 12;
@@ -155,39 +167,15 @@ export function createSklenice() {
     const mo = pridej(g, gObsah, ob, 0, 0, 0, 2);
     let pos = null;
     if (lid === 'clovek') {
-      /* obrys člověka uvnitř (vlastní kresba) */
-      const t = platno(256, 512, (c, w, h) => {
-        c.fillStyle = '#1d5f8a';
-        c.strokeStyle = '#1d5f8a';
-        c.lineCap = c.lineJoin = 'round';
-        c.beginPath();
-        c.arc(w / 2, 78, 44, 0, 7);
-        c.fill();
-        c.lineWidth = 74;
-        c.beginPath();
-        c.moveTo(w / 2, 170);
-        c.lineTo(w / 2, 268);
-        c.stroke();
-        c.lineWidth = 30;
-        c.beginPath();
-        c.moveTo(w / 2 - 34, 156);
-        c.quadraticCurveTo(w / 2 - 84, 218, w / 2 - 74, 302);
-        c.moveTo(w / 2 + 34, 156);
-        c.quadraticCurveTo(w / 2 + 84, 218, w / 2 + 74, 302);
-        c.stroke();
-        c.lineWidth = 36;
-        c.beginPath();
-        c.moveTo(w / 2 - 20, 280);
-        c.lineTo(w / 2 - 26, 470);
-        c.moveTo(w / 2 + 20, 280);
-        c.lineTo(w / 2 + 26, 470);
-        c.stroke();
-      });
+      /* skleněná postava s teplem uvnitř (3.2, tools/ilustrace/predmety.py) */
+      const t = new THREE.Texture();
+      t.colorSpace = THREE.NoColorSpace;
+      prednacti('p01_clovek').then(([im]) => im && ((t.image = im), (t.needsUpdate = true)));
       const m = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.46, 0.92),
+        new THREE.PlaneGeometry(0.50, 1.0),
         new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })
       );
-      m.position.set(0, 0.56, 0);
+      m.position.set(0, 0.53, 0);
       m.renderOrder = 2;
       g.add(m);
       pos = m;

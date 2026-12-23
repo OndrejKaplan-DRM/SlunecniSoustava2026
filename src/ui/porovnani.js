@@ -118,7 +118,7 @@ export function pairView(el, i, j, opts = {}) {
     put(sm, xs, ds);
     /* popisky */
     ctx.textBaseline = 'alphabetic';
-    ctx.font = '600 13px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.font = '600 13px "S200 Ikony", system-ui, -apple-system, Segoe UI, sans-serif';
     ctx.lineWidth = 3;
     ctx.strokeStyle = 'rgba(0,0,0,0.75)';
     const label = (t, x, y, al, col) => {
@@ -165,7 +165,7 @@ export function pairView(el, i, j, opts = {}) {
     ctx.lineTo(10 + len, H - 5);
     ctx.lineTo(10 + len, H - 9);
     ctx.stroke();
-    ctx.font = '11px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.font = '11px "S200 Ikony", system-ui, -apple-system, Segoe UI, sans-serif';
     ctx.lineWidth = 3;
     ctx.strokeStyle = 'rgba(0,0,0,0.75)';
     label(kmTxt(km), 22 + len, H - 6, 'left', 'rgba(233,240,255,0.9)');

@@ -133,7 +133,7 @@ export function createExtras(S, A, api) {
       }
       return false;
     };
-    const text = (t, x, y, col, font = '12px system-ui, sans-serif') => {
+    const text = (t, x, y, col, font = '12px "S200 Ikony", system-ui, sans-serif') => {
       ctx.font = font;
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(0,0,0,0.7)';
@@ -345,7 +345,7 @@ export function createExtras(S, A, api) {
           ctx.lineTo(p[0] - 5, p[1]);
           ctx.closePath();
           ctx.stroke();
-          text((kid ? '🛰️ ' : '') + name, p[0] + 9, p[1], '#9dffc4', '11.5px system-ui, sans-serif');
+          text((kid ? '🛰 ' : '') + name, p[0] + 9, p[1], '#9dffc4', '11.5px "S200 Ikony", system-ui, sans-serif');
         };
       if (yr > 1977.7)
         for (const f of FAR) {
@@ -427,7 +427,7 @@ export function createExtras(S, A, api) {
           (a.sx + b.sx) / 2 + 10,
           (a.sy + b.sy) / 2 - 10,
           '#ffe7ad',
-          '600 13px system-ui, sans-serif'
+          '600 13px "S200 Ikony", system-ui, sans-serif'
         );
       }
     }
@@ -629,7 +629,7 @@ export function createExtras(S, A, api) {
     mx.stroke();
     const nm = B[S.focus].cs,
       f = S.focus === SUN ? '' : (au >= 10 ? au.toFixed(1) : au.toFixed(2)).replace('.', ',') + ' AU';
-    mx.font = '600 10.5px system-ui, sans-serif';
+    mx.font = '600 10.5px "S200 Ikony", system-ui, sans-serif';
     mx.textBaseline = 'middle';
     const tw = Math.max(mx.measureText(nm).width, mx.measureText(f).width),
       tx = px + 9 + tw > MS - 4 ? px - 9 - tw : px + 9,
@@ -640,7 +640,7 @@ export function createExtras(S, A, api) {
     mx.fillStyle = '#eafff2';
     mx.fillText(nm, tx, ty);
     if (f) {
-      mx.font = '9.5px system-ui, sans-serif';
+      mx.font = '9.5px "S200 Ikony", system-ui, sans-serif';
       mx.strokeText(f, tx, ty + 11);
       mx.fillStyle = '#9fe8bd';
       mx.fillText(f, tx, ty + 11);

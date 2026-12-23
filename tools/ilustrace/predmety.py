@@ -319,6 +319,50 @@ def bakterie(out, W=720, vz=64):
     zapis_kameru(out, W, W)
 
 
-SCENY = dict(laborator=laborator, laborator_v=lambda *a: laborator(*a, vysku=True), thomson=thomson, cukr=cukr, cukr_v=lambda *a: cukr(*a, vysku=True), bakterie=bakterie)
+def clovek(out, W=380, vz=64):
+    """skleněná postava člověka do sklenice (P01): hladké tělo z pomocné sítě MakeHuman, uvnitř teplo"""
+    from telo import Ro, Telo
+
+    cisto()
+    T = Telo('cmu_mb', [('macrodetails/caucasian-female-young', 0.5), ('macrodetails/caucasian-male-young', 0.5), ('macrodetails/universal-female-young-averagemuscle-averageweight', 0.5), ('macrodetails/universal-male-young-averagemuscle-averageweight', 0.5)])
+    R = [np.eye(3) for _ in T.jm]
+    deti = {i: [k for k in range(len(T.jm)) if T.rod[k] == i] for i in range(len(T.jm))}
+
+    def otoc(jm, M):
+        z = [T.ix[jm]]
+        while z:
+            i = z.pop()
+            R[i] = M @ R[i]
+            z += deti[i]
+
+    for s, z in (('Left', -1), ('Right', 1)):
+        J = T.hlavy
+        a = J[T.ix[s + 'ForeArm']] - J[T.ix[s + 'Arm']]
+        uh = math.degrees(math.atan2(abs(a[0]), -a[1])) - 14
+        otoc(s + 'Arm', Ro(np.array([0, 0, 1.0]), -uh if a[0] > 0 else uh))
+    V, J = T.deformuj(R)
+    F = np.array(T.plochy(('body',)))
+    u = np.unique(F)
+    ix = np.full(len(T.V), -1)
+    ix[u] = np.arange(len(u))
+    X = V[u] / 10
+    X = np.stack([X[:, 0], -X[:, 2], X[:, 1]], -1)
+    X[:, 2] -= X[:, 2].min()
+    o = sit('clovek', X, ix[F], None, 2)
+    o.data.materials.append(sklenena('kuze', (0.95, 0.62, 0.42), (1.0, 0.62, 0.34), 0.42, 1.25, 0.9))
+    o.visible_shadow = False
+    # teplo uvnitř: jádro trupu, hlava, svaly
+    for p, r, e in (((0, 0, 1.22), 0.105, 2.4), ((0, 0.0, 1.04), 0.10, 1.6), ((0, 0, 1.62), 0.075, 1.5)):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=r, location=p)
+        bpy.context.object.data.materials.append(lesk('t', (1.0, 0.42, 0.14), 0.5, em=e))
+        bpy.ops.object.shade_smooth()
+    svetlo('AREA', (-2, -3, 3), (0, 0, 1), 120, (1.0, 0.95, 0.9), 1.5)
+    svetlo('AREA', (2.4, 1.5, 2), (0, 0, 1), 150, (0.6, 0.8, 1.0), 1.5)
+    B.sc.cycles.transparent_max_bounces = 10
+    kamera((0, -7, 1.05), (0, 0, 0.87), 66)
+    rendruj(out, W, W * 2, vz, expozice=0.3, look='AgX - Medium High Contrast')
+
+
+SCENY = dict(clovek=clovek, laborator=laborator, laborator_v=lambda *a: laborator(*a, vysku=True), thomson=thomson, cukr=cukr, cukr_v=lambda *a: cukr(*a, vysku=True), bakterie=bakterie)
 if __name__ == '__main__':
     SCENY[sys.argv[1]](os.path.abspath(sys.argv[2]), *[int(x) for x in sys.argv[3:]])

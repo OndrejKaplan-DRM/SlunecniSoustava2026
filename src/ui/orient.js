@@ -151,7 +151,7 @@ export function createOrient(S, A, ui) {
       ctx.fill();
       ctx.restore();
       ctx.globalAlpha = a;
-      ctx.font = `600 ${kid ? 12.5 : 11.5}px system-ui, sans-serif`;
+      ctx.font = `600 ${kid ? 12.5 : 11.5}px "S200 Ikony", system-ui, sans-serif`;
       ctx.textBaseline = 'middle';
       const w = ctx.measureText(txt).width,
         tx = Math.max(6, Math.min(W - w - 6, p[0] - Math.cos(p[3]) * 16 - (Math.cos(p[3]) > 0 ? w : 0))),
@@ -176,7 +176,7 @@ export function createOrient(S, A, ui) {
         ctx.globalAlpha = 1;
         return;
       }
-      ctx.font = `600 ${kid ? 13.5 : 12.5}px system-ui, sans-serif`;
+      ctx.font = `600 ${kid ? 13.5 : 12.5}px "S200 Ikony", system-ui, sans-serif`;
       ctx.textBaseline = 'middle';
       if (!free(x + 15, y, ctx.measureText(txt).width)) {
         ctx.globalAlpha = 1;
@@ -188,7 +188,7 @@ export function createOrient(S, A, ui) {
       ctx.fillStyle = col;
       ctx.fillText(txt, x + 15, y);
       if (sub) {
-        ctx.font = '11px system-ui, sans-serif';
+        ctx.font = '11px "S200 Ikony", system-ui, sans-serif';
         ctx.strokeText(sub, x + 15, y + 14);
         ctx.fillStyle = 'rgba(220,230,245,0.9)';
         ctx.fillText(sub, x + 15, y + 14);
@@ -251,7 +251,7 @@ export function createOrient(S, A, ui) {
         pm = place(mid);
       if (vis >= 4 && pm[2]) {
         ctx.globalAlpha = pa;
-        ctx.font = `600 ${kid ? 14 : 13}px system-ui, sans-serif`;
+        ctx.font = `600 ${kid ? 14 : 13}px "S200 Ikony", system-ui, sans-serif`;
         ctx.textBaseline = 'middle';
         ctx.lineWidth = 3;
         ctx.strokeStyle = 'rgba(0,0,0,0.8)';

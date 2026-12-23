@@ -1233,7 +1233,7 @@
  {
   "id": "c837",
   "typ": "blizko",
-  "ikona": "☄️",
+  "ikona": "☄",
   "nazev": "Halleyova kometa těsně u Země",
   "podtitul": "nejbližší průlet v dějinách",
   "jd": 2026872.00892,
@@ -1288,7 +1288,7 @@
  {
   "id": "c1066",
   "typ": "blizko",
-  "ikona": "☄️",
+  "ikona": "☄",
   "nazev": "Kometa na tapisérii z Bayeux",
   "podtitul": "znamení před bitvou u Hastingsu",
   "jd": 2110527.05347,
@@ -2726,7 +2726,7 @@
  {
   "id": "pM1631",
   "typ": "prechod",
-  "ikona": "☀️",
+  "ikona": "☀",
   "nazev": "První pozorovaný přechod Merkuru",
   "podtitul": "Gassendi viděl, co Kepler předpověděl",
   "jd": 2317080.80142,
@@ -2746,7 +2746,7 @@
  {
   "id": "pV1639",
   "typ": "prechod",
-  "ikona": "☀️",
+  "ikona": "☀",
   "nazev": "První pozorovaný přechod Venuše",
   "podtitul": "dvacetiletý Horrocks opravil Keplera",
   "jd": 2320030.26332,
@@ -5561,7 +5561,7 @@
  {
   "id": "c1759",
   "typ": "blizko",
-  "ikona": "☄️",
+  "ikona": "☄",
   "nazev": "Kometa přiletěla podle výpočtu",
   "podtitul": "první předpovězený návrat",
   "jd": 2363592.56214,
@@ -5589,7 +5589,7 @@
  {
   "id": "pV1761",
   "typ": "prechod",
-  "ikona": "☀️",
+  "ikona": "☀",
   "nazev": "Přechod Venuše 1761",
   "podtitul": "Lomonosov objevil atmosféru Venuše",
   "jd": 2364408.71874,
@@ -5609,7 +5609,7 @@
  {
   "id": "pV1769",
   "typ": "prechod",
-  "ikona": "☀️",
+  "ikona": "☀",
   "nazev": "Přechod Venuše 1769",
   "podtitul": "Cook na Tahiti, Hell za polárním kruhem",
   "jd": 2367328.43249,
@@ -6935,7 +6935,7 @@
  {
   "id": "c1910",
   "typ": "blizko",
-  "ikona": "☄️",
+  "ikona": "☄",
   "nazev": "Země v ohonu komety",
   "podtitul": "Halleyova kometa 1910 a první kometární panika",
   "jd": 2418812.0357,
@@ -12428,7 +12428,7 @@
  {
   "id": "c2061",
   "typ": "blizko",
-  "ikona": "☄️",
+  "ikona": "☄",
   "nazev": "Halleyova kometa se vrací",
   "podtitul": "příští návrat, lepší než roku 1986",
   "jd": 2474034.21879,

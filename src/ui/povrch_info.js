@@ -718,7 +718,7 @@ export function createPovrchInfo(S, A, ui, P0) {
       az0 = q.az / DEG,
       step = pickStep(fov / 4.2);
     ctx.save();
-    ctx.font = `${11 * tk}px system-ui, -apple-system, Segoe UI, sans-serif`;
+    ctx.font = `${11 * tk}px "S200 Ikony", system-ui, -apple-system, Segoe UI, sans-serif`;
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 1;
     if (G.az) {
@@ -902,7 +902,7 @@ export function createPovrchInfo(S, A, ui, P0) {
       }
     }
     ctx.stroke();
-    ctx.font = `${11 * tk}px system-ui, -apple-system, Segoe UI, sans-serif`;
+    ctx.font = `${11 * tk}px "S200 Ikony", system-ui, -apple-system, Segoe UI, sans-serif`;
     ctx.textBaseline = 'middle';
     text(ctx, stepTxt(t), cx + px, cy + 14 * tk, 'rgba(255,255,255,0.9)', 'center');
     const az = (((q.az / DEG) % 360) + 360) % 360;
@@ -1045,7 +1045,7 @@ export function createPovrchInfo(S, A, ui, P0) {
       ctx.stroke();
     };
     ctx.save();
-    ctx.font = `${11 * tk}px system-ui, -apple-system, Segoe UI, sans-serif`;
+    ctx.font = `${11 * tk}px "S200 Ikony", system-ui, -apple-system, Segoe UI, sans-serif`;
     ctx.textBaseline = 'middle';
     const sub = S.subPoint(i);
     for (let la = -90 + step; la < 90; la += step)

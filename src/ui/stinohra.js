@@ -314,9 +314,11 @@ const SCENY = {
     g.rect(-900, -20, 3400, 980);
     const r = nahoda(29);
     g.moveTo(800 - 760, 960);
-    for (let i = 0; i <= 44; i++) {
-      const f = Math.PI + (i / 44) * Math.PI,
-        k = 1 + (r() - 0.5) * 0.07;
+    const vl = Array.from({ length: 6 }, (_, i) => [r() * TAU, 3 + i * 4.7 + r() * 2, 0.030 / (1 + i * 0.55)]);
+    for (let i = 0; i <= 180; i++) {
+      const f = Math.PI + (i / 180) * Math.PI;
+      let k = 1;
+      for (const [q, c, v] of vl) k += Math.sin(f * c + q) * v;
       g.lineTo(800 + Math.cos(f) * 760 * k * (G.uz ? 0.60 : 1), 560 + Math.sin(f) * 500 * k);
     }
     g.lineTo(800 + 760, 960);
@@ -468,7 +470,7 @@ const SCENY = {
   /* 1612: tmavá místnost, paprsek z okna jde dalekohledem na papír, Galileo obkresluje skvrny */
   galileo(g, N, G, t) {
     const o = G.uz ? 0.62 : 1,
-      X = (x) => 800 + (x - 800) * o - (G.uz ? 20 : 0),
+      X = (x) => 800 + (x - (G.uz ? 1080 : 800)) * o,
       Y = (y) => 470 + (y - 470) * (G.uz ? 0.74 : 1);
     /* pokoj: papír přes celý obraz, světlo z něj vykrojí okno, paprsek a obraz Slunce */
     const c = N.pokoj || (N.pokoj = document.createElement('canvas')),
@@ -590,7 +592,7 @@ const SCENY = {
     g.fillRect(X(476), Y(650), 14, 160);
     knihy(g, X(262), Y(640), o);
     armila(g, X(418), Y(560), 62 * (G.uz ? 0.7 : 1), t);
-    N.loutka('galileo', t * 0.004, X(1216), Y(806), G.uz ? 0.66 : 0.94, { f: (Math.sin(t * 2.2) * 0.5 + 0.5) * 0.9 });
+    N.loutka('galileo', t * 0.004, X(1206), Y(806), G.uz ? 0.68 : 0.98, { zrc: true, f: (Math.sin(t * 2.2) * 0.5 + 0.5) * 0.9 });
   },
   /* před chvílí: máma zvedá miminko k obličeji */
   dite(g, N, G, t) {
@@ -599,10 +601,10 @@ const SCENY = {
       d = P.narozeni;
     if (!im || !d) return;
     const f = Math.floor(((t / 4.6) % 1) * d.n) % d.n,
-      v = (G.uz ? 0.72 : 1.0) * (1 + Math.min(0.08, t * 0.012)),
+      v = (G.uz ? 1.15 : 1.72) * (1 + Math.min(0.08, t * 0.012)),
       w = d.w * v,
       h = d.h * v;
-    g.drawImage(im, (f % d.sl) * d.w, Math.floor(f / d.sl) * d.h, d.w, d.h, 800 - w * 0.52, 930 - h, w, h);
+    g.drawImage(im, (f % d.sl) * d.w, Math.floor(f / d.sl) * d.h, d.w, d.h, 800 - w * 0.50, (G.uz ? 90 : 34) - h * 0.10, w, h);
     N.vlocky('rgba(150, 88, 44, 0.35)', 34, 20, t, 7, -13, 2.4);
   },
 };

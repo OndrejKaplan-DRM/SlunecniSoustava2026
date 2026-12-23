@@ -32,6 +32,7 @@ import { siteFrame, applyLightTime, clearLightTime } from '../core/misto.js';
 import { createBelts } from './belts.js';
 import { createL2 } from './l2.js';
 import { createNitro } from './nitro.js';
+import { createGranulace } from './granulace.js';
 import { createKrajina } from './krajina.js';
 import { STAR_N, STAR_POS, STAR_MAG, STAR_TK, CON_LINES, CON_IDS, STAR_NAMES } from '../data/stardata.js';
 import { CON_CZ, STAR_CZ } from '../data/connames.js';
@@ -510,6 +511,7 @@ export function createEngine(canvas, overlay) {
     }
   }
   // ---------- tělesa ----------
+  const gran = createGranulace(); /* 3.2: zrna Slunce, načtou se až u něj */
   const GEO = [
     new THREE.SphereGeometry(1, 32, 16),
     new THREE.SphereGeometry(1, 96, 48),
@@ -745,6 +747,8 @@ export function createEngine(canvas, overlay) {
       uRez: { value: new THREE.Vector4(0, 0, 0, 0) } /* 3.1: řez Sluncem (render/nitro.js) */,
       uZv: { value: new THREE.Vector4(0, 0, 0, 0) } /* 3.1: chvění Slunce jako zvon */,
       uNeu: { value: new THREE.Vector2(0.1, 1) } /* 3.1 (P02): filtr neutrina */,
+      tGran: { value: isSun ? gran.tex : null } /* 3.2: zrna ze skutečného filmu (render/granulace.js) */,
+      uGran: { value: new THREE.Vector2(0, 0) },
     };
     const mat = new THREE.ShaderMaterial({
       uniforms: U,
@@ -2116,6 +2120,8 @@ export function createEngine(canvas, overlay) {
           }
         } else {
           U.uTime.value = (now * 0.00002) % 100;
+          if (pr > 220 && gran.stav === 'nic') gran.nacti(S.granMaly);
+          U.uGran.value.set(gran.ok, (now * 0.00064) % 16);
           U.uMode.value = S.sunMode;
           U.uCor.value = S.sunMode === 3 ? sstep(5, 16, pr) : 0; /* z dálky zůstává Slunce vidět jako hvězda */
           U.uQ.value = S.quality;
@@ -2451,7 +2457,7 @@ export function createEngine(canvas, overlay) {
           if (Math.hypot(q.sx - x, q.sy - y) < q.pr + 6) return;
         }
         if (star) {
-          ctx.font = 'italic ' + 11.5 * tk + 'px system-ui, sans-serif';
+          ctx.font = 'italic ' + 11.5 * tk + 'px "S200 Ikony", system-ui, sans-serif';
           ctx.fillStyle = 'rgba(255,236,170,0.85)';
           ctx.fillText(o.name, x + 7, y - 6);
           if (o.wk !== tk) {
@@ -2465,7 +2471,7 @@ export function createEngine(canvas, overlay) {
           ctx.arc(x, y, 4.5, 0, 6.2832);
           ctx.stroke();
         } else {
-          ctx.font = '600 ' + 10.5 * tk + 'px system-ui, sans-serif';
+          ctx.font = '600 ' + 10.5 * tk + 'px "S200 Ikony", system-ui, sans-serif';
           ctx.fillStyle = 'rgba(120,160,255,0.8)';
           const t = o.name.toUpperCase().split('').join('\u200a');
           ctx.fillText(t, x - ctx.measureText(t).width / 2, y);
@@ -2520,7 +2526,7 @@ export function createEngine(canvas, overlay) {
             if (cut(sg[i], sg[i + 1], sg[i + 2], sg[i + 3], x0, y0, x1, y1)) return false;
           return true;
         };
-        ctx.font = '600 ' + 10.5 * tk + 'px system-ui, sans-serif';
+        ctx.font = '600 ' + 10.5 * tk + 'px "S200 Ikony", system-ui, sans-serif';
         for (const o of cons) {
           const z = o.c.dot(fwd);
           if (z < 0.25) continue;

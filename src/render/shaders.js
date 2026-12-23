@@ -163,10 +163,23 @@ export const SUN_FS = /* glsl */ `
 uniform sampler2D tMap; uniform float uHasMap; uniform vec3 uCtr; uniform float uTime; uniform float uMode; uniform vec4 uFlare; uniform vec4 uAR[24]; uniform vec4 uAB[24]; uniform float uQ; uniform float uCor; uniform float uBila;
 uniform vec4 uRez; uniform vec4 uZv; /* 3.1: uRez = (azimut výseče, půlúhel, nůž 0–1, ztlumení slupky), uZv = (síla barev, čas, vychýlení, –) */
 uniform vec2 uNeu; /* 3.1 (P02): filtr neutrina – (šířka oblasti vzniku v poloměrech Slunce, podíl zachycených druhů) */
+precision highp sampler2DArray;
+uniform sampler2DArray tGran; uniform vec2 uGran; /* 3.2: zrna ze skutečného filmu – (načteno 0/1, snímek smyčky 0–16) */
 varying vec3 vO; varying vec3 vN; varying vec3 vP;
 ${NOISE}
 ${SUNLIB}
 ${ZVON}
+// zrna: šest stěn krychle promítnutých na kouli, 30 dlaždic na stěnu (dlaždice 36 440 km); u hran se dvě stěny prolnou
+float zrnaS(vec2 q, vec2 dx, vec2 dy, float s){ vec2 p = q * 15.0 + s; float k = floor(uGran.y), u = smoothstep(0.0, 1.0, uGran.y - k);
+  return mix(textureGrad(tGran, vec3(p, mod(k, 16.0)), dx * 15.0, dy * 15.0).r, textureGrad(tGran, vec3(p, mod(k + 1.0, 16.0)), dx * 15.0, dy * 15.0).r, u); }
+float zrna(vec3 o){
+  vec2 a = atan(o.yz / o.x) * 1.27323954, b = atan(o.zx / o.y) * 1.27323954, c = atan(o.xy / o.z) * 1.27323954;
+  vec2 ax = dFdx(a), ay = dFdy(a), bx = dFdx(b), by = dFdy(b), cx = dFdx(c), cy = dFdy(c);
+  vec3 w = pow(abs(o), vec3(40.0)); w /= w.x + w.y + w.z; float s = 0.0;
+  if (w.x > 0.01) s += w.x * zrnaS(a, ax, ay, o.x > 0.0 ? 0.0 : 0.37);
+  if (w.y > 0.01) s += w.y * zrnaS(b, bx, by, o.y > 0.0 ? 0.13 : 0.61);
+  if (w.z > 0.01) s += w.z * zrnaS(c, cx, cy, o.z > 0.0 ? 0.71 : 0.29);
+  return s; }
 vec3 ramp(float v){ v = clamp(v, 0.0, 1.3); return v < 0.5 ? mix(vec3(0.22, 0.045, 0.004), vec3(0.90, 0.36, 0.035), v * 2.0) : mix(vec3(0.90, 0.36, 0.035), vec3(1.0, 0.80, 0.34), min(1.0, (v - 0.5) * 2.0)) * (1.0 + max(0.0, v - 1.0)); }
 void main(){
   #include <logdepthbuf_fragment>
@@ -200,24 +213,23 @@ void main(){
   // siločáry dvojpólu: úhel, pod kterým je z bodu vidět spojnice obou skvrn → oblouky mezi skvrnami
   float phi = atan(pL.y, pL.x) - atan(pF.y, pF.x), ql = length(q) / (a * 2.4 + 1e-4), arcs = pow(abs(sin(phi * 4.5 + hk(kb) * 6.0 + 1.6 * vn(o * 30.0 + kb))), 14.0);
   arcs *= smoothstep(0.30, 0.62, vn(vec3(phi * 2.2, kb, ql * 1.5))) * exp(-ql * ql) * smoothstep(0.0, 0.25, min(length(pL), length(pF)) / (a + 1e-4)) * step(30.0, G.w);
-  vec3 cS = vec3(0.5, 0.7, 0.5), cM = cS, cG = cS;
-  if (wS > 0.01 && (uMode > 0.5 || uBila < 0.5)) cS = voro(o * 28.0, uTime * 0.6); if (wM > 0.01) cM = voro(o * 120.0 + 5.0, uTime * 2.0); if (wG > 0.01) cG = voro(o * 560.0 + 9.0, uTime * 7.0);
+  vec3 cS = vec3(0.5, 0.7, 0.5), cM = cS, cG = cS; bool foto = uMode < 0.5 || uMode > 2.5;
+  if (!foto) { if (wS > 0.01) cS = voro(o * 28.0, uTime * 0.6); if (wM > 0.01) cM = voro(o * 120.0 + 5.0, uTime * 2.0); if (wG > 0.01) cG = voro(o * 560.0 + 9.0, uTime * 7.0); }
   float bS = cellB(cS), bM = cellB(cM), bG = cellB(cG), eS = cS.y - cS.x;
   float big = vn(o * 3.0 + 1.7) * 0.6 + vn(o * 9.0 + uTime * 0.2) * 0.4, mid = vn(o * 45.0 + 3.0);
   vec3 col;
   if (uMode < 0.5 || uMode > 2.5) {                    // bílé světlo: fotosféra (koronograf ji pak zakryje)
     // 3.0: skutečná barva z vesmíru je bílá; okraj tmavne (Cox 2000, 550 nm: 0,30 + 0,93 μ − 0,23 μ²), v modré víc než v červené
-    // zrna: světlé buňky s jasnějším středem, tmavé mezery (širší v uzlech); uvnitř zrn jemná struktura
-    float eg = cG.y - cG.x, gr = smoothstep(0.0, 0.16, eg) * (0.86 + 0.28 * cG.z) * (1.0 - 0.30 * smoothstep(0.25, 0.85, cG.x));
-    float bl = smoothstep(0.10, 0.03, px * 560.0);             /* 3.1: těsně nad povrchem – struktura uvnitř zrn, užší tmavé spáry s jasnými body */
-    if (wG > 0.3) { float mz = smoothstep(0.0, 0.3, eg); gr += 0.07 * (vn(o * 2600.0 + vec3(0.0, 0.0, uTime * 9.0)) - 0.5) * mz;
-      if (bl > 0.0) { vec3 oq = o + 0.00045 * vec3(vn(o * 1500.0 + cG.z * 9.0), vn(o * 1500.0 + 31.0), vn(o * 1500.0 + 67.0)); float j1 = vn(oq * 3300.0 + vec3(cG.z * 40.0, 0.0, uTime * 14.0)), j2 = vn(oq * 8200.0 + vec3(0.0, uTime * 22.0, cG.z * 17.0));
-        float g2 = smoothstep(0.0, 0.20, eg) * (0.84 + 0.22 * cG.z) * (1.10 - 0.34 * smoothstep(0.05, 0.62, cG.x)) + (j1 - 0.5) * 0.34 * mz + (j2 - 0.5) * 0.17 * mz + pow(j1, 5.0) * (1.0 - mz) * 1.2; gr = mix(gr, g2, bl); } }
-    float I = 1.0 + wG * 0.42 * (gr - 0.73) + wM * (1.0 - wG) * 0.025 * (bM - 0.6) + (big - 0.5) * 0.015;
+    // 3.2: zrna ze skutečného filmu DKIST; z dálky je zprůměrují zmenšené úrovně textury, těsně nad povrchem přidá jemnost šum
+    float gr = 0.0;
+    if (uGran.x > 0.5) { float z = zrna(o); gr = z - 0.5;
+      float bl = smoothstep(9.0e-5, 1.4e-5, px);
+      if (bl > 0.0) { float j1 = vn(o * 5200.0 + vec3(0.0, 0.0, uTime * 14.0)), j2 = vn(o * 13000.0 + vec3(0.0, uTime * 22.0, 0.0)); gr += bl * ((j1 - 0.5) * 0.16 + (j2 - 0.5) * 0.10) * (0.35 + z); } }
+    float I = 1.0 + gr * 0.62 + (mid - 0.5) * 0.055 + (big - 0.5) * 0.045;
     float fac = ar * (1.0 - sp.y) * (0.35 + 0.65 * smoothstep(0.45, 0.75, vn(o * 70.0 + 4.0))) * pow(1.0 - mu, 1.6);
     I += fac * 0.55;                                   // fakule: jasná síť v aktivní oblasti, vidět hlavně u okraje
-    I = mix(I, 0.42 + 0.30 * sp.z + 0.08 * (gr - 0.73) * wG, sp.y * 0.96);                     // penumbra: radiální vlákna (~0,4–0,7 klidné fotosféry)
-    I = mix(I, 0.035 + 0.08 * wG * smoothstep(0.3, 0.0, cG.x) * cG.z, sp.x);                    // umbra (~5 %) s umbrálními body
+    I = mix(I, 0.42 + 0.30 * sp.z + 0.10 * gr, sp.y * 0.96);                     // penumbra: radiální vlákna (~0,4–0,7 klidné fotosféry)
+    I = mix(I, 0.045 + 0.07 * max(gr, 0.0), sp.x);                    // umbra (~5 %) s umbrálními body
     I = mix(I, 0.30, por * 0.9);                                                                // póry
     float L = max(0.30 + 0.93 * mu - 0.23 * mu * mu, 0.0);
     vec3 ld = vec3(pow(L, 1.20), pow(L, 1.40), pow(L, 1.70));   // v modré tmavne víc; mocnina navíc zvýrazní okraj pro obrazovku
@@ -228,8 +240,8 @@ void main(){
        barevná stupnice ramp), skutečnou bílou ukáže výprava o barvě Slunce (S.setSunWhite) */
     if (uBila > 0.5) col = tint * I * ld * 0.95;
     else {   /* žlutá: stupnice a okraj jako ve 2.6, k tomu mírná zrnitost viditelná i na celém kotouči (mimo skvrny) */
-      float vY = 0.60 * I + (wS * (bS - 0.62) * 0.20 + wM * (1.0 - wG) * (bM - 0.62) * 0.30 + wG * (gr - 0.73) * (0.24 + 0.22 * bl)) * (1.0 - sp.y) * (1.0 - por);
-      col = ramp(vY * (0.60 + 0.40 * pow(mu, 0.5))) * (0.40 + 0.60 * pow(mu, 0.62)) * 1.12;
+      float vY = 0.62 * I + gr * 0.52 * (1.0 - sp.y) * (1.0 - por);
+      col = ramp(vY * (0.34 + 0.92 * pow(mu, 0.75))) * (0.22 + 0.78 * pow(mu, 0.60)) * 1.18;
     }
   } else if (uMode < 1.5) {                            // H-alfa: chromosféra
     float fib = vn(o * vec3(70.0, 70.0, 24.0) + uTime * 0.2), fil = 1.0 - abs(2.0 * vn(o * vec3(7.0, 7.0, 19.0) + 11.0) - 1.0);
@@ -354,11 +366,11 @@ void main(){
   #include <logdepthbuf_fragment>
   float r = length(vQ); if (r > 1.0) discard;
   float x = max(r, uCore) / uCore;                 // 1 na okraji kotouče
-  float a = uI * (1.6 / (x * x * x) + 0.05 / x) * pow(1.0 - r, 1.5);
-  a *= 1.0 - uDiskD * (1.0 - step(uCore, r)) * (1.0 - uCor);   // 3.0: přes kotouč slaběji (jinak přepálí okrajové ztmavení a skvrny)
+  float a = uI * (1.55 / pow(x, 3.9) + 0.030 / (x * x)) * pow(1.0 - r, 2.0);   // 3.2: užší záře, vesmír kolem zůstane černý (dřív hnědá mlha přes celý obraz)
+  a *= 1.0 - uDiskD * (1.0 - smoothstep(uCore * 0.93, uCore * 1.03, r)) * (1.0 - uCor);   // 3.0: přes kotouč slaběji (jinak přepálí okrajové ztmavení a skvrny)
   float ang = atan(vQ.y, vQ.x); float st = pow(abs(cos(ang + 0.2)), 5.0) * 0.9 + 0.22 * sin(ang * 11.0 + 1.3) + 0.14 * sin(ang * 23.0 + 4.0) + 0.1 * sin(ang * 47.0);
   a *= 1.0 + uRay * st * smoothstep(1.0, 3.0, x) + uRay * 0.25 * smoothstep(1.0, 2.0, x);
-  vec3 col = uC * a;
+  vec3 col = uC * mix(vec3(1.0, 1.06, 1.22), vec3(1.0, 0.74, 0.46), smoothstep(1.0, 2.6, x)) * a;
   if (uCor > 0.0) col = mix(col, vec3(1.0, 0.97, 0.93) * corona(vQ / uCR) * pow(1.0 - r, 1.2), uCor);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>

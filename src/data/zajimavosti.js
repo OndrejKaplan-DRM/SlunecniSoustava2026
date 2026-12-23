@@ -44,20 +44,20 @@ export function slunce(c) {
     pod = c.opaque && c.podil ? ` Na povrch pod oblaky ale dopadne jen asi ${cz(c.podil * 100, 0)} % – Slunce odsud nevidíš.` : '';
   if (c.id === 'earth')
     return c.kid
-      ? `☀️ Slunce má na obloze asi půl stupně – stejně jako Měsíc. Proto ho Měsíc umí přesně zakrýt.`
-      : `☀️ Slunce: ${angS(c.sunDeg)} na obloze (Měsíc skoro stejně, proto úplná zatmění). Nad atmosférou dopadá ${Wt} W/m² – sluneční konstanta.`;
+      ? `☀ Slunce má na obloze asi půl stupně – stejně jako Měsíc. Proto ho Měsíc umí přesně zakrýt.`
+      : `☀ Slunce: ${angS(c.sunDeg)} na obloze (Měsíc skoro stejně, proto úplná zatmění). Nad atmosférou dopadá ${Wt} W/m² – sluneční konstanta.`;
   if (c.kid) {
-    if (r > 1.05) return `☀️ Slunce je odsud ${sig(r)}× větší než u nás doma a svítí a hřeje ${sig(r * r)}× víc!${pod}`;
+    if (r > 1.05) return `☀ Slunce je odsud ${sig(r)}× větší než u nás doma a svítí a hřeje ${sig(r * r)}× víc!${pod}`;
     if (r < 0.95)
-      return `☀️ Slunce je odsud ${sig(1 / r)}× menší než u nás doma – svítí a hřeje ${cz(1 / (r * r), 1 / (r * r) >= 10 ? 0 : 1)}× míň.${pod}`;
-    return `☀️ Slunce je odsud stejně velké jako u nás doma.${pod}`;
+      return `☀ Slunce je odsud ${sig(1 / r)}× menší než u nás doma – svítí a hřeje ${cz(1 / (r * r), 1 / (r * r) >= 10 ? 0 : 1)}× míň.${pod}`;
+    return `☀ Slunce je odsud stejně velké jako u nás doma.${pod}`;
   }
   const big = r > 1.05,
     small = r < 0.95,
     k = big ? r : 1 / r,
     a = k * k;
   return (
-    `☀️ Slunce odsud: ${angS(c.sunDeg)}` +
+    `☀ Slunce odsud: ${angS(c.sunDeg)}` +
     (big
       ? ` – ${sig(k)}× širší kotouč než ze Země, plochou ${sig(a)}× větší. O tolik víc světla a tepla: ${Wt} W/m²${rng} proti 1 361 u Země.`
       : small

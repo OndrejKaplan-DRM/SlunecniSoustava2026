@@ -271,7 +271,7 @@ for e in out:
     e['nasa'] = besel_stopa.tabulka(besel_stopa.najdi(e['jd']), e['lat'], e['lon'], e['jd'] - w, e['jd'] + w)
     if VETA.strip() not in e['shoda']:
         e['shoda'] = e['shoda'].rstrip() + VETA
-json.dump(out, open('src/data/udalosti.json', 'w'), ensure_ascii=False, indent=1)
+open('src/data/udalosti.json', 'w').write(json.dumps(out, ensure_ascii=False, indent=1).replace('\ufe0f', ''))  # 3.2: ikony kreslí vlastní písmo
 print(len(out), 'karet')
 for e in out:
     print(e['id'].ljust(8), e['typ'].ljust(8), e['datum'].ljust(28), (e.get('datumJul') or '')[:26].ljust(27), e['nazev'])

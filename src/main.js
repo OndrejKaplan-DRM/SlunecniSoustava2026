@@ -17,6 +17,8 @@ import { createPovrch } from './ui/povrch.js';
 import { createVyprava } from './ui/vyprava.js';
 import { createNitroPanel } from './ui/nitro.js';
 import { createOdklad } from './ui/odklad.js';
+/* 3.2: ikonové písmo musí být načtené dřív, než ikony kreslí plátna (popisky, minimapa) */
+if (document.fonts && document.fonts.load) document.fonts.load('16px "S200 Ikony"', '🔭').catch(() => {});
 let S;
 try {
   S = createEngine(document.getElementById('gl'), document.getElementById('ov'));

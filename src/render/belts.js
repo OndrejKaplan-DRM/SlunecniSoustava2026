@@ -288,7 +288,7 @@ export function createBelts(scene, S, sstep) {
       b.lab = best;
       const t = b.cs,
         k = S.txtK || 1;
-      ctx.font = `italic ${12.5 * k}px system-ui, -apple-system, Segoe UI, sans-serif`;
+      ctx.font = `italic ${12.5 * k}px "S200 Ikony", system-ui, -apple-system, Segoe UI, sans-serif`;
       ctx.textBaseline = 'middle';
       ctx.globalAlpha = Math.min(1, (b.a / b.max) * 0.9);
       const w = ctx.measureText(t).width;

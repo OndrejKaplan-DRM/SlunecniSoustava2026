@@ -408,7 +408,7 @@ export function createSuperkarta(S, A, ui) {
       p = par[i],
       r = d3(i, p);
     x.clearRect(0, 0, W, H);
-    x.font = '11px system-ui, sans-serif';
+    x.font = '11px "S200 Ikony", system-ui, sans-serif';
     x.fillStyle = '#aab6cc';
     if (el.e === null || !el.a || el.kind === 'trojan') {
       x.textAlign = 'center';
