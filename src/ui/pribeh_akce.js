@@ -26,10 +26,10 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     Z = createZvon(A),
     AK = ak.AK;
   const V = { on: false, let: null, hra: null, poc: null, sway: null, svet: 0, skoku: 0 };
-  /* P02: hledáček, průhledná Země, detektory, snímek z teček, tři druhy neutrin (pribeh_neutrina.js) */
-  const NE = createNeutrinaAkce(S, A, () => V.veta || 0);
   /* P14: zimní okno se slzou, rok vesmíru, pec, hvězda, mračno, koloběh, kalendář a tabulka původu (pribeh_slza.js) */
   const SL = createSlzaAkce(S);
+  /* P02: půlnoční okno, cesta skrz Zemi, nádrž, snímek z teček, nástěnka a koule (pribeh_neutrina.js) */
+  const NE = createNeutrinaAkce(S, A, SL, () => V.veta || 0);
   const BK = createBunkaAkce(S, SL); /* P15 sdílí kalendář vesmíru z V1 */
   const AT = createAtomAkce(S, SL); /* P16: dlaň, měřítko 10ⁿ, fólie, náměstí, cukr, dotek (štítek ilustrace z V1) */
   const ms = (x, v) => (x.o.za !== undefined ? +x.o.za : v);
@@ -352,8 +352,6 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     /* proud neutrin jako čáry: 1 = od Slunce, zespodu = skrz Zemi pod nohama, 0 = konec */
     neutrina(x, rychle) {
       const k = x.a[0];
-      /* P02: Slunce v neutrinech uvnitř ilustrace průhledné Země (pohled, silna) */
-      if (k === 'pohled' || k === 'silna') return NE.slunce(k, rychle);
       H.pocitadlo(
         x.a.includes('pocet') ? 'asi 65 miliard za vteřinu' : null,
         'na každý čtvereční centimetr · čáry jsou jen ilustrace'
@@ -528,6 +526,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     akce: Object.keys(X),
     zacni() {
       V.on = true;
+      NE.novy();
       SL.novy();
       BK.novy();
       AT.novy();
@@ -536,8 +535,10 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     },
     skonci() {
       cisto();
+      NE.konec();
       SL.konec();
       BK.konec();
+      AT.konec();
       V.on = false;
     },
     /* příprava nitra po krocích mezi snímky, ať první řez ani ponor neškubne */

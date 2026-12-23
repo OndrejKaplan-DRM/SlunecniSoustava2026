@@ -33,7 +33,8 @@ function cidla() {
   const o = [];
   const pridej = (p, n) => {
     const q = prom([p[0] + n[0] * 0.12, p[1] + n[1] * 0.12, p[2] + n[2] * 0.12]);
-    if (q[2] > 0.5 && q[0] > -0.03 && q[0] < 1.03 && q[1] > -0.03 && q[1] < 1.03) o.push({ p, u: q[0], v: q[1], z: q[2] });
+    if (q[2] > 0.5 && q[0] > -0.03 && q[0] < 1.03 && q[1] > -0.03 && q[1] < 1.03)
+      o.push({ p, u: q[0], v: q[1], z: q[2] });
   };
   for (let i = 0; i < 51; i++)
     for (let k = 0; k < 150; k++) {
@@ -45,8 +46,7 @@ function cidla() {
     [V, -1],
   ])
     for (let i = -24; i <= 24; i++)
-      for (let k = -24; k <= 24; k++)
-        if (Math.hypot(i, k) * ROZ < R - 0.3) pridej([i * ROZ, k * ROZ, z], [0, 0, s]);
+      for (let k = -24; k <= 24; k++) if (Math.hypot(i, k) * ROZ < R - 0.3) pridej([i * ROZ, k * ROZ, z], [0, 0, s]);
   return (CID = o);
 }
 /* záblesk: elektron v bodě b letí směrem d; vrátí zasažená čidla s dobou letu světla. Rozptyl elektronu kužel rozmaže */
@@ -74,7 +74,8 @@ export function createNadrz(K) {
     drobne = null,
     q = null;
   /* deska nádrže; vrací převod podílu desky na plátno */
-  const deska = (jm, t, a = 1, zv = 1.07) => D.deska(jm, 0.16, 0.5, 0.5, zv + 0.012 * Math.sin(t * 0.12), a);
+  const deska = (jm, t, a = 1, zv = 1.07) =>
+    D.deska(jm, 0.16, D.tel ? 0.555 : 0.5, 0.5, zv + 0.012 * Math.sin(t * 0.12), a);
   const X = (b) => {
     const p = prom(b);
     return [q.x(p[0]), q.y(p[1]), p[2]];
@@ -176,26 +177,12 @@ export function createNadrz(K) {
       if (u > 0) sviti(h.c, a * u * h.j * (0.86 + 0.14 * Math.sin(t * 9 + h.l * 40)));
     }
   };
+  const rh = rng(3),
+    hvezdy = Array.from({ length: 90 }, () => [rh(), rh(), 0.6 * rh()]);
   function hora(t, tf, a) {
     const g = D.g,
       zoom = hl(sat((tf - 2.6) / 1.5)),
       zv = mix(D.tel ? 1.62 : 1.04, 7, zoom ** 1.8);
-    D.vrstva('p02zimnivecer', 0.04, (x) => {
-      D.spad(x, [
-        [0, '#0a1430'],
-        [0.35, '#24386e'],
-        [0.6, '#7e6f98'],
-        [0.74, '#e0a184'],
-        [1, '#f3c79b'],
-      ]);
-      const r = rng(3);
-      for (let i = 0; i < 90; i++) {
-        x.globalAlpha = 0.6 * r();
-        x.fillStyle = '#fff';
-        x.fillRect(r() * D.W, r() * D.H * 0.34, 1.5, 1.5);
-      }
-      x.globalAlpha = 1;
-    });
     const W = D.W * 1.1,
       h = (W * 9) / 16,
       fx = J.nadrz[0],
@@ -207,6 +194,23 @@ export function createNadrz(K) {
       x0 = sx - fx * M,
       y0 = sy - fy * Hh;
     q = { x: (u) => x0 + u * M, y: (v) => y0 + v * Hh, m: M };
+    /* zimní svítání za horou; pod vyříznutým blokem je tma */
+    const yr = q.y(J.vrchol[1]) - Hh * 0.05,
+      gr = g.createLinearGradient(0, 0, 0, yr + Hh * 0.34);
+    [
+      [0, '#0a1430'],
+      [0.36, '#263a72'],
+      [0.6, '#7c6d98'],
+      [0.74, '#dc9d84'],
+      [0.86, '#3a2a2c'],
+      [1, '#070608'],
+    ].forEach(([k, b]) => gr.addColorStop(k, b));
+    g.fillStyle = gr;
+    g.fillRect(0, 0, D.W, D.H);
+    hvezdy.forEach(([u, w, j]) => {
+      g.fillStyle = `rgba(255,255,255,${j})`;
+      g.fillRect(u * D.W, w * yr * 0.6, 1.5, 1.5);
+    });
     D.obraz('p02_hora', x0, y0, M, Hh, a);
     const [nx, ny] = [q.x(J.nadrz[0]), q.y(J.nadrz[1])];
     D.svit(nx, ny, 16 + 300 * zoom ** 2, '255,196,96', 0.9);
@@ -224,7 +228,10 @@ export function createNadrz(K) {
     g.lineTo(nx + 7, yv + 5);
     g.stroke();
     D.titul('1 km skály', nx + 18, (yv + ny) / 2, D.tel ? 20 : 27, { a: hl(sat((tf - 1.2) / 0.6)) * p });
-    D.napis('Super-Kamiokande', nx + 18, ny + 4, D.tel ? 13.5 : 17, { a: hl(sat((tf - 1.7) / 0.6)) * p, barva: '#ffe1a6' });
+    D.napis('Super-Kamiokande', nx + 18, ny + 4, D.tel ? 13.5 : 17, {
+      a: hl(sat((tf - 1.7) / 0.6)) * p,
+      barva: '#ffe1a6',
+    });
     D.zastavka('Japonsko', 'Hora Ikenojama', p > 0.99 ? tf : 0.35 + 0.9 * p);
     return zoom;
   }
@@ -250,8 +257,25 @@ export function createNadrz(K) {
       if (f === 'cidla') {
         const a = sat((tf - 1) / 0.7) * (1 - tma),
           c = cidla().find((o) => Math.abs(o.u - (D.tel ? 0.56 : 0.66)) < 0.012 && Math.abs(o.v - 0.4) < 0.02);
-        if (c) D.stitek('čidlo, půl metru napříč', q.x(c.u), q.y(c.v), q.x(c.u) + (D.tel ? 10 : 90), q.y(c.v) - (D.tel ? 90 : 76), a, v);
-        D.stitek('dva lidé ve člunu', q.x(JN.clun[0]), q.y(JN.clun[1]) - 14, q.x(JN.clun[0]) - (D.tel ? 40 : 130), q.y(JN.clun[1]) - (D.tel ? 90 : 84), sat((tf - 2.2) / 0.7) * (1 - tma), v);
+        if (c)
+          D.stitek(
+            'čidlo, půl metru napříč',
+            q.x(c.u),
+            q.y(c.v),
+            q.x(c.u) + (D.tel ? 10 : 90),
+            q.y(c.v) - (D.tel ? 90 : 76),
+            a,
+            v
+          );
+        D.stitek(
+          'dva lidé ve člunu',
+          q.x(JN.clun[0]),
+          q.y(JN.clun[1]) - 14,
+          q.x(JN.clun[0]) - (D.tel ? 40 : 130),
+          q.y(JN.clun[1]) - (D.tel ? 90 : 84),
+          sat((tf - 2.2) / 0.7) * (1 - tma),
+          v
+        );
         D.zastavka('na stěnách nádrže', 'Přes 11 000 čidel', tf < 4.2 ? tf + 0.3 : 0.35 + 0.9 * (1 - tma));
         D.vineta(0.35);
         return;
@@ -261,15 +285,28 @@ export function createNadrz(K) {
         if (f === 'proud') {
           const a = hl(sat((tf - 1.7) / 0.7)),
             y = (D.T + D.B) / 2 - 14;
-          D.titul('1 000 000 000 000 000 000', D.W / 2, y, D.tel ? 25 : Math.min(58, D.W * 0.043), { zar: 'center', a });
-          D.napis('neutrin každou vteřinu', D.W / 2, y + (D.tel ? 30 : 50), D.tel ? 15 : 20, { zar: 'center', a: hl(sat((tf - 2.4) / 0.7)), barva: '#cfe4ff' });
+          D.titul('1 000 000 000 000 000 000', D.W / 2, y, D.tel ? 25 : Math.min(58, D.W * 0.043), {
+            zar: 'center',
+            a,
+          });
+          D.napis('neutrin každou vteřinu', D.W / 2, y + (D.tel ? 30 : 50), D.tel ? 15 : 20, {
+            zar: 'center',
+            a: hl(sat((tf - 2.4) / 0.7)),
+            barva: '#cfe4ff',
+          });
         }
         if (f === 'mijeni') {
           /* jedno se srazí: jiskra */
           const b = X(BOD),
             u = tf - 5.1;
           if (u > 0) {
-            D.svit(b[0], b[1], 60 * Math.exp(-u * 2.2) + 14, '255,236,190', Math.min(1, 1.4 * Math.exp(-u * 1.1) + 0.25));
+            D.svit(
+              b[0],
+              b[1],
+              60 * Math.exp(-u * 2.2) + 14,
+              '255,236,190',
+              Math.min(1, 1.4 * Math.exp(-u * 1.1) + 0.25)
+            );
             D.stitek('elektron', b[0], b[1], b[0] - (D.tel ? 30 : 90), b[1] + 70, sat((u - 0.2) / 0.5), v);
           }
         }
@@ -285,18 +322,40 @@ export function createNadrz(K) {
           const u = sat(tf / 1.45),
             z = (1 - u) * 16,
             A = X([BOD[0] - SMER[0] * z, BOD[1] - SMER[1] * z, BOD[2] - SMER[2] * z]);
-          D.nit([[A[0] - (b[0] - A[0]) * 0.35 - 1, A[1] - (b[1] - A[1]) * 0.35 + 1], [A[0], A[1]]], t, { a: 0.9, barva: '150,208,255', pulz: 0 });
+          D.nit(
+            [
+              [A[0] - (b[0] - A[0]) * 0.35 - 1, A[1] - (b[1] - A[1]) * 0.35 + 1],
+              [A[0], A[1]],
+            ],
+            t,
+            { a: 0.9, barva: '150,208,255', pulz: 0 }
+          );
           D.svit(A[0], A[1], 18, '226,244,255', 1);
         }
         if (s > 0 && zhas > 0) kuzel(Math.min(s, 40), zhas * (s < 34 ? 1 : Math.max(0.25, 1 - (s - 34) / 10)));
         krouzek(s, 1, t);
         if (f === 'zablesk' && tf > 1.35) {
           const u = tf - 1.45,
-            k = X([BOD[0] + SMER[0] * Math.min(1.5, u * 1.6), BOD[1] + SMER[1] * Math.min(1.5, u * 1.6), BOD[2] + SMER[2] * Math.min(1.5, u * 1.6)]);
+            k = X([
+              BOD[0] + SMER[0] * Math.min(1.5, u * 1.6),
+              BOD[1] + SMER[1] * Math.min(1.5, u * 1.6),
+              BOD[2] + SMER[2] * Math.min(1.5, u * 1.6),
+            ]);
           D.svit(b[0], b[1], 110 * Math.exp(-u * 2.4) + 16, '255,240,205', Math.min(1, 1.3 * Math.exp(-u) + 0.3));
-          D.nit([[b[0], b[1]], [k[0], k[1]]], t, { barva: '255,226,170', pulz: 0, sila: 0.8 });
+          D.nit(
+            [
+              [b[0], b[1]],
+              [k[0], k[1]],
+            ],
+            t,
+            { barva: '255,226,170', pulz: 0, sila: 0.8 }
+          );
           D.stitek('elektron', k[0], k[1], k[0] - (D.tel ? 60 : 110), k[1] + 66, sat((tf - 2.1) / 0.5), v);
-          D.napis('kužel modrého světla', D.W * (D.tel ? 0.5 : 0.62), D.tel ? D.T + 70 : D.H * 0.2, v * 1.05, { zar: 'center', a: hl(sat((tf - 4.2) / 0.7)), barva: '#bfe2ff' });
+          D.napis('kužel modrého světla', D.W * (D.tel ? 0.5 : 0.62), D.tel ? D.T + 70 : D.H * 0.2, v * 1.05, {
+            zar: 'center',
+            a: hl(sat((tf - 4.2) / 0.7)),
+            barva: '#bfe2ff',
+          });
         }
         if (f === 'krouzek') {
           D.zastavka('na stěně', 'Kroužek ze světla', tf);
@@ -306,8 +365,23 @@ export function createNadrz(K) {
             A = X([BOD[0] + SMER[0] * k, BOD[1] + SMER[1] * k, BOD[2] + SMER[2] * k]),
             Z = X([BOD[0] - SMER[0] * 9.2, BOD[1] - SMER[1] * 9.2, BOD[2] - SMER[2] * 9.2]);
           if (u > 0) {
-            D.nit(D.krivka([[A[0], A[1]], [mix(A[0], Z[0], 0.5), mix(A[1], Z[1], 0.5)], [Z[0], Z[1]]], 12), -t, { do_: u, barva: '255,206,130', sila: 0.8, a: 0.95 });
-            D.napis('odtud přiletělo', Math.min(D.W - 90, Math.max(90, Z[0] + (D.tel ? 10 : 90))), Math.min(D.B - 4, Z[1] + 14), v, { zar: 'center', a: hl(sat((tf - 4.4) / 0.6)), barva: '#ffe1a6' });
+            D.nit(
+              D.krivka(
+                [
+                  [A[0], A[1]],
+                  [mix(A[0], Z[0], 0.5), mix(A[1], Z[1], 0.5)],
+                  [Z[0], Z[1]],
+                ],
+                12
+              ),
+              -t,
+              { do_: u, barva: '255,206,130', sila: 0.8, a: 0.95 }
+            );
+            D.napis('odtud přiletělo', D.tel ? Z[0] - 14 : Z[0] + 18, Math.min(D.B - 4, Z[1] + 14), v, {
+              zar: D.tel ? 'right' : 'left',
+              a: hl(sat((tf - 4.4) / 0.6)),
+              barva: '#ffe1a6',
+            });
           }
         }
         D.vineta(0.35);
@@ -321,7 +395,10 @@ export function createNadrz(K) {
             const a = r() * TAU,
               d = Math.sqrt(r()) * 9,
               sm = norm([0.7 + 0.5 * r(), (r() - 0.5) * 0.9, (r() - 0.35) * 0.8]);
-            return { kdy: 0.3 + i * 0.19 + 0.05 * r(), z: zasah([Math.cos(a) * d - 1, Math.sin(a) * d, 8 + r() * 16], sm, 100 + i, 0.34) };
+            return {
+              kdy: 0.3 + i * 0.19 + 0.05 * r(),
+              z: zasah([Math.cos(a) * d - 1, Math.sin(a) * d, 8 + r() * 16], sm, 100 + i, 0.34),
+            };
           });
         }
         let n = 0;
@@ -336,11 +413,15 @@ export function createNadrz(K) {
         const V2 = D.tel ? 62 : 104,
           y = (D.T + D.B) / 2 - 20;
         D.titul(String(n), D.W / 2, y, V2, { zar: 'center', a: kryt });
-        D.napis('záblesků od Slunce za den', D.W / 2, y + V2 * 0.72, D.tel ? 15.5 : 20, { zar: 'center', a: kryt, barva: '#cfe4ff' });
+        D.napis('záblesků od Slunce za den', D.W / 2, y + V2 * 0.72, D.tel ? 15.5 : 20, {
+          zar: 'center',
+          a: kryt,
+          barva: '#cfe4ff',
+        });
         /* den: ciferník o 24 dílcích */
         const g0 = D.W / 2,
           ry = y - 2,
-          rr = V2 * 1.5;
+          rr = V2 * (D.tel ? 1.95 : 1.5);
         for (let i = 0; i < 24; i++) {
           const a = (i / 24) * TAU - Math.PI / 2,
             on = i / 24 < sat(tf / 4.6);

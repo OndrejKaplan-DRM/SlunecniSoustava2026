@@ -133,8 +133,24 @@ export function createZemeRez(K) {
   }
   const popMista = (a, v) => {
     const s = D.tel ? 14 : 18;
-    D.stitek('pod Afrikou', q.x(J.afrika[0]), q.y(J.afrika[1]), q.x(J.afrika[0]) + (D.tel ? 40 : 190), q.y(J.afrika[1]) - (D.tel ? 96 : 60), a, s);
-    D.stitek('pod Tichým oceánem', q.x(J.pacifik[0]), q.y(J.pacifik[1]), q.x(J.pacifik[0]) - (D.tel ? 30 : 210), q.y(J.pacifik[1]) + (D.tel ? 110 : 40), a - 0.3 * v, s);
+    D.stitek(
+      'pod Afrikou',
+      q.x(J.afrika[0]),
+      q.y(J.afrika[1]),
+      q.x(J.afrika[0]) + (D.tel ? 40 : 190),
+      q.y(J.afrika[1]) - (D.tel ? 96 : 60),
+      a,
+      s
+    );
+    D.stitek(
+      'pod Tichým oceánem',
+      q.x(J.pacifik[0]),
+      q.y(J.pacifik[1]),
+      q.x(J.pacifik[0]) - (D.tel ? 30 : 210),
+      q.y(J.pacifik[1]) + (D.tel ? 110 : 40),
+      a - 0.3 * v,
+      s
+    );
   };
   /* Slunce: snímek SDO, který zprůhlední a nechá svítit jen střed */
   function slunce(t, x, y, R, foto, jadro, r) {
@@ -196,7 +212,13 @@ export function createZemeRez(K) {
         const u = hl(sat((tf - 3) / 1.1));
         D.deska('p15_srazka', 0.2, 0.5, 0.5, 1.06 + 0.02 * tf, 1);
         if (u > 0) D.deska('p15_mesic', 0.15, 0.5, 0.5, 1.12 - 0.01 * tf, u);
-        D.popis(u > 0.5 ? 'z trosek se složil Měsíc' : 'srážka mladé Země s cizí planetou', D.W / 2, D.B + 4, D.tel ? 13.5 : 17, hl(sat(tf - 0.6)));
+        D.popis(
+          u > 0.5 ? 'z trosek se složil Měsíc' : 'srážka mladé Země s cizí planetou',
+          D.W / 2,
+          D.B + 4,
+          D.tel ? 13.5 : 17,
+          hl(sat(tf - 0.6))
+        );
         return D.vineta(0.4);
       }
       if (f === 'pohled' || f === 'spojeni' || f === 'silna') {
@@ -209,14 +231,21 @@ export function createZemeRez(K) {
           si = f === 'silna' ? hl(sat((tf - 0.3) / 1.8)) : 0;
         vesmir(t, 0.5 * (1 - u));
         if (u < 1) zeme(t, mix(1, 0.05, u ** 0.6), st, [mix(s[0], D.W * 0.13, u), mix(s[1], D.H * 0.2, u)], 1 - u ** 3);
-        if (f !== 'pohled') zeStredu(t, X, Y, R, D.tel ? 240 : 420, 0, (f === 'spojeni' ? hl(sat(tf / 1.4)) : 1) * mix(1, 0.2, si));
+        if (f !== 'pohled')
+          zeStredu(t, X, Y, R, D.tel ? 240 : 420, 0, (f === 'spojeni' ? hl(sat(tf / 1.4)) : 1) * mix(1, 0.2, si));
         slunce(t, X, Y, R, mix(1, 0.13, pr), pr, mix(0.2, 0.075, si));
         if (si > 0) zeStredu(t, X, Y, R, 9, 1, si);
         D.vineta(0.35);
         const v = D.tel ? 14.5 : 18,
           k = R * 0.72;
         if (f === 'pohled') {
-          D.popis('snímek sondy SDO, dnešní světlo', X, Y + R * 1.22, D.tel ? 12.5 : 15, hl(sat((tf - 1.6) / 0.6)) * (1 - pr));
+          D.popis(
+            'snímek sondy SDO, dnešní světlo',
+            X,
+            Y + R * 1.22,
+            D.tel ? 12.5 : 15,
+            hl(sat((tf - 1.6) / 0.6)) * (1 - pr)
+          );
           D.stitek('odtud letí neutrina', X, Y, X + k * (D.tel ? 0.7 : 1.7), Y - k * 1.1, sat((tf - 4) / 0.7), v);
         }
         if (f === 'spojeni') {
@@ -262,7 +291,15 @@ export function createZemeRez(K) {
         for (const [tx, b, kdy, sm, dy] of L) {
           const [a, c] = J[b],
             dx = D.tel ? (sm > 0 ? 30 : 60) : tx === 'ty' ? 70 : 170;
-          D.stitek(tx, q.x(a), q.y(c), D.tel && sm > 0 ? Math.min(D.W - 120, q.x(a) + dx) : q.x(a) + sm * dx, q.y(c) + dy * q.m * (D.tel ? 0.7 : 1), sat((tf - kdy) / 0.6), v);
+          D.stitek(
+            tx,
+            q.x(a),
+            q.y(c),
+            D.tel && sm > 0 ? Math.min(D.W - 120, q.x(a) + dx) : q.x(a) + sm * dx,
+            q.y(c) + dy * q.m * (D.tel ? 0.7 : 1),
+            sat((tf - kdy) / 0.6),
+            v
+          );
         }
         D.napis('od Slunce', q.x(J['c-30'][0]) + (D.tel ? -78 : 22), Math.min(D.B + 10, q.y(J['c-30'][1]) + 34), v, {
           a: hl(sat((tf - 0.9) / 0.6)) * (1 - 0.6 * sat((tf - 5) / 1)),
@@ -305,7 +342,11 @@ export function createZemeRez(K) {
           x = D.tel ? D.W * 0.5 : D.W * 0.045,
           zar = D.tel ? 'center' : 'left';
         D.napis('modrá: elektronová neutrina', x, y, v, { zar, a: hl(sat((tf - 1) / 0.7)), barva: '#a9d4ff' });
-        D.napis('zelená a oranžová: ostatní', x, y + v * 1.6, v, { zar, a: hl(sat((tf - 1.6) / 0.7)), barva: '#ffd2a2' });
+        D.napis('zelená a oranžová: ostatní', x, y + v * 1.6, v, {
+          zar,
+          a: hl(sat((tf - 1.6) / 0.7)),
+          barva: '#ffd2a2',
+        });
         D.popis('modrých je za Zemí o trochu víc', D.W / 2, D.B + 4, D.tel ? 13.5 : 16.5, hl(sat((tf - 3.4) / 0.7)));
       }
       if (f === 'mista2') {
@@ -314,8 +355,8 @@ export function createZemeRez(K) {
         /* obrys cizí planety velké asi jako Mars, která do Země kdysi narazila */
         const u = hl(sat((tf - 3.4) / 1.4)),
           r = q.m * 0.206,
-          X = D.tel ? q.x(J.stred[0]) + q.m * 0.2 : Math.min(D.W - r - 60, q.x(J.stred[0]) + q.m * 0.8),
-          Y = q.y(J.stred[1]) - q.m * (D.tel ? 0.52 : 0.16);
+          X = D.tel ? D.W - r - 16 : Math.min(D.W - r - 60, q.x(J.stred[0]) + q.m * 0.8),
+          Y = D.tel ? D.H * 0.695 : q.y(J.stred[1]) - q.m * 0.16;
         if (u > 0) {
           const gr = g.createRadialGradient(X - r * 0.3, Y - r * 0.35, r * 0.1, X, Y, r);
           gr.addColorStop(0, `rgba(214,120,72,${0.62 * u})`);
@@ -331,16 +372,27 @@ export function createZemeRez(K) {
           g.stroke();
           g.setLineDash([]);
           for (const [b, f0] of [
-            [J.afrika, 0.1],
-            [J.pacifik, 0.75],
+            [J.afrika, D.tel ? -1.45 : 0.1],
+            [J.pacifik, D.tel ? -0.35 : 0.75],
           ])
             D.nit(
-              D.krivka([[X - r * Math.cos(f0) * 1.02, Y + r * Math.sin(f0) * 1.02], [mix(X, q.x(b[0]), 0.5), mix(Y, q.y(b[1]), 0.5) + 24], [q.x(b[0]), q.y(b[1])]], 14),
+              D.krivka(
+                [
+                  [X - r * Math.cos(f0) * 1.02, Y + r * Math.sin(f0) * 1.02],
+                  [mix(X, q.x(b[0]), D.tel ? 0.62 : 0.5), mix(Y, q.y(b[1]), D.tel ? 0.62 : 0.5) + (D.tel ? 0 : 24)],
+                  [q.x(b[0]), q.y(b[1])],
+                ],
+                14
+              ),
               t,
               { a: 0.6 * u, do_: hl(sat((tf - 4) / 1.2)), barva: '255,170,120', sila: 0.7 }
             );
           D.napis('cizí planeta', X, Y + r + 22, v, { zar: 'center', a: u });
-          D.napis('velká asi jako Mars', X, Y + r + 22 + v * 1.4, D.tel ? 12 : 14.5, { zar: 'center', a: u, barva: '#ffd9bd' });
+          D.napis('velká asi jako Mars', X, Y + r + 22 + v * 1.4, D.tel ? 12 : 14.5, {
+            zar: 'center',
+            a: u,
+            barva: '#ffd9bd',
+          });
         }
       }
       D.vineta(0.32);

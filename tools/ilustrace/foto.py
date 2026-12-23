@@ -220,6 +220,26 @@ def svit():
     return ton(bez_dratu(a, [(0.43, 0, 1, 0.41), (0.66, 0.40, 0.73, 0.47), (0.73, 0.40, 0.885, 0.505), (0.972, 0.40, 1, 0.49), (0.512, 0.40, 0.66, 0.605)]), -0.75, sat=1.2, zar=0.13)
 
 
+def slunce_sdo(W=1100):
+    """dnešní Slunce ze sondy SDO (AIA 171 Å, sdo.gsfc.nasa.gov/assets/img/latest): bez vloženého data, koróna do ztracena;
+    poloměr kotouče = 0,4004 šířky obrazu"""
+    a = cv2.imread(z('sdo_aia171_20261223.jpg'))
+    h, w = a.shape[:2]
+    # nápis s datem vlevo dole: řádky nad ním, rozmazané
+    y0, x1 = int(h * 0.957), int(w * 0.62)
+    pas = cv2.GaussianBlur(a[2 * y0 - h : y0, :x1][::-1], (0, 0), 9)
+    a[y0:, :x1] = pas[: h - y0]
+    c, r = (w - 1) / 2, 0.3968 * w
+    q = r / 0.4004 / 2
+    a = a[int(c - q) : int(c + q) + 1, int(c - q) : int(c + q) + 1].astype(np.float32) / 255
+    n = a.shape[0]
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+    d = np.hypot(x - n / 2, y - n / 2) / (0.4004 * n)
+    f = np.clip((1.245 - d) / 0.16, 0, 1)
+    a *= (f * f * (3 - 2 * f))[..., None]
+    return (cv2.resize(a, (W, W), interpolation=cv2.INTER_AREA) * 255 + 0.5).astype(np.uint8)
+
+
 def svit_noc():
     """tatáž louka o půlnoci: jas svítání vydělený, zbyde kresba krajiny; obloha a hvězdy se dokreslí v aplikaci (alfa = země)"""
     a = bez_dratu(pano(z('spruit_sunrise.8k.hdr'), 28, 5.5, 74, 2000, 1300), [(0.43, 0, 1, 0.41), (0.66, 0.40, 0.73, 0.47), (0.73, 0.40, 0.885, 0.505), (0.972, 0.40, 1, 0.49), (0.512, 0.40, 0.66, 0.605)])
@@ -297,6 +317,7 @@ def mesic_den(v=640):
 OBRAZY = {
     'p01_svit': svit,
     'p01_noc': svit_noc,
+    'p02_slunce': slunce_sdo,
     'p15_jaro': jaro,
     'p15_mesicek': mesic_den,
     # okno P14: zimní ráno (Stierberg Sunrise, G. Wronkowski; pohraničí u Broumovska)

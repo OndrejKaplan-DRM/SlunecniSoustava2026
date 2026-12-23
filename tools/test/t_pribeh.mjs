@@ -148,28 +148,20 @@ const prekryvy = () =>
         '#pb-watt .uk',
         '#pb-watt .tl button',
         '#pb-vys',
-        '#ne-sn canvas',
-        '#ne-sn .pop',
-        '#ne-dr .od',
-        '#ne-dr .po',
-        '#ne-od .od',
-        '#ne-od .vy',
-        '#ne-sn .dn',
-        '#ne-foto',
-        '#ne-mi',
+        /* P02 Slunce o půlnoci */
         '#ne-hled .sip',
+        '#ne-od .ot',
+        '#ne-od button',
+        '#ne-tt',
+        '#ne-dr button',
+        '#ne-dr .po',
         /* P14 Slza */
         '#sl-ilu',
-        '#sl-kap',
         '#sl-tip',
         '#sl-tt',
-        '#sl-vys',
         '#sl-kal .kd',
         '#sl-kal .z span',
-        '#sl-lupa',
         '#sl-puv',
-        '#sl-mis',
-        '#sl-poc',
         /* P15 Buňka */
         '#bk-tip .ot',
         '#bk-tip button',
@@ -198,7 +190,6 @@ const prekryvy = () =>
     for (let a = 0; a < V.length; a++)
       for (let b = a + 1; b < V.length; b++) {
         if (/watt/.test(V[a][0]) && /watt/.test(V[b][0])) continue; /* posuvník smí jet přes obrázky na ose */
-        if (/#ne-sn/.test(V[a][0]) && /#ne-sn/.test(V[b][0])) continue; /* popisek snímku patří ke snímku */
         if (/#sl-kal/.test(V[a][0]) && /#sl-kal/.test(V[b][0]) && V[a][0] !== V[b][0])
           continue; /* datum kurzoru × popisek značky v jiném řádku */
         const [r, s] = [V[a][1], V[b][1]],
@@ -212,6 +203,8 @@ const prekryvy = () =>
       if (/#sl-kal/.test(q)) {
         if (r.top < -2 || r.bottom > ph + 2)
           o.push(`${q} vyčnívá z horního pruhu kina`); /* kalendář vesmíru patří do pruhu */
+      } else if (/-tt$/.test(q) && !document.body.classList.contains('mob')) {
+        if (r.top < innerHeight - ph - 2 || r.bottom > innerHeight + 2) o.push(`${q} není v dolním pruhu kina`);
       } else if (r.top < ph - 2 || r.bottom > innerHeight - ph + 2 || r.left < -2 || r.right > innerWidth + 2)
         o.push(`${q} je pod černým pruhem nebo mimo obraz`);
     if (N.ma().sklenice && N.sklenice().viditelna()) {
@@ -310,36 +303,31 @@ for (const k of KAP || [0]) {
           if (w) return (w.click(), 'watty');
           if (o) return (o.click(), 'odhad');
           if (d) return (d.click(), 'druh');
-          if (window.S200.S.surf && document.querySelector('#ne-hled.on')) return 'rozhled';
+          if (document.querySelector('#ne-hled.on')) return 'rozhled';
           return 'hra';
         });
         if (co === 'rozhled') {
-          /* P02: rozhlédnout se a namířit dolů tahem myší jako člověk; směr svislého tahu se zjistí z prvního pokusu */
-          let smer = 1,
-            tahu = 0;
-          const t0 = Date.now();
-          for (let i = 0; i < 7 && (await p.evaluate(() => window.S200.vyprava.pribeh.ceka())); i++) {
+          /* P02: rozhlédnout se tahem do strany a namířit dolů tahem nahoru jako člověk */
+          let tahu = 0;
+          const t0 = Date.now(),
+            smer = () =>
+              p.evaluate(() => {
+                const s = window.S200.vyprava.pribeh.NE.Z.stav();
+                return [Math.round(s.az), Math.round(s.el)];
+              }),
+            od = await smer();
+          for (let i = 0; i < 6 && (await p.evaluate(() => window.S200.vyprava.pribeh.ceka())); i++) {
             tahu++;
-            const el0 = await p.evaluate(() => window.S200.S.surf.el),
-              [x0, y0, x1, y1] =
-                i < 2
-                  ? [W * 0.3, H * 0.5, W * 0.7, H * 0.5]
-                  : [W * 0.5, H * (0.55 - 0.25 * smer), W * 0.5, H * (0.55 + 0.25 * smer)];
-            await p.mouse.move(x0, y0);
+            const svisle = (await p.evaluate(() => window.S200.vyprava.pribeh.NE.Z.rezim())) === 'noc:dolu',
+              [x0, y0, x1, y1] = svisle ? [0.5, 0.75, 0.5, 0.25] : [0.3, 0.5, 0.7, 0.5];
+            await p.mouse.move(W * x0, H * y0);
             await p.mouse.down();
-            await p.mouse.move(x1, y1, { steps: 6 });
+            await p.mouse.move(W * x1, H * y1, { steps: 6 });
             await p.mouse.up();
             await p.waitForTimeout(500);
-            if (i >= 2 && (await p.evaluate(() => window.S200.S.surf.el)) > el0 + 0.01) smer = -smer;
           }
           console.log(
-            '  ' +
-              kl +
-              ` po ${tahu} tazích za ${((Date.now() - t0) / 1000).toFixed(1)} s` +
-              ' pohled: ' +
-              JSON.stringify(
-                await p.evaluate(() => [window.S200.S.surf.az, window.S200.S.surf.el].map((x) => +x.toFixed(2)))
-              )
+            `  ${kl} po ${tahu} tazích za ${((Date.now() - t0) / 1000).toFixed(1)} s, azimut a výška: ${od} → ${await smer()}`
           );
         }
         if (co === 'hra') {

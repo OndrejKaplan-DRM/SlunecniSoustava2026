@@ -9,24 +9,29 @@ import { hl, sat, mix, rng, TAU } from './bunka_kresba.js';
 
 export const DRUHY = ['112,184,255', '120,228,140', '255,170,80']; /* elektronové, mionové, tauonové */
 const POHLED = {
-  1: [0.5, 0.47, 1],
-  slunce: ['a', 1.72],
-  led: ['a', 1.72],
-  svetlo: ['a', 1.95],
-  neutrina: ['b', 1.72],
-  polovina: ['b', 1.72],
-  kdo: [0.5, 0.47, 1],
+  1: [0.5, 0.503, 1],
+  slunce: ['a', 1.6],
+  led: ['a', 1.6],
+  svetlo: ['a', 1.6],
+  neutrina: ['b', 1.6],
+  polovina: ['b', 1.6],
+  kdo: [0.5, 0.503, 1],
 };
 
 export function createDeska(K) {
   const D = dio(K),
     J = ILU.p02_deska,
     stredF = (k) => [0, 1, 2, 3].reduce((a, i) => [a[0] + J[k + i][0] / 4, a[1] + J[k + i][1] / 4], [0, 0]);
-  const pohled = (f) => {
+  const naFotku = (k, z) => {
+    const s = stredF(k);
+    return [s[0], s[1] + 0.07, z];
+  };
+  const pohled = (f, co = 'c') => {
     const p = POHLED[f] || POHLED[1];
-    if (typeof p[0] === 'number') return D.tel ? [0.5, 0.5, 0.92] : p;
+    /* na telefonu se celá nástěnka nevejde: kamera jede po červené niti od snímku ke Slunci a k neutrinu */
+    if (typeof p[0] === 'number') return D.tel ? naFotku(co, co === 'c' ? 1.9 : 1.45) : p;
     const s = stredF(p[0]);
-    return [s[0], s[1] + 0.055, p[1] * (D.tel ? 1.05 : 1)];
+    return [s[0], s[1] + 0.088, p[1] * (D.tel ? 1.05 : 1)];
   };
   const st = { a: null, b: null, t0: 0 };
   let q = null;
@@ -46,7 +51,8 @@ export function createDeska(K) {
   const zare = (g, x, y, r, barva, a) => {
     if (a <= 0) return;
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, `rgba(${barva},${(a * Math.exp(-((i / 6) ** 2) * 4) * (1 - i / 6)).toFixed(3)})`);
+    for (let i = 0; i <= 6; i++)
+      gr.addColorStop(i / 6, `rgba(${barva},${(a * Math.exp(-((i / 6) ** 2) * 4) * (1 - i / 6)).toFixed(3)})`);
     g.fillStyle = gr;
     g.fillRect(x - r, y - r, 2 * r, 2 * r);
   };
@@ -137,6 +143,19 @@ export function createDeska(K) {
     g.arc(50, 50, R * 0.24, 0, TAU);
     g.stroke();
   }
+  /* poznámka bílou fixou na fotce s čárkou k místu, o kterém mluví */
+  const fixa = (g, txt, x, y, cx, cy, a) => {
+    if (a <= 0) return;
+    g.globalAlpha = a;
+    g.strokeStyle = 'rgba(255,248,230,0.85)';
+    g.lineWidth = 0.55;
+    g.beginPath();
+    g.moveTo(x, y + (cy > y ? 3.4 : -3.4));
+    g.lineTo(cx, cy);
+    g.stroke();
+    pismo(g, txt, x, y, 5.6, '#fff8e6');
+    g.globalAlpha = 1;
+  };
   function zeme(g, t, led) {
     g.fillStyle = '#03050b';
     g.fillRect(0, 0, 100, 100);
@@ -144,8 +163,8 @@ export function createDeska(K) {
     if (im) g.drawImage(im, 10, 10, 80, (80 * im.height) / im.width);
     zare(g, 30, 34, 60, '200,226,255', 0.16 * led);
   }
-  /* neutrino letí zleva doprava a mění barvu */
-  function neutrino(g, t, zmena, trojice) {
+  /* neutrino letí zleva doprava a mění barvu; Pontecorvo 1967 počítal se dvěma druhy, třetí přidá až kapitola o Kanadě */
+  function neutrino(g, t, zmena) {
     g.fillStyle = '#04060d';
     g.fillRect(0, 0, 100, 100);
     const r = rng(2);
@@ -154,11 +173,13 @@ export function createDeska(K) {
       g.fillRect(r() * 100, r() * 100, 0.4, 0.4);
     }
     const im = obr('p02_slunce');
+    g.globalCompositeOperation = 'lighter';
     if (im) g.drawImage(im, -34, 14, 72, 72);
+    g.globalCompositeOperation = 'source-over';
     const vlna = (x) => 50 + Math.sin(x * 0.2) * 9;
     g.lineWidth = 0.8;
     for (let x = 30; x < 100; x += 1) {
-      const k = zmena ? Math.floor(((x - 30) / 70) * 6) % 3 : 0;
+      const k = zmena ? Math.floor(((x - 30) / 70) * 6) % 2 : 0;
       g.strokeStyle = `rgba(${DRUHY[k]},0.6)`;
       g.beginPath();
       g.moveTo(x, vlna(x));
@@ -166,14 +187,9 @@ export function createDeska(K) {
       g.stroke();
     }
     const x = 30 + ((t * 13) % 74),
-      k = zmena ? Math.floor(((x - 30) / 70) * 6) % 3 : 0;
+      k = zmena ? Math.floor(((x - 30) / 70) * 6) % 2 : 0;
     zare(g, x, vlna(x), 13, DRUHY[k], 1);
     zare(g, x, vlna(x), 5, '255,255,255', 1);
-    if (trojice > 0)
-      DRUHY.forEach((b, i) => {
-        zare(g, 26 + i * 24, 88, 6, b, trojice);
-        zare(g, 26 + i * 24, 88, 2.4, '255,255,255', trojice);
-      });
   }
   /* detektor vidí jen jeden druh: z proudu tří barev se rozsvítí jen modrá */
   function polovina(g, t, a) {
@@ -187,7 +203,7 @@ export function createDeska(K) {
     const r = rng(14);
     for (let i = 0; i < 30; i++) {
       const y = 8 + r() * 84,
-        k = i % 2 ? 0 : 1 + ((i / 2) % 2 | 0),
+        k = i % 2,
         x = ((r() + t * 0.16) % 1) * 120 - 6,
         v = x > 60 && k === 0;
       zare(g, x, y, v ? 11 * a + 3 : 3.2, DRUHY[k], v ? 1 : 0.85);
@@ -200,8 +216,13 @@ export function createDeska(K) {
       st.a = st.b && !rychle ? st.nyni || st.b : c;
       st.b = c;
       st.t0 = performance.now() - (rychle ? 9999 : 0);
+      st.co = 'c';
     },
     draw(t, f, tf) {
+      if (D.tel && f === '1') {
+        const co = tf < 1.9 ? 'c' : tf < 3.7 ? 'a' : 'b';
+        if (co !== st.co) Object.assign(st, { co, a: st.nyni || st.b, b: pohled(f, co), t0: performance.now() });
+      }
       const u = hl(sat((performance.now() - st.t0) / 1500)),
         c = (st.nyni = [0, 1, 2].map((i) => mix(st.a[i], st.b[i], u))),
         im = obr('p02_deska'),
@@ -225,11 +246,30 @@ export function createDeska(K) {
           const k = hl(sat((tf - 5.6) / 1));
           if (k < 1) slunce(x, t, 1, 0.12 + 0.8 * Math.max(0, Math.sin(tf * 1.7)) ** 2, 0, 1);
           if (k > 0) ((x.globalAlpha = k), zeme(x, t, 1), (x.globalAlpha = 1));
-        } else slunce(x, t, vS ? hl(sat((tf - 5.4) / 1)) : sv ? 1 : 0, jas, sv ? hl(sat((tf - 1.8) / 1)) : 0, vS ? hl(sat((tf - 6.2) / 0.6)) * (1 - sat((tf - 10.5) / 1)) : 0);
+        } else {
+          slunce(
+            x,
+            t,
+            vS ? hl(sat((tf - 5.4) / 1)) : sv ? 1 : 0,
+            jas,
+            sv ? hl(sat((tf - 1.8) / 1)) : 0,
+            vS ? hl(sat((tf - 6.2) / 0.6)) * (1 - sat((tf - 10.5) / 1)) : 0
+          );
+          fixa(
+            x,
+            'jádro hřeje méně',
+            50,
+            94.5,
+            50,
+            58,
+            vS ? hl(sat((tf - 8.6) / 0.6)) : sv ? hl(sat((tf - 2.4) / 0.6)) : 0
+          );
+          fixa(x, 'povrch svítí stejně', 50, 5.5, 66, 15.5, sv ? hl(sat((tf - 4) / 0.6)) : 0);
+        }
       });
       do_('b', (x) => {
         if (f === 'polovina') polovina(x, t, 1);
-        else neutrino(x, t, f === 'neutrina' ? tf > 5.6 : f === 'kdo', f === 'neutrina' ? hl(sat((tf - 6.2) / 0.8)) : f === 'kdo' ? 1 : 0);
+        else neutrino(x, t, f === 'neutrina' ? tf > 5.6 : f === 'kdo');
       });
       do_('c', (x) => x.drawImage(hotovySnimek(), 0, 0, 100, 100));
       /* popisky pod fotkami a na lístcích */
@@ -239,8 +279,8 @@ export function createDeska(K) {
           k,
           (x) => {
             x.globalAlpha = a;
-            pismo(x, txt, w / 2, h * (txt2 ? 0.44 : 0.6), vel);
-            if (txt2) pismo(x, txt2, w / 2, h * 0.76, vel * 0.72, '#5a4a30');
+            pismo(x, txt, w / 2, h * (txt2 ? 0.56 : h < 20 ? 0.7 : 0.62), vel);
+            if (txt2) pismo(x, txt2, w / 2, h * 0.87, vel * 0.66, '#5a4a30');
           },
           w,
           h
@@ -249,7 +289,11 @@ export function createDeska(K) {
         vp = M * 0.0165;
       for (const [p, txt, rot] of [
         [at, f === 'led' && tf > 6 ? 'doba ledová' : 'Slunce', -0.055],
-        [bt, f === 'polovina' ? 'co vidí detektor' : 'neutrino', 0.05],
+        [
+          bt,
+          f === 'polovina' ? 'vidí jen modrý druh' : f === 'neutrina' && tf > 7 ? 'cestou mění druh' : 'neutrino',
+          0.05,
+        ],
       ]) {
         g.save();
         g.translate(p[0], p[1]);
@@ -258,9 +302,30 @@ export function createDeska(K) {
         g.restore();
       }
       const po = (ff) => Object.keys(POHLED).indexOf(f) > Object.keys(POHLED).indexOf(ff);
-      list('la', 'William Fowler', 74, 19, 7.6, vS ? hl(sat((tf - 0.7) / 0.6)) : po('slunce') ? 1 : 0, '1972');
-      list('lb', 'Bruno Pontecorvo', 74, 19, 7.4, f === 'neutrina' ? hl(sat((tf - 3.2) / 0.6)) : po('neutrina') ? 1 : 0, '1967');
-      list('lc', 'Kdo za to může?', 52, 27, 5.6, f === '1' ? hl(sat((tf - 0.3) / 0.6)) : 1);
+      list('la', 'William Fowler, 1972', 74, 19, 6.1, vS ? hl(sat((tf - 0.7) / 0.6)) : po('slunce') ? 1 : 0);
+      list(
+        'lb',
+        'Bruno Pontecorvo, 1967',
+        74,
+        19,
+        6.1,
+        f === 'neutrina' ? hl(sat((tf - 3.2) / 0.6)) : po('neutrina') ? 1 : 0
+      );
+      /* lístek vedle fotky: otázka, a když na někoho přijde řeč, jeho jméno a rok */
+      const kdo =
+          f === 'slunce'
+            ? ['William Fowler', '1972', 1.2]
+            : f === 'led'
+              ? ['Dilke a Gough', '1972', 0.6]
+              : f === 'neutrina'
+                ? ['Bruno Pontecorvo', '1967', 3.2]
+                : null,
+        zm = kdo ? hl(sat((tf - kdo[2]) / 0.8)) : f === 'svetlo' || f === 'polovina' ? 1 : 0,
+        jm = kdo || (f === 'svetlo' ? ['Dilke a Gough', '1972'] : ['Bruno Pontecorvo', '1967']);
+      const otazka = D.tel && f === 'kdo' ? ['Slunce,', 'nebo neutrina?'] : null;
+      if (otazka) list('lc', otazka[0], 52, 27, 6, 1, otazka[1]);
+      else list('lc', 'Kdo za to může?', 52, 27, 5.6, f === '1' ? hl(sat((tf - 0.3) / 0.6)) : 1 - sat(zm * 2));
+      list('lc', jm[0], 52, 27, 5.4, sat(zm * 2 - 1), jm[1]);
       /* červená nit mezi špendlíky */
       const s = (k) => bod(J[k]),
         n1 = f === '1' ? hl(sat((tf - 1.9) / 0.9)) : 1,
@@ -274,30 +339,12 @@ export function createDeska(K) {
         D.svit(x - r * 0.35, y - r * 0.4, r * 0.9, '255,210,200', 0.9);
       }
       if (f === '1' || f === 'kdo') {
-        const a = f === 'kdo' ? hl(sat((tf - 0.2) / 0.5)) : 0;
+        const a = f === 'kdo' && !D.tel ? hl(sat((tf - 0.2) / 0.5)) : 0;
         for (const k of ['a', 'b']) {
           const [x, y] = bod(stredF(k));
           D.titul('?', x, y, M * 0.1, { zar: 'center', a, barva: '#fff3d6' });
         }
       }
-      /* doplňky k jednotlivým větám */
-      const v = D.tel ? 14 : 18,
-        S = bod(stredF('a')),
-        r = M * 0.055;
-      if (vS) {
-        D.stitek('jádro hřeje méně', S[0], S[1], S[0] + (D.tel ? 40 : r * 3.6), S[1] - r * 0.9, sat((tf - 8.8) / 0.6), v);
-      }
-      if (f === 'led') {
-        const a = hl(sat((tf - 0.8) / 0.6)) * (1 - sat((tf - 5.4) / 0.5));
-        D.popis('jádro se prý promíchá každých pár set milionů let', D.W / 2, D.B + 4, D.tel ? 12.5 : 16.5, a);
-        D.popis('a na Zemi se pokaždé ochladí', D.W / 2, D.B + 4, D.tel ? 12.5 : 16.5, hl(sat((tf - 6.6) / 0.6)));
-      }
-      if (sv) {
-        D.stitek('jádro už slábne', S[0], S[1], S[0] - (D.tel ? 20 : r * 3.4), S[1] + r * 1.7, sat((tf - 2.6) / 0.6), v);
-        D.stitek('povrch svítí pořád stejně', S[0] + r * 1.1, S[1] - r * 1.35, S[0] + (D.tel ? 20 : r * 3.5), S[1] - r * 1.9, sat((tf - 4.2) / 0.6), v);
-      }
-      if (f === 'neutrina') D.popis('neutrino se cestou mění na jiný druh', D.W / 2, D.B + 4, D.tel ? 13 : 17, hl(sat((tf - 7) / 0.7)));
-      if (f === 'polovina') D.popis('detektor zachytí jen modrý druh', D.W / 2, D.B + 4, D.tel ? 13 : 17, hl(sat((tf - 0.9) / 0.7)));
       D.vineta(0.55);
     },
     stitek: () => 'ilustrace',

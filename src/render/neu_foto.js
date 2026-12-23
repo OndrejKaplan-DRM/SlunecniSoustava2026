@@ -10,9 +10,9 @@ export const ZA_DEN = 65443 / 2970 /* SK-IV: neutrin ze Slunce za den */,
   ZA_NOC = ZA_DEN * NOC,
   OCEK = 5.25 / 2.336 /* kolikrát víc teček mělo být (SNO: všechny druhy / Super-K) */,
   MAX_NOCI = 500,
-  POLE = 60 /* snímek ±60° kolem Slunce */;
+  POLE = 60; /* snímek ±60° kolem Slunce */
 const SIG = 20 /* rozmazání směru, ° */,
-  FAL = 0.5 /* falešných teček na jednu pravou v poli snímku (odhad) */;
+  FAL = 0.5; /* falešných teček na jednu pravou v poli snímku (odhad) */
 
 /* body snímku (podíl strany od středu): pravé (Gauss) a falešné (rovnoměrně) – spočítané jednou */
 let BODY = null;
@@ -156,7 +156,7 @@ export function fotka(D, x, y, v, rot, obsah, popisek = '', a = 1) {
     R.forEach((t, i) => {
       const f = i ? f0 * 0.62 : f0;
       g.fillStyle = i ? '#6d5f49' : '#2a2116';
-      g.font = `italic 420 ${f}px ${TITUL}`;
+      g.font = `560 ${f}px ${TITUL}`;
       const w = g.measureText(t).width,
         z = Math.min(1, (v * 0.92) / w);
       g.save();

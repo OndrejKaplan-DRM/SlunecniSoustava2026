@@ -119,6 +119,7 @@ export function createAtomAkce(S, SL) {
       Z.cisto();
       document.body.classList.remove('pb-hra');
     },
+    konec: () => Z.konec && Z.konec(),
     ceka: () => H.ceka() || !!hra,
     novy: () => H.novy(),
     preskoc: () => (H.preskoc(), hra && hra.hotovo()),

@@ -17,14 +17,7 @@ export function natoceni(jd, sirka, delka) {
     th = (2004.3109 * T - 0.42665 * T * T) * as,
     lst = ((280.46061837 + 360.98564736629 * (jd - 2451545) + delka) % 360) * DEG,
     f = sirka * DEG,
-    [cz, sz, ct, st, cx, sx] = [
-      Math.cos(z),
-      Math.sin(z),
-      Math.cos(th),
-      Math.sin(th),
-      Math.cos(zeta),
-      Math.sin(zeta),
-    ],
+    [cz, sz, ct, st, cx, sx] = [Math.cos(z), Math.sin(z), Math.cos(th), Math.sin(th), Math.cos(zeta), Math.sin(zeta)],
     P = [
       [cz * ct * cx - sz * sx, -cz * ct * sx - sz * cx, -cz * st],
       [sz * ct * cx + cz * sx, -sz * ct * sx + cz * cx, -sz * st],
@@ -98,7 +91,7 @@ export function createPanorama(p) {
   const cv = document.createElement('canvas'),
     gl = cv.getContext('webgl', { alpha: false, antialias: false, premultipliedAlpha: true }),
     M = natoceni(p.jd, p.sirka, p.delka),
-    E = [M[0][0], M[1][0], M[2][0], M[0][1], M[1][1], M[2][1], M[0][2], M[1][2], M[2][2]] /* po sloupcích */;
+    E = [M[0][0], M[1][0], M[2][0], M[0][1], M[1][1], M[2][1], M[0][2], M[1][2], M[2][2]]; /* po sloupcích */
   const kam = { az: 200 * DEG, el: 0.4, fov: 62 * DEG };
   const P = { cv, kam, jas: 1, gama: 1, mlecna: 1, hvezdy: 1, W: 0, H: 0, F: 1, ok: false };
   let X = [1, 0, 0],
@@ -146,7 +139,7 @@ export function createPanorama(p) {
       gl.attachShader(q, sh(gl.VERTEX_SHADER, vs));
       gl.attachShader(q, sh(gl.FRAGMENT_SHADER, fs));
       gl.linkProgram(q);
-      for (let i = gl.getProgramParameter(q, gl.ACTIVE_UNIFORMS); i--; ) {
+      for (let i = gl.getProgramParameter(q, gl.ACTIVE_UNIFORMS); i--;) {
         const n = gl.getActiveUniform(q, i).name;
         u[n] = gl.getUniformLocation(q, n);
       }

@@ -241,7 +241,7 @@ def koule(out, W=1600, vz=64):
     RP, RA = 8.4, 6.0
     P = fibonacci(9438, RP)
     N = -P / RP
-    kam = np.array([1.5, -21.0, 3.6])
+    kam = np.array([0.4, -21.0, 3.6])
     # odebrat, co je mezi kamerou a středem (kruhové okno do koule)
     v = kam / np.linalg.norm(kam)
     vid = (P / RP) @ v < 0.44
@@ -351,7 +351,7 @@ def koule(out, W=1600, vz=64):
             a = k / S * 2 * math.pi
             d = 0.35 * math.sin(3.1 * a + z * 0.7) * math.sin(5.3 * a - z * 0.4) + r.normal(0, 0.05)
             V.append(((q + d) * math.cos(a), (q + d) * math.sin(a), z))
-    F = [(i * S + k, i * S + (k + 1) % S, (i + 1) * S + (k + 1) % S, (i + 1) * S + k) for i in range(Z) for k in range(S) if math.sin((k + 0.5) / S * 2 * math.pi) > -0.72]
+    F = [(i * S + k, i * S + (k + 1) % S, (i + 1) * S + (k + 1) % S, (i + 1) * S + k) for i in range(Z) for k in range(S) if math.sin((k + 0.5) / S * 2 * math.pi) > -0.5]
     sit('dutina', np.array(V), F, None, 0).data.materials.append(m2)
     # plošina s člověkem pro měřítko
     kvadr((0, 3.5, 11.2), (24, 14, 0.25), ocel, 0.02)
@@ -361,7 +361,7 @@ def koule(out, W=1600, vz=64):
     svetlo('POINT', (12, -9, -6), (0, 1, 0), 3000, (1.0, 0.72, 0.42), 0.9)
     svetlo('POINT', (0, 0, 0), (0, 0, 0), 620, (0.62, 0.80, 1.0), 1.4).visible_camera = False
     svetlo('AREA', (0, 7.0, 10.0), (0, 2, 0), 900, (0.75, 0.86, 1.0), 6)
-    kamera(kam, (0, 0, 0.35), 31)
+    kamera(kam, (0, 0, 0.35), 24)  # koule zabere dvě třetiny výšky, pruhy kina ji neuříznou
     B.sc.cycles.transmission_bounces = 10
     rendruj(out, W, round(W * 9 / 16), vz, (0.02, 0.03, 0.05), 0.25, False, 0.25, LOOK)
     mista(out, stred=(0, 0, 0), okraj=(RA, 0, 0), vrch=(0, 0, RA), dno=(0, 0, -RA), hrdlo=(0, 0, RA + 3), cidla=(-RP * 0.86, 0, RP * 0.5))

@@ -121,6 +121,54 @@ def nastenka(out, W=1700, vz=56):
     mista(out, **M)
 
 
+def les(Z, X, Y, n=260000):
+    """zasněžené jehličnany v chomáčích na svazích; na hřebenech, sesuvech a pasekách nejsou"""
+    import cv2
+
+    r = np.random.default_rng(8)
+    sum_ = lambda s: (lambda a: (a - a.mean()) / a.std())(cv2.GaussianBlur(r.random((900, 1200)).astype(np.float32), (0, 0), s))
+    pole = 0.62 * sum_(34) + 0.55 * sum_(11) + 0.45 * sum_(4)
+    y = np.where(r.random(n) < 0.72, r.random(n) * 2.6, 2.6 + r.random(n) * 3.9)
+    x = r.uniform(X[0], X[-1], n)
+    ix = (x - X[0]) / (X[-1] - X[0]) * (len(X) - 1)
+    iy = np.interp(y, Y, np.arange(len(Y)))
+    odecti = lambda A: cv2.remap(A.astype(np.float32), ix.astype(np.float32).reshape(-1, 1000), iy.astype(np.float32).reshape(-1, 1000), cv2.INTER_LINEAR).ravel()
+    z, gx = odecti(Z), odecti(np.gradient(Z, X, axis=1))
+    q = pole[np.clip((y / 6.6 * 899).astype(int), 0, 899), np.clip(((x - X[0]) / (X[-1] - X[0]) * 1199).astype(int), 0, 1199)]
+    ano = (q > -0.55 + 0.9 * np.clip(z - 1.15, 0, 1) + 0.6 * np.clip(np.abs(gx) - 0.75, 0, 1)) & (y > 0.012)
+    P = np.stack([x, y, z], -1)[ano]
+    v = 0.020 * r.uniform(0.6, 1.35, len(P))
+    # dva kužely nad sebou, 7 stran
+    V, F = [(0, 0, 1.0)], []
+    for (r0, z0, z1) in ((0.20, 0.42, 1.0), (0.30, 0.04, 0.70)):
+        i0 = len(V)
+        V.append((0, 0, z1))
+        V += [(r0 * math.cos(k / 7 * 2 * math.pi), r0 * math.sin(k / 7 * 2 * math.pi), z0) for k in range(7)]
+        F += [(i0, i0 + 1 + k, i0 + 1 + (k + 1) % 7) for k in range(7)]
+    o = sit('smrk', np.array(V), F, None, 0, False)
+    m, b, N, l = uzly('smrk')
+    ge, sx, no = N('ShaderNodeNewGeometry'), N('ShaderNodeSeparateXYZ'), N('ShaderNodeTexNoise', Scale=60.0, Detail=2.0)
+    l.new(ge.outputs['Normal'], sx.inputs[0])
+    so = N('ShaderNodeMath')
+    l.new(sx.outputs['Z'], so.inputs[0])
+    l.new(no.outputs[0], so.inputs[1])
+    ra = rampa(N, [(0.62, (0.016, 0.030, 0.026)), (0.88, (0.055, 0.080, 0.082)), (1.0, (0.42, 0.48, 0.55))])
+    l.new(so.outputs[0], ra.inputs[0])
+    l.new(ra.outputs[0], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.9
+    o.data.materials.append(m)
+    # instance na ploškách: velikost plošky = velikost stromu, natočení náhodné (260 tisíc objektů by Blender neunesl)
+    n, f = len(P), r.uniform(0, 2 * math.pi, len(P))
+    print('stromů', n)
+    ca, sa = np.cos(f) * v / 2, np.sin(f) * v / 2
+    Q = np.stack([P + np.stack([a, b_, np.zeros(n)], -1) for a, b_ in ((ca - sa, sa + ca), (-ca - sa, -sa + ca), (-ca + sa, -sa - ca), (ca + sa, sa - ca))], 1).reshape(-1, 3)
+    nos = sit('nosic', Q, np.arange(4 * n).reshape(-1, 4), None, 0, False)
+    nos.instance_type = 'FACES'
+    nos.use_instance_faces_scale = True
+    nos.show_instancer_for_render = False
+    o.parent = nos
+
+
 def hora(out, W=1700, vz=48):
     """jednotka = 1 km; řez od západu k východu přes detektor (36,426° s. š., 137,310° v. d.), hledíme k severu"""
     cisto()
@@ -149,24 +197,18 @@ def hora(out, W=1700, vz=48):
     c, ge = N('ShaderNodeTexCoord'), N('ShaderNodeNewGeometry')
     sn = N('ShaderNodeSeparateXYZ')
     l.new(ge.outputs['Normal'], sn.inputs[0])
-    n0, n3 = N('ShaderNodeTexNoise', Scale=9.0, Detail=10.0, Roughness=0.72), N('ShaderNodeTexVoronoi', Scale=62.0)
-    for q in (n0, n3):
-        l.new(c.outputs['Object'], q.inputs['Vector'])
-    # les: tmavší skvrny korun, výš a na strmém míň
-    les = rampa(N, [(0.40, (0, 0, 0)), (0.52, (1, 1, 1))])
-    l.new(n0.outputs[0], les.inputs[0])
-    kor = rampa(N, [(0.0, (0.055, 0.070, 0.062)), (0.34, (0.16, 0.19, 0.19)), (0.62, (0.60, 0.66, 0.74))])
-    l.new(n3.outputs['Distance'], kor.inputs[0])
-    mx_ = N('ShaderNodeMixRGB')
-    mx_.inputs['Color1'].default_value = (0.80, 0.85, 0.92, 1)
-    l.new(les.outputs[0], mx_.inputs['Fac'])
-    l.new(kor.outputs[0], mx_.inputs['Color2'])
-    l.new(mx_.outputs[0], b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value = 0.85
-    bu = N('ShaderNodeBump', Strength=0.6, Distance=0.02)
-    l.new(n3.outputs['Distance'], bu.inputs['Height'])
+    n0 = N('ShaderNodeTexNoise', Scale=9.0, Detail=10.0, Roughness=0.72)
+    l.new(c.outputs['Object'], n0.inputs['Vector'])
+    # sníh: jemně modravý, na strmém prosvítá skála
+    sm = rampa(N, [(0.58, (0.13, 0.12, 0.115)), (0.72, (0.62, 0.68, 0.76)), (0.86, (0.80, 0.85, 0.92))])
+    l.new(sn.outputs['Z'], sm.inputs[0])
+    l.new(sm.outputs[0], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.8
+    bu = N('ShaderNodeBump', Strength=0.35, Distance=0.02)
+    l.new(n0.outputs[0], bu.inputs['Height'])
     l.new(bu.outputs[0], b.inputs['Normal'])
     me.materials.append(m)
+    les(Z, X, Y)
     # řez skálou
     dno = -1.0
     V, F = [], []
@@ -177,16 +219,37 @@ def hora(out, W=1700, vz=48):
     F = [(q * (K + 1) + w, (q + 1) * (K + 1) + w, (q + 1) * (K + 1) + w + 1, q * (K + 1) + w + 1) for q in range(n1 - 1) for w in range(K)]
     m, b, N, l = uzly('skala')
     c = N('ShaderNodeTexCoord')
-    mp = N('ShaderNodeMapping')
-    mp.inputs['Scale'].default_value = (1.0, 1.0, 4.2)
-    mp.inputs['Rotation'].default_value = (0, 0.35, 0)
-    l.new(c.outputs['Object'], mp.inputs['Vector'])
-    n1_, n2_ = N('ShaderNodeTexNoise', Scale=1.5, Detail=10.0, Roughness=0.62, Distortion=0.9), N('ShaderNodeTexNoise', Scale=14.0, Detail=9.0, Roughness=0.7)
-    l.new(mp.outputs[0], n1_.inputs['Vector'])
+    # zvrásněná rula: pásy, které se stáčejí a vyklínují; do hloubky tmavne
+    n1_, n2_ = N('ShaderNodeTexNoise', Scale=0.55, Detail=4.0, Roughness=0.55), N('ShaderNodeTexNoise', Scale=16.0, Detail=10.0, Roughness=0.72)
+    l.new(c.outputs['Object'], n1_.inputs['Vector'])
     l.new(c.outputs['Object'], n2_.inputs['Vector'])
-    rp = rampa(N, [(0.28, (0.060, 0.050, 0.046)), (0.46, (0.125, 0.100, 0.085)), (0.60, (0.20, 0.160, 0.130)), (0.78, (0.10, 0.088, 0.084))])
-    l.new(n1_.outputs[0], rp.inputs[0])
-    l.new(rp.outputs[0], b.inputs['Base Color'])
+    vl = N('ShaderNodeTexWave', Scale=0.62, Distortion=19.0, Detail=11.0)
+    vl.inputs['Detail Scale'].default_value = 0.42
+    vl.inputs['Detail Roughness'].default_value = 0.66
+    vl.bands_direction = 'Z'
+    mp = N('ShaderNodeMapping')
+    mp.inputs['Rotation'].default_value = (0, 0.42, 0)
+    l.new(c.outputs['Object'], mp.inputs['Vector'])
+    l.new(mp.outputs[0], vl.inputs['Vector'])
+    pas = rampa(N, [(0.0, (0.050, 0.046, 0.047)), (0.30, (0.085, 0.075, 0.071)), (0.48, (0.135, 0.114, 0.100)), (0.62, (0.092, 0.081, 0.078)), (0.82, (0.180, 0.153, 0.130)), (1.0, (0.110, 0.097, 0.092))])
+    l.new(vl.outputs['Color'], pas.inputs[0])
+    sk = rampa(N, [(0.32, (0.45, 0.45, 0.48)), (0.68, (1.15, 1.08, 1.0))])
+    l.new(n1_.outputs[0], sk.inputs[0])
+    m1 = N('ShaderNodeMixRGB')
+    m1.blend_type = 'MULTIPLY'
+    m1.inputs['Fac'].default_value = 1.0
+    l.new(pas.outputs[0], m1.inputs['Color1'])
+    l.new(sk.outputs[0], m1.inputs['Color2'])
+    sz = N('ShaderNodeSeparateXYZ')
+    l.new(c.outputs['Object'], sz.inputs[0])
+    hl = N('ShaderNodeMapRange')
+    hl.inputs['From Min'].default_value, hl.inputs['From Max'].default_value = -0.95, 0.35
+    l.new(sz.outputs['Z'], hl.inputs['Value'])
+    m2 = N('ShaderNodeMixRGB')
+    m2.inputs['Color1'].default_value = (0.0012, 0.0010, 0.0014, 1)
+    l.new(hl.outputs[0], m2.inputs['Fac'])
+    l.new(m1.outputs[0], m2.inputs['Color2'])
+    l.new(m2.outputs[0], b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = 0.8
     bu = N('ShaderNodeBump', Strength=0.8, Distance=0.05)
     l.new(n2_.outputs[0], bu.inputs['Height'])
