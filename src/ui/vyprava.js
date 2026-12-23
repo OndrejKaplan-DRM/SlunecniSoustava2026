@@ -15,12 +15,14 @@ import { h } from './dom.js';
 
 const CSS = `
 .vy-ui { position: fixed; z-index: 60; font-family: inherit; }
-#vy-tit { left: 50%; bottom: calc(9vh + 18px); transform: translateX(-50%); width: min(880px, 86vw); text-align: center;
-  font-size: 19px; line-height: 1.42; color: #f4f1e8; text-shadow: 0 1px 3px #000, 0 0 14px rgba(0,0,0,0.85);
+#vy-tit { left: 0; right: 0; margin: 0 auto; bottom: calc(9vh + 18px); width: fit-content; max-width: min(880px, 86vw); text-align: center; text-wrap: balance;
+  font-size: clamp(17px, 1.5vw, 27px); line-height: 1.42; color: #f8f5ec; text-shadow: 0 1px 3px #000, 0 0 12px rgba(0,0,0,0.9);
   pointer-events: none; opacity: 0; transition: opacity 0.35s; }
+/* měkký stín pod titulky: na tmavém obraze není vidět, na sněhu a na Slunci drží čitelnost */
+#vy-tit::before { content: ''; position: absolute; inset: -9px -34px -11px; z-index: -1; border-radius: 30px; background: rgba(3, 5, 12, 0.46); filter: blur(13px); }
 #vy-tit.on { opacity: 1; }
-body.kid #vy-tit { font-size: 22px; }
-body.mob #vy-tit { font-size: 15px; bottom: calc(9vh + 8px); width: 94vw; }
+body.kid #vy-tit { font-size: clamp(20px, 1.75vw, 31px); }
+body.mob #vy-tit { font-size: 15.5px; bottom: calc(9vh + 8px); max-width: 92vw; }
 #vy-pill { left: 50%; top: calc(9vh + 10px); transform: translateX(-50%); display: none; gap: 8px; align-items: center;
   padding: 6px 10px; border-radius: 22px; background: rgba(8, 12, 22, 0.72); border: 1px solid rgba(255, 200, 87, 0.35);
   color: #e9e4d6; font-size: 13px; backdrop-filter: blur(6px); }

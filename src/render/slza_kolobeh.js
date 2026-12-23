@@ -184,7 +184,7 @@ export function createKolobeh(K) {
     const g = D.g,
       B = [];
     LIDE.forEach(([jm, x0, v, t0], i) => {
-      const x = x0 + 0.0046 * tf,
+      const x = x0 + (D.tel ? 0.13 : 0) + 0.0046 * tf,
         X = q.x(x),
         Y = q.y(naBrehu(x) + 0.052 + (i % 2) * 0.014),
         H = v * (q.y(1) - q.y(0)) * (D.tel ? 0.86 : 1),

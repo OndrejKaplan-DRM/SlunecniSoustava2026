@@ -8,6 +8,7 @@ import { hl, sat, mix } from './bunka_kresba.js';
 
 const VEK = 13.787e9,
   DEN = VEK / 365,
+  ZKR = 'led úno bře dub kvě čvn čvc srp zář říj lis pro'.split(' '),
   MES = 'leden únor březen duben květen červen červenec srpen září říjen listopad prosinec'.split(' '),
   DNI = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -85,7 +86,7 @@ export function createRok(K) {
         [x, y, w, h] = o;
       okno(i, [x, y + (1 - u) * 46, w, h], j, u * a, 1 + 0.05 * sat((j - 0.7) / 0.3) * (sviti >= 0 ? 1 : 0), t);
       D.napis(
-        D.tel ? MES[i].slice(0, 3) : MES[i],
+        D.tel ? ZKR[i] : MES[i],
         x + w / 2,
         y + h + (D.tel ? 11 : 19),
         D.tel ? 12 : Math.min(14.5, w * 0.17),
@@ -223,9 +224,9 @@ export function createRok(K) {
       D.stitek(
         'dnes: poslední vteřina roku',
         x + w * 0.98,
-        y + h * 0.5,
-        x - w * (D.tel ? 0.4 : 0.7),
-        y + h * (D.tel ? -0.24 : 0.34),
+        y + h * (D.tel ? 0.8 : 0.5),
+        x - w * (D.tel ? 0.35 : 0.7),
+        y + h * (D.tel ? 1.62 : 0.34),
         sat((tf - 1.9) / 0.7),
         D.tel ? 14.5 : 18
       );

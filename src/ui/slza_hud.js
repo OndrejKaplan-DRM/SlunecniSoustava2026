@@ -46,6 +46,9 @@ const CSS = `
 #sl-tip button:hover, #sl-tip button:focus-visible { background: rgba(80, 130, 200, 0.85); outline: none; }
 #sl-tip.vybrano button { opacity: 0.25; pointer-events: none; } #sl-tip.vybrano button.ja { opacity: 1; background: rgba(90, 140, 210, 0.95); }
 #sl-tt { left: calc(6vw + 18px); bottom: calc(9vh + 96px); font-size: 15px; opacity: 0; padding: 3px 11px 4px; border-radius: 11px; background: rgba(4, 8, 18, 0.5); } #sl-tt.on { opacity: 0.9; }
+/* na počítači je tip v dolním pruhu kina, ať nezakrývá obraz ani popisky */
+body:not(.mob) #sl-tt { left: 6vw; bottom: calc(4.5vh - 12px); padding: 0; background: none; font-size: 14px; } body:not(.mob) #sl-tt.on { opacity: 0.72; }
+body.mob #sl-tt.on { animation: sl-pryc 0.6s ease 7s forwards; } @keyframes sl-pryc { to { opacity: 0; } }
 body[data-pribeh="p14"].pribeh #vy-tit { text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 10px rgba(0,8,24,0.9), 0 0 24px rgba(0,8,24,0.6);
   width: fit-content; max-width: min(880px, 86vw); padding: 8px 34px; background: radial-gradient(ellipse at center, rgba(0,6,20,0.36) 0%, rgba(0,6,20,0.2) 45%, rgba(0,6,20,0) 72%); } /* titulky na bílém sněhu */
 #sl-kal { left: 50%; top: calc(9vh - 52px); transform: translateX(-50%); width: min(1100px, 92vw); height: 48px; z-index: 62; }

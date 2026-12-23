@@ -48,6 +48,8 @@ const CSS = `
 #at-tip.vysledek button.ok small { display: block; }
 #at-tip.vysledek button.ja { opacity: 1; outline: 2px dashed rgba(255, 255, 255, 0.85); outline-offset: 4px; }
 #at-tt { left: calc(6vw + 18px); bottom: calc(9vh + 96px); font-size: 15px; opacity: 0; padding: 3px 11px 4px; border-radius: 11px; background: rgba(4, 8, 18, 0.5); } #at-tt.on { opacity: 0.9; }
+/* na počítači je tip v dolním pruhu kina, ať nezakrývá obraz ani popisky */
+body:not(.mob) #at-tt { left: 6vw; bottom: calc(4.5vh - 12px); padding: 0; background: none; font-size: 14px; } body:not(.mob) #at-tt.on { opacity: 0.72; }
 #at-mer { right: max(16px, 1.8vw); top: calc(9vh + 56px); bottom: calc(9vh + 112px); width: 168px; }
 #at-mer::before { content: ""; position: absolute; inset: -12px -8px -12px -6px; border-radius: 14px; background: rgba(4, 8, 18, 0.5); }
 #at-mer .osa { position: absolute; right: 52px; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: linear-gradient(#9fb4ff, #ffe3a8 55%, #ffb38a); opacity: 0.85; }

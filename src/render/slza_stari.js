@@ -5,7 +5,7 @@ import { dio } from './dio.js';
 import { obr } from './obrazky.js';
 import { hl, sat, mix } from './bunka_kresba.js';
 import { krajina } from './slza_okno.js';
-import { slza, POMER } from './slza_tvar.js';
+import { slza } from './slza_tvar.js';
 
 const VEK = 13.787e9,
   den = (st) => ((VEK - st) / VEK) * 365,
@@ -66,7 +66,9 @@ export function createStari(K) {
         D.tel
           ? D.T + 40 + v * 1.12 + 40 + i * Math.min(78, (D.B - 90 - (D.T + 80 + v * 1.12)) / 4)
           : mix(D.T, D.B, 0.225) + i * (D.B - D.T) * 0.175,
-      ra = (i) => (i < k ? 1 : i === k ? hl(sat(tf / 0.8)) : 0) * (1 - (i > 0 && i < 3 ? kon : kon * 0));
+      /* závěr: prostřední dvě stáří zhasnou, nejmladší a nejstarší se rozsvítí po stranách slzy */
+      ra = (i) =>
+        (i < k ? 1 : i === k ? hl(sat(tf / 0.8)) : 0) * (f === 'konec' && i > 0 && i < 3 ? 1 - sat(tf / 0.45) : 1);
     /* světla ke kalendáři */
     R.forEach(([, , , d], i) => {
       const a = ra(i) * (i === k ? hl(sat((tf - 0.5) / 1.2)) : 1);
@@ -113,10 +115,11 @@ export function createStari(K) {
     const tip = K.tip ? K.tip() : -1,
       sedi = tip >= 0 ? SEDI[tip] : [];
     R.forEach(([, velky, maly, , [jm, sl, rad, bun]], i) => {
-      const a = ra(i);
+      const nove = f === 'konec' && !D.tel && tf > 0.45,
+        a = f === 'konec' && !D.tel ? (i % 3 ? ra(i) : nove ? hl(sat((tf - 1) / 0.7)) : 1 - sat(tf / 0.4)) : ra(i);
       if (a <= 0) return;
-      const yy = f === 'konec' && !D.tel ? mix(yr(i), i === 0 ? mix(D.T, D.B, 0.4) : mix(D.T, D.B, 0.4), kon) : yr(i),
-        xx = f === 'konec' && !D.tel ? mix(x0, i === 0 ? D.W * 0.72 : D.W * 0.09, kon) : x0,
+      const yy = nove ? mix(D.T, D.B, 0.4) : yr(i),
+        xx = nove ? D.W * (i ? 0.09 : 0.72) : x0,
         im = jm === 'kyslik' ? kulicka() : obr(jm),
         ik = D.tel ? 40 : 66,
         vv = D.tel ? 19 : Math.min(33, D.W * 0.0218);

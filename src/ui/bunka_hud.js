@@ -15,6 +15,8 @@ const CSS = `
 #bk-tip button:hover, #bk-tip button:focus-visible { background: rgba(50, 150, 110, 0.85); transform: translateY(-2px); outline: none; }
 #bk-tip.vybrano button { opacity: 0.25; pointer-events: none; } #bk-tip.vybrano button.ja { opacity: 1; background: rgba(60, 160, 120, 0.95); }
 #bk-tt { left: calc(6vw + 18px); bottom: calc(9vh + 96px); font-size: 15px; opacity: 0; padding: 3px 11px 4px; border-radius: 11px; background: rgba(4, 8, 18, 0.5); } #bk-tt.on { opacity: 0.9; }
+/* na počítači je tip v dolním pruhu kina, ať nezakrývá obraz ani popisky */
+body:not(.mob) #bk-tt { left: 6vw; bottom: calc(4.5vh - 12px); padding: 0; background: none; font-size: 14px; } body:not(.mob) #bk-tt.on { opacity: 0.72; }
 #bk-tip button small { display: none; font-size: 12.5px; font-weight: 500; opacity: 0.85; margin-top: 2px; }
 #bk-tip.vysledek button { opacity: 0.28; pointer-events: none; }
 #bk-tip.vysledek button.ok { opacity: 1; background: rgba(60, 160, 120, 0.95); box-shadow: 0 0 22px rgba(150, 255, 200, 0.5); }
