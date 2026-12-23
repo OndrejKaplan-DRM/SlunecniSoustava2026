@@ -6,8 +6,9 @@ import { kit } from './bunka_kresba.js';
 import { uklidDio } from './dio.js';
 import { prednactiPostupne, uvolni } from './obrazky.js';
 
-/* id = id plátna, REZ = { jméno: továrna scény }, obrazy = jména bez předpony v pořadí, v jakém přijdou na řadu */
-export function createSprava({ id, REZ, predpona, obrazy = [] }) {
+/* id = id plátna, REZ = { jméno: továrna scény }, obrazy = jména bez předpony v pořadí, v jakém přijdou na řadu (s dvojtečkou
+   na začátku celé jméno), uklid = co ještě pustit z paměti na konci příběhu (panorama) */
+export function createSprava({ id, REZ, predpona, obrazy = [], uklid }) {
   const cv = document.createElement('canvas');
   cv.id = id;
   cv.className = 'pb pb-scena';
@@ -61,7 +62,7 @@ export function createSprava({ id, REZ, predpona, obrazy = [] }) {
       cv.classList.add('on');
       document.body.classList.add('sl-scena'); /* kapka na okně patří do krajiny, ne do ilustrace */
       window.addEventListener('pointermove', pohybMysi);
-      if (!nacteno) ((nacteno = true), prednactiPostupne(obrazy.map((j) => predpona + j)));
+      if (!nacteno) ((nacteno = true), prednactiPostupne(obrazy.map((j) => (j[0] === ':' ? j.slice(1) : predpona + j))));
     }
     cv.classList.toggle('volna', Z.volna());
   };
@@ -130,6 +131,7 @@ export function createSprava({ id, REZ, predpona, obrazy = [] }) {
   /* konec dílu: pustit z paměti hotové vrstvy i obrazy */
   Z.konec = () => {
     Z.cisto();
+    if (uklid) uklid();
     uklidDio();
     uvolni(predpona);
     nacteno = false;

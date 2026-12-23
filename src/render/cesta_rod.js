@@ -81,7 +81,6 @@ export const ROD = {
     const y = Math.min(D.B - H * (D.tel ? 0.085 : 0.06), cy + v * 0.36),
       vel = D.tel ? 22 : Math.round(Math.min(38, W * 0.026));
     D.titul('„Omnis cellula e cellula“', W * (D.tel ? 0.5 : 0.6), y, vel, {
-      kur: 1,
       zar: 'center',
       a: hl(sat((t - 1.6) / 1.2)),
       barva: '#ffeccb',

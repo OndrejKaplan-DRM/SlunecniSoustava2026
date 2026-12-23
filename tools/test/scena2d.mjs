@@ -48,7 +48,7 @@ const srv = http
     fs.readFile(path.join('dist', u), (e, d) => (e ? (s.writeHead(404), s.end()) : (s.writeHead(200, { 'content-type': u.endsWith('.webp') ? 'image/webp' : 'application/octet-stream' }), s.end(d))));
   })
   .listen(0);
-const b = await chromium.launch({ args: ['--disable-gpu'] });
+const b = await chromium.launch({ args: process.env.GL ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu'] });
 const p = await b.newPage();
 const er = [];
 p.on('pageerror', (e) => er.push('PAGEERROR ' + e.message + (e.stack || '').split('\n').slice(1, 3).join(' ')));

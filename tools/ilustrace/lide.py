@@ -29,8 +29,8 @@ def _telo(muz):
     return _T[muz]
 
 
-def chodec(x, y, smer, sem, vyska=1.0):
-    """postaví jednoho chodce na místo (x, y), jde směrem smer (rad)"""
+def chodec(x, y, smer, sem, vyska=1.0, volne=1.0):
+    """postaví jednoho chodce na místo (x, y), jde směrem smer (rad); volne = kolikrát volnější oblek než kabát"""
     r = np.random.default_rng(sem)
     T, u, F, kost = _telo(bool(sem % 2))
     poh, f0 = [('35_01', 60), ('08_01', 40), ('07_01', 80), ('39_01', 60), ('16_15', 60), ('16_21', 40)][sem % 6]
@@ -45,7 +45,7 @@ def chodec(x, y, smer, sem, vyska=1.0):
     n /= np.linalg.norm(n, axis=1)[:, None] + 1e-9
     zimni = np.array([0.30 if ('Spine' in k or 'Back' in k or 'Hips' in k or 'Shoulder' in k) else 0.24 if 'Arm' in k and 'Fore' not in k else 0.20 if 'Leg' in k or 'ForeArm' in k else 0.05 for k in kost])
     hlava = np.array([k in ('Head', 'Neck1') for k in kost])
-    V = V + n * zimni[:, None]
+    V = V + n * (zimni * np.where(zimni > 0.1, volne, 1.0))[:, None]
     kc = V[hlava].mean(0)
     vrch = hlava & (V[:, 1] > kc[1] + 0.1)
     V[vrch] += n[vrch] * 0.16

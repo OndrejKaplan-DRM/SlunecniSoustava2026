@@ -35,7 +35,7 @@ def cidlo_sit(r=0.25, h=0.19, seg=22):
     return np.array(V), F, len(prof)
 
 
-def cidlo_material(jm='cidlo', r=0.25, barvy=((0.10, 0.055, 0.02), (0.95, 0.80, 0.52), (0.86, 0.50, 0.14), (0.62, 0.29, 0.07), (0.95, 0.72, 0.36))):
+def cidlo_material(jm='cidlo', r=0.25, barvy=((0.80, 0.52, 0.20), (0.92, 0.66, 0.30), (0.86, 0.50, 0.14), (0.60, 0.28, 0.07), (0.95, 0.72, 0.36))):
     """fotokatoda pod sklem: jantarová zrcadla, uprostřed mřížka dynody, okraj pokovený"""
     m, b, N, l = uzly(jm)
     c = N('ShaderNodeTexCoord')
@@ -159,12 +159,12 @@ def nadrz(out, W=1920, vz=64, tma=False):
         l.new(bu.outputs[0], b.inputs['Normal'])
         V = [(RK * x, RK * y, VODA) for x, y in kruh] + [(0, 0, VODA)]
         sit('hladina', np.array(V), [(S, q, (q + 1) % S) for q in range(S)], None, 0, False).data.materials.append(m)
-        clun((2.2, -1.6), 0.55)
+        clun((6.0, -2.4), 0.55)
         svetlo('AREA', (0, 0, HK - 1.2), (0, 0, 0), 5200, (1.0, 0.90, 0.76), 7)
         svetlo('AREA', (-13.5, -5, 24), (6, 3, 8), 900, (1.0, 0.86, 0.68), 3)
-        svetlo('POINT', (2.6, -1.2, VODA + 1.9), (0, 0, 0), 110, (1.0, 0.88, 0.70), 0.12).visible_glossy = False
+        svetlo('POINT', (6.4, -2.0, VODA + 1.9), (0, 0, 0), 110, (1.0, 0.88, 0.70), 0.12).visible_glossy = False
         rendruj(out, W, round(W * 9 / 16), vz, (0.02, 0.025, 0.03), 0.5, False, 0.85, LOOK)
-        mista(out, clun=(2.2, -1.6, VODA + 0.9), hladina=(9, 6, VODA), stena=(RK, 2, 20))
+        mista(out, clun=(6.0, -2.4, VODA + 0.9), hladina=(9, 6, VODA), stena=(RK, 2, 20))
         return
     # potmě: jen náznak modrého světla z hloubky, na kopulích slabé odlesky
     svetlo('AREA', (0, 0, HK - 1.0), (0, 0, 0), 1500, (0.45, 0.65, 1.0), 10)
@@ -213,7 +213,7 @@ def clun(xy, smer):
     pd = [(x0 + u * ca - v * sa, y0 + u * sa + v * ca, VODA + 0.13) for u, v in ((-1.4, -0.5), (1.3, -0.4), (1.3, 0.4), (-1.4, 0.5))]
     sit('dno', np.array(pd), [(0, 1, 2, 3)], None, 0, False).data.materials.append(lesk('dnoc', (0.05, 0.05, 0.055), 0.6))
     for u, v, s, sem in ((-0.55, 0.05, 0.6, 1), (0.55, -0.05, 2.3, 4)):
-        o = chodec(x0 + u * ca - v * sa, y0 + u * sa + v * ca, smer + s, sem)
+        o = chodec(x0 + u * ca - v * sa, y0 + u * sa + v * ca, smer + s, sem, volne=3.2)
         o.location.z = VODA + 0.13
         at = o.data.color_attributes['Col']
         C = np.zeros(len(o.data.vertices) * 4, np.float32)
@@ -247,7 +247,7 @@ def koule(out, W=1600, vz=64):
     vid = (P / RP) @ v < 0.44
     V, F, _ = cidlo_sit(0.135, 0.075, 18)
     o = sit('cidlo', V, F, None, 0)
-    o.data.materials.append(cidlo_material('cidlo8', 0.135, ((0.10, 0.07, 0.03), (0.80, 0.74, 0.60), (0.58, 0.46, 0.22), (0.42, 0.30, 0.12), (0.85, 0.80, 0.70))))
+    o.data.materials.append(cidlo_material('cidlo8', 0.135, ((0.66, 0.46, 0.20), (0.80, 0.58, 0.28), (0.72, 0.47, 0.17), (0.48, 0.27, 0.09), (0.90, 0.80, 0.62))))
     o.hide_render = True
     rozmisti(o.data, P[vid], N[vid])
     # nosná konstrukce: geodetická koule z tyčí za čidly
@@ -283,22 +283,28 @@ def koule(out, W=1600, vz=64):
     bpy.data.objects.remove(g)
     sit('zastena', X, keep, None, 0).data.materials.append(lesk('zast', (0.012, 0.012, 0.014), 0.5))
     # akrylová koule: tenká skořepina 5,5 cm, hrdlo nahoru, závěsná lana
-    m, b, NN, l = uzly('akryl')
-    b.inputs['Base Color'].default_value = (0.90, 0.97, 1.0, 1)
-    b.inputs['Roughness'].default_value = 0.0
-    b.inputs['Transmission Weight'].default_value = 1.0
-    b.inputs['IOR'].default_value = 1.16  # akryl ve vodě: relativní lom je malý
-    for r in (RA, RA - 0.12):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=160, ring_count=96, radius=r)
-        g = bpy.context.object
-        bpy.ops.object.shade_smooth()
-        g.data.materials.append(m)
-        if r < RA:
-            g.scale = (-1, 1, 1)
+    m = bpy.data.materials.new('akryl')  # ve vodě skoro neviditelný: průhledný, na okraji odlesk
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    ven = next(q for q in n if q.type == 'OUTPUT_MATERIAL')
+    pr, od, fr, mi = (n.new(q) for q in ('ShaderNodeBsdfTransparent', 'ShaderNodeBsdfGlossy', 'ShaderNodeFresnel', 'ShaderNodeMixShader'))
+    pr.inputs[0].default_value = (0.90, 0.965, 1.0, 1)
+    od.inputs['Roughness'].default_value = 0.03
+    od.inputs['Color'].default_value = (0.80, 0.93, 1.0, 1)
+    fr.inputs['IOR'].default_value = 1.30
+    ml = n.new('ShaderNodeMath')
+    ml.operation = 'MULTIPLY'
+    ml.inputs[1].default_value = 0.34
+    l.new(fr.outputs[0], ml.inputs[0])
+    for a, c in ((ml.outputs[0], mi.inputs[0]), (pr.outputs[0], mi.inputs[1]), (od.outputs[0], mi.inputs[2]), (mi.outputs[0], ven.inputs['Surface'])):
+        l.new(a, c)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=192, ring_count=128, radius=RA)
+    bpy.ops.object.shade_smooth()
+    bpy.context.object.data.materials.append(m)
     # lepené spáry akrylových desek
-    spara = sklenena('spara', (0.8, 0.95, 1.0), (0.75, 0.92, 1.0), 0.35, 1.0, 0.05)
+    spara = sklenena('spara', (0.30, 0.38, 0.44), (0.30, 0.42, 0.50), 0.30, 1.0, 0.0)
     for z, n in ((-4.6, 0), (-2.4, 0), (0.0, 0), (2.4, 0), (4.6, 0)):
-        bpy.ops.mesh.primitive_torus_add(major_radius=math.sqrt(RA * RA - z * z), minor_radius=0.018, major_segments=160, minor_segments=6, location=(0, 0, z))
+        bpy.ops.mesh.primitive_torus_add(major_radius=math.sqrt(RA * RA - z * z), minor_radius=0.011, major_segments=160, minor_segments=6, location=(0, 0, z))
         bpy.context.object.data.materials.append(spara)
     for k in range(20):
         a = k / 20 * 2 * math.pi
@@ -306,13 +312,13 @@ def koule(out, W=1600, vz=64):
         V, F = [], []
         for i, q in enumerate(t):
             c, s = math.cos(q), math.sin(q)
-            for d in (-0.018, 0.018):
+            for d in (-0.011, 0.011):
                 V.append(((RA + 0.01) * c * math.cos(a) - d * math.sin(a), (RA + 0.01) * c * math.sin(a) + d * math.cos(a), (RA + 0.01) * s))
             if i:
                 F.append((2 * i - 2, 2 * i - 1, 2 * i + 1, 2 * i))
         sit('spara', np.array(V), F, None, 0).data.materials.append(spara)
     valec(0.75, 5.2, (0, 0, RA + 2.3), m, seg=96, vnitrni=0.68)
-    lano = lesk('lano', (0.75, 0.72, 0.62), 0.6)
+    lano = lesk('lano', (0.34, 0.32, 0.27), 0.7)
     for k in range(10):
         a = (k + 0.5) / 10 * 2 * math.pi
         q = np.array([math.cos(a), math.sin(a), 0])
@@ -321,7 +327,7 @@ def koule(out, W=1600, vz=64):
         p = np.cross(d, (0, 0, 1.0))
         p /= np.linalg.norm(p)
         w = np.cross(d, p)
-        V = [tuple(c + (p * math.cos(f) + w * math.sin(f)) * 0.03) for c in (A, C) for f in np.linspace(0, 2 * math.pi, 6, endpoint=False)]
+        V = [tuple(c + (p * math.cos(f) + w * math.sin(f)) * 0.017) for c in (A, C) for f in np.linspace(0, 2 * math.pi, 6, endpoint=False)]
         sit('lano', np.array(V), [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)], None, 0).data.materials.append(lano)
     # skalní dutina (sud 22 × 34 m) se stříkaným povrchem
     m2, b2, N2, l2 = uzly('skala')
@@ -351,11 +357,11 @@ def koule(out, W=1600, vz=64):
     kvadr((0, 3.5, 11.2), (24, 14, 0.25), ocel, 0.02)
     for q in (-6, -3, 3, 6):
         kvadr((q, 1.0, 11.0), (0.18, 9, 0.3), ocel, 0.02)
-    svetlo('AREA', (-9, -12, 13), (0, 0, 0), 5200, (0.72, 0.84, 1.0), 4)
-    svetlo('AREA', (12, -9, -6), (0, 1, 0), 2600, (1.0, 0.72, 0.42), 4)
-    svetlo('POINT', (0, 0, 0), (0, 0, 0), 700, (0.55, 0.78, 1.0), 1.4)
+    svetlo('POINT', (-9, -12, 13), (0, 0, 0), 5200, (0.90, 0.94, 1.0), 0.9)
+    svetlo('POINT', (12, -9, -6), (0, 1, 0), 3000, (1.0, 0.72, 0.42), 0.9)
+    svetlo('POINT', (0, 0, 0), (0, 0, 0), 620, (0.62, 0.80, 1.0), 1.4).visible_camera = False
     svetlo('AREA', (0, 7.0, 10.0), (0, 2, 0), 900, (0.75, 0.86, 1.0), 6)
-    kamera(kam, (0, 0, -0.1), 35)
+    kamera(kam, (0, 0, 0.35), 31)
     B.sc.cycles.transmission_bounces = 10
     rendruj(out, W, round(W * 9 / 16), vz, (0.02, 0.03, 0.05), 0.25, False, 0.25, LOOK)
     mista(out, stred=(0, 0, 0), okraj=(RA, 0, 0), vrch=(0, 0, RA), dno=(0, 0, -RA), hrdlo=(0, 0, RA + 3), cidla=(-RP * 0.86, 0, RP * 0.5))
@@ -407,7 +413,7 @@ def rez(out, W=1500, vz=64):
     S = 256
     a = np.linspace(0, 2 * math.pi, S, endpoint=False)
     V = [(R2 * math.cos(q), y, R2 * math.sin(q)) for y in (0.0, H) for q in a]
-    sit('hrana', np.array(V), [(k, (k + 1) % S, S + (k + 1) % S, S + k) for k in range(S)], None, 0).data.materials.append(zhave('hrana', (1.0, 0.42, 0.10), 2.2))
+    sit('hrana', np.array(V), [(k, (k + 1) % S, S + (k + 1) % S, S + k) for k in range(S)], None, 0).data.materials.append(zhave('hrana', (1.0, 0.36, 0.06), 0.9))
     kotouc('jadro', 0.0, R2, H, jadro_material(R2))
     bpy.ops.mesh.primitive_uv_sphere_add(segments=128, ring_count=64, radius=R1, location=(0, H, 0))
     bpy.ops.object.shade_smooth()
@@ -415,13 +421,17 @@ def rez(out, W=1500, vz=64):
     # dvě rozlehlé oblasti u dna pláště: pod Afrikou a pod Tichým oceánem
     for jm, (a0, a1, v) in OBLASTI.items():
         hrbol(jm, R2, a0, a1, v)
-    svetlo('SUN', (-6, -7, 5), (0, 0, 0), 2.4, (1.0, 0.97, 0.92), 0.02)
+    svetlo('SUN', (-6, -7, 5), (0, 0, 0), 1.2, (1.0, 0.97, 0.92), 0.02)
+    svetlo('SUN', (-7, 1.5, 6), (0, 0, 0), 5.5, (1.0, 0.98, 0.95), 0.02)
     svetlo('AREA', (5, -6, -2), (0, 0, 0), 120, (0.45, 0.62, 1.0), 4)
-    kamera((-2.6, -7.4, 1.9), (0.03, 0, 0.0), 82)
+    kamera((-4.6, -6.5, 2.5), (0.0, 0.10, 0.0), 122)
     B.sc.render.film_transparent = True
-    rendruj(out, W, W, vz, (0.10, 0.13, 0.20), 0.35, True, -0.1, LOOK)
+    rendruj(out, W, W, vz, (0.10, 0.13, 0.20), 0.35, True, -0.15, neutralni=True)
     b_ = {f'k{i}': (math.sin(q), 0, math.cos(q)) for i, q in enumerate(np.linspace(0, 2 * math.pi, 12, endpoint=False))}
     ul = math.radians(180 - 2 * (90 - 62.9))
+    # cesta neutrina: tětiva od vstupu v Tichém oceánu k pozorovateli; cN = podíl cesty v setinách (záporné = ještě před Zemí)
+    vs = np.array([math.sin(ul), 0, math.cos(ul)])
+    b_.update({f'c{round(q * 100)}': vs + (np.array([0, 0, 1.0]) - vs) * q for q in (-1.4, -0.7, -0.3, 0, 0.165, 0.3307, 0.5, 0.6693, 0.835, 1, 1.12)})
     mista(out, stred=(0, 0, 0), ty=(0, 0, 1), vstup=(math.sin(ul), 0, math.cos(ul)), osax=(1, 0, 0), j1=(R2, 0, 0), afrika=stred_oblasti('afrika', R2), pacifik=stred_oblasti('pacifik', R2), **b_)
 
 
@@ -525,28 +535,26 @@ def plast_material():
     k2.inputs[1].default_value = 0.05
     l.new(n2.outputs[0], k2.inputs[0])
     l.new(k.outputs[0], k2.inputs[2])
-    # vstup = poloměr + 0,08 (průměr šumu 0,5 · 0,16) + 0,025
-    p = 0.105
+    # vstup = poloměr + 0,105 (průměr šumu); poloha v rampě = vstup / 1,25
     rp = rampa(
         N,
         [
-            (0.546 + p, (1.0, 0.36, 0.055)),
-            (0.62 + p, (0.78, 0.185, 0.030)),
-            (0.72 + p, (0.50, 0.095, 0.022)),
-            (0.86 + p, (0.27, 0.052, 0.022)),
-            (0.8955 + p, (0.19, 0.045, 0.024)),
-            (0.905, (0.13, 0.036, 0.024)),
-            (1.0, (0.10, 0.032, 0.024)),
+            ((q + 0.105) / 1.25, c_)
+            for q, c_ in (
+                (0.540, (1.0, 0.33, 0.045)),
+                (0.60, (0.86, 0.20, 0.026)),
+                (0.70, (0.58, 0.105, 0.018)),
+                (0.82, (0.34, 0.058, 0.016)),
+                (0.885, (0.24, 0.044, 0.016)),
+                (0.915, (0.155, 0.034, 0.018)),
+                (1.0, (0.105, 0.030, 0.020)),
+            )
         ],
     )
-    for e in rp.color_ramp.elements:
-        e.position = min(1.0, e.position)
     kk = N('ShaderNodeMath')
     kk.operation = 'DIVIDE'
-    kk.inputs[1].default_value = 1.105
+    kk.inputs[1].default_value = 1.25
     l.new(k2.outputs[0], kk.inputs[0])
-    for e in rp.color_ramp.elements:
-        e.position = e.position / 1.105
     l.new(kk.outputs[0], rp.inputs[0])
     # kůra a oceán na samém okraji
     kr = rampa(N, [(0.0, (0, 0, 0)), (0.9925, (0, 0, 0)), (0.9945, (1, 1, 1)), (1.0, (1, 1, 1))])
@@ -557,7 +565,7 @@ def plast_material():
     l.new(rp.outputs[0], mx.inputs['Color1'])
     l.new(mx.outputs[0], b.inputs['Base Color'])
     l.new(rp.outputs[0], b.inputs['Emission Color'])
-    es = rampa(N, [(0.0, (1, 1, 1)), (0.546, (1, 1, 1)), (0.75, (0.35, 0.35, 0.35)), (0.985, (0.10, 0.10, 0.10)), (1.0, (0, 0, 0))])
+    es = rampa(N, [(0.0, (1, 1, 1)), (0.546, (0.85, 0.85, 0.85)), (0.75, (0.38, 0.38, 0.38)), (0.985, (0.12, 0.12, 0.12)), (1.0, (0, 0, 0))])
     l.new(d.outputs['Value'], es.inputs[0])
     l.new(es.outputs[0], b.inputs['Emission Strength'])
     b.inputs['Roughness'].default_value = 0.72
@@ -583,7 +591,7 @@ def jadro_material(r):
     q.inputs[1].default_value = 0.75
     l.new(n.outputs[0], q.inputs[0])
     l.new(k.outputs[0], q.inputs[2])
-    rp = rampa(N, [(0.52, (0.80, 0.17, 0.015)), (0.80, (1.0, 0.36, 0.03)), (1.0, (1.0, 0.60, 0.12))])
+    rp = rampa(N, [(0.50, (0.62, 0.085, 0.006)), (0.74, (0.90, 0.25, 0.010)), (0.90, (0.98, 0.44, 0.030)), (1.0, (1.0, 0.64, 0.12))])
     o = N('ShaderNodeMath')
     o.operation = 'DIVIDE'
     o.inputs[1].default_value = 1.35
@@ -591,7 +599,7 @@ def jadro_material(r):
     l.new(o.outputs[0], rp.inputs[0])
     l.new(rp.outputs[0], b.inputs['Base Color'])
     l.new(rp.outputs[0], b.inputs['Emission Color'])
-    b.inputs['Emission Strength'].default_value = 1.9
+    b.inputs['Emission Strength'].default_value = 0.72
     b.inputs['Roughness'].default_value = 0.35
     return m
 
@@ -601,11 +609,11 @@ def vnitrni_material():
     c = N('ShaderNodeTexCoord')
     n = N('ShaderNodeTexNoise', Scale=9.0, Detail=6.0)
     l.new(c.outputs['Object'], n.inputs['Vector'])
-    rp = rampa(N, [(0.3, (1.0, 0.62, 0.20)), (0.65, (1.0, 0.86, 0.52))])
+    rp = rampa(N, [(0.3, (1.0, 0.52, 0.12)), (0.65, (1.0, 0.80, 0.40))])
     l.new(n.outputs[0], rp.inputs[0])
     l.new(rp.outputs[0], b.inputs['Base Color'])
     l.new(rp.outputs[0], b.inputs['Emission Color'])
-    b.inputs['Emission Strength'].default_value = 2.1
+    b.inputs['Emission Strength'].default_value = 1.15
     b.inputs['Roughness'].default_value = 0.3
     b.inputs['Metallic'].default_value = 0.4
     return m
@@ -641,15 +649,13 @@ def homestake(out, W=1600, vz=48):
     kvadr((0, 0, 7.05), (15.0, 1.5, 0.08), ocel, 0.01)
     for y in (-0.72, 0.72):
         for z in (7.55, 8.05):
-            valec(0.024, 15.0, (0, y, z), zluta, (1, 0, 0), 10)
+            valec(0.024, 15.0, (-7.5, y, z), zluta, (1, 0, 0), 10)
         for x in np.linspace(-7.4, 7.4, 11):
-            valec(0.022, 1.0, (x, y, 7.55), zluta, (0, 0, 1), 10)
+            valec(0.022, 1.0, (x, y, 7.05), zluta, (0, 0, 1), 10)
     for y in (-3.45, -3.05):
-        valec(0.03, 7.6, (5.4, y - 0.1, 3.8), zluta, (0, 0, 1), 10)
+        valec(0.03, 8.0, (5.4, y - 0.1, 0.0), zluta, (0, 0, 1), 10)
     for z in np.arange(0.4, 7.4, 0.32):
-        valec(0.018, 0.42, (5.4, -3.35, z), zluta, (0, 1, 0), 8)
-    for p, q, s in (((-7.6, -1.2, 1.2), (0, 0, 1), 2.4), ((-7.6, 1.0, 5.6), (0, 0, 1), 2.4)):
-        valec(0.14, s, p, ocel, q, 24)
+        valec(0.018, 0.40, (5.4, -3.55, z), zluta, (0, 1, 0), 8)
     # skalní dutina
     skala = skala_material()
     rr = np.random.default_rng(11)

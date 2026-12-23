@@ -221,7 +221,7 @@ export function createMracno(K) {
         ? ['The ancient heritage', 'of water ice in the', 'solar system']
         : ['The ancient heritage of water ice', 'in the solar system'];
       R.forEach((q, i) =>
-        D.titul(q, D.W / 2, yy - s * 0.6 + i * s * 1.15, s, { zar: 'center', a, kur: 1, barva: '#fff4e0' })
+        D.titul(q, D.W / 2, yy - s * 0.6 + i * s * 1.15, s, { zar: 'center', a, barva: '#fff4e0' })
       );
       D.napis('L. Ilsedore Cleevesová a kolegové', D.W / 2, yy + s * (D.tel ? 3.1 : 2), D.tel ? 14 : 18, {
         zar: 'center',

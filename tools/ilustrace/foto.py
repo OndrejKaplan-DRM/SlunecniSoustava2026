@@ -1,6 +1,6 @@
 """Skutečné snímky k příběhům (3.2): výřezy z panoramat Poly Haven (CC0, HDR 16k) a snímky ESA/Webb a ESO (CC BY 4.0).
 python3 tools/ilustrace/foto.py <složka se zdroji> <výstupní složka> [jméno …]
-Zdroje: <složka>/<panorama>.hdr z api.polyhaven.com (16k), <složka>/<id>.jpg z cdn.esawebb.org a cdn.eso.org (large).
+Zdroje: <složka>/<panorama>.hdr z api.polyhaven.com (16k, pro okna P01 a P15 stačí 8k), <složka>/<id>.jpg z cdn.esawebb.org a cdn.eso.org (large).
 HDR čte hdrcrop.c (jen potřebný obdélník), tónování je AgX s místním kontrastem a září kolem Slunce."""
 import math
 import os
@@ -200,7 +200,105 @@ def rok(v=200, H=1000):
     return (O[..., ::-1] / 255).astype(np.float32)
 
 
+def bez_dratu(a, oblasti, n=13):
+    """tenké tmavé dráty a stožáry na jasné obloze: morfologické uzavření jen v zadaných obdélnících (podíly x0, y0, x1, y1)"""
+    h, w = a.shape[:2]
+    b = rozmaz(cv2.morphologyEx(a.astype(np.float32), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))), 4.0)
+    L, Lb = a @ LUM, b @ LUM
+    rozd = np.clip((Lb - L) / np.maximum(Lb, 1e-4), 0, 1)
+    m = np.clip((rozd - 0.0015) / 0.006, 0, 1)
+    k = np.zeros((h, w), np.float32)
+    for x0, y0, x1, y1 in oblasti:
+        k[int(y0 * h) : int(y1 * h), int(x0 * w) : int(x1 * w)] = 1
+    m = cv2.GaussianBlur(cv2.dilate(m.astype(np.float32), np.ones((3, 3))), (0, 0), 1.4) * cv2.GaussianBlur(k, (0, 0), 7)
+    return a * (1 - m[..., None]) + b * m[..., None]
+
+
+def svit():
+    """okno P01: květnové svítání nad zlatou loukou v mlze (Spruit Sunrise, G. Zaal); dráty vedení pryč"""
+    a = pano(z('spruit_sunrise.8k.hdr'), 28, 5.5, 74, 2000, 1300)
+    return ton(bez_dratu(a, [(0.43, 0, 1, 0.41), (0.66, 0.40, 0.73, 0.47), (0.73, 0.40, 0.885, 0.505), (0.972, 0.40, 1, 0.49), (0.512, 0.40, 0.66, 0.605)]), -0.75, sat=1.2, zar=0.13)
+
+
+def svit_noc():
+    """tatáž louka o půlnoci: jas svítání vydělený, zbyde kresba krajiny; obloha a hvězdy se dokreslí v aplikaci (alfa = země)"""
+    a = bez_dratu(pano(z('spruit_sunrise.8k.hdr'), 28, 5.5, 74, 2000, 1300), [(0.43, 0, 1, 0.41), (0.66, 0.40, 0.73, 0.47), (0.73, 0.40, 0.885, 0.505), (0.972, 0.40, 1, 0.49), (0.512, 0.40, 0.66, 0.605)])
+    l = np.log2(np.maximum(a @ LUM, 1e-4))
+    h, w = l.shape
+    l = np.minimum(l, np.percentile(l[: int(0.3 * h)], 60) + 0.35)  # Slunce a jeho záře pryč
+    y = (np.arange(h) / h)[:, None]
+    # nebe: hladké a jasné; odhad pozadí = velký rozmaz jen přes horní část
+    v = np.clip((0.40 - y) / 0.02, 0, 1) * np.ones((1, w))
+    poz = cv2.GaussianBlur(cv2.dilate(l.astype(np.float32), np.ones((61, 61), np.uint8)), (0, 0), 24)
+    zem = np.clip((poz - l - 0.10) / 0.42, 0, 1)
+    zem = np.maximum(zem, np.clip((y - 0.485) / 0.05, 0, 1))
+    zem = cv2.GaussianBlur(zem.astype(np.float32), (0, 0), 0.8)
+    m = rozmaz(l.astype(np.float32), 70)
+    k = np.exp2((l - m) * 0.85)
+    barva = np.array((0.30, 0.44, 0.80), np.float32)
+    o = 0.030 * k[..., None] * barva * (0.75 + 0.5 * np.clip((y - 0.5) / 0.4, 0, 1))[..., None]
+    o = ton(o.astype(np.float32), 0.9, 1.15, 1.05, 0.04)
+    return (np.dstack([o[..., ::-1], zem]) * 255 + 0.5).clip(0, 255).astype(np.uint8)
+
+
+def jaro():
+    """okno P15: jarní ráno, louka, smrky a modré nebe (Immenstädter Horn, A. Mischok); trávu do svěží zelené"""
+    o = ton(pano(z('immenstadter_horn.8k.hdr'), -128, 14, 78, 2000, 1300), 0.55, sat=1.12, zar=0.07)
+    hsv = cv2.cvtColor(o.astype(np.float32), cv2.COLOR_RGB2HSV)
+    H_, S_, V_ = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    tr = np.clip(1.5 - np.abs(H_ - 62) / 30, 0, 1) * np.clip((S_ - 0.10) / 0.12, 0, 1) * np.clip(0.25 + (V_ - 0.34) / 0.2, 0.25, 1)
+    H_ += tr * np.clip(96 - H_, 0, 34)
+    S_ *= 1 + 0.55 * tr
+    V_ *= 1 + 0.12 * tr
+    mo = np.clip(1 - np.abs(H_ - 214) / 40, 0, 1) * np.clip((V_ - 0.35) / 0.3, 0, 1)
+    S_ *= 1 + 0.55 * mo
+    return np.clip(cv2.cvtColor(np.dstack([H_, np.clip(S_, 0, 1), np.clip(V_, 0, 1)]).astype(np.float32), cv2.COLOR_HSV2RGB), 0, 1)
+
+
+def mesic_den(v=640):
+    """Měsíc na denní obloze 28. 5. 2027 v 6:28 letního času nad Českým rájem (JPL Horizons: střed kotouče 355,25° v. d., 1,29° j. š.,
+    Slunce v nadhlavníku 270,04° v. d.; severní pól 14° po směru hodin od svislice). Mapa a sklony LRO z dist/maps/hi, na černé (přičítá se)"""
+    D = os.path.join(TADY, '..', '..', 'dist', 'maps', 'hi')
+    M = cv2.imread(os.path.join(D, 'moon.webp'))[..., ::-1].astype(np.float32) / 255
+    S = cv2.imread(os.path.join(D, 'moon_relief.webp'), cv2.IMREAD_GRAYSCALE).astype(np.float32)
+    h = S.shape[0] // 2
+    Sv, Ss = (S[:h] - 128) / 160, (S[h:] - 128) / 160
+    n = v * 2
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+    x, y = (x - (n - 1) / 2) / (n / 2 * 0.985), -(y - (n - 1) / 2) / (n / 2 * 0.985)
+    q = x * x + y * y
+    zz = np.sqrt(np.clip(1 - q, 0, 1))
+    f = math.radians(14.4)  # sever kotouče doprava
+    xx, yy = x * math.cos(f) - y * math.sin(f), x * math.sin(f) + y * math.cos(f)
+    lo, la = math.radians(355.249 - 360), math.radians(-1.286)
+    # osy: vpravo = východ, nahoru = sever, k nám = střed kotouče
+    E = np.array([-math.sin(lo), math.cos(lo), 0])
+    N = np.array([-math.sin(la) * math.cos(lo), -math.sin(la) * math.sin(lo), math.cos(la)])
+    C = np.array([math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)])
+    p = xx[..., None] * E + yy[..., None] * N + zz[..., None] * C
+    lon, lat = np.arctan2(p[..., 1], p[..., 0]), np.arcsin(np.clip(p[..., 2], -1, 1))
+    def vz(A):
+        return cv2.remap(A, ((lon / (2 * math.pi) + 0.5) * A.shape[1] - 0.5).astype(np.float32), ((0.5 - lat / math.pi) * A.shape[0] - 0.5).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    a, sv, ss = vz(M), vz(Sv), vz(Ss)
+    ve = np.stack([-np.sin(lon), np.cos(lon), 0 * lon], -1)
+    vs = np.stack([-np.sin(lat) * np.cos(lon), -np.sin(lat) * np.sin(lon), np.cos(lat)], -1)
+    nn = p - ve * sv[..., None] - vs * ss[..., None]
+    nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
+    slo, sla = math.radians(270.04), math.radians(1.4485)
+    s = np.array([math.cos(sla) * math.cos(slo), math.cos(sla) * math.sin(slo), math.sin(sla)])
+    m0, m = np.clip(nn @ s, 0, 1), np.clip(zz, 0.03, 1)
+    b = np.where(p @ s > -0.03, 2 * m0 / (m0 + m), 0)
+    o = (a**2.2) * b[..., None] * 1.5
+    o = np.clip(o, 0, 1.2) ** (1 / 2.2) * np.clip((1 - np.sqrt(q)) * n * 0.5 * 0.985 + 0.5, 0, 1)[..., None]
+    o = cv2.resize(o.astype(np.float32), (v, v), interpolation=cv2.INTER_AREA)
+    return np.clip(o * np.array([1.0, 0.985, 0.95], np.float32), 0, 1)
+
+
 OBRAZY = {
+    'p01_svit': svit,
+    'p01_noc': svit_noc,
+    'p15_jaro': jaro,
+    'p15_mesicek': mesic_den,
     # okno P14: zimní ráno (Stierberg Sunrise, G. Wronkowski; pohraničí u Broumovska)
     'p14_zima': lambda: ton(pano(z('stierberg_sunrise.hdr'), 47, 5, 62, 2000, 1500), -1.5, zar=0.14, teplo=(1, 1, 1.05)),
     'p14_more': lambda: ton(pano(z('umhlanga_sunrise.hdr'), 30, 4, 56, 2000, 1250), -1.5, zar=0.12, sat=1.12),

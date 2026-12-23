@@ -136,6 +136,14 @@ export function dio(K) {
       g.globalAlpha = 1;
       return q;
     },
+    /* obrázek do zadaného obdélníku */
+    obraz(jm, x, y, w, h, a = 1) {
+      const im = obr(jm);
+      if (!im || a <= 0) return;
+      g.globalAlpha = a;
+      g.drawImage(im, x, y, w, h);
+      g.globalAlpha = 1;
+    },
     /* obrázek na střed (planety, buňky), v = šířka */
     kus(jm, x, y, v, a = 1, rot = 0) {
       const im = obr(jm);

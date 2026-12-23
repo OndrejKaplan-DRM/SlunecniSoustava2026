@@ -171,7 +171,7 @@ def kamera(p, cil, f_mm, clona=None, ostri=None):
     return o
 
 
-def rendruj(out, W, H, vz, pozadi=(0, 0, 0), sila=0.0, pruhledne=True, expozice=0.0, look=None):
+def rendruj(out, W, H, vz, pozadi=(0, 0, 0), sila=0.0, pruhledne=True, expozice=0.0, look=None, neutralni=False):
     w = bpy.data.worlds.new('w')
     sc.world = w
     w.use_nodes = True
@@ -192,7 +192,7 @@ def rendruj(out, W, H, vz, pozadi=(0, 0, 0), sila=0.0, pruhledne=True, expozice=
     r.film_transparent = pruhledne
     r.image_settings.file_format = 'PNG'
     r.image_settings.color_mode = 'RGBA' if pruhledne else 'RGB'
-    sc.view_settings.view_transform = 'AgX'
+    sc.view_settings.view_transform = 'Khronos PBR Neutral' if neutralni else 'AgX'  # neutrální drží sytost žhavých barev
     if look:
         sc.view_settings.look = look
     sc.view_settings.exposure = expozice
