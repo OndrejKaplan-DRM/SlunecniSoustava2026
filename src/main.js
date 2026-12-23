@@ -1,3 +1,4 @@
+import { oknaRozhrani } from './ui/okna.js';
 import { createChuze } from './ui/chuze.js';
 import { createNahravani } from './ui/nahravani.js';
 import * as misto from './core/misto.js';
@@ -50,6 +51,7 @@ const sk = createSuperkarta(S, A, ui);
 ui.sk = sk;
 ui.uk = uk;
 /* 1.8b: objekty vzdáleného vesmíru na fotce oblohy (jen dospělé rozhraní) */
+S.okna = oknaRozhrani; /* jména těles v enginu se vyhýbají oknům */
 const obloha = (ui.obloha = createObloha(S, A, ui));
 /* 1.8a: pásy planetek – při prvním spatření krátké vysvětlení, že jde o ilustraci */
 S.bus.on('belt', (b) => {

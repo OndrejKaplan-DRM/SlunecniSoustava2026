@@ -1337,7 +1337,20 @@ export function createEngine(canvas, overlay) {
       y = -P[i * 3 + 1],
       z = -P[i * 3 + 2],
       l = Math.hypot(x, y, z);
-    return [Math.atan2(z, x) + 0.65, Math.asin(y / l) * 0.5 + 0.18];
+    const yaw = Math.atan2(z, x) + 0.65;
+    return [yaw, B[i].id === 'saturn' ? osvetlenePrstence(i, yaw, [x / l, y / l, z / l]) : Math.asin(y / l) * 0.5 + 0.18];
+  }
+  /* 3.2: k Saturnu se přilétá nad tu stranu prstenců, na kterou svítí Slunce (z druhé jsou jen tmavý stín); 20° nad jejich rovinou.
+     Sklon p kamery řeší cos p · (vodorovný směr · pól) + sin p · pól_y = ± sin 20° */
+  function osvetlenePrstence(i, yaw, k) {
+    const m = basis(i, S.jd, []),
+      po = [m[6], m[7], m[8]],
+      cil = Math.sin(0.35) * (k[0] * po[0] + k[1] * po[1] + k[2] * po[2] < 0 ? -1 : 1),
+      a = Math.cos(yaw) * po[0] + Math.sin(yaw) * po[2],
+      b = po[1],
+      q = Math.acos(Math.max(-1, Math.min(1, cil / Math.hypot(a, b)))),
+      p = [Math.atan2(b, a) + q, Math.atan2(b, a) - q].map((u) => Math.atan2(Math.sin(u), Math.cos(u)));
+    return Math.abs(p[0]) < Math.abs(p[1]) ? p[0] : p[1];
   }
   /* 3.0b: směr z tělesa ke Slunci jako [yaw, pitch] kamery (výpravy: pohled na terminátor a noční stranu) */
   S.smerKeSlunci = (i) => {
@@ -2631,6 +2644,8 @@ export function createEngine(canvas, overlay) {
     }
     if (!draw) return;
     items.sort((a, b) => b.pri - a.pri);
+    /* 3.2: jména se neschovávají pod okna rozhraní ani nelezou do popisků šipek u okraje (S.okna: ui/okna.js, S.sipRects: ui/orient.js) */
+    const zabrano = [...(S.okna ? S.okna() : []), ...(S.sipRects || []).map(([x, y, w]) => [x - 5, y - 9, x + w + 5, y + 9])];
     let nlab = 0;
     ctx.textBaseline = 'middle';
     for (const it of items) {
@@ -2676,6 +2691,7 @@ export function createEngine(canvas, overlay) {
           clash = true;
           break;
         }
+      if (!hot && !clash) clash = zabrano.some((q) => x < q[2] && x + w > q[0] && y - 8 < q[3] && y + 8 > q[1]);
       if (clash && !hot) continue;
       rects.push([x - 3, y - 8, x + w + 4, y + 8]);
       nlab++;

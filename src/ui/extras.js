@@ -271,7 +271,7 @@ export function createExtras(S, A, api) {
           p[0] + 17,
           p[1] - 16,
           kid ? '#ffe27a' : '#f3f6ff',
-          (kid ? '600 13px ' : '12px ') + 'system-ui, sans-serif'
+          (kid ? '600 13px ' : '12px ') + '"S200 Ikony", system-ui, sans-serif'
         );
       }
       ctx.globalAlpha = 1;
@@ -307,7 +307,7 @@ export function createExtras(S, A, api) {
           if (ok(p) && (!best || p[0] > best[0])) best = p;
         }
         if (best) {
-          const lab = kid ? '💍 prstence – co to je?' : '💍 prstence';
+          const lab = kid ? 'prstence – co to je?' : 'prstence';
           ctx.globalAlpha = Math.min(1, (rf.pr - 45) / 40);
           ctx.strokeStyle = kid ? '#ffd23f' : '#e9d7b8';
           ctx.lineWidth = 1.3;
@@ -321,7 +321,7 @@ export function createExtras(S, A, api) {
             best[0] + 16,
             best[1] + 18,
             kid ? '#ffe27a' : '#efe2c8',
-            (kid ? '600 13px ' : '12px ') + 'system-ui, sans-serif'
+            (kid ? '600 13px ' : '12px ') + '"S200 Ikony", system-ui, sans-serif'
           );
           ctx.globalAlpha = 1;
           X.ringHot = { i: fi, x: best[0], y: best[1], w: 16 + ctx.measureText(lab).width };

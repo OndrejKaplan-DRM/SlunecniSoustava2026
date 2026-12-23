@@ -103,7 +103,7 @@ export function createOrient(S, A, ui) {
       mob = document.body.classList.contains('mob');
     if (pa > 0) S.wake();
     const dk = parseFloat(getComputedStyle(document.body).getPropertyValue('--dk')) || 90,
-      used = [],
+      used = (S.sipRects = []) /* popisky šipek [x, y, šířka]: jména těles se jim v dalším snímku vyhnou */,
       fr = S.R[S.focus],
       hid = (x, y) => fr.pr > 12 && Math.hypot(x - fr.sx, y - fr.sy) < fr.pr;
     const free = (x, y, w) => {

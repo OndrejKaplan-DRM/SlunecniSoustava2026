@@ -7,6 +7,7 @@
 //   – seznam všech objektů v nabídce ☰.
 // Modul je soběstačný: styly, prvky stránky, položku nabídky i odstavec nápovědy si vkládá sám, aby se nemusel měnit
 // dist/index.html (kvůli slučování se souběžnými větvemi). Data: src/data/obloha.json (staví tools/data/obloha_build.py).
+import { oknaRozhrani } from './okna.js';
 import DATA from '../data/obloha.json';
 import { AS } from '../core/asset.js';
 import { shape } from '../core/sim.js';
@@ -229,7 +230,7 @@ export function createObloha(S, A, ui) {
   if (hr)
     hr.insertAdjacentHTML(
       'beforebegin',
-      '<p class="h-ds">🌌 Na obloze za planetami jsou i <b>objekty daleko za Sluneční soustavou</b>: výrazné hvězdy, mlhoviny, hvězdokupy a galaxie. Slabé kroužky se jmény se ukážou spolu se souhvězdími (<kbd>U</kbd>); i bez nich se objekt prozradí, když na něj najedeš ukazatelem. Klik ukáže jméno, <b>dvojklik objekt přiblíží</b>: fotografie z velkých dalekohledů, údaje a odkazy na zdroje. Seznam je v nabídce ☰.</p>'
+      '<details class="h-ds"><summary>🌌 Hvězdy, mlhoviny a galaxie za Sluneční soustavou</summary><p>Na obloze za planetami jsou i výrazné hvězdy, mlhoviny, hvězdokupy a galaxie. Slabé kroužky se jmény se ukážou spolu se souhvězdími (<kbd>U</kbd>). I bez nich se objekt prozradí, když na něj najedeš ukazatelem. Klik ukáže jméno, <b>dvojklik objekt přiblíží</b>: fotografie z velkých dalekohledů, údaje a odkazy na zdroje. Seznam je v nabídce ☰.</p></details>'
     );
   if (ui.pops) ui.pops.push('#ds');
   const T = (s, v) => ui.toggle(s, v),
@@ -364,24 +365,6 @@ export function createObloha(S, A, ui) {
     [1.5, 0.35],
     [-1.5, 0.35],
   ];
-  /* okna rozhraní (karta, seznam, lišty, minimapa): jméno objektu se pod ně neschovává ani se o ně neuřízne.
-     Obdélníky se čtou nejvýš dvakrát za sekundu, ne v každém snímku. */
-  let panels = [],
-    panelsT = -1e9;
-  const panelRects = () => {
-    const t = performance.now();
-    if (t - panelsT < 450) return panels;
-    panelsT = t;
-    panels = [];
-    for (const el of document.querySelectorAll('.panel, #mini')) {
-      if (!el.clientWidth || !el.clientHeight) continue;
-      const cs = getComputedStyle(el);
-      if (cs.visibility === 'hidden' || +cs.opacity < 0.05) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width > 4 && r.height > 4) panels.push([r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]);
-    }
-    return panels;
-  };
   S.overlays.push((ctx, e) => {
     basis = { W: e.W, H: e.H, F: e.F, fwd: e.fwd, right: e.right, up: e.up };
     const on = live() || !!stage,
@@ -395,7 +378,7 @@ export function createObloha(S, A, ui) {
       other = [
         ...(S.labRects || []),
         ...((S.conMode === 3 || S.starNames) && S.skyRects ? S.skyRects : []),
-        ...(draw ? panelRects() : []),
+        ...(draw ? oknaRozhrani() : []),
       ],
       th = 13 * tk;
     if (draw) {
