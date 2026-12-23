@@ -5,18 +5,56 @@
 import * as THREE from 'three';
 import { AS } from '../core/asset.js';
 
-const VRSTEV = 19,
-  prazdna = () => {
-    const t = new THREE.DataArrayTexture(new Uint8Array([128, 128, 128, 128]), 1, 1, 1);
-    t.needsUpdate = true;
-    return t;
-  };
+const VRSTEV = 19;
+/* než se dlaždice načtou (stovky ms), nakreslí se hrubé náhradní 64 × 64 ve stejných barvách: domy tak nikdy nejsou holé kvádry.
+   Obdélník okna, dveří nebo výkladu [vlevo, vpravo, shora, dolů] a barva podle vrstvy, zeď světlá k obarvení omítkou */
+const OKNO = [0.34, 0.66, 0.17, 0.72, 72, 76, 78],
+  DVERE = [0.36, 0.64, 0.3, 1, 75, 53, 40],
+  VYKLAD = [0.12, 0.88, 0.3, 0.92, 92, 100, 93],
+  NAHRADA = [OKNO, OKNO, OKNO, DVERE, VYKLAD, null, OKNO, VYKLAD, DVERE, OKNO, OKNO, OKNO, DVERE, OKNO, DVERE];
+const PLNE = { 15: [78, 80, 79], 16: [125, 74, 48], 17: [140, 138, 130], 18: [65, 65, 63] };
+function nahrada(druha) {
+  const n = 64,
+    d = new Uint8Array(n * n * 4 * VRSTEV);
+  for (let k = 0, o = 0; k < VRSTEV; k++)
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++, o += 4) {
+        const w = NAHRADA[k],
+          u = (x + 0.5) / n,
+          v = (y + 0.5) / n,
+          e = w ? Math.min(u - w[0], w[1] - u, v - w[2], w[3] - v) : -1,
+          sklo = e > 0.03,
+          b = PLNE[k] || (sklo ? w.slice(4) : e > 0 ? [186, 186, 184] : [204, 204, 204]);
+        if (druha) {
+          d[o] = PLNE[k] || e > 0 ? 0 : 255;
+          d[o + 1] = k === 15 ? 80 : sklo && w !== DVERE ? 115 : 0;
+          d[o + 3] = 128;
+        } else {
+          d[o] = b[0];
+          d[o + 1] = b[1];
+          d[o + 2] = b[2];
+          d[o + 3] = 128;
+        }
+      }
+  return pole(d, n, !druha);
+}
+function pole(data, n, srgb) {
+  const t = new THREE.DataArrayTexture(data, n, n, VRSTEV);
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  return t;
+}
 /* společné uniformy: tFa = barva a normála nahoru, tFb = omítka, noční jas oken, doplňková barva a normála doprava;
    uMe = střed, poloměr a natočení města, uMn = místo pozorovatele v síti ulic (náměstí), uSi = silnice vesnic: střed a půldélka
    se směrem (x, z) */
 export const FA = {
-  tFa: { value: prazdna() },
-  tFb: { value: prazdna() },
+  tFa: { value: nahrada(false) },
+  tFb: { value: nahrada(true) },
   uMe: { value: new THREE.Vector4(0, 0, 0, 0) },
   uMn: { value: new THREE.Vector2() },
   uMf: { value: new THREE.Vector2() } /* fáze členitého okraje města (budovy.js mestoDc) */,
@@ -73,19 +111,13 @@ export function nactiFasady(uspora, hotovo) {
         }
       }
       bm.close();
-      const mk = (dat, srgb) => {
-        const t = new THREE.DataArrayTexture(dat, N, N, VRSTEV);
-        t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-        t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        t.minFilter = THREE.LinearMipmapLinearFilter;
-        t.magFilter = THREE.LinearFilter;
-        t.generateMipmaps = true;
-        t.anisotropy = 4;
-        t.needsUpdate = true;
-        return t;
-      };
-      FA.tFa.value = mk(a, true);
-      FA.tFb.value = mk(d, false);
+      for (const [u, t] of [
+        [FA.tFa, pole(a, N, true)],
+        [FA.tFb, pole(d, N, false)],
+      ]) {
+        u.value.dispose();
+        u.value = t;
+      }
       if (hotovo) hotovo();
       return true;
     })

@@ -154,7 +154,7 @@ void main(){
   /* 3.1: nízké Slunce musí být nejjasnější místo obrazu. Kotouč přičtený k zlaté obloze s ní splynul (zbyl jen tmavší
      kroužek), proto u nízkého Slunce oblohu nahradí: u obzoru oranžový, výš zlatý; bez zčervenání vzduchem skoro bílý */
   float low = 1.0 - smoothstep(0.10, 0.35, uS.z);
-  vec3 zlate = mix(vec3(1.0, 0.93, 0.82), mix(vec3(1.0, 0.44, 0.10), vec3(1.0, 0.80, 0.36), smoothstep(-0.005, 0.055, uS.z)),
+  vec3 zlate = mix(vec3(1.0, 0.93, 0.82), mix(mix(vec3(1.0, 0.44, 0.10), vec3(1.0, 0.80, 0.36), smoothstep(-0.005, 0.055, uS.z)), vec3(1.0, 0.95, 0.74), smoothstep(0.05, 0.16, uS.z)),
     smoothstep(0.75, 0.25, hue.b));
   vec3 disc = mix(warm * mix(0.3, 1.0, br), zlate * br, low) * sunUp * (1.0 - uOpq);
   float kryt = low * sm * br * sunUp * (1.0 - uOpq);
@@ -193,7 +193,7 @@ void main(){
   /* aureola kolem Slunce (rozptyl na prachu dopředu) má barvu prošlého slunečního světla – teplá, ne modrobílá */
   float wa = 0.6 * pow(mu, 80.0) * sunUp * (1.0 - uOpq);
   L = mix(L, vec3(dot(L, vec3(0.2126, 0.7152, 0.0722))) * warm * 1.08, wa);
-  vec3 halo = warm * (0.16 * pow(mu, 30.0) + 0.55 * pow(mu, 1400.0)) * sunUp * (1.0 - uOpq) * (1.0 - sm) * smoothstep(6.0, 30.0, uFov);
+  vec3 halo = warm * (0.16 * pow(mu, 30.0) + 0.55 * pow(mu, 1400.0)) * sunUp * (1.0 - uOpq) * (1.0 - sm * (1.0 - low)) * smoothstep(6.0, 30.0, uFov); /* 3.2: u nízkého Slunce záři zakrývá jen kryt kotouče níž, jinak kolem něj zbyl tmavý kroužek */
   oC = vec4(pow(st * m + (L + halo) * (1.0 - kryt) + ngl, vec3(1.0 / 2.2)), 1.0);
 }`;
 const lin = (v) => Math.pow(v, 2.2);
@@ -1576,7 +1576,7 @@ export function createKrajina(S, renderer) {
     const toa = (AU / dS) ** 2 * (1 - cov),
       sz = sE[2];
     /* pozorovatel ve výšce: na obrech nad oblaky, nad oblaky Venuše a Titanu výš */
-    const h0 = md === 'nad' ? (b.id === 'venus' ? 0.5 : 2) : hObs + (q.hOff || 0) / 1000;
+    const h0 = md === 'nad' ? (b.id === 'venus' ? 0.5 : 2) : hObs + vyska(q) / 1000;
     /* atmosféra: propustnost pro Slunce, světlo oblohy (přepočet jen při pohybu Slunce o víc než 0,1°) */
     let Tsun = [1, 1, 1],
       Esky = [0, 0, 0],
@@ -2055,6 +2055,8 @@ export function createKrajina(S, renderer) {
   let hProf = null,
     rFar = 0,
     hObs = 0.002;
+  /* výška očí navíc (m): sestup z výšky (hOff) a vyhlídka nad střechami (vez, povrch.js) */
+  const vyska = (q) => (q.hOff || 0) + (q.vez || 0);
   /* kamera krajiny: stejné natočení jako kamera oblohy, v místní soustavě (x = východ, y = nahoru, z = jih) */
   function setCam(q, v) {
     const f = S.surfSite(),
@@ -2063,7 +2065,7 @@ export function createKrajina(S, renderer) {
       fw = enu([v.fwd.x, v.fwd.y, v.fwd.z], f, [0, 0, 0]),
       eye = eyeOf(q),
       w = q.walk,
-      hOff = q.hOff || 0;
+      hOff = vyska(q);
     const M = new THREE.Matrix4().makeBasis(
       new THREE.Vector3(r[0], r[2], -r[1]),
       new THREE.Vector3(u[0], u[2], -u[1]),
@@ -2101,7 +2103,7 @@ export function createKrajina(S, renderer) {
       ter,
       w ? w.x : 0,
       w ? w.z : 0,
-      q.hOff || 0,
+      vyska(q),
       S.quality < 1 || (lastO && lastO.lite),
       performance.now() / 1000
     );
@@ -2299,6 +2301,14 @@ export function createKrajina(S, renderer) {
     /* 2.3: výška obzoru krajiny v azimutu az (rad, od severu k východu) v radiánech, null bez krajiny */
     horizonEl: (az) => {
       return ter ? obzorV(az) : null;
+    },
+    /* 3.2: výška obzoru, který tvoří jen domy (rad), null bez domů */
+    domyEl: (az) => {
+      if (!ter || !budObzor) return null;
+      obzorDomu();
+      const b = (((((az * 180) / Math.PI) % 360) + 360) % 360) * 2,
+        k = Math.floor(b);
+      return Math.max(hBud[k % 720], hBud[(k + 1) % 720]);
     },
     /* výška krajiny v bodě (m, místní soustava) – zkoušky */
     yAt: (x, z) => (ter ? ter.yAt(x, z) : null),

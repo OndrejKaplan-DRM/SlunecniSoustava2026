@@ -227,6 +227,12 @@ export function createPovrch(S, A, ui) {
     /* přesně zadaný směr pohledu (referenční snímky, zkoušky): azimut od severu k východu a výška ve stupních */
     if (opt.az !== undefined) q.az = opt.az * DEG;
     if (opt.el !== undefined) q.el = opt.el * DEG;
+    /* 3.2: sledované těleso nízko nad obzorem a kolem domy (úkazy, západ ve výpravě): dívat se přes střechy, jako z věže */
+    if (q.track >= 0 && S.krajina && S.krajina.zastavba) {
+      const e = S.surfDir(q.track).el / DEG,
+        z = e > -2 && e < 30 ? S.krajina.zastavba(i, lat, lon) : 0;
+      if (z) q.vez = q.vezC = z > 1 ? 38 : 14;
+    }
     /* 2.3: plynulé sklouznutí z výšky do pohledu z očí: kamera začne nad místem s pohledem dolů, klesá (logaritmicky)
        a teprve na konci zvedne pohled k obzoru; přechod z oběžné dráhy zakryje krátký závoj (opar, nebo tma bez vzduchu) */
     /* 2.4: sestup pokračuje po společné křivce výšky z oběžné dráhy (prechod.js): kamera začíná ve výšce předání kolmo dolů
@@ -303,6 +309,49 @@ export function createPovrch(S, A, ui) {
     }
     S.wake();
   }
+  /* 3.2: vyhlídka. Sledované těleso, které je za domy, by nebylo vidět – oči se zvednou nad střechy, jako z věže; když to
+     nestačí (kostel, mrakodrap), ještě výš. Chůze vrátí chodce na zem a tam už zůstane, dokud si nevybere jiné těleso. */
+  let vezT = 0;
+  S.ticks.push((dt) => {
+    const q = S.surf;
+    if (!q || q.desc || S.trans || asc) return;
+    if (q.vezJ !== q.track) {
+      q.vezJ = q.track;
+      q.vezDolu = false;
+    }
+    const now = performance.now(),
+      w = q.walk,
+      x = q.vez || 0,
+      c = q.vezC || 0;
+    if (c && w) {
+      if (!q.vez0) q.vez0 = [w.x, w.z];
+      if (Math.hypot(w.x - q.vez0[0], w.z - q.vez0[1]) > 0.4) {
+        q.vezC = 0;
+        q.vezDolu = true;
+      }
+    }
+    if (!c) q.vez0 = null;
+    if (q.track >= 0 && !q.vezDolu && Math.abs(x - c) < 0.5 && now - vezT > 300 && S.krajina && S.krajina.domyEl) {
+      vezT = now;
+      const d = S.surfDir(q.track),
+        h = d.el > -0.5 * DEG ? S.krajina.domyEl(d.az) : null;
+      if (h && d.el < h + 0.4 * DEG && c < 150) {
+        q.vezC = c ? c + 16 : S.krajina.zastavba(q.i, q.lat, q.lon) > 1 ? 38 : 14;
+        if (!c && !q.quiet)
+          ui.toast(
+            `${B[q.track].cs}: v cestě stojí domy, díváš se přes střechy jako z věže.${touch() ? '' : ' Chůze (W A S D) tě vrátí na zem.'}`,
+            5000
+          );
+      }
+    }
+    if (Math.abs(x - (q.vezC || 0)) > 0.01 || Math.abs(q.vezV || 0) > 0.01) {
+      const t = Math.min(0.05, dt || 0.016),
+        k = 2.6;
+      q.vezV = (q.vezV || 0) + (((q.vezC || 0) - x) * k * k - 2 * k * (q.vezV || 0)) * t;
+      q.vez = Math.max(0, x + q.vezV * t);
+      S.wake();
+    }
+  });
   /* 2.4: spodní část sestupu (od výšky předání k očím) a celý vzlet – po společné křivce výšky (prechod.js) */
   const sfo = {};
   S.ticks.push(() => {

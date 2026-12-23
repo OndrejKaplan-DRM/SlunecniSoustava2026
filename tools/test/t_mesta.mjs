@@ -207,6 +207,36 @@ ok(!q.vDome, 'chodec po příletu nestojí v domě');
 /* za domem Slunce neoslňuje, nad ulicí ano: hledá se výška Slunce podle skutečného obrysu */
 ok(q.obz > 3, `obrys domů je v obzoru (${q.obz.toFixed(1)}° ve směru Slunce ${q.el.toFixed(1)}°)`);
 ok(q.obz > q.el + 0.6 ? q.glare[0] < 0.03 : q.glare[0] > 0.03, `oslnění odpovídá obrysu (síla ${q.glare[0]})`);
+/* vyhlídka: sledované těleso za domy → oči nad střechami a je vidět; chůze vrátí chodce na zem, i když se dál sleduje */
+const vez = await page.evaluate(async () => {
+  const { S, chuze } = window.S200,
+    q = S.surf,
+    cekej = async (f, ms) => {
+      const t = performance.now();
+      while (!f() && performance.now() - t < ms) await new Promise((r) => setTimeout(r, 100));
+      return f();
+    },
+    za = () => {
+      const d = S.surfDir(0);
+      return d.el < S.krajina.domyEl(d.az);
+    },
+    pred = za();
+  q.track = 0;
+  await cekej(() => q.vezC > 0 && Math.abs(q.vez - q.vezC) < 0.5 && !za(), 60000);
+  const nahore = { vez: q.vez, za: za() };
+  chuze.key('KeyW', true);
+  await cekej(() => q.vezDolu, 30000);
+  chuze.key('KeyW', false);
+  await cekej(() => q.vez < 0.2, 60000);
+  await new Promise((r) => setTimeout(r, 1200));
+  const dole = { vez: q.vez, c: q.vezC };
+  q.track = -1;
+  return { pred, nahore, dole };
+});
+ok(
+  vez.pred && vez.nahore.vez > 10 && !vez.nahore.za && vez.dole.vez < 0.2 && !vez.dole.c,
+  `sledované Slunce za domy: oči ${vez.nahore.vez.toFixed(0)} m vysoko a je vidět, chůze vrátí na zem (${vez.dole.vez.toFixed(1)} m)`
+);
 /* chůze do zdi: postavit 1,5 m před fasádu a jít proti ní */
 const zed = await page.evaluate(async () => {
   const { S, chuze } = window.S200,

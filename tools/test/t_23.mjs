@@ -41,17 +41,30 @@ await page.waitForFunction(() => window.S200 && document.querySelector('#splash.
 
 console.log('== úvod');
 const sp = await page.evaluate(() => {
-  const r = (s) => document.querySelector(s).getBoundingClientRect(),
-    go = r('#sp-go'),
-    tut = r('#sp-tut'),
-    fs = r('#sp-fs');
+  const ids = ['#sp-go', '#sp-tut', '#sp-vy', '#sp-fs'],
+    r = ids.map((s) => document.querySelector(s).getBoundingClientRect()),
+    pres = (a, b) =>
+      Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  let kryje = 0;
+  r.forEach((a, i) => r.forEach((b, j) => j > i && pres(a, b) && kryje++));
   return {
     go: document.querySelector('#sp-go').textContent.trim(),
     fs: document.querySelector('#sp-fs').textContent.trim(),
-    col: Math.abs(go.left - tut.left) < 2 && Math.abs(go.left - fs.left) < 2 && go.top < tut.top && tut.top < fs.top,
+    kryje,
+    venku: r.filter((a) => a.width < 30 || a.left < 0 || a.top < 0 || a.right > innerWidth || a.bottom > innerHeight)
+      .length,
+    pismo: ids.map((s) => parseFloat(getComputedStyle(document.querySelector(s)).fontSize)),
   };
 });
-ok(/Spustit/.test(sp.go) && /Celá obrazovka/.test(sp.fs) && sp.col, `tlačítka pod sebou: „${sp.go}“ … „${sp.fs}“`);
+ok(
+  /Spustit/.test(sp.go) &&
+    /Celá obrazovka/.test(sp.fs) &&
+    !sp.kryje &&
+    !sp.venku &&
+    sp.pismo.every((v, k) => !k || v < sp.pismo[0]),
+  `úvod: čtyři tlačítka se nekryjí a „${sp.go}“ je největší (písmo ${sp.pismo.join(', ')} px)`
+);
 await page.evaluate(() => document.querySelector('#sp-go').click());
 await page.waitForFunction(() => !document.querySelector('#splash.on'), null, { timeout: 60000 });
 
@@ -93,6 +106,7 @@ const dbl = await page.evaluate(async () => {
     wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const near = S.nearBody(i);
   const ll = S.screenLL(i, innerWidth / 2 + 40, innerHeight / 2 + 30);
+  S.descU = 0; /* sestup podržet: na pomalém stroji by doběhl dřív, než se zkouška podívá */
   const r = povrch.landAt(i, innerWidth / 2 + 40, innerHeight / 2 + 30);
   await wait(100);
   return { near, ll, r: !!r, ph: (povrch.pickState() || {}).phase };
@@ -102,8 +116,11 @@ ok(
   `blízko (${dbl.near}), místo ${dbl.ll && dbl.ll.map((v) => v.toFixed(1))}, sestup: ${dbl.ph}`
 );
 await page.waitForFunction(() => !!window.S200.S.surf, null, { timeout: 30000 });
-const ds = await page.evaluate(() => {
-  const q = window.S200.S.surf;
+const ds = await page.evaluate(async () => {
+  const { S } = window.S200,
+    q = S.surf;
+  S.descU = q.desc.uH; /* okamžik předání kamer */
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   return { desc: !!q.desc, h: q.hOff, el: (q.el * 180) / Math.PI, lat: q.lat, lon: q.lon };
 });
 ok(
@@ -111,6 +128,13 @@ ok(
   `sestup z výšky ${Math.round(ds.h)} m s pohledem dolů (${ds.el.toFixed(0)}°) na místo dvojkliku`
 );
 await page.screenshot({ path: `${out}/1_sestup.jpg`, type: 'jpeg', quality: 80, timeout: 180000 });
+await page.evaluate(() => {
+  const { S } = window.S200,
+    d = S.surf.desc;
+  d.t0 = performance.now() - d.uH * d.T * 1000;
+  if (d.f) d.tH = performance.now();
+  delete S.descU;
+});
 await page.waitForFunction(() => window.S200.S.surf && !window.S200.S.surf.desc, null, { timeout: 60000 });
 const de = await page.evaluate(() => {
   const q = window.S200.S.surf;

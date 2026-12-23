@@ -227,7 +227,20 @@ export function buildBudovy(o, ter) {
       const ox = st.ox || 0,
         oz = st.oz === undefined ? 0.35 : st.oz,
         sk = st.hr / (d / 2);
-      L.strecha.push([x, y + h - sk * oz, z, rot, w + 2 * ox, st.hr + sk * oz, d + 2 * oz, r, styl + 7, st.valba || 0]);
+      /* o pár cm výš, než kde by se plocha střechy dotkla hrany zdi: jinak zeď prosvítá čárkovanou čarou */
+      const zd = Math.min(0.08, sk * oz * 0.5);
+      L.strecha.push([
+        x,
+        y + h - sk * oz + zd,
+        z,
+        rot,
+        w + 2 * ox,
+        st.hr + sk * oz,
+        d + 2 * oz,
+        r,
+        styl + 7,
+        st.valba || 0,
+      ]);
     }
     if (kolize) {
       const q = [x, z, c, s, w / 2, d / 2],
