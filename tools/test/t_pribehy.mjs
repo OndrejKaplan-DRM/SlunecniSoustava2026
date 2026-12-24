@@ -168,6 +168,23 @@ const { OBRAZY, PODKLADY, soubory } = await nacti('src/data/obrazy.js');
     }
   }
   for (const z in PODKLADY) ok(uzite.has(z), `podklad ${z} není u žádného obrazu`);
+  /* každý obraz, který scéna kreslí, musí být v její frontě načítání (createSprava obrazy) nebo v prednacti(), jinak naskočí pozdě */
+  const predem = new Set(),
+    kreslene = new Map();
+  for (const d of ['src/render/pribehy', 'src/ui/pribehy'])
+    for (const f of fs.readdirSync(d).filter((x) => x.endsWith('.js'))) {
+      const s = fs.readFileSync(`${d}/${f}`, 'utf8'),
+        i = s.indexOf('obrazy:'),
+        pr = (s.match(/predpona: '(\w+_)'/) || [])[1],
+        blok = i > 0 && pr ? s.slice(i, i + 1800).split(/uklid|\n\s*\}\)/)[0] : '';
+      for (const m of blok.matchAll(/'([^']+)'/g))
+        for (const t of m[1].split(/\s+/).filter(Boolean)) predem.add(t[0] === ':' ? t.slice(1) : pr + t);
+      for (const m of s.matchAll(/prednacti\(([^;]*)\)|LISTY = \[([^\]]*)\]/g))
+        for (const q of (m[1] || m[2]).matchAll(/'(\w+)'/g)) predem.add(q[1]);
+      for (const m of s.replace(blok, '').matchAll(/'((?:p\d\d|pano)_\w+)'/g)) if (zna.has(m[1])) kreslene.set(m[1], f);
+    }
+  ok(kreslene.size > 90, `nalezeno jen ${kreslene.size} kreslených obrazů`);
+  for (const [j, f] of kreslene) ok(predem.has(j), `${f}: obraz ${j} se nenačítá předem`);
   const md = fs.readFileSync('zdroje/ILUSTRACE.md', 'utf8');
   for (const f of zna) ok(md.includes('`' + f + '`'), `zdroje/ILUSTRACE.md nezná ${f} (npm run obrazy)`);
 }
