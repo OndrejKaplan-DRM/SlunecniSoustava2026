@@ -26,6 +26,8 @@ body.nb-uvnitr #nb { bottom: 22px; } body.nb-uvnitr > *:not(#gl):not(.pb):not(sv
 #nb input[type=range]::-moz-range-thumb { width: 17px; height: 17px; border-radius: 50%; background: #fffaf0; border: 4px solid #7c2a08; }
 #nb .ud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 16px; margin: 0 2px 11px; } #nb .ud b { display: block; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; } #nb .ud small { font-size: 12.5px; opacity: 0.8; }
 #nb .po-zn { margin: 9px 2px 0; font-size: 12.5px; opacity: 0.78; max-width: 62em; }
+body.mob:not(.land) #nb .vn { display: grid; grid-template-columns: 1fr 1fr; width: 86vw; } body.mob:not(.land) #nb .vn button { padding: 10px 12px; text-align: left; line-height: 1.2; }
+body:has(#nb.on) #sunchip { display: none; }
 body.mob:not(.land) #nb .ud { grid-template-columns: repeat(2, 1fr); } body.mob.land #nb { padding: 5px 12px 7px; } body.mob.land #nb .po { padding: 0 0 16px; } body.mob.land #nb .po span { top: 23px; } body.mob.land #nb .ud { margin-bottom: 5px; } body.mob.land #nb .po-zn, body.mob.land #nb .ud small { display: none; } body.mob.land.nb-uvnitr #nb { bottom: 6px; } body.mob #nb .ud b { font-size: 16px; } body.mob #nb button { padding: 8px 10px; font-size: 13.5px; }
 body.cine:not(.nb-uvnitr) #nb { display: none; }
 body.nb-uvnitr #pb-poc { bottom: auto; top: 14vh; }

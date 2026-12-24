@@ -402,3 +402,9 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 336. „Do Země by se Měsíc vešlo asi 49×“ → „Dovnitř Země by se vešlo asi 49 takových těles.“
 337. Malá mapa v pohledu na celou soustavu psala ke značce na okraji „Slunce“ → „tady jsi“ a vzdálenost.
 338. Položka „Rozložení“ se v nabídce lámala na dva řádky → jeden.
+339. Stroj času byl neuspořádaný seznam (2026, 2027, 1969, 1986, 2061…) → časová osa od Galilea po návrat Halleyovy komety, uprostřed čára „dnes“.
+340. Telefon: štítek filtru Slunce ležel přes tlačítka karty → stojí nad ní.
+341. Telefon: panel Nitro Slunce měl čtyři různě široká tlačítka pod sebou → dvě řady po dvou stejných.
+342. Telefon: v porovnání velikostí bylo Slunce uříznuté pravým okrajem → kotouče se zmenší, až se řada vejde celá.
+343. Atlas těles nechával vpravo prázdný pruh → dlaždice vyplní celou šířku.
+344. Povrch Slunce v prvním příběhu: na malé mapě při vypařování zůstalo jméno planety, u které byl posluchač před příběhem → mapa se překreslí.

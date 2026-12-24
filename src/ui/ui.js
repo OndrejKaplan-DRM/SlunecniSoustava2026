@@ -1,5 +1,5 @@
 // Soustava 200 – ovládání, panely, deník astronoma (hra).
-import { B, N, P, idx, par, kids, root, SUN, EARTH, MOON, AU, period, semi, shape, objem } from '../core/sim.js';
+import { B, N, P, idx, par, kids, root, SUN, EARTH, MOON, AU, period, semi, shape, objem, jdNow } from '../core/sim.js';
 import { factsOf } from '../data/facts.js';
 import { slozeniOf } from '../data/slozeni.js';
 import { PRSTENCE } from '../data/prstence.js';
@@ -998,6 +998,11 @@ export function createUI(S, A) {
       const c = $('#sunchip'),
         on = S.focus === SUN && !S.cam.fly;
       c.classList.toggle('on', on);
+      if (on && document.body.classList.contains('mob')) {
+        /* telefon: karta leží dole, štítek filtru se postaví nad ni */
+        const k = $('#card').getBoundingClientRect();
+        c.style.bottom = k.height ? `${Math.round(innerHeight - k.top + 9)}px` : '';
+      } else c.style.bottom = '';
       if (on) c.lastChild.textContent = ' Filtr: ' + SUNN[S.sunMode] + ' → ' + SUNN[(S.sunMode + 1) % SUNN.length];
     }
     const inf = S.info(S.focus),
@@ -1193,12 +1198,19 @@ export function createUI(S, A) {
       if (toggle('#tm'))
         $('#tm-list').innerHTML =
           `<button data-e="-1" class="pri">⟲ Zpět do současnosti</button>` +
-          EVENTS.map((e, k) => `<button data-e="${k}">${e[0]}</button>`).join('');
+          /* 3.2: časová osa – od nejstarší události, mezi minulostí a budoucností dnešek */
+          EVENTS.map((e, k) => [e[1], k, e[0].match(/^(.*) \((.*?(\d{4}))\)$/)])
+            .sort((a, b) => a[0] - b[0])
+            .map(
+              ([jd, k, m], n, a) =>
+                `${n && a[n - 1][0] < jdNow() && jd >= jdNow() ? '<p class="ted">dnes</p>' : ''}<button data-e="${k}"><b>${m[3]}</b><span>${m[1]}<small>${m[2]}</small></span></button>`
+            )
+            .join('');
     },
     cmp() {
       cmpFor = S.sel;
+      toggle('#cmp', true); /* nejdřív ukázat: skryté okno nemá šířku a kotouče by se nezmenšily, aby se vešly */
       drawCmp(S.sel);
-      toggle('#cmp', true);
       A.play('compare');
     },
     ruler() {
@@ -1863,27 +1875,36 @@ export function createUI(S, A) {
         .filter((j) => j !== i),
       sm = lad.filter((j) => B[j].R < b.R).pop(),
       lg = lad.find((j) => B[j].R > b.R);
-    const set = [...new Set([sm, i, lg, EARTH].filter((j) => j !== undefined))].sort((x, y) => B[x].R - B[y].R),
-      mx = B[set[set.length - 1]].R,
+    const set = [...new Set([sm, i, lg, EARTH].filter((j) => j !== undefined))].sort((x, y) => B[x].R - B[y].R);
+    /* telefon na výšku: do řady se vejdou tři kotouče, čtvrtý (nejmenší) má vlastní tlačítko nahoře */
+    if (innerWidth < 520 && set.length > 3) set.splice(set[0] === i ? 1 : 0, 1);
+    const sir = (j) => Math.max((D * B[j].R) / mx < 3 ? 86 : 66, ballSize(B[j], (D * B[j].R) / mx).w);
+    const mx = B[set[set.length - 1]].R,
       r = b.R / B[EARTH].R,
       gap = 16;
     const avail = Math.max(250, Math.min(760, innerWidth * 0.92, innerWidth - 12) - 40);
     let D = Math.max(90, Math.min(240, innerHeight * 0.36));
     for (let it = 0; it < 5; it++) {
-      const tot =
-        set.reduce((s, j) => s + Math.max(62, ballSize(B[j], (D * B[j].R) / mx).w), 0) + gap * (set.length - 1);
+      const tot = set.reduce((s, j) => s + sir(j), 0) + gap * (set.length - 1);
       if (tot <= avail) break;
       D *= Math.max(0.4, (avail / tot) * 0.97);
     }
-    $('#cmp-in').innerHTML =
-      `<h3>⚖ ${b.cs}: ${K() ? 'jak je to velké?' : 'porovnání velikosti'}</h3>${chips}<div class="cmp" style="gap:${gap}px">` +
-      set
-        .map((j) => {
-          const dia = (D * B[j].R) / mx;
-          return `<div class="${j === i ? 'me' : ''}"><b>${dia >= 3 ? `<canvas data-b="${j}" data-d="${dia}"></canvas>` : '<i class="dot"></i>'}</b><span>${B[j].cs}</span><small>${fmtDist(B[j].R * 2).replace(/ \(.*/, '')}${dia < 3 ? ' · menší než tečka' : ''}</small></div>`;
-        })
-        .join('') +
-      `</div><p>${i === EARTH ? 'Do Slunce by se vedle sebe vešlo 109 Zemí.' : r >= 1 ? `${b.cs} má průměr <b>${sig(r)}×</b> větší než Země${r > 2 ? ` a vešlo by se do něj asi <b>${kolik(objem(i) / objem(EARTH))}</b> Zemí` : ''}.` : `Země má průměr <b>${sig(1 / r)}×</b> větší. Dovnitř Země by se vešlo asi <b>${kolik(objem(EARTH) / objem(i))}</b> takových těles.`} Kotouče jsou ve skutečném poměru${set.some((j) => B[j].id === 'saturn') ? ' (u Saturnu se počítá koule, prstence jsou navíc)' : ''}.</p>`;
+    const slozit = () =>
+      ($('#cmp-in').innerHTML =
+        `<h3>⚖ ${b.cs}: ${K() ? 'jak je to velké?' : 'porovnání velikosti'}</h3>${chips}<div class="cmp" style="gap:${gap}px">` +
+        set
+          .map((j) => {
+            const dia = (D * B[j].R) / mx;
+            return `<div class="${j === i ? 'me' : ''}"><b>${dia >= 3 ? `<canvas data-b="${j}" data-d="${dia}" style="width:${ballSize(B[j], dia).w}px"></canvas>` : '<i class="dot"></i>'}</b><span>${B[j].cs}</span><small>${fmtDist(B[j].R * 2).replace(/ \(.*/, '')}${dia < 3 ? ' · menší než tečka' : ''}</small></div>`;
+          })
+          .join('') +
+        `</div><p>${i === EARTH ? 'Do Slunce by se vedle sebe vešlo 109 Zemí.' : r >= 1 ? `${b.cs} má průměr <b>${sig(r)}×</b> větší než Země${r > 2 ? ` a vešlo by se do něj asi <b>${kolik(objem(i) / objem(EARTH))}</b> Zemí` : ''}.` : `Země má průměr <b>${sig(1 / r)}×</b> větší. Dovnitř Země by se vešlo asi <b>${kolik(objem(EARTH) / objem(i))}</b> takových těles.`} Kotouče jsou ve skutečném poměru${set.some((j) => B[j].id === 'saturn') ? ' (u Saturnu se počítá koule, prstence jsou navíc)' : ''}.</p>`);
+    slozit();
+    /* popisky bývají širší než kotouče: kotouče se zmenší, až se řada vejde celá (na telefonu bylo Slunce uříznuté) */
+    for (let it = 0, c; it < 5 && D > 60 && (c = $('#cmp-in .cmp')).scrollWidth > c.clientWidth + 1; it++) {
+      D *= Math.max(0.7, Math.min(0.97, 1 - (c.scrollWidth - c.clientWidth) / D));
+      slozit();
+    }
     $('#cmp-in')
       .querySelectorAll('canvas')
       .forEach((cv) => {
