@@ -3,8 +3,9 @@ python3 -I tools/ilustrace/perm.py zive|mrtve <výstup.png> [šířka] [vzorků]
 python3 tools/ilustrace/uloz.py <výstup.png> p15_perm_zive 1920 82
 Skupiny, které na konci permu vymřely úplně: čtyřčetní koráli a trilobiti; skoro všechny: lilijice, ramenonožci, mechovky, houby. Přežili
 třeba hlavonožci s rovnou schránkou (do triasu), jedna větev lilijic a pár mlžů a plžů. Modely: dioráma „Ordovician“ (Dolores, CC BY 4.0:
-lilijice, čtyřčetní koráli, ramenonožci a hlavonožci s rovnou schránkou – tytéž skupiny žily i v permu), sken trilobita PRI 76837 (CC0),
-houby a mechovky skript. Barvy nikdo nezná. Jednotka = 1 cm."""
+lilijice, čtyřčetní koráli, ramenonožci a hlavonožci s rovnou schránkou – tytéž skupiny žily i v permu), houby a mechovky skript.
+Trilobiti v obraze schválně nejsou: v permu žil už jen řád Proetida a volný sken jsme nenašli, sken Elrathia z kambria by sem nepatřil.
+Barvy nikdo nezná. Jednotka = 1 cm."""
 import json
 import math
 import os
@@ -305,19 +306,11 @@ class Perm(K.More):
         for i, (x, y, v, r, b, z) in enumerate(((-16, -4, 9, 2.0, (0.72, 0.36, 0.10), False), (-19.5, 0, 6, 1.5, (0.72, 0.36, 0.10), False), (18, -4, 7.5, 1.8, (0.60, 0.18, 0.34), True), (21, 0, 11, 2.2, (0.60, 0.18, 0.34), False), (0, 36, 14, 2.8, (0.66, 0.50, 0.14), False), (56, 54, 16, 3.0, (0.66, 0.34, 0.12), False), (-28, 44, 13, 2.6, (0.55, 0.20, 0.40), False))):
             self.houbicka(x * (0.75 if self.vysku else 1), y, v, r, b, i, z)
         self.ramenonozci()
-        self.trilobit()
-        if not self.mrtve:
-            for x, y, s, d in ((6, -30, 2.7, 4.2), (13, -22, -2.4, 3.8), (-12, -28, 0.6, 3.9)):
-                self.poloz_trilobita(x * (0.7 if self.vysku else 1), y, s, d)
-        else:
-            self.poloz_trilobita(6, -30, 2.7, 4.2)
         self.hlavonozec(1, -4 if not self.vysku else -2, 6, 26 if not self.vysku else 31, math.radians(196), (0.95, 0.62, 0.38), False, 0.10, 0.95)
         self.hlavonozec(0, 30 if not self.vysku else 13, 46, 34 if not self.vysku else 42, math.radians(170), (0.80, 0.70, 0.52), True, 0.06, 1.0)
 
     def latky(self):
         for m in {s.material for o in self.B.sc.objects if o.type == 'MESH' and o.name != 'hladina' for s in o.material_slots if s.material}:
-            if not m.name.startswith(('dno', 'houba', 'mechovka', 'fish', 'BLACK', 'orig')):
-                K.barvi(m, 0.35, 1.3 if self.mrtve else 4.0, (1.0, 0.56, 0.30), 0.27)  # trilobit
             K.do_vody(m)
 
     def svetla(self):

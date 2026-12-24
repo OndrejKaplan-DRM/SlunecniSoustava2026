@@ -2,9 +2,9 @@
 hlavní děj je uprostřed, takže stačí pro počítač i pro telefon na výšku.
 python3 -I tools/ilustrace/nora.py <výstup.png> [šířka] [vzorků]
 python3 tools/ilustrace/uloz.py <výstup.png> p15_nora 1800 84
-Cynodonti se v norách schovávali: zkamenělina Thrinaxodona v zasypané noře, Fernandez a kol. 2013, PLoS ONE. Tělo je upravený model
+Cynodonti se v norách schovávali: Thrinaxodon v zasypané noře ze začátku triasu, Fernandez a kol. 2013, PLoS ONE 8, e64978. Tělo je upravený model
 Street Rat (Sean Buckley, Poly Haven, CC0): bez ušních boltců (savci je mají až mnohem později), s kratším a silnějším ocasem.
-Srst je domněnka, barvu nikdo nezná. Kořeny Poly Haven (CC0), hlína red_dirt_mud_01 nebo burned_ground_01 (CC0). Jednotka = 1 m."""
+Srst je domněnka, barvu nikdo nezná. Hlína Red Dirt Mud 01 (Rob Tuytel, Poly Haven, CC0), kořínky skript. Jednotka = 1 m."""
 import math
 import os
 import sys
@@ -157,7 +157,10 @@ class Nora(KK.Scena):
         uh = 9
         # hledí ven (+Y) a trochu doprava; model míří čenichem k −Y
         M = Matrix.Translation((cx - 0.045, y, cz - 0.016)) @ Matrix.Rotation(math.radians(180 - 62), 4, 'Z') @ Matrix.Scale(DELKA / 0.077, 4)
-        srst = self.srst(o, M, uh, 60000)
+        srst = self.srst(o, M, uh, 78000)
+        for u_ in srst.data.materials[0].node_tree.nodes:  # světlejší než savec z konce křídy, jinak v noře splyne s hlínou
+            if u_.type == 'MAP_RANGE':
+                u_.inputs['To Min'].default_value, u_.inputs['To Max'].default_value = 0.20, 0.72
         o.data.vertices.foreach_set('co', self.hlava(v, uh).astype(np.float32).ravel())
         o.data.transform(M)
         for m in o.data.materials:
@@ -229,11 +232,17 @@ class Nora(KK.Scena):
         sb = self.bpy.data.collections.new('jen_zvire')
         for o in self.c:
             sb.objects.link(o)
-        for p, cil, e, b, v in (((0.20, -0.02, 0.20), (0.0, 0.27, 0.07), 8.5, (0.72, 0.84, 1.0), 0.14), ((-0.10, -0.10, 0.26), (-0.04, 0.24, 0.06), 3.2, (1.0, 0.62, 0.42), 0.12)):
+        for p, cil, e, b, v in (((0.20, -0.02, 0.20), (0.0, 0.27, 0.07), 2.6, (0.72, 0.84, 1.0), 0.14), ((-0.10, -0.10, 0.26), (-0.04, 0.24, 0.06), 1.5, (1.0, 0.62, 0.42), 0.12)):
             o = s('AREA', p, cil, e, b, v)
             o.light_linking.receiver_collection = sb
+            o.light_linking.blocker_collection = sb  # stěna nory mu nestíní
         kx, kz = osa(-0.62)
         self.B.kamera((kx + 0.015, -0.62, kz + 0.13), (0.0, 0.42, osa(0.42)[1] + 0.075), 41, 2.8, 0.92)
+        if os.environ.get('VYREZ'):  # zkouška detailu: u0,v0,u1,v1 (v shora)
+            a, b, c, d = map(float, os.environ['VYREZ'].split(','))
+            r = self.B.sc.render
+            r.use_border = r.use_crop_to_border = True
+            r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = a, c, 1 - d, 1 - b
         self.B.rendruj(out, W, W, vz, (0.10, 0.05, 0.04), 0.05, pruhledne=False, expozice=0.35, look='AgX - Medium High Contrast')
 
 

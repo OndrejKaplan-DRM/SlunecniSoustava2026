@@ -11,7 +11,7 @@
 | Lidé jako my asi 300 tisíc let (31. 12., asi 11 minut před půlnocí) | Hublin a kol. 2017, Nature 546, 289 | zastávka Lidé |
 | Druhohory 251,9–66,0 milionu let; začátek kambria 538,8 milionu let | Mezinárodní chronostratigrafická tabulka 12/2024 | úsek druhohor, značka kambria (17. 12.) |
 | Ptáci jsou dinosauři | Brusatte, O’Connor a Jarvis 2015, Current Biology 25, R888 | zastávka Ptáci, kos na stromě |
-| Nohy s prsty vznikly ještě ve vodě (prsty i žábry) | Coates a Clack 1990, 1991, Nature | zastávka Ryba s nohama (21. 12.) |
+| Nohy s prsty vznikly ještě ve vodě: Acanthostega měla na přední noze osm prstů a vnitřní žábry | Coates a Clack 1990, Nature 347, 66; 1991, Nature 352, 234 (ověřeno 24. 12. 2026) | zastávka Ryba s nohama (21. 12.), popisek „noha s osmi prsty“ |
 | Stopy čtyřnožců ze Zachełmie (Polsko) asi 395 milionů let | Niedźwiedzki a kol. 2010, Nature 463, 43 | značka „nohy s prsty“, zastávka Stopy |
 | Zvířata v kambrickém moři: Anomalocaris canadensis (tělo 34–38 cm bez klepet a ocasního vějíře), Opabinia (do 7 cm), Hallucigenia (0,5–5,5 cm), Emeraldella, trilobiti, houby; asi 505–508 milionů let, na kalendáři 18. 12., den po začátku kambria | Royal Ontario Museum, The Burgess Shale (ověřeno 24. 12. 2026) | obraz `p15_kambrium` |
 | Nejstarší obratlovci bez čelistí z Čcheng-ťiangu asi 518 milionů let, 2,5–2,8 cm | Shu a kol. 1999, Nature 402, 42 | zastávka Rybka |
@@ -27,6 +27,7 @@
 | Zirkon z Jack Hills 4,404 miliardy let – oceány (6. 9.) | Wilde a kol. 2001, Nature 409, 175 | mladá Země s oceány, vložka „zirkon z Austrálie“ |
 | Měsíc ze srážky s tělesem velikosti Marsu, den hned potom asi 5 hodin | Canup a Asphaug 2001, Nature 412, 708 | srážka, blízký Měsíc, hodiny dne 5 → 24 h |
 | Na konci permu vymřelo asi 81 % mořských druhů | Stanley 2016, PNAS 113, E6325 | zastávka Krize – vymírání (Vánoce) |
+| Předci savců v norách: dvě celé kostry, Thrinaxodon a obojživelník Broomistega, v zasypané noře z Karoo, začátek triasu | Fernandez a kol. 2013, PLoS ONE 8, e64978 (ověřeno 24. 12. 2026) | obraz `p15_nora` ve větě „Přežije i tvůj předek.“ |
 | Dopad v Chicxulubu 66,04 milionu let (30. 12.) | Renne a kol. 2013, Science 339, 684 | značka „dopad“, zastávka Krize – dopad |
 | Kostra T. rexe v obraze dopadu: jediné zvíře, nalezené v Montaně; Triceratops pod ní je složený z více jedinců | Smithsonian 3D, 3d.si.edu/t-rex (ověřeno 24. 12. 2026) | obraz `p15_kostra` |
 | Purgatorius, nejstarší známý příbuzný primátů: 105–139 tisíc let po dopadu, severovýchodní Montana, stejný kraj jako T. rex | Wilson Mantilla a kol. 2021, Royal Society Open Science, PMC8074693 (ověřeno 24. 12. 2026) | malý savec v obraze dopadu; proč zrovna tahle kostra |
@@ -48,6 +49,14 @@ Původ a licence každého obrazu jsou v `ILUSTRACE.md`, v aplikaci pod 📚 u k
 - **Kambrické moře:** modely zvířat z diorámatu „Cambrian“ (Dolores), trilobit je sken skutečné zkameněliny *Elrathia kingii*. Barvy nikdo nezná.
   Anomalocaris, Opabinia, Hallucigenia a rybky jsou v obraze zhruba v poměru skutečných velikostí; trilobit *Elrathia* žil v dnešním Utahu, ne v Kanadě,
   a rybky předků jsou podle nálezů z Čcheng-ťiangu (asi o 10 milionů let starších).
+- **Ryba s nohama:** tělo je upravený sken dnešního velemloka japonského (Darwinovo muzeum), protože celou Acanthostegu nikdo nenaskenoval
+  k volnému užití. Přidané jsou osmiprsté přední nohy, ocas s ploutví a oči na temeni; barvu, kůži a řeku nikdo nezná. Skutečná Acanthostega měla asi
+  60 cm a širší, plošší lebku. Stromy v obraze jsou dnešní kmeny a kořeny, devonský les tvořily jiné rostliny (Archaeopteris).
+- **Největší vymírání:** jedno dno ve dvou stavech z téže kamery. Zvířata jsou z diorámatu ordovického moře; stejné skupiny (lilijice, čtyřčetní koráli,
+  ramenonožci, hlavonožci s rovnou schránkou) žily i na konci permu, druhy ale byly jiné. Kdo v obraze svítí, patří ke skupině, ze které někdo
+  přežil; kolik jich svítí, neodpovídá přesně podílu 1 : 5. Trilobiti v obraze nejsou: poslední (řád Proetida) byli vzácní a volný sken chybí.
+- **Nora:** předek savců je zástupce, cynodont podle Thrinaxodona; ten žil až krátce po vymírání. Tělo vzniklo úpravou modelu potkana (bez ušních boltců,
+  silnější ocas), srst je domněnka.
 - **Dopad planetky:** kostry jsou skutečný sken, postavený obraz ale ne: kostry nezůstaly stát na spáleništi. Nebe jsou fotografie dnešních
   svítání, hořící nebe je přebarvené. Pták (sken skorce vodního) a savec jsou zástupci: jak přesně vypadali ti, kdo přežili, nevíme. Savec má
   velikost a stavbu drobného hmyzožravce; hlodavci tehdy nežili.

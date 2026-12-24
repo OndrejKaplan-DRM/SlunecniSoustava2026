@@ -408,6 +408,10 @@ export const ZDROJE = {
     n: 'Stanley (2016), PNAS 113, E6325: na konci permu vymřelo asi 81 % mořských druhů (ne 90–96 %, jak se dřív uvádělo)',
     u: 'https://doi.org/10.1073/pnas.1613094113',
   },
+  fernandez2013: {
+    n: 'Fernandez a kol. (2013), PLoS ONE 8, e64978: Thrinaxodon, příbuzný předků savců, v zasypané noře krátce po vymírání na konci permu',
+    u: 'https://doi.org/10.1371/journal.pone.0064978',
+  },
   hug2016: {
     n: 'Hug a kol. (2016), Nature Microbiology 1, 16048: nový strom života z genomů – bakterie, archea a eukaryota',
     u: 'https://doi.org/10.1038/nmicrobiol.2016.48',

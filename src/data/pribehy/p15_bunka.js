@@ -239,7 +239,7 @@ export default {
       od: 'kalendar:1|rod:kalendar|rod:luca',
       nazev: 'Nit se nepřetrhla',
       cil: 'Zvrat: nit zpátky k prstu přes tři místa, kde se mohla přetrhnout. Ani jednou se nepřetrhla.',
-      z: ['hoffman2017', 'stanley2016', 'ics2024', 'renne2013', 'trex_nmnh', 'purgatorius2021', 'brusatte2015'],
+      z: ['hoffman2017', 'stanley2016', 'fernandez2013', 'ics2024', 'renne2013', 'trex_nmnh', 'purgatorius2021', 'brusatte2015'],
       fn: ['F-ZEM-01', 'F-SER-01'],
       r: [
         R('Teď půjdeme po niti zpátky k tvému prstu. A podíváme se, kudy prošla.', 'rod:vpred', {
