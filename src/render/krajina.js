@@ -43,46 +43,25 @@ import {
   nastavVecer,
   sviti,
 } from './fasady.js';
+import { TONE, TON } from './tonovani.js';
+import { createObraz } from './obraz.js';
+import {
+  PO,
+  nactiPovrchy,
+  nastavLatky,
+  LATKA_PARS,
+  LATKA_NORM,
+  LATKA_SVETLO,
+  KAMEN_BARVA,
+  PUDA_BARVA,
+  STIN_PARS,
+  SVETLA,
+} from './povrchy.js';
 import HI_IDS from '../data/hi.json';
 import DEM from '../data/dem.json';
 const DEG = Math.PI / 180,
   RS = 696000;
 const VS = `in vec3 position; out vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-/* 3.0b: hloubka ostrosti jen pro vrstvu krajiny (Ondřej 17. 12.: „rozmazání velmi blízkého popředí a velmi vzdáleného pozadí,
-   ale hvězdy nech ostré“). Krajina se kreslí do vlastního cíle s hloubkou (logaritmická: z = log2(1 + w) / log2(far + 1)),
-   tady se rozostří podle vzdálenosti (kruh 16 vzorků, vzorek přispívá, jen když jeho vlastní rozostření sahá k bodu – ostré
-   věci se nerozmazávají do pozadí) a položí přes oblohu (barvy s alfou předem vynásobené). */
-const DOF_FS = `precision highp float;
-in vec2 vUv;
-out vec4 oC;
-uniform sampler2D tC, tD;
-uniform vec2 uPx;
-uniform float uLF, uF, uKn, uDn, uKf, uDf, uMx;
-float wDist(vec2 uv){ return exp2(texture(tD, uv).r * uLF) - 1.0; }
-float coc(float d){
-  float n = uKn * max(0.0, uDn / max(d, 0.01) - 1.0), f = uKf * smoothstep(uDf, uDf * 5.0, d);
-  return min(uMx, n + f);
-}
-vec3 enc(vec3 c){ c = max(c, vec3(0.0)); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)); }
-void main(){
-  vec4 c0 = texture(tC, vUv);
-  float r0 = coc(wDist(vUv));
-  vec4 acc = c0;
-  float wS = 1.0;
-  if (r0 > 0.6) {
-    for (int k = 1; k < 17; k++) {
-      float t = float(k) / 16.0, rr = sqrt(t) * r0, a = float(k) * 2.39996;
-      vec2 o = vec2(cos(a), sin(a)) * rr, uv = vUv + o * uPx;
-      float rk = coc(wDist(uv)), w = clamp(rk - rr + 1.0, 0.0, 1.0);
-      acc += texture(tC, uv) * w;
-      wS += w;
-    }
-  }
-  acc /= wS;
-  vec3 c = acc.a > 1e-4 ? acc.rgb / acc.a : vec3(0.0);
-  float a = min(1.0, acc.a / 0.86); /* 3.2: okraje listí s pokrytím vzorků nesmí nad domy prosvítat */
-  oC = vec4(enc(c) * a, a);
-}`;
 const SKY_FS = `precision highp float;
 in vec2 vUv;
 layout(location = 0) out vec4 oL;
@@ -146,10 +125,6 @@ void main(){
   oL = vec4(L * uPre, 1.0);
   oT = vec4(exp(-od), 1.0);
 }`;
-/* tónová křivka: do 0,7 lineární, nad tím měkké rameno (jasné Slunce a led se nepřepálí do plochy) */
-const TONE = `vec3 kTone(vec3 c){ float m = max(max(c.r, c.g), c.b); if (m <= 0.7) return c;
-  float t = 0.7 + 0.3 * (1.0 - exp(-(m - 0.7) / 0.3)); /* zachová odstín (oranžový západ nezbělá), jen velmi jasné místo kolem Slunce bledne do bílé */
-  return mix(c * (t / m), vec3(t), smoothstep(1.5, 12.0, m) * 0.9); }`;
 const COMP_FS = `precision highp float;
 in vec2 vUv;
 out vec4 oC;
@@ -456,6 +431,9 @@ export function createKrajina(S, renderer) {
   black.needsUpdate = true;
   /* společné uniformy materiálů krajiny: mlha (vzdušná perspektiva) z obrazu oblohy, expozice, detail u nohou */
   const U = {
+    ...TON,
+    /* 3.3: 1 = krajina se kreslí do vlastního cíle s plným rozsahem jasu, tónovou křivku uplatní až závěr (obraz.js) */
+    uHdr: { value: 0 },
     uSkyL: { value: black },
     uRes: { value: new THREE.Vector2(1, 1) },
     uExpS: { value: 0 },
@@ -496,11 +474,12 @@ export function createKrajina(S, renderer) {
     uProjW: { value: new THREE.Matrix4() },
   };
   const patch = (mat, detail, vis, deck, water) => {
-    const zeme = water && detail === true;
+    const zeme = water && detail === true,
+      latka = !deck && !!detail; /* 3.3: látka ze skenů (půda, kameny) */
     if (deck) mat.defines = { ...(mat.defines || {}), DECK: 1 };
-    mat.customProgramCacheKey = () => `kraj${detail | 0}${vis ? 1 : 0}${deck ? 1 : 0}${water ? 1 : 0}`;
+    mat.customProgramCacheKey = () => `kraj33${detail | 0}${vis ? 1 : 0}${deck ? 1 : 0}${water ? 1 : 0}`;
     mat.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, U, zeme ? FA : null);
+      Object.assign(sh.uniforms, U, PO, zeme ? FA : null);
       sh.vertexShader = sh.vertexShader
         .replace(
           '#include <common>',
@@ -517,20 +496,14 @@ export function createKrajina(S, renderer) {
       sh.fragmentShader = sh.fragmentShader
         .replace(
           '#include <common>',
-          `#include <common>\nvarying vec3 vWp;${vis ? '\nvarying float vVis;' : ''}\nuniform sampler2D uSkyL, uDet;\nuniform vec2 uRes;\nuniform float uExpS, uFogOn, uDetK, uDetS, uDetR, uNight, uSunFrac, uLS, uHobs, uHsc, uReg;\nuniform vec3 uExt, uNG, uSunV, uPros;\n${TONE}${deck ? DECK_PARS : ''}${water ? WATER_PARS : ''}${zeme ? '\nvarying vec2 vPz;\nuniform vec3 uOdraz;\n#define ZEME_PZ 1' + ULICE_PARS : ''}`
+          `#include <common>\nvarying vec3 vWp;${vis ? '\nvarying float vVis;' : ''}\nuniform sampler2D uSkyL, uDet;\nuniform vec2 uRes;\nuniform float uExpS, uFogOn, uDetK, uDetS, uDetR, uNight, uSunFrac, uLS, uHobs, uHsc, uReg, uHdr;\nuniform vec3 uExt, uNG, uSunV, uPros;\n${TONE}${deck ? DECK_PARS : ''}${water ? WATER_PARS : ''}${LATKA_PARS}${detail === 2 ? '\n#define KAMEN 1' : ''}\nfloat gVid = 1.0;${zeme ? '\nvarying vec2 vPz;\nuniform vec3 uOdraz;\n#define ZEME_PZ 1' + ULICE_PARS : ''}`
         )
         .replace(
           '#include <color_fragment>',
           deck
             ? `#include <color_fragment>\n${DECK_COL}`
             : detail === 2
-              ? `#include <color_fragment>
-               /* 3.0b: zrnitost kamene – textura půdy ze tří směrů podle plochy (kámen nemá UV) */
-               { vec3 nW = normalize(cross(dFdx(vWp), dFdy(vWp))), w3 = pow(abs(nW), vec3(4.0)); w3 /= (w3.x + w3.y + w3.z);
-                 vec3 P = vWp * uDetR;
-                 float t3 = texture2D(uDet, P.zy).r * w3.x + texture2D(uDet, P.xz + 0.31).r * w3.y + texture2D(uDet, P.xy + 0.67).r * w3.z;
-                 float fd = 1.0 - smoothstep(30.0, 110.0, length(vWp - cameraPosition));
-                 diffuseColor.rgb *= mix(1.0, 0.62 + 0.76 * t3, 0.85 * fd); }`
+              ? `#include <color_fragment>\n${KAMEN_BARVA}`
               : detail
                 ? `#include <color_fragment>\n{ float dd = length(vWp.xz - cameraPosition.xz); float fd = uDetK * (1.0 - smoothstep(12.0, 60.0, dd));
                vec3 d1 = texture2D(uDet, vWp.xz * uDetS).rgb;
@@ -539,16 +512,18 @@ export function createKrajina(S, renderer) {
                /* 3.0b: Země – tráva (R), písek s čeřinami (G), štěrk (B) podle podílů pz */
                t1 = mix(d1.r, mix(d1.g, d1.b, clamp(vPz.y, 0.0, 1.0)), vPz.x);
                #endif
-               diffuseColor.rgb *= mix(1.0, (0.55 + 0.9 * t1) * (0.8 + 0.4 * t2), fd); }${zeme ? ULICE_BARVA : ''}`
+               diffuseColor.rgb *= mix(1.0, (0.55 + 0.9 * t1) * (0.8 + 0.4 * t2), fd); }${latka ? PUDA_BARVA : ''}${zeme ? ULICE_BARVA : ''}`
                 : '#include <color_fragment>'
         )
         .replace(
           '#include <normal_fragment_maps>',
-          `#include <normal_fragment_maps>${deck ? DECK_BUMP : zeme ? CERINY + ULICE_NORM : detail === true ? PUDA_NORM : ''}`
+          `#include <normal_fragment_maps>${deck ? DECK_BUMP : zeme ? CERINY + ULICE_NORM : detail === true ? PUDA_NORM : ''}${latka ? LATKA_NORM : ''}`
         )
+        .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>\n${STIN_PARS}`)
+        .replace('#include <lights_fragment_begin>', SVETLA)
         .replace(
           '#include <lights_fragment_end>',
-          `#include <lights_fragment_end>${vis ? '\n reflectedLight.directDiffuse *= mix(1.0, smoothstep(-0.004, 0.016, vVis), uSunFrac);' : ''}${deck ? DECK_LIGHT : ''}${water ? WATER_LIGHT : ''}
+          `#include <lights_fragment_end>${vis ? '\n { float vs = max(0.010, uSt.x * 1.15); gVid = smoothstep(0.006 - vs, 0.006 + vs, vVis); } reflectedLight.directDiffuse *= mix(1.0, gVid, uSunFrac);' : ''}${deck ? DECK_LIGHT : ''}${water ? WATER_LIGHT : ''}
            /* prachový regolit bez vzduchu nesvítí jako Lambertova plocha, ale podle Lommela a Seeligera (jas ~ μ0/(μ0+μ)):
               Měsíc je i při nízkém Slunci a při pohledu k obzoru světlý, směrem od Slunce ještě světlejší (opoziční efekt) */
            if (uLS > 0.0) {
@@ -557,7 +532,7 @@ export function createKrajina(S, renderer) {
                ph = acos(clamp(dot(uSunV, vv), -1.0, 1.0)),
                ls = min(6.0, 2.0 / (mu0 + mu + 0.04)) * (1.0 + 0.5 * exp(-ph / 0.09)) * (1.0 - 0.1 * ph / 3.1416 - 0.2 * smoothstep(0.9, 2.6, ph)); /* 3.2: proti Slunci je regolit tmavší */
              reflectedLight.directDiffuse *= mix(1.0, ls, uLS * uSunFrac);
-           }
+           }${latka ? LATKA_SVETLO : ''}
            /* 3.1: protisvětlo – listí a tráva světlo propouštějí, proti nízkému Slunci se okraje korun a stébla rozzáří */
            #ifdef ZEME_PZ
            reflectedLight.indirectDiffuse += uOdraz * diffuseColor.rgb * RECIPROCAL_PI * vPz.x * (1.35 - 0.6 * max(0.0, dot(normalize(normal), normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz))));
@@ -589,16 +564,17 @@ export function createKrajina(S, renderer) {
              float h1 = uHobs, h2 = max(0.0, uHobs + (vWp.y - cameraPosition.y) * 0.001), dh = h1 - h2,
                dens = abs(dh) > 0.02 ? uHsc * (exp(-h2 / uHsc) - exp(-h1 / uHsc)) / dh : exp(-h1 / uHsc);
              vec3 Tf = exp(-uExt * dk * dens);
-             vec3 Lh = kTone(texture2D(uSkyL, gl_FragCoord.xy / uRes).rgb * uExpS) + uNG * 1.2;
-             vec3 c = kTone(gl_FragColor.rgb);
+             vec3 Lh = texture2D(uSkyL, gl_FragCoord.xy / uRes).rgb * uExpS, c = gl_FragColor.rgb;
+             if (uHdr < 0.5) { Lh = kTone(Lh); c = kTone(c); }
+             Lh += uNG * 1.2;
              /* v noci barvy blednou (vidění tyčinkami) */
              float lc = dot(c, vec3(0.2126, 0.7152, 0.0722));
              c = mix(c, lc * vec3(0.86, 0.95, 1.12), uNight * 0.8);
              gl_FragColor.rgb = c * Tf + Lh * (1.0 - Tf) * uFogOn;
              #ifdef VODA
              /* 3.1: zlatá cesta drží barvu Slunce i tam, kde ji bělila odražená záře oblohy a opar u obzoru */
-             if (gWat > 0.003) { vec3 hs = mix(uSunC / max(max(uSunC.r, max(uSunC.g, uSunC.b)), 1e-9), vec3(1.0), 0.08), lw = vec3(0.2126, 0.7152, 0.0722);
-               gl_FragColor.rgb = mix(gl_FragColor.rgb, min(hs * dot(gl_FragColor.rgb, lw) / dot(hs, lw), vec3(1.0)), 0.78 * gWat); }
+             if (gWat > 0.003) { vec3 hs = mix(uSunC / max(max(uSunC.r, max(uSunC.g, uSunC.b)), 1e-9), vec3(1.0), 0.08), lw = vec3(0.2126, 0.7152, 0.0722), zc = hs * dot(gl_FragColor.rgb, lw) / dot(hs, lw);
+               gl_FragColor.rgb = mix(gl_FragColor.rgb, uHdr > 0.5 ? zc : min(zc, vec3(1.0)), 0.78 * gWat); }
              #endif
            }`
         );
@@ -774,12 +750,13 @@ export function createKrajina(S, renderer) {
     depthWrite: false,
   });
   /* 3.2: oblačná moře obrů (render/oblaka.js) – směry kamery a Slunce sdílí s oblohou */
-  const mraky = createOblaka({ renderer, U, sky: skyMat.uniforms, TONE, tri, wake: () => S.wake && S.wake() });
+  const mraky = createOblaka({ renderer, U, sky: skyMat.uniforms, tri, wake: () => S.wake && S.wake() });
   const compMat = new THREE.RawShaderMaterial({
     glslVersion: THREE.GLSL3,
     vertexShader: VS,
     fragmentShader: COMP_FS,
     uniforms: {
+      ...TON,
       tScene: { value: null },
       tL: { value: null },
       tT: { value: null },
@@ -842,39 +819,10 @@ export function createKrajina(S, renderer) {
   }
   let glareOn = false;
   /* 3.0b: hloubka ostrosti (cíl krajiny, průchod rozostření, ohnisko z paprsku do terénu) */
-  let rtTer = null,
-    dofF = 40,
+  let dofF = 40,
     dofT = 0;
-  const dofMat = new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3,
-      vertexShader: VS,
-      fragmentShader: DOF_FS,
-      uniforms: {
-        tC: { value: null },
-        tD: { value: null },
-        uPx: { value: new THREE.Vector2(1, 1) },
-        uLF: { value: 1 },
-        uF: { value: 40 },
-        uKn: { value: 2.2 },
-        uDn: { value: 4 },
-        uKf: { value: 1.4 },
-        uDf: { value: 600 },
-        uMx: { value: 9 },
-      },
-      depthTest: false,
-      depthWrite: false,
-      transparent: true,
-      blending: THREE.CustomBlending,
-      blendEquation: THREE.AddEquation,
-      blendSrc: THREE.OneFactor,
-      blendDst: THREE.OneMinusSrcAlphaFactor,
-    }),
-    dofScene = new THREE.Scene();
-  {
-    const md = new THREE.Mesh(tri, dofMat);
-    md.frustumCulled = false;
-    dofScene.add(md);
-  }
+  /* 3.3: dokončení obrazu (zastínění koutů, mlha, bloom, ostrost, tónová křivka) */
+  const obraz = createObraz(renderer);
   const dofCol = new THREE.Color(),
     dofP = new THREE.Vector3(),
     dofD = new THREE.Vector3();
@@ -902,25 +850,24 @@ export function createKrajina(S, renderer) {
     dofF += (Math.min(hit, 2000) - dofF) * Math.min(1, dt * 4);
     return dofF;
   }
-  function dofSet(w, h) {
-    const u = dofMat.uniforms,
-      F = dofFocus(),
+  const dofO = { uF: 0, uDn: 0, uKn: 0, uKf: 0, uDf: 0, uMx: 0 };
+  function dofSet(h) {
+    const F = dofFocus(),
       sc = h / 720,
       fv = V && V.fov ? V.fov : 68,
       /* dalekohled (úzké zorné pole) bez rozostření */
-      on = Math.max(0, Math.min(1, (fv - 30) / 15));
-    u.uPx.value.set(1 / w, 1 / h);
-    u.uLF.value = Math.log2(terCam.far + 1);
-    u.uF.value = F;
+      on = S.dof === false ? 0 : Math.max(0, Math.min(1, (fv - 30) / 15));
+    dofO.uF = F;
     /* blízké popředí: rozostřené jen to, co je mnohem blíž než ohnisko (u nohou při pohledu do dálky), do 7 m */
     /* 3.2: na Měsíci a jinde bez vzduchu ostré už od 2,6 m (Hasselblad z Apolla se zacloněným širokým objektivem) */
     const bv = U.uReg.value > 0;
-    u.uDn.value = bv ? Math.min(0.35 * F, 2.6) : Math.min(0.6 * F, 7);
-    u.uKn.value = (bv ? 1.6 : 2.5) * sc * on;
-    u.uKf.value = (F < 6 ? 3 : 1.4) * sc * on;
-    u.uDf.value = Math.max(600, 60 * F);
-    u.uMx.value = 9 * sc;
+    dofO.uDn = bv ? Math.min(0.35 * F, 2.6) : Math.min(0.5 * F, 4.5);
+    dofO.uKn = 1.6 * sc * on; /* 3.3: půda u nohou má kresbu a reliéf, rozostření jen naznačit */
+    dofO.uKf = (F < 6 ? 3 : 1.4) * sc * on;
+    dofO.uDf = Math.max(600, 60 * F);
+    dofO.uMx = 9 * sc;
     stat.dofF = Math.round(F * 10) / 10;
+    return dofO;
   }
   const skyScene = new THREE.Scene(),
     compScene = new THREE.Scene();
@@ -937,8 +884,18 @@ export function createKrajina(S, renderer) {
     hemL = new THREE.HemisphereLight(0xffffff, 0x000000, 1);
   sunL.castShadow = true;
   sunL.shadow.mapSize.set(2048, 2048);
-  sunL.shadow.bias = -0.0004;
-  sunL.shadow.normalBias = 0.04;
+  sunL.shadow.bias = 0; /* 3.3: posun řeší shader (povrchy.js); −0,0004 znamenalo 1,2 m, takže nízké kameny stín vůbec neměly */
+  sunL.shadow.normalBias = 0.1;
+  /* 3.3: nosič druhé, jemné mapy stínů kolem chodce (30 × 30 m, dílek 1,5 cm); sám nesvítí */
+  const nearL = new THREE.DirectionalLight(0x000000, 0);
+  nearL.castShadow = true;
+  nearL.shadow.mapSize.set(2048, 2048);
+  nearL.shadow.normalBias = 0.01;
+  nearL.shadow.camera.left = nearL.shadow.camera.bottom = -15;
+  nearL.shadow.camera.right = nearL.shadow.camera.top = 15;
+  nearL.shadow.camera.near = 1;
+  nearL.shadow.camera.far = 3000;
+  PO.uSt.value.z = 1 / 30;
   /* --- mapy těles pro barvu půdy --- */
   function loadMap(id) {
     if (mapCache.has(id)) return mapCache.get(id);
@@ -1284,7 +1241,7 @@ export function createKrajina(S, renderer) {
     lastO = o;
     shKey = null;
     terScene = new THREE.Scene();
-    terScene.add(ground, sunL, sunL.target, psL, psL.target, hemL);
+    terScene.add(ground, sunL, sunL.target, nearL, nearL.target, psL, psL.target, hemL);
     trava.nova(terScene);
     /* 3.2: obři a pohled nad oblaky: panoráma oblačného moře; než se načte, zastoupí ho zvlněná mřížka */
     if (ter.deck && mraky.umi(b.id)) terScene.add(mraky.mesh);
@@ -1363,6 +1320,9 @@ export function createKrajina(S, renderer) {
     sunL.shadow.camera.near = 1;
     sunL.shadow.camera.far = 3000;
     sunL.shadow.camera.updateProjectionMatrix();
+    PO.uSt.value.w = T.maly ? 1 / 80 : 1 / 220;
+    nastavLatky(T.typ);
+    nactiPovrchy(o.lite, () => S.wake && S.wake());
     visKey = null;
     U.uDet.value = fotoDet(T.typ) || pudaTex(T.typ) || detailTex(T.typ);
     U.uReg.value = silaPudy(T.typ);
@@ -1937,6 +1897,14 @@ export function createKrajina(S, renderer) {
         wy = w ? w.ground : 0;
       sunL.position.set(wx + sE[0] * 800, wy + sE[2] * 800, wz - sE[1] * 800);
       sunL.target.position.set(wx, wy, wz);
+      /* 3.3: jemná mapa stínů jen v nejvyšší kvalitě */
+      nearL.visible = sunL.castShadow && S.quality >= 2 && !uspora();
+      nearL.castShadow = nearL.visible;
+      nearL.position.copy(sunL.position);
+      nearL.target.position.copy(sunL.target.position);
+      PO.uSt.value.x = Math.atan(RS / Math.max(1, dS));
+      PO.uSt.value.y = EF.stiny && S.quality >= 1 && !uspora() ? 1 : 0;
+      PO.uEf.value.set(EF.normaly, EF.drsnost, EF.uvnitr, EF.okraj);
       const sk = [wx, wz, Math.round(sE[0] * 400), Math.round(sE[1] * 400), Math.round(sE[2] * 400)].join(',');
       if (sk !== shKey) {
         shKey = sk;
@@ -1976,6 +1944,8 @@ export function createKrajina(S, renderer) {
       gr[2] + Math.PI * nvA * NIGHT_TINT[2] * 0.55
     );
     hemL.intensity = 1;
+    svM.sl.set(Edir[0], Edir[1], Edir[2]).multiplyScalar(sunUp ? X * kL : 0);
+    svM.ob.set(hemL.color.r, hemL.color.g, hemL.color.b).multiplyScalar(1 / Math.PI);
     U.uNight.value = nightF;
     nastavVecer(Math.asin(Math.max(-1, Math.min(1, sz))) / DEG);
     /* noční záře oblohy (airglow a rozptýlené světlo hvězd; u obzoru jasnější) – jen se vzduchem; hvězdy kvůli ní nemizí */
@@ -2372,13 +2342,130 @@ export function createKrajina(S, renderer) {
     );
     update(q, v);
   }
+  /* 3.3: grafické principy, každý jde vypnout zvlášť (tajné menu; zkoušky měří cenu a rozdíl) */
+  const EF = (S.efekty = {
+    normaly: 1,
+    drsnost: 1,
+    kouty: 1,
+    stiny: 1,
+    uvnitr: 1,
+    odraz: 1,
+    kaustiky: 1,
+    okraj: 1,
+    mlha: 1,
+    bloom: 1,
+    aces: 1,
+    ...(S.efekty || {}),
+  });
+  /* světlo pro mlhu a paprsky v jednotkách krajiny (nastaví update): přímé Slunce, obloha */
+  const svM = { sl: new THREE.Vector3(), ob: new THREE.Vector3() };
+  /* 3.3: ranní mlha v nížinách vlhkého podnebí (ilustrace počasí; místo a den rozhodnou, jestli je): po jasné noci se u země drží
+     vrstva silná pár metrů, s výškou Slunce se rozpustí. Podíl rán s mlhou podle podnebí je odhad, ne měření. */
+  const MLHY = (kg) =>
+    kg < 1
+      ? 0
+      : kg < 3
+        ? 0.5
+        : kg < 4
+          ? 0.25
+          : kg < 8
+            ? 0
+            : kg < 11
+              ? 0.2
+              : kg < 14
+                ? 0.35
+                : kg < 29
+                  ? 0.45
+                  : kg < 30
+                    ? 0.25
+                    : 0;
+  const mlO = {
+    uRtW: new THREE.Vector3(),
+    uUpW: new THREE.Vector3(),
+    uFwW: new THREE.Vector3(),
+    uOko: new THREE.Vector3(),
+    uSl: new THREE.Vector3(),
+    uBS: new THREE.Vector3(),
+    uBO: new THREE.Vector3(),
+    uSUv: new THREE.Vector2(),
+    tSum: null,
+    uHus: 0,
+    uVrs: 5,
+    uZem: 0,
+    uCas: 0,
+    uSVid: 0,
+    uPap: 0,
+    uDos: 900,
+  };
+  function mlhaSet(q, tx, ty) {
+    if (!EF.mlha || (!atm && !oc) || !ter) return null;
+    const b = B[q.i],
+      sz = sE[2],
+      el = Math.asin(Math.max(-1, Math.min(1, sz))) / DEG,
+      o = mlO;
+    let m = 0;
+    if (q.mlha !== undefined) m = q.mlha;
+    else if (b.id === 'earth' && lastO && sE[0] > -0.05 && el > -9 && el < 24) {
+      /* den podle místního slunečního času, místo po půl stupni */
+      const den = Math.floor(S.jd + 0.5 + q.lon / 360),
+        h = Math.sin(den * 12.9898 + Math.round(q.lat * 2) * 78.233 + Math.round(q.lon * 2) * 37.719) * 43758.5453,
+        p = MLHY(lastO.kg) * (lastO.mesto ? 0.6 : 1);
+      m = Math.max(0, Math.min(1, (p - (h - Math.floor(h))) / 0.2)) * (el < 6 ? 1 : Math.max(0, 1 - (el - 6) / 18));
+    }
+    /* Slunce v obraze: paprsky za stromy, domy a kopci */
+    const front = -lsDir.z,
+      ux = front > 1e-3 ? lsDir.x / front / tx : 9,
+      uy = front > 1e-3 ? lsDir.y / front / ty : 9,
+      vid =
+        front > 1e-3 && !oc && el > -1
+          ? Math.max(0, Math.min(1, 1 - (Math.max(Math.abs(ux), Math.abs(uy)) - 1) / 0.6))
+          : 0,
+      pap = vid > 0 ? (b.id === 'earth' ? 0.16 : 0.1) * Math.max(0, Math.min(1, (38 - el) / 30)) : 0;
+    if (m < 0.01 && pap < 0.005) return null;
+    if (ter.mlZem === undefined) {
+      /* dno údolí v okolí (pětina nejnižších míst do 350 m) */
+      const y = [];
+      for (let k = 0; k < 90; k++) {
+        const r = 350 * Math.sqrt((k + 0.5) / 90),
+          a = k * 2.39996,
+          g = ter.gridY(r * Math.cos(a), r * Math.sin(a));
+        if (g > -1e8 && !(ter.kindAt && ter.kindAt(r * Math.cos(a), r * Math.sin(a)) === 1)) y.push(g);
+      }
+      y.sort((u, w) => u - w);
+      ter.mlZem = y.length ? y[Math.floor(y.length / 5)] : 0;
+    }
+    const e = terCam.matrixWorld.elements;
+    o.uRtW.set(e[0], e[1], e[2]);
+    o.uUpW.set(e[4], e[5], e[6]);
+    o.uFwW.set(-e[8], -e[9], -e[10]);
+    o.uOko.set(e[12], e[13], e[14]);
+    o.uSl.set(sE[0], sz, -sE[1]);
+    o.uSUv.set(ux * 0.5 + 0.5, uy * 0.5 + 0.5);
+    o.uSVid = vid;
+    o.uPap = pap;
+    o.uHus = 0.016 * m;
+    o.uVrs = 4 + 3 * m;
+    o.uZem = ter.mlZem;
+    o.uCas = performance.now() / 1000;
+    o.uBS.copy(svM.sl).multiplyScalar(0.42);
+    o.uBO.copy(svM.ob).multiplyScalar(0.8);
+    o.tSum = deckNoise();
+    if (m > 0.01) S.wake();
+    return o;
+  }
   function render(scene, camera) {
     const q = S.surf,
       v = V;
     renderer.getDrawingBufferSize(dbs);
     const w = dbs.x,
       h = dbs.y,
-      sky = !!(atm || oc);
+      sky = !!(atm || oc),
+      /* 3.3: plný řetěz (vlastní cíle, zastínění, mlha, záře, ostrost); telefon, úsporná kvalita a oblačná moře kreslí přímo */
+      plny = S.quality >= 1 && !document.body.classList.contains('mob') && !!ter && !ter.deck,
+      drahe = plny && S.quality >= 2;
+    if (plny) obraz.rozmery(w, h);
+    const C = plny ? obraz.cile() : null;
+    TON.uTon.value = EF.aces;
     if (sky) {
       ensureTargets(w, h);
       renderer.setRenderTarget(rtScene);
@@ -2386,13 +2473,18 @@ export function createKrajina(S, renderer) {
       renderer.render(scene, camera);
       renderer.setRenderTarget(rtSky);
       renderer.render(skyScene, orth);
-      renderer.setRenderTarget(null);
+      renderer.setRenderTarget(plny ? C.poz : null);
       compMat.uniforms.tScene.value = rtScene.texture;
       compMat.uniforms.tL.value = rtSky.textures[0];
       compMat.uniforms.tT.value = rtSky.textures[1];
       renderer.render(compScene, orth);
       U.uSkyL.value = rtSky.textures[0];
     } else {
+      if (plny) {
+        ensureTargets(w, h);
+        renderer.setRenderTarget(rtScene);
+        renderer.clear();
+      }
       renderer.render(scene, camera);
       U.uSkyL.value = black;
     }
@@ -2401,30 +2493,33 @@ export function createKrajina(S, renderer) {
     U.uTT.value = sky && rtSky ? rtSky.textures[1] : black;
     const ac = renderer.autoClear;
     renderer.autoClear = false;
-    const dof = S.dof !== false && S.quality >= 1 && !document.body.classList.contains('mob') && ter && !ter.deck;
-    stat.dof = dof ? 1 : 0;
-    if (dof) {
-      if (!rtTer || rtTer.width !== w || rtTer.height !== h) {
-        if (rtTer) rtTer.dispose();
-        rtTer = new THREE.WebGLRenderTarget(w, h, {
-          type: THREE.HalfFloatType,
-          samples: 4,
-          depthTexture: new THREE.DepthTexture(w, h, THREE.FloatType),
-        });
-      }
+    stat.dof = plny ? 1 : 0;
+    if (plny) {
       const cc = renderer.getClearColor(dofCol),
-        ca = renderer.getClearAlpha();
-      renderer.setRenderTarget(rtTer);
+        ca = renderer.getClearAlpha(),
+        ty = Math.tan((terCam.fov * DEG) / 2),
+        tx = ty * terCam.aspect;
+      renderer.setRenderTarget(C.kraj);
       renderer.setClearColor(0x000000, 0);
       renderer.clear(true, true, false);
+      U.uHdr.value = 1;
       renderer.render(terScene, terCam);
-      renderer.setRenderTarget(null);
+      U.uHdr.value = 0;
       renderer.setClearColor(cc, ca);
-      dofSet(w, h);
-      dofMat.uniforms.tC.value = rtTer.texture;
-      dofMat.uniforms.tD.value = rtTer.depthTexture;
-      renderer.render(dofScene, orth);
+      const ml = mlhaSet(q, tx, ty);
+      stat.mlha = ml ? [Math.round(ml.uHus * 1e4) / 1e4, Math.round(ml.uPap * 100) / 100] : null;
+      obraz.dokonci({
+        poz: sky ? C.poz.texture : rtScene.texture,
+        tan: [tx, ty],
+        far: terCam.far,
+        dof: dofSet(h),
+        ao: EF.kouty ? 0.95 * EF.kouty : 0,
+        mlha: drahe || (ml && ml.uHus > 0) ? ml : null,
+        bloom: drahe && EF.bloom ? 0.9 * EF.bloom : 0,
+        prah: 1.02 - 0.42 * (stat.night || 0),
+      });
     } else {
+      renderer.setRenderTarget(null);
       renderer.clearDepth();
       renderer.render(terScene, terCam);
     }
@@ -2437,6 +2532,7 @@ export function createKrajina(S, renderer) {
     renderer.shadowMap.enabled = false;
     renderer.shadowMap.autoUpdate = true;
     mraky.uklid();
+    obraz.uklid();
     S.skyDim = 0;
   });
   function prep(i) {
@@ -2445,6 +2541,8 @@ export function createKrajina(S, renderer) {
     if (i >= 0 && B[i] && B[i].id === 'mars') fotoDet('mars');
     /* 3.2: oblačná moře obrů načíst už při zaměřování; výška Slunce v místě se teprve ukáže, začne se střední */
     const mo = i >= 0 && B[i] && OBRI.has(B[i].id) ? mraky.priprav(B[i].id, 20, uspora()) : null;
+    /* 3.3: skeny povrchů (1,8 MB) pro reliéf a lesk */
+    if (i >= 0 && B[i] && !OBRI.has(B[i].id)) nactiPovrchy(uspora(), () => S.wake && S.wake());
     /* 3.2: dlaždice drobného reliéfu spočítat už při zaměřování (0,1 s), ne až v okamžiku přistání */
     if (i >= 0 && B[i] && !OBRI.has(B[i].id)) setTimeout(() => pudaTex(krajinaMista(B[i], 0).typ), 350);
     if (i >= 0 && B[i])

@@ -564,7 +564,11 @@ export function stromyPatch(mat) {
         `#include <shadowmap_vertex>
   #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
   { vec3 kS = -normalize(vec3(directionalShadowMatrix[0][0].z, directionalShadowMatrix[0][1].z, directionalShadowMatrix[0][2].z));
-    vDirectionalShadowCoord[0] = directionalShadowMatrix[0] * vec4(vec3(sO.x, sP.y, sO.z) + kS * (0.55 * sS + 1.0), 1.0); }
+    vDirectionalShadowCoord[0] = directionalShadowMatrix[0] * vec4(vec3(sO.x, sP.y, sO.z) + kS * (0.55 * sS + 1.0), 1.0);
+    #if NUM_DIR_LIGHT_SHADOWS > 1
+    vDirectionalShadowCoord[1] = directionalShadowMatrix[1] * vec4(vec3(sO.x, sP.y, sO.z) + kS * (0.55 * sS + 1.0), 1.0);
+    #endif
+  }
   #endif`
       );
     const NFM = THREE.ShaderChunk.normal_fragment_maps.replaceAll(

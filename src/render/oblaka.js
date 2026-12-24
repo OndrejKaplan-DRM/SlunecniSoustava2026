@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { AS } from '../core/asset.js';
 import MORE from '../data/more.json';
+import { TONE, TON } from './tonovani.js';
 
 const H0 = 1500 /* m, výška očí, pro kterou jsou panoramata */,
   H1 = 8000 /* m, druhé panoráma (jen dolů) pro sestup */,
@@ -32,7 +33,7 @@ const TELESA = {
   titan: { pan: 'uranus', p: [0.5, 0.26, 0.07, 0.7, 0.41, 0.14, 0.82, 0.56, 0.26], cir: 0, zc: 40 },
 };
 
-const FS = (TONE) => `
+const FS = `
 varying vec2 vN;
 uniform vec3 uRt, uUp, uFw, uS, uExt, uNG, uSl, uSv, uNb, uLp, uP0, uP1, uP2;
 uniform vec2 uTan, uRes, uVitr;
@@ -151,11 +152,12 @@ void main(){
 }`;
 
 /* U = společné uniformy krajiny, sky = uniformy oblohy (směry kamery a Slunce), maly = poloviční textury (telefon, úsporná třída) */
-export function createOblaka({ renderer, U, sky, TONE, tri, wake }) {
+export function createOblaka({ renderer, U, sky, tri, wake }) {
   const prazdna = new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat);
   prazdna.needsUpdate = true;
   const v3 = () => ({ value: new THREE.Vector3() }),
     u = {
+      ...TON,
       uRt: sky.uRt,
       uUp: sky.uUp,
       uFw: sky.uFw,
@@ -202,7 +204,7 @@ export function createOblaka({ renderer, U, sky, TONE, tri, wake }) {
   const mat = new THREE.ShaderMaterial({
       uniforms: u,
       vertexShader: 'varying vec2 vN; void main(){ vN = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: FS(TONE),
+      fragmentShader: FS,
       transparent: true,
       depthTest: false,
       depthWrite: false,
