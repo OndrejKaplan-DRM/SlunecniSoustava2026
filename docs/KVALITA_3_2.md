@@ -336,3 +336,25 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 277. Panel „Obloha odsud“: barvy oblohy obrů popsané podle nového vzhledu; „vymyšlené“ detaily se jmenují „dokreslené“.
 278. Prázdný čtvereček místo ikony ⛅ → existující ikona; každá ikona v textech se teď hlídá proti písmu.
 
+## Města podle Barrandova, stromy a stíny (24. 12.)
+
+279. Okna domů byla obrázek → za sklem je pokoj se stěnami, nábytkem, záclonou, závěsy, žaluzií nebo květinami, každé okno jiné.
+280. Sklo odráží oblohu a střechy protějších domů a při nízkém Slunci se blýskne, ale jen tam, kam Slunce opravdu svítí.
+281. Omítky jako z krabičky → zatékání od římsy, svislé šmouhy, špína pod rohy parapetů a u chodníku.
+282. Okapový svod u kraje domu, zinkový nebo hnědý, s objímkami.
+283. Prázdné ulice → zaparkovaná auta: pět karoserií, barvy podle četnosti na skutečné ulici, předkem ve směru jízdy, mimo přechody.
+284. Auto v dálce mělo na dveřích velký černý klín (chyba zjednodušení) → čisté dveře.
+285. Stromy v ulicích rostly náhodně v pruhu → stromořadí s pravidelnými rozestupy a jedním druhem pro celé město.
+286. Los Angeles, Touggourt a další teplá města mají palmy, ne duby nebo holou ulici.
+287. Prázdné náměstí → dvě řady stromů s lavičkami a koši, kašna se sloupem a pozlacenou koulí (v suchých krajích bez kašny).
+288. Stromy nevrhaly stín → vzorované stíny korun na dlažbě, autech i průčelích, na louce dlouhé stíny při nízkém Slunci.
+289. Koruny sousedních stromů měly svislý řez jako nožem → strom před stromem.
+290. Zubaté okraje listí → vyhlazené.
+291. Strom zblízka byl plochý obrázek, který se otáčel s tebou → do 30 m skutečný strom s větvemi a listy stejného tvaru.
+292. Strom ve stínu domu svítil, jako by byl na slunci → spodek ve stínu, vršek osvícený.
+293. Pouliční lampy svítily jen na zem → i na auta a spodek korun.
+294. Ve stínu domů svítila čárkovaná linka podél štítu protějšího domu → pryč.
+295. Mezi sousedními domy a pod štíty problikávaly čárkované linky → pryč.
+296. Zeď odvrácená od Slunce chytala světlo na krajích oken → jen zdi, na které Slunce svítí.
+297. Praha měla holé stromy už od 17. října → listí žloutne celý říjen, padá na začátku listopadu a raší koncem dubna (měření z fenologických zahrad).
+298. Vesnické domy mají u sebe auto předkem k silnici.

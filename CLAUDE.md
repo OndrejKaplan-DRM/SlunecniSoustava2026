@@ -49,7 +49,8 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   skutečná oblačnost Země, světlo oblohy v krajině, celá tělesa na telefonu. Scény a přístroje příběhů jsou v `src/render/pribehy/`
   a `src/ui/pribehy/`. Namluvený text beze změny. Do `main` jen s Ondřejovým „ano“. 24. 12.: oblačná moře obrů z panoramat
   (`oblaka.js`, `tools/ilustrace/oblaka/`), soumrak Země (`psi.json`, `npm run obloha`), karty úkazů podle dnešního modelu, scénář P17
-  „Elektron není kulička“ ke schválení. Dál: města podle repa `Barrandov` (jen číst, pracuje na něm jiná sešna).
+  „Elektron není kulička“ schválen (namluvení ne). Města podle repa `Barrandov` (jen číst, pracuje na něm jiná sešna): `mobiliar.js`
+  (auta, kašna, lavičky), `stromy3d.js` (stromy u chodce jako sítě), pokoj za sklem ve `fasady.js` – `docs/KRAJINA.md` 17.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 
 ## Spuštění
@@ -151,6 +152,11 @@ se dá dál sestavovat. Příběh na telefonu `MOB=1 OKNO=390x844 RYCHLE=1 t_pri
   Pózu lidské ruky nikdy od oka. Nový obraz = řádek v `src/data/obrazy.js`, jinak `test:pribehy` neprojde.
 - Obloha (3.2): `SKY_FS` v `krajina.js` a `skyDir` v `atmo.js` jsou tentýž výpočet dvakrát – změna vždy v obou. Stín planety počítat jako
   podíl kroku (`osvit`), ne ano/ne podle středu (schody a oblouky). Koeficienty Země ladit podle `reference.json`, ne od oka.
+- Hloubka se píše na bod, ne na vzorek (log depth): hrany v jedné rovině problikávají jako čárkovaná linka. Schovanou zeď posunout
+  o 0,2 % dál, obdélníku stromu dát hloubku kmene. Příčinu hledej obarvením (`ZAM` v pomůcce snímků: nahradit text shaderu za běhu).
+- Zjednodušení sítě (meshoptimizer) slije úzkou spáru jiné látky do velkého klínu: spáry před zjednodušením přebarvit.
+- Textura listí: před zmenšením rozlít barvu do průhledných míst (`rozlij.py`), jinak listí zblízka šedne.
+- `krajina/*.bin` do složky a souboru na flashku přidávají obě sestavení podle přípony – nový typ souboru přidat do obou.
 - Panoramata oblaků: tenká místa mají krytí bez světla – `zabal.py` je doplní z okolí; rovina se roztahuje na celý rozsah bajtu, meze
   jsou v `more.json`. Změna věže = přepočítat jen okno a vložit s měkkým okrajem (`docs/KRAJINA.md` 15).
 - Text, který popisuje chybu modelu („pás je o 100 km jinde“), zestárne: hlídat ho výpočtem (`test:fakta`).

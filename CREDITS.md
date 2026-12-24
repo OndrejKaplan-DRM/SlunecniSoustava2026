@@ -74,6 +74,11 @@ Stav k 23. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 dopln�
 - **Velikosti kamenů:** Golombek, M. & Rapp, D. (1997), Size-frequency distributions of rocks on Mars and Earth analog sites,
   JGR 102(E2), 4117–4129, doi:10.1029/96JE03319; Golombek a kol. (2003), JGR 108(E12), 8086, doi:10.1029/2002JE002035.
 
+- **Pokoje za okny, stopy počasí na omítce, zaparkovaná auta, lavička a koš:** z modelu Barrandova Ondřeje Kaplana (3.2, 24. 12. 2026;
+  github.com/OndrejKaplan-DRM/Barrandov, licence MIT © 2026 Ondřej Kaplan). Auta jsou vlastní návrhy bez značek; hrubou úroveň podrobnosti
+  počítá znovu `tools/krajina/auta.mjs` (meshoptimizer, MIT).
+- **Roční období stromů:** T. Rötzer a F.-M. Chmielewski (2001), Phenological maps of Europe, Climate Research 18, 249–257
+  (doi:10.3354/cr018249); rašení a olistění dubu letního: L. Bartošová, Mendelova univerzita v Brně (MendelNet 2008).
 - **Stromy:** EZ-Tree 1.1.0 (Daniel Greenheck, npm `@dgreenheck/ez-tree`, licence MIT, `zdroje/ez-tree/LICENSE`) – procedurální
   smrky, borovice, duby, jasany, břízy (osika s kůrou břízy), keře a z nich upravené tropické listnáče a akácie, včetně textur
   kůry a listí z balíčku. Aplikace knihovnu nespouští: `tools/krajina/stromy/bake.mjs` z ní vypeče obrázky z 8 stran do atlasu

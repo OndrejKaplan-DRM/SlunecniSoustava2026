@@ -17,8 +17,8 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
 - [ ] **Vyzkoušet 3.2** (složka a zip): hlavně P16, potom P15, P14, P02, P01. Zvuk ani skutečné zařízení v sandboxu ověřit nejde:
       plynulost obrazů na T460, telefon a tablet, poslech.
 - [x] **Kostra A2 „Elektron není kulička“** schválena 24. 12. 00:15 („Schvaluji kostru A2“), volby podle doporučení a, a, a, a.
-- [ ] **Scénář P17 (A2)** `docs/pribehy/P17_scenar.md`: 85 replik, 8:13, 5 080 znaků (asi 2 240 kreditů). Schválit nebo upravit; namluvení
-      jen s výslovným „namluv“.
+- [x] **Scénář P17 (A2)** `docs/pribehy/P17_scenar.md` schválen 24. 12. 01:17 („Schvaluji P17“): 85 replik, 8:13, 5 080 znaků.
+- [ ] **Namluvení P17** (asi 2 240 kreditů): zeptala jsem se 24. 12. 01:18, čeká na výslovné „namluv“. Díl se zatím staví s tichými titulky.
 - [ ] **Repo Atelier** pro ChatGPT a Gemini: Ondřej ho založí podle `NAVOD_ONDREJ.md` (24. 12. 00:12 „Jasně, založím repo podle návodu“)
       a napíše „repo je“; pak ho naplním.
 - [ ] Sloučení do `main` a web jen s výslovným „ano“.
@@ -38,9 +38,11 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
       „To je úplně jiná liga. Jen tak dál“.
 - [x] Soumrak na Zemi podle vícenásobného rozptylu (stín Země, Venušin pás, modrá hodina), světla měst v šeru, azurový Uran.
 - [x] Karty úkazů přepočítané dnešním modelem a hlídané zkouškou.
+- [x] Města podle Ondřejova modelu Barrandova (24. 12. 00:12 „Klidně si z toho vytáhni nějaké struktury“): pokoje za okny, stopy počasí, auta,
+      stromořadí a palmy, náměstí s kašnou, stíny stromů, stromy u chodce jako sítě, období stromů podle fenologie (`docs/KRAJINA.md` 17).
 ### Zbývá
-- [ ] **Města podle repa Barrandov** (Ondřej 24. 12. 00:12): pokoj za sklem se závěsy a květinami, zatékání, sokl a špína u země, zaparkovaná
-      auta (`auta2.bin`, MIT, autor Ondřej), stromy v ulicích. Do repa Barrandov nepsat, pracuje na něm jiná sešna.
+- [ ] **P17: funkce a obrazy** (F-SER-05, F-ATO-07 až 10, noc s Orionem), zkoušky, plakát.
+- [ ] Vada v repu Barrandov (jen nahlásit Ondřejovi, nezapisovat tam): hrubá úroveň aut (`auta2.bin`, 3. úroveň) má na dveřích černý klín.
 - [ ] Karta mlhoviny M 42 uvádí 1 350 světelných let (ESO); podle družice Gaia je to 1 270 (Maíz Apellániz a kol. 2022) – opravit i
       s kontrolou ostatních vzdáleností v `src/data/obloha.json`.
 - [ ] Zbylé dopady 3.2 na velikost: `dist/obr/` a mapy, celá složka viz `docs/ZMENY.md`.

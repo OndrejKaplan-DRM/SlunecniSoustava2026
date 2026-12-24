@@ -315,3 +315,40 @@ modré nad červenou v nadhlavníku 23 % při Slunci 10°, 76 % na obzoru a 92 %
 lampy naskočí kolem −3°, při −6° svítí všechno (`nastavVecer` ve `fasady.js`; průběh je odhad). Do 23. 12. 2026 bylo město tmavé až do −8°.
 
 **Co není:** barvy soumraku po sopečné erupci, mraky na obloze Země, světelné znečištění nad městem.
+
+## 17. Ulice, náměstí a stromy zblízka (3.2, `src/render/mobiliar.js`, `src/render/stromy3d.js`)
+
+**Odkud to je.** Ondřej 24. 12. dovolil vzít struktury z jeho modelu Barrandova (github.com/OndrejKaplan-DRM/Barrandov, MIT). Převzato:
+paprsek do pokoje za sklem, stopy počasí na zdi, sítě pěti aut (vlastní návrhy bez značek), barvy laku podle četnosti na ortofotu, lavička,
+koš a stavebnice předmětů. Do repa Barrandov se odsud nezapisuje.
+
+**Pokoj za sklem** (`pokoj()` ve `fasady.js`). Dlaždice okna z Blenderu dává rám a masku skla. Do 6 cm na bod (zhruba 60 m) se místo
+namalovaného skla počítá paprsek: dopadne na zadní stěnu s nábytkem, strop, podlahu nebo boční stěnu; okno má podle čísla záclonu, závěsy,
+žaluzii nebo květiny. Přes sklo jde odraz oblohy a obrysu protějších domů (Fresnel ×1,9 za dvojsklo). Záblesk Slunce se přičítá až po světlech a
+násobí podílem skutečného osvětlení, takže ve stínu nesvítí (`zablesk()`, společné pro domy a auta).
+
+**Auta** (`tools/krajina/auta.mjs` → `dist/krajina/auta.bin`, 392 kB). Tři podoby: do 20 m podrobná (3 700 trojúhelníků), do 90 m hrubá (1 000),
+dál obrys ze 46. Přepínají se po 4 m chůze. V Praze jich stojí do 330 m asi tisíc. Místa určuje `budovy.js`: 3,9 m od osy ulice, 13 m od středu
+křižovatky, předkem ve směru jízdy vpravo (levostranný provoz se nerozlišuje). Chodec autem neprojde.
+
+**Stromořadí a náměstí.** `aleje` jsou pevná místa: každá čtvrtá ulice (7,1 m od osy, rozteč 8,8 m) a dvě řady na náměstí. Druh je jeden pro celé
+město: v teplých krajích palma, jinde dub, na severu bříza. Kašna stojí 13 m od místa dosednutí stranou pohledu na chrám. Rozmístění i podoba
+jsou ilustrace, ne skutečná místa.
+
+**Strom u chodce.** `tools/krajina/stromy/blizke.mjs` vyveze z EZ-Tree tytéž stromy, ze kterých je atlas: dub 2 200 + 10 600 trojúhelníků, zimní
+dub, palma 1 300 (244 kB a textury 175 kB). Do 30 m se obrázek schová (měřítko 0) a na jeho místě stojí síť se stejným natočením, výškou a
+barvou, nejvýš 18 kusů od druhu. Telefon a úsporná kvalita zůstávají u obrázků.
+
+**Stíny stromů.** Obrázek stromu má vlastní materiál pro mapu stínů: obdélník se natočí ke Slunci i do výšky, protože koruna je zhruba kulatá.
+Světlo na stromu se čte v bodě před korunou, takže strom nestíní sám sebe, ale stín domu ho zakryje.
+
+**Hrany.** Hloubka celého obdélníku stromu se bere podle kmene (jinak se obdélníky protnou). Okraje listí vyhlazuje pokrytí vzorků; barva se
+váží krytím a `DOF_FS` krytí nad 0,86 bere jako plné. Zdi schované za sousedem mají hloubku o 0,2 % větší, jinak jejich hrana v rovině průčelí
+problikává. Střecha stíní oběma stranami.
+
+**Roční období stromů** (`obdobi()`): začátek a konec vegetace podle mezinárodních fenologických zahrad (Rötzer a Chmielewski 2001, Climate
+Research 18, 249; v Česku 15.–25. dubna a 25.–30. října, začátek +2,3 dne na 100 km k severu) a dubu letního (rašení 17. dubna, plné olistění
+6. května; Bartošová, Mendelova univerzita). Na 50° s. š.: listí od 27. dubna, žloutne od 4. října, holé stromy od 5. listopadu.
+
+**Cena** (náměstí v Praze, 640 × 360, měřeno na volání WebGL za dva snímky): před 32 volání a 513 tisíc trojúhelníků, teď 64 a 1,17 milionu.
+Na skutečné grafice neměřeno.

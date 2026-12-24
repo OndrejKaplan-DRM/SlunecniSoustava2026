@@ -1,5 +1,5 @@
-// Příběh P17 (oblouk A2 bible série) – Elektron není kulička. Napsala Kristína 24. 12. 2026. SCÉNÁŘ KE SCHVÁLENÍ (pole `scenar`,
-// akce jsou návrh). Kostra schválená Ondřejem 24. 12. 2026 ve 00:15 („Schvaluji kostru A2“), písmena nenapsal, platí doporučené
+// Příběh P17 (oblouk A2 bible série) – Elektron není kulička. Napsala Kristína 24. 12. 2026. SCÉNÁŘ SCHVÁLENÝ Ondřejem
+// 24. 12. 2026 v 01:17 („Schvaluji P17“); namluvení schválené není. Pole `scenar`: akce jsou návrh, dokud nejsou hotové funkce. Kostra schválená Ondřejem 24. 12. 2026 ve 00:15 („Schvaluji kostru A2“), písmena nenapsal, platí doporučené
 // varianty a, a, a, a: noc 8. 1. 2027 bez Měsíce, struna do sady metafor (č. 10), Balmer s vlastní kapitolou, pointa s podpisem.
 // Kostra: docs/pribehy/A2_kostra.md. Čitelně: npm run scenar. Čísla hlídá tools/test/t_pribehy.mjs (CISLA6).
 // Slovník (bible, oddíl 5): atom, jádro, elektronový obal, orbital, hladina; „dráha elektronu“ jen jako vyvrácená představa.
@@ -18,6 +18,7 @@ export default {
   otazka: 'Kde je elektron?',
   pro: 'vsichni',
   nastroje: ['spektroskop', 'balmer', 'pad', 'sterbiny', 'struna', 'zeptej'],
+  navrh: 'scénář schválený 24. 12. 2026, funkce se staví, hlas čeká na výslovné „namluv“',
   profil: {
     telesa: ['earth', 'sun'],
     ukaz: ['spektroskop', 'balmer', 'pad', 'sterbiny', 'struna', 'zeptej'],

@@ -614,6 +614,11 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
 - **Karty úkazů se počítají dnešním modelem a zkouška hlídá, že text a model souhlasí.** Ručně psaná poznámka „model je o 100 km jinde“
   přežila zpřesnění Měsíce o měsíc a byla lež.
 - **Města dál podle repa Barrandov** (Ondřej 24. 12. 00:12: „Klidně si z toho vytáhni nějaké struktury“): repo je jeho, licence MIT; vedlejší
-  sešna na něm pracuje, odsud se do něj nepíše. K převzetí: pokoj za sklem počítaný paprskem, zatékání a sokl, modely aut.
-- **P17 = A2 „Elektron není kulička“:** kostra schválená 24. 12. 00:15. V textu je mlhovina „asi třináct set světelných let“ (Gaia 390 pc
+  sešna na něm pracuje, odsud se do něj nepíše. Převzato: pokoj za sklem počítaný paprskem, stopy počasí, modely a barvy aut, lavička a koš.
+  Nepřevzato: domy z tabulek, auta v pohybu a lidé (jiný formát materiálů a desítky MB); lidé zůstávají jako možný další krok.
+- **Strom u chodce je síť, ne větší atlas.** Atlas s buňkou 512 bodů by stál přes 40 MB paměti grafiky a zblízka by strom dál byl plochý. Síť
+  téhož stromu má 420 kB a hloubku. Vyměňuje se jen do 30 m, takže T460 kreslí nejvýš 18 stromů od druhu.
+- **Stíny stromů z obrázků, ne ze sítí:** stíní všechny stromy v dosahu mapy stínů a stojí jen dva trojúhelníky na strom.
+- **Roční období stromů podle měření, ne odhadu** (fenologické zahrady 1961–1998). Od té doby se jaro posunulo asi o týden dopředu; nezohledněno.
+- **P17 = A2 „Elektron není kulička“:** kostra schválená 24. 12. 00:15, scénář 24. 12. 01:17 („Schvaluji P17“). Namluvení schválené není, díl se staví s tichými titulky. V textu je mlhovina „asi třináct set světelných let“ (Gaia 390 pc
   = 1 272), ne 1 350 z kostry, a „žádnou dráhu nikdo nenaměřil a rovnice žádnou nezná“ místo „žádná není“ (existují výklady s drahami).

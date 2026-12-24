@@ -138,7 +138,9 @@ ikony `tools/ikony/build.py`, plakáty `tools/pribehy/plakaty.mjs`. Náhled scé
 |---|---|
 | `render/kameny.js` (3.0b) | kameny podle skutečných polí (velikosti podle Golombeka), kolem chodce drobné; `buildRocks`, `nearRocks`, `usadit` |
 | `render/stromy.js`, `render/trava.js` (3.0b, 3.1) | stromy z atlasu podle podnebí a období; stébla trávy do 36 m |
-| `render/budovy.js` (3.2) | města a vesnice: `mestoKruh` (kde, jak velké, síť ulic s náměstím v místě dosednutí), `buildBudovy` → `{ meshes, zed, obzor, nechat, silnice, mesto }` |
+| `render/stromy3d.js` (3.2) | stromy do 30 m od chodce jako skutečné sítě (`createBlizke` → `podle(x, z)`), data `dist/krajina/stromy3d.bin`, `src/data/stromy3d.js` |
+| `render/mobiliar.js` (3.2) | auta ve třech podobách, lavičky, koše, kašna (`buildMobiliar` → `{ meshes, podle }`), data `dist/krajina/auta.bin`, `src/data/auta.js`, `src/data/vozy.js` |
+| `render/budovy.js` (3.2) | města a vesnice: `mestoKruh` (kde, jak velké, síť ulic s náměstím v místě dosednutí), `buildBudovy` → `{ meshes, zed, obzor, nechat, silnice, veci, aleje, mesto }` |
 | `render/fasady.js` (3.2) | textury fasád (`dist/krajina/fasady.webp`), shader domu `dum()`, ulice na zemi `ulice()`, náhradní dlaždice do načtení |
 | `render/duny.js` (3.2) | písečná moře: tvar dun z `dist/krajina/duny.png`, kde písek je (`ergV`) |
 | `render/oblaka.js` (3.2) | oblačná moře obrů z panoramat: `priprav`, `nastav` za snímek, `obzor`, `uklid`; data `dist/krajina/more_*`, `src/data/more.json` |

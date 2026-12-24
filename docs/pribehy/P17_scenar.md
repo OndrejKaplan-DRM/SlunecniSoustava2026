@@ -2,7 +2,7 @@
 # P17 – Elektron není kulička
 *Příběh o červené, kterou tvoje oko nevidí, o učiteli z dívčí školy a o atomu, kterého se můžeš zeptat*
 
-**Stav:** scénář ke schválení. Sloupec Akce je návrh funkcí, aplikace je zatím nezná.
+**Stav:** scénář schválený 24. 12. 2026, funkce se staví, hlas čeká na výslovné „namluv“. Sloupec Akce je návrh funkcí, aplikace je zatím nezná.
 
 **Otázka dílu:** Kde je elektron?  
 **Délka:** 8:13 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 85 · **znaků k namluvení:** 5080
