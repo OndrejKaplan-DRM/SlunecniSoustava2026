@@ -332,6 +332,8 @@ body:has(#album.on) #mission, body.tab:has(#list.on, #tm.on, #uk.on) #mission, b
 body:has(#list.on, #album.on, #tm.on, #uk.on) #guide { display: none !important; }
 body.kid:not(.mob) #album { right: 372px; } @media (min-width: 1700px) { body.kid:not(.mob) #album { right: 402px; } }
 #album, #help, #more { background: rgba(13, 17, 30, 0.985); } body.kid :is(#album, #help, #more) { background: rgba(26, 18, 60, 0.985); } body:has(#album.on) :is(#mini, #hud) { visibility: hidden; } #album.on ~ #dockwrap #sub, body:has(#album.on) #sub { visibility: hidden; }
+/* 3.2: porovnání a superkarta stojí uprostřed volného místa vedle karty, ne přes ni (karta 318 bodů, dětská 350) */
+body:not(.mob):has(#card:not(.dock)) :is(#cmp, #sk) { left: calc(50% - 168px); width: min(760px, calc(100% - 370px)); } body.kid:not(.mob):has(#card:not(.dock)) :is(#cmp, #sk) { left: calc(50% - 186px); width: min(760px, calc(100% - 402px)); } body:not(.mob):not(.big) #cmp { top: calc((62px + 100% - var(--dk, 120px)) / 2); }
 /* 3.2: Stroj času jako osa: rok, událost a datum */
 #tm-list button:not(.pri) { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: baseline; text-align: left; } #tm-list b { color: var(--ac); font-variant-numeric: tabular-nums; } #tm-list small { display: block; margin-top: 1px; color: var(--mu); font-size: 12px; }
 #tm-list .ted { display: flex; align-items: center; gap: 10px; margin: 7px 2px 9px; font-size: 12px; color: var(--ok); } #tm-list .ted::before, #tm-list .ted::after { content: ''; flex: 1; height: 1px; background: rgba(111, 220, 140, 0.4); }

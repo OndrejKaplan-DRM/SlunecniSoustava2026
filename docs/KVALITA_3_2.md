@@ -408,3 +408,4 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 342. Telefon: v porovnání velikostí bylo Slunce uříznuté pravým okrajem → kotouče se zmenší, až se řada vejde celá.
 343. Atlas těles nechával vpravo prázdný pruh → dlaždice vyplní celou šířku.
 344. Povrch Slunce v prvním příběhu: na malé mapě při vypařování zůstalo jméno planety, u které byl posluchač před příběhem → mapa se překreslí.
+345. Porovnání velikostí a superkarta na menších monitorech ležely přes kartu tělesa a pruh měsíců → stojí ve volném místě vedle ní.
