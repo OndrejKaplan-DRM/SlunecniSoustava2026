@@ -35,13 +35,15 @@ def vyska(x, y):
 
 
 class Les(KK.Scena):
-    def __init__(self, vysku=False):
+    def __init__(self, vysku=False, siroko=False):
         import bpy
         import blender_ruce as B
 
         self.bpy, self.B, self.vysku = bpy, B, vysku
         B.cisto()
         self.kam, self.cil, self.f = (0, 0, 0.46), ((0, 10, 2.05) if not vysku else (0, 10, 2.6)), 30 if not vysku else 27
+        if siroko:  # pozadí na šířku: hlava obra musí zůstat pod pruhem kina
+            self.cil, self.f = (0, 10, 2.55), 25
         B.kamera(self.kam, self.cil, self.f)
         B.sc.camera.data.clip_start, B.sc.camera.data.clip_end = 0.02, 900
         B.sc.render.resolution_x, B.sc.render.resolution_y = (1080, 1920) if vysku else (1920, 1080)
@@ -387,7 +389,7 @@ def KMEN(Matrix, a, b, osa):
 
 
 def les(out, W, vz, vysku):
-    L = Les(vysku)
+    L = Les(vysku, siroko=not vysku)
     L.puda()
     L.kmeny()
     L.kapradiny()
@@ -442,7 +444,8 @@ def zabal(slozka, sl=3):
     for i, im in enumerate(I):
         arch.paste(im.crop((x0, y0, x1, y1)), (i % sl * w, i // sl * h))
     z = np.array(I[0])
-    z[y0:y1, x0:x1] = 0
+    # díra o 6 bodů menší než obdélník: okraj se nakreslí dvakrát stejně a při zmenšení obrazu není vidět spára
+    z[y0 + 6 : y1 - 6, x0 + 6 : x1 - 6] = 0
     Image.fromarray(z).save(R_ + '/dist/obr/p15_kmen_les.webp', quality=84, alpha_quality=90, method=6)
     arch.save(R_ + '/dist/obr/p15_savec_les.webp', quality=86, alpha_quality=90, method=6)
     f = R_ + '/src/data/ilustrace.json'
