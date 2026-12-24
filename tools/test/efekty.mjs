@@ -3,7 +3,7 @@
 // Použití: node tools/test/efekty.mjs <složka> '[{"jm":"mars","id":"mars","lat":18.44,"lon":77.45,"el":12,"daz":120}]'
 //   '{"plne":{},"bez":{"kouty":0}}'
 //   místo: rano (1 = Slunce stoupá, 0 = klesá, jinak první vhodný čas), den „RRRR-MM-DD“, daz odklon pohledu od Slunce °, skl sklon
-//   pohledu °, fov, js (kód po přistání), ceka (ms). VEL=1280x720 velikost, KVALITA=0–2, DIST=<složka sestavení>.
+//   pohledu °, fov, js (kód po přistání, má S, sim, povrch), ceka (ms). VEL=1280x720 velikost, KVALITA=0–2, DIST=<složka sestavení>.
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import http from 'http';
 import fs from 'fs';
@@ -105,7 +105,7 @@ for (const m of MISTA) {
     S.surf.az = S.surfDir(sim.SUN).az + (m.daz || 0) * D;
     S.surf.el = (m.skl ?? -4) * D;
     S.krajina.follow(S.surf.walk ? S.surf.walk.x : 0, S.surf.walk ? S.surf.walk.z : 0);
-    if (m.js) await (0, eval)(`(async()=>{${m.js}})()`);
+    if (m.js) await (0, eval)(`(async()=>{const { S, sim, povrch } = window.S200;${m.js}})()`);
     S.wake();
   }, m);
   await page.waitForTimeout(m.ceka || 2500);

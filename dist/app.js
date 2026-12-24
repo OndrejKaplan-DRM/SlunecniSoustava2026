@@ -5804,7 +5804,7 @@ void main(){
 uniform highp sampler2DArray tLat;
 uniform vec4 uLa, uLb, uLk, uLl, uEf, uSt;
 uniform float uSs;
-float gDr = 0.9, gSn = 0.0, gStin = 1.0, gF0 = 0.0, gPro = 0.0, gJis = 0.0; /* drsnost bodu, pod\xEDl sn\u011Bhu, kolik Slunce pro\u0161lo, odrazivost, prosv\xEDt\xE1n\xED, jisk\u0159en\xED */
+float gDr = 0.9, gSn = 0.0, gStin = 1.0, gF0 = 0.0, gPro = 0.0, gJis = 0.0, gTl = 1.0; /* drsnost bodu, pod\xEDl sn\u011Bhu, kolik Slunce pro\u0161lo, odrazivost, prosv\xEDt\xE1n\xED, jisk\u0159en\xED, sv\u011Btlost skenu */
 vec3 gKg = vec3(0.0); /* sklon drobn\xE9ho reli\xE9fu ve sv\u011Btov\xE9 soustav\u011B */
 vec3 sklonS(vec4 t){ return vec3((t.g - 0.50196) * 3.0, 0.0, (t.b - 0.50196) * 3.0); }
 float ign2(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }`,dM=`
@@ -5812,7 +5812,7 @@ float ign2(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00
   vec3 P = vWp * uLk.y;
   vec4 kx = texture(tLat, vec3(P.zy, uLk.x)), ky = texture(tLat, vec3(P.xz + 0.31, uLk.x)), kz = texture(tLat, vec3(P.xy + 0.67, uLk.x));
   float fd = 1.0 - smoothstep(30.0, 110.0, length(vWp - cameraPosition)), t3 = 2.0 * (kx.r * w3.x + ky.r * w3.y + kz.r * w3.z);
-  diffuseColor.rgb *= mix(1.0, mix(1.0, t3, uLk.w), fd);
+  diffuseColor.rgb *= mix(1.0, mix(1.0, t3, uLk.w), fd); gTl = mix(1.0, t3, fd);
   vec3 sx = sklonS(kx), sy = sklonS(ky), sz = sklonS(kz);
   gKg = (vec3(0.0, sx.z, sx.x) * w3.x + vec3(sy.x, 0.0, sy.z) * w3.y + vec3(sz.x, sz.z, 0.0) * w3.z) * uLk.z * fd * uEf.x;
   gDr = clamp(kx.a * w3.x + ky.a * w3.y + kz.a * w3.z + uLl.y, 0.08, 1.0);
@@ -5928,9 +5928,10 @@ float stinSlunce() {
     vec3 w = vec3(0.10, 0.125, 0.16) * ss, ob = max(vec3(0.0), (nl + w) / ((1.0 + w) * (1.0 + w)));
     reflectedLight.directDiffuse += cS * diffuseColor.rgb * RECIPROCAL_PI * (ob - nlp);
     #ifdef KAMEN
-    /* kra proti Slunci: tenk\xE9 kraje prosv\xEDtaj\xED */
-    float pt = pow(clamp(dot(v, -normalize(l + n * 0.45)), 0.0, 1.0), 2.5), ti = mix(1.6, 0.12, pow(1.0 - nv, 1.5));
-    reflectedLight.directDiffuse += directionalLights[0].color * gVid * exp(-vec3(1.15, 0.68, 0.55) * ti) * pt * 0.22 * ss * (1.0 - smoothstep(12.0, 60.0, ds)) * max(gStin, 0.35);
+    /* kra proti Slunci: tenk\xE9 kraje prosv\xEDtaj\xED; tlou\u0161\u0165ku st\u0159\xEDdaj\xED bubliny a praskliny ve skenu, jinak sv\xEDt\xED cel\xE1 st\u011Bna jednou barvou */
+    float pt = pow(clamp(dot(v, -normalize(l + n * 0.45)), 0.0, 1.0), 2.5),
+      ti = mix(1.7, 0.12, pow(1.0 - nv, 1.5)) * mix(2.6, 0.45, smoothstep(0.55, 1.45, gTl));
+    reflectedLight.directDiffuse += directionalLights[0].color * gVid * exp(-vec3(1.05, 0.72, 0.62) * ti) * pt * 0.2 * ss * (1.0 - smoothstep(12.0, 60.0, ds)) * max(gStin, 0.35);
     #endif
   }
   if (gJis * uEf.z > 0.01 && nl > 0.0) {
