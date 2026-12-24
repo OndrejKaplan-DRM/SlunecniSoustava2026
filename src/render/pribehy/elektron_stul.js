@@ -63,6 +63,45 @@ export function plamen(D, x, y, v, t) {
   g.restore();
 }
 
+/* dva sousední snímky z atlasu přes sebe, s měkkým okrajem: zrno renderu se na hraně výřezu liší od podkladu a byla by vidět linka */
+let PL = null;
+function dilek(O, i, u, w, h) {
+  if (!PL || PL.c.width !== w || PL.c.height !== h) {
+    const [c, m] = [0, 0].map(() => Object.assign(document.createElement('canvas'), { width: w, height: h })),
+      q = m.getContext('2d');
+    for (const [x, y, d] of [
+      [w, 0, 0.05],
+      [0, h, 0.07],
+    ]) {
+      const gr = q.createLinearGradient(0, 0, x, y);
+      for (const [k, al] of [
+        [0, 0],
+        [d, 1],
+        [1 - d, 1],
+        [1, 0],
+      ])
+        gr.addColorStop(k, `rgba(0,0,0,${al})`);
+      q.fillStyle = gr;
+      q.fillRect(0, 0, w, h);
+      q.globalCompositeOperation = 'destination-in';
+    }
+    PL = { c, m, q: c.getContext('2d') };
+  }
+  const { c, m, q } = PL,
+    snimek = (n, al, jak) => {
+      if (n >= SNIMKU || al < 0.02) return;
+      q.globalCompositeOperation = jak;
+      q.globalAlpha = al;
+      q.drawImage(O, (n % SLOUPCU) * w, Math.floor(n / SLOUPCU) * h, w, h, 0, 0, w, h);
+    };
+  snimek(i, 1, 'copy');
+  snimek(i + 1, u, 'source-over');
+  q.globalAlpha = 1;
+  q.globalCompositeOperation = 'destination-in';
+  q.drawImage(m, 0, 0);
+  return c;
+}
+
 export function createStul(K) {
   const D = dio(K),
     g = K.g;
@@ -192,14 +231,8 @@ export function createStul(K) {
           g.beginPath();
           g.rect(0, y0, D.W, vh);
           g.clip();
-          for (const [n, al] of [
-            [i, 1],
-            [i + 1, q - i],
-          ]) {
-            if (n >= SNIMKU || al < 0.02) continue;
-            g.globalAlpha = al * sv;
-            g.drawImage(O, (n % SLOUPCU) * sw, Math.floor(n / SLOUPCU) * sh, sw, sh, x0, y1, x1 - x0, y2 - y1);
-          }
+          g.globalAlpha = sv;
+          g.drawImage(dilek(O, i, q - i, sw, sh), x0, y1, x1 - x0, y2 - y1);
           g.restore();
         }
         g.globalAlpha = 1;
