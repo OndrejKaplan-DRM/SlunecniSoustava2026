@@ -17,6 +17,27 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] zvuk a výkon ověřit na skutečných zařízeních (Lenovo T460, telefon, tablet, televize);
 - [ ] položku ☰ „📷 Zapnout Screenshoter“ schovat (jen `?nahravani` / tajné menu) – je pro testování, ne pro děti.
 
+## Iterace 35 → verze 3.3 (větev `iterace-35` z `iterace-34`, od 24. 12. 2026 20:10) – **ROZDĚLANÁ, tady pokračovat**
+Zadání (Ondřej 24. 12. 20:10): „na tech planetach a pri prochazeni terenem, chci aplikovat tyto principy“ – Procedural Noise, Normal Mapping, Roughness Map,
+Ambient Occlusion, Soft Shadows, Subsurface Scattering, Planar Reflection, Water Caustics, Fresnel Rim Light, Volumetric Fog, Emissive Bloom, ACES Tone
+Mapping. Tabulka stavu, průběh kreslení, pasti a návrh vody: `docs/KRAJINA.md` 18; rozhodnutí: `DECISIONS.md` „3.3“.
+### Čeká na Ondřeje
+- [ ] **Tón obrazu:** ACES, nebo dřívější křivka? Srovnání týchž snímků dostal 24. 12. večer. Do odpovědi je zapnutý ACES (`S.efekty.aces`, tajné menu → Obraz krajiny).
+### Hotovo
+- [x] Vlastní cíl krajiny s plným rozsahem jasu a závěr obrazu (`render/obraz.js`): zastínění koutů, mlha s paprsky, záře, ostrost, tónová křivka na jednom místě.
+- [x] Látky ze skenů CC0 (`render/povrchy.js`, `dist/krajina/povrchy.webp` 1,8 MB): reliéf a drsnost kamenů, půdy Marsu, štěrku, sněhu a ledu; okraj podle Fresnela;
+      světlo uvnitř ledu a sněhu.
+- [x] Stíny podle velikosti Slunce na obloze, druhá jemná mapa stínů; oprava posunu 1,2 m, kvůli kterému nízké kameny stín neměly.
+- [x] Vypínače principů v tajném menu; srovnávací nástroj `tools/test/efekty.mjs`.
+### Zbývá (v tomhle pořadí)
+- [ ] **Voda: odraz krajiny a kaustiky** (Planar Reflection, Water Caustics) – břeh, hladina, dno, zrcadlová kamera; pět kroků v `docs/KRAJINA.md` 18.
+- [ ] **Výkon na T460**: v sandboxu jde měřit jen poměr (tabulka v `docs/KRAJINA.md` 18). Když jemné stíny nebo zastínění koutů na T460 nepůjdou, přesunout je
+      z kvality 1 do 2. Zkouší Ondřej, až bude složka 3.3.
+- [ ] **Planety z oběžné dráhy:** reliéf Marsu z MOLA stejně jako má Měsíc (`tRel`, `tools/maps/moon_relief.py`), případně Merkur a Země.
+- [ ] Lávová jezera Io (vrstva `lava` je připravená) a jezera Titanu (zadání z 6. 12.), jakmile bude hotová hladina.
+- [ ] Nové zkoušky: stín malého kamene, žádné tmavé pruhy zastínění, výpis cílů po odletu z povrchu (paměť).
+- [ ] Celá regrese, složka a zip 3.3, mřížky, tabulka principů pro Ondřeje.
+
 ## Iterace 34 → verze 3.2 (větev `iterace-34` z `iterace-33`, 23. 12. 2026)
 Zadání (Ondřej): 0:41 iterace kvality, asi 150 drobných oprav, „uhrančivé, odzbrojující“; 2:15 ruce a mamut podle skutečných předloh
 a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné repo. Přehled všech změn: `docs/KVALITA_3_2.md`.
