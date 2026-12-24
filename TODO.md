@@ -14,8 +14,8 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 Zadání (Ondřej): 0:41 iterace kvality, asi 150 drobných oprav, „uhrančivé, odzbrojující“; 2:15 ruce a mamut podle skutečných předloh
 a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné repo. Přehled všech změn: `docs/KVALITA_3_2.md`.
 ### Čeká na Ondřeje
-- [ ] **Vyzkoušet 3.2** (složka a zip): hlavně P16, potom P15, P14, P02, P01. Zvuk ani skutečné zařízení v sandboxu ověřit nejde:
-      plynulost obrazů na T460, telefon a tablet, poslech.
+- [ ] **Vyzkoušet 3.2** (složka a zip z 23. 12. + aktualizace s P17 z 24. 12. ráno): hlavně P17 a P16, potom P15, P14, P02, P01. Zvuk ani skutečné
+      zařízení v sandboxu ověřit nejde: plynulost obrazů na T460, telefon a tablet, brnknutí na strunu.
 - [x] **Kostra A2 „Elektron není kulička“** schválena 24. 12. 00:15 („Schvaluji kostru A2“), volby podle doporučení a, a, a, a.
 - [x] **Scénář P17 (A2)** `docs/pribehy/P17_scenar.md` schválen 24. 12. 01:17 („Schvaluji P17“): 85 replik, 8:13, 5 080 znaků.
 - [ ] **Namluvení P17** (5 118 znaků, asi 2 250 kreditů): zeptala jsem se 24. 12. 01:18, čeká na výslovné „namluv“. Díl se zatím staví s tichými titulky.
@@ -42,6 +42,11 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
       stromořadí a palmy, náměstí s kašnou, stíny stromů, stromy u chodce jako sítě, období stromů podle fenologie (`docs/KRAJINA.md` 17).
 - [x] **P17 Elektron není kulička** (24. 12.): všech 8 kapitol, 10 celoobrazových scén, tip se čtyřmi obrázky, zvuk struny, filtr H-alfa.
       Věta o „celé duze“ při pádu elektronu opravena (viz poznámky ve scénáři), přibyly obrazy: snímky elektronu, „nic“ mezi hladinami, mapa.
+- [x] Slunce ve filtrech H-alfa a 304 Å ze skutečných snímků; moře pod Sluncem podle Coxe a Munka; Stroj času jako časová osa; lišta, nabídka
+      a album v každém okně; správné objemy těles; slza s obrazem Cassiopeie A; archeon podle Imachi a kol. 2020.
+- [x] **Regrese 24. 12. (03:00–06:55):** pět příběhů celých na počítači, P16 a P17 i na telefonu (390 × 844), `t_cekam`, `t_dosah`, `t_nitro`, `t_24`, `t_26`,
+      `t_30b`, `t_displej`, `t_okna` (18 sestav × 2 rozhraní), `t_karty`, ukázka 10/10, složka z disku (25 kontrol včetně P17), `test:pribehy`
+      8 459 kontrol, `test:fakta`. Dva plané poplachy zkoušky (pohyblivý ukazatel měřítka, vypařující se lišta) opravené v pravidlech.
 ### Zbývá
 - [ ] Vada v repu Barrandov (jen nahlásit Ondřejovi, nezapisovat tam): hrubá úroveň aut (`auta2.bin`, 3. úroveň) má na dveřích černý klín.
 - [x] Vzdálenosti na kartách: M 42 a šest kulových hvězdokup opraveno 24. 12. podle družice Gaia. Otevřené hvězdokupy (M 7, NGC 3532) zbývají: katalog VizieR z prostředí nešel stáhnout.
