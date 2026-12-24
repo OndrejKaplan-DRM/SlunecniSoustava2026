@@ -85,7 +85,7 @@ export function createDeska(K) {
     g.textAlign = zar;
     g.textBaseline = 'middle';
     g.fillText(txt, x, y);
-    ohlas(g, txt, x, y);
+    ohlas(g, txt, x, y, g.globalAlpha, 1); /* psaní na lístcích patří k nástěnce */
     g.textAlign = 'left';
     g.textBaseline = 'alphabetic';
   };

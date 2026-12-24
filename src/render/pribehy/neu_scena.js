@@ -24,7 +24,7 @@ export const createNeutrinaScena = () =>
     },
     predpona: 'p02_',
     obrazy:
-      ':pano_noc rez rez_mista slunce hora nadrz nadrz_t homestake deska koule :p15_koule :p15_srazka :p15_mesic'.split(
+      ':pano_noc rez rez_mista slunce hora nadrz nadrz_t homestake deska koule :p15_koule :p15_srazka :p15_lava :p15_theia :p15_mesic'.split(
         ' '
       ),
     uklid() {

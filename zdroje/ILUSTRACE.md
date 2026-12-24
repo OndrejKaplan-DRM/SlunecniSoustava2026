@@ -122,7 +122,8 @@ Modely v Blenderu (bpy, Cycles) nebo kresba na plátně. Jsou to ilustrace podle
 | rybka z kambria, nejstarší stopy, sněhová Země | `p15_prst` `p15_stopy` `p15_podled` | p15.zpet, p15.vpred | vlastní model a kresba | `tools/ilustrace/zivot.py, zivot_breh.py, podled.py` |
 | buňky předků | `p15_bunka` `p15_archeon` `p15_bakterie` `p15_mito` `p15_sinice` `p15_luca` | p15.zpet, p15.koren, p15.strom | vlastní model a kresba | `tools/ilustrace/zivot_bunky.py` |
 | mořské dno a mělčina se stromatolity | `p15_breh0` `p15_breh1` `p15_breh2` `p15_breh3` | p15.zpet | vlastní model a kresba | `tools/ilustrace/zivot_breh.py` |
-| mladá Země, srážka a vznik Měsíce | `p15_lava` `p15_srazka` `p15_zhava` `p15_zirkon` | p15.koren, p02.zeme, p02.snimek | vlastní model a kresba | `tools/ilustrace/zivot.py` |
+| mladá Země a krystal zirkonu | `p15_lava` `p15_zhava` `p15_zirkon` | p15.koren | vlastní model a kresba | `tools/ilustrace/zivot.py` |
+| srážka mladé Země s Theií: vlastní simulace (SPH, 25 tisíc částic, vlastní gravitace) podle zadání Canupové a Asphauga 2001 | `p15_srazka` | p15.koren, p02.snimek | vlastní model a kresba | `tools/ilustrace/srazka/ (sph.c, obraz.c, srazka.py)` |
 | buňky kůže a bakterie | `p16_bunky` `p16_bakterie` | p16.rady, p16.prazdno | vlastní model a kresba | `tools/ilustrace/mikro.py bunky, predmety.py bakterie` |
 | Thomsonův atom a laboratoř se zlatou fólií | `p16_thomson` `p16_lab` | p16.folie | vlastní model a kresba | `tools/ilustrace/predmety.py` |
 | granát a hedvábný papír | `p16_granat` `p16_papir0` `p16_papir1` | p16.folie | vlastní model a kresba | `tools/ilustrace/citat.py` |

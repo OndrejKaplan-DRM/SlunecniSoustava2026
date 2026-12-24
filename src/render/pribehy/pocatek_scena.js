@@ -4,6 +4,7 @@
 import { dio } from './dio.js';
 import { TAU, rng, hl, sat, mix, vesmir, planeta } from './cesta_spol.js';
 import { prednacti } from './obrazky.js';
+import { srazkaPas, odDotyku, PAS_KONEC, PAS_POMER, PAS_ZEME } from './srazka_pas.js';
 
 const SCENY = {
   /* Země bez života a blízký Měsíc */
@@ -132,108 +133,83 @@ const SCENY = {
     D.vineta(0.4);
     D.zastavka('začátek září', 'Rozžhavený povrch', t);
   },
-  /* srážka s tělesem velikosti Marsu */
+  /* srážka s tělesem velikosti Marsu: pohyb ze simulace (srazka_pas.js), potom disk trosek kolem Země */
   srazka(D, t) {
     const { W, H, g } = D,
-      TB = 2.5,
+      TB = 2.2,
+      w = t - TB,
       cy = (D.T + D.B) / 2,
-      cx = W * 0.5,
-      /* v obrazu srážky má Země střed 0,331 × 0,520 a poloměr 0,250 šířky, Theia 0,712 × 0,387 a 0,121 */
-      v = Math.min(W * (D.tel ? 1.5 : 0.95), (D.B - D.T) * 1.95),
-      vy = (v * 9) / 16,
-      x0 = cx - v * (D.tel ? 0.48 : 0.5),
-      y0 = cy - vy * 0.5,
-      ex = x0 + 0.331 * v,
-      ey = y0 + 0.52 * vy,
-      er = 0.25 * v,
-      dale = hl(sat((t - 7) / 2.4)); /* trosky se rozběhnou kolem Země */
+      v = Math.min(W * (D.tel ? 1.75 : 0.98), (D.B - D.T) * 2.02),
+      vy = v / PAS_POMER,
+      u = hl(sat(w / PAS_KONEC)),
+      /* na úzkém displeji se obraz posouvá za dějem */
+      x0 = W * 0.5 - v * (D.tel ? mix(0.47, 0.53, u) : 0.5) + D.px(0.12),
+      y0 = cy - vy * mix(0.53, 0.5, u),
+      /* potom se trosky rozběhnou kolem Země a ta připluje doprostřed */
+      dale = hl(sat((w - PAS_KONEC) / 1.5)),
+      str = hl(sat((w - PAS_KONEC - 0.7) / 3.2));
     vesmir(D, t, 451, ['#1a1220', '#0b0811', '#030205']);
-    if (t < TB + 0.35) {
-      const u = sat((t - 0.1) / (TB - 0.1)),
-        p = u * u * 0.55 + u * 0.45,
-        tx = mix(W * 1.12, x0 + 0.7 * v, p),
-        ty = mix(D.T - H * 0.1, y0 + 0.4 * vy, p);
-      D.svit(ex, ey, er * 1.5, '255,130,60', 0.22);
-      planeta(D, 'p15_lava', ex, ey, er, 1, t * 0.02);
-      D.g.globalAlpha = 1;
-      planeta(D, 'p15_theia', tx, ty, 0.121 * v * mix(0.72, 1, p), 1, t * 0.05);
-      D.svit(tx, ty, 0.2 * v, '255,170,110', 0.22 * p);
+    if (dale > 0) {
+      /* disk žhavých trosek, ze kterého se skládá Měsíc */
+      const [kx, ky, kr] = PAS_ZEME.do,
+        cx = mix(x0 + kx * v, W * 0.5, str),
+        zy = mix(y0 + (ky * v) / PAS_POMER, cy, str),
+        R = mix(kr * v * 1.02, Math.min(H * 0.17, W * 0.2), str),
+        r = rng(3),
+        P = Array.from({ length: 1500 }, () => [r() * TAU, 1.45 + r() ** 1.5 * 2.3, r(), r()]),
+        kresli = (vp) => {
+          /* měkké světlo disku; přední část leží o kousek níž, aby na Zemi nevznikla rovná hrana */
+          g.save();
+          g.translate(cx, zy + (vp ? R * 0.42 : -R * 0.06));
+          g.rotate(-0.12);
+          g.scale(1, vp ? 0.13 : 0.24);
+          D.svit(0, 0, R * 3.6, '255,120,50', (vp ? 0.22 : 0.4) * dale);
+          g.restore();
+          g.globalCompositeOperation = 'lighter';
+          for (const [f0, d, s, q] of P) {
+            const f = f0 + (t * 1.3) / d ** 1.5,
+              z = Math.sin(f);
+            if (z > 0 !== vp) continue;
+            const x = cx + Math.cos(f) * d * R,
+              y = zy + z * d * R * 0.24 + (q - 0.5) * R * 0.07 - Math.cos(f) * d * R * 0.12;
+            if (s > 0.96) D.svit(x, y, 9 * D.s, '255,196,120', dale * 0.8);
+            const c = 0.8 + 2.2 * s * s * D.s;
+            g.globalCompositeOperation = 'lighter';
+            g.globalAlpha = dale * (0.3 + 0.6 * q);
+            g.fillStyle = s > 0.7 ? '#ffd9a0' : s > 0.35 ? '#ff9a4a' : '#e0622a';
+            g.fillRect(x - c / 2, y - c / 2, c, c);
+          }
+          g.globalCompositeOperation = 'source-over';
+          g.globalAlpha = 1;
+        };
+      kresli(false);
+      D.svit(cx, zy, R * 1.9, '255,120,50', 0.5 * dale);
+      planeta(D, 'p15_lava', cx, zy, R, dale, t * 0.05);
+      kresli(true);
     }
-    if (t >= TB) {
-      const w = t - TB,
-        zv = 1 + 0.1 * (1 - Math.exp(-w / 5));
-      if (dale < 1) {
-        g.save();
-        g.translate(cx, cy);
-        g.scale(zv, zv);
-        g.translate(-cx, -cy);
-        D.kus('p15_srazka', x0 + v / 2, cy, v, sat(w / 0.3) * (1 - dale));
-        const bx = x0 + 0.583 * v,
-          by = y0 + 0.42 * vy;
-        D.svit(
-          bx,
-          by,
-          v * (0.16 + 0.1 * Math.min(3, w)),
-          '255,200,130',
-          0.55 * (1 - dale) * (0.8 + 0.2 * Math.sin(t * 7))
-        );
-        /* trosky letí ven v oblouku */
-        const r = rng(31);
-        for (let i = 0; i < 230; i++) {
-          const f = -1.25 + r() * 2.5 + (r() < 0.5 ? Math.PI * 0.5 : -Math.PI * 0.5),
-            s = 0.04 + r() ** 1.6 * 0.42,
-            d = v * s * (1 - Math.exp(-w * 0.55)) * 1.6,
-            x = bx + Math.cos(f) * d * 0.75,
-            y = by + Math.sin(f) * d + w * w * 0.9 * s * 8;
-          D.svit(
-            x,
-            y,
-            (1.6 + 5 * r() ** 2) * D.s * 1.5,
-            r() < 0.6 ? '255,170,90' : '255,226,170',
-            (0.95 - 0.5 * s) * Math.exp(-w * 0.13) * (1 - dale)
-          );
-        }
-        g.restore();
-      }
-      if (dale > 0) {
-        /* disk žhavých trosek, ze kterého se skládá Měsíc */
-        const R = Math.min(H * 0.17, W * 0.2),
-          r = rng(3),
-          P = Array.from({ length: 460 }, () => [r() * TAU, 1.5 + r() ** 1.3 * 2.1, r(), r()]),
-          kr = (vp) => {
-            for (const [f0, d, s, q] of P) {
-              const f = f0 + (t * 1.3) / d ** 1.5,
-                z = Math.sin(f);
-              if (z > 0 !== vp) continue;
-              D.svit(
-                cx + Math.cos(f) * d * R,
-                cy + z * d * R * 0.24 + (q - 0.5) * R * 0.1 - Math.cos(f) * d * R * 0.12,
-                (4 + 9 * s * s) * D.s,
-                s > 0.6 ? '255,214,150' : '255,140,70',
-                dale * (0.35 + 0.5 * s)
-              );
-            }
-          };
-        kr(false);
-        D.svit(cx, cy, R * 1.9, '255,120,50', 0.42 * dale);
-        planeta(D, 'p15_lava', cx, cy, R, dale, t * 0.05);
-        kr(true);
-      }
-      const b = Math.exp(-w * 2.2) * (w < 0.12 ? w / 0.12 : 1);
-      if (b > 0.01) {
-        g.fillStyle = `rgba(255,240,214,${0.92 * b})`;
-        g.fillRect(0, 0, W, H);
-      }
+    if (dale < 1) srazkaPas(D, w, x0, y0, v, 1 - dale);
+    /* záblesk v místě dotyku */
+    const b = w > 0 ? Math.exp(-w * 2.6) * Math.min(1, w / 0.1) : 0;
+    if (b > 0.01) {
+      D.svit(x0 + 0.53 * v, y0 + 0.45 * vy, v * 0.3, '255,170,90', 0.6 * b);
+      D.svit(x0 + 0.53 * v, y0 + 0.45 * vy, v * 0.1, '255,240,214', 0.9 * b);
+      g.globalAlpha = 1;
     }
     D.vineta(0.4);
     D.zastavka('začátek září', 'Velká srážka', t);
-    D.napis(
-      'těleso velké asi jako Mars',
-      D.tel ? 18 : Math.max(28, W * 0.042),
-      D.T + (D.tel ? 76 : 22 + Math.min(46, W * 0.027) * 2.05),
-      D.tel ? 14 : 18,
-      { a: sat((t - 1.2) / 0.6) * (1 - sat((t - 6) / 1)), barva: '#ffdcc0' }
-    );
+    const lx = D.tel ? 18 : Math.max(28, W * 0.042),
+      ly = D.T + (D.tel ? 76 : 22 + Math.min(46, W * 0.027) * 2.05);
+    D.napis('těleso velké asi jako Mars', lx, ly, D.tel ? 14 : 18, { a: sat((t - 1.2) / 0.6), barva: '#ffdcc0' });
+    if (w > 0.4) {
+      const a = sat((w - 0.4) / 0.6),
+        vl = D.tel ? 13 : 15.5,
+        yy = D.B - vl * 1.5;
+      D.napis(`od dotyku ${odDotyku(w)}`, lx, yy - vl * 1.6, vl * 1.15, { a: a * (1 - dale), barva: '#ffe6c8' });
+      D.napis('pohyb počítala simulace z 25 tisíc částic', lx, yy, vl * 0.88, {
+        a: a * 0.85 * (1 - dale),
+        barva: '#e8c9b0',
+      });
+    }
   },
   /* obrovský Měsíc nad žhavou krajinou */
   mesic(D, t) {

@@ -1,7 +1,7 @@
 // Soustava 200 – akce vyprávěných příběhů (3.1): co se děje, zatímco průvodkyně mluví. Doplňuje akce výprav (vyprava_akce.js)
 // o let po paprsku, řez a nitro Slunce, sklenici, mikroskop, stínohru a hodiny. Každá akce má rychlou podobu (rychle = true):
 // skok rovnou do výsledného stavu, aby šlo příběh kdekoli přerušit a navázat. Co akce vytvoří, uklidí cisto().
-import { SUN, EARTH, P, shape, updateAll } from '../../core/sim.js';
+import { SUN, EARTH, shape, updateAll } from '../../core/sim.js';
 import { vzorek, CLOVEK } from '../../core/slunce_nitro.js';
 import { createHud, ROK, DEN } from './pribeh_hud.js';
 import { createStinohra } from './stinohra.js';
@@ -12,6 +12,7 @@ import { createBunkaAkce } from './pribeh_bunka.js';
 import { createAtomAkce } from './pribeh_atom.js';
 import { createSvitAkce } from './pribeh_svit.js';
 import { createElektronAkce } from './pribeh_elektron.js';
+import { createPaprsek } from './paprsek.js';
 
 const C_KM = 299792.458;
 /* '-170000r', '-20d', '0' → sekundy před dopadem */
@@ -47,82 +48,9 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     (jm) => zvuk(jm)
   );
   const ms = (x, v) => (x.o.za !== undefined ? +x.o.za : v);
-  const hladce = (u) => u * u * u * (u * (6 * u - 15) + 10);
-
-  /* ---- let po paprsku mezi Zemí a Sluncem: t = světelné vteřiny od Země; kamera je na spojnici, hodiny = t ---- */
-  const AU_T = () =>
-    (Math.hypot(P[EARTH * 3] - P[SUN * 3], P[EARTH * 3 + 1] - P[SUN * 3 + 1], P[EARTH * 3 + 2] - P[SUN * 3 + 2]) -
-      shape[SUN].rmax) /
-    C_KM;
-  function naPaprsku(t, kSlunci) {
-    /* kSlunci: 0 = dívá se zpátky na Zemi, 1 = dopředu na Slunce */
-    const c = S.cam,
-      R = shape[EARTH].rmax,
-      [y, p] = S.smerKeSlunci(EARTH),
-      dy = 0.15 * Math.min(1, t / 90); /* kousek nad paprskem, ať jsou dráhy vidět jako obruče */
-    if (kSlunci) {
-      if (S.focus !== SUN) S.jump(SUN);
-      c.yaw = y + Math.PI;
-      c.pitch = -p + 0.05;
-      const d = Math.max(shape[SUN].rmax * 0.02, (AU_T() - t) * C_KM);
-      c.alt = c.altT = d;
-    } else {
-      if (S.focus !== EARTH) S.jump(EARTH);
-      c.yaw = y + dy * 0.5;
-      c.pitch = p + dy;
-      c.alt = c.altT = Math.max(R * 0.05, t * C_KM);
-    }
-    c.ly = c.lp = 0;
-    S.naklon(0, true);
-    S.wake();
-  }
-  const cam = { t: 0 };
-  function letet(a, b, za, kSlunci, rychle, konec) {
-    cam.t = a;
-    if (rychle) {
-      naPaprsku(b, kSlunci);
-      cam.t = b;
-      H.hodiny(b);
-      V.let = null;
-      if (konec) konec();
-      return;
-    }
-    V.let = { a, b, t0: performance.now(), za, kSlunci, konec };
-    H.hodinyPodle(() => cam.t);
-  }
-  function krokLetu(now) {
-    const L = V.let,
-      u = Math.min(1, (now - L.t0) / L.za),
-      e = hladce(u);
-    if (L.kSlunci) {
-      /* přílet ke Slunci: logaritmicky podle vzdálenosti od povrchu */
-      const k = AU_T(),
-        d0 = k - L.a,
-        d1 = Math.max(1e-3, k - L.b);
-      cam.t = k - Math.exp(Math.log(d0) + (Math.log(d1) - Math.log(d0)) * e);
-    } else {
-      const a = Math.max(0.02, L.a),
-        b = Math.max(0.02, L.b),
-        lg = Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * e),
-        q = b < a ? Math.max(0, Math.min(1, (e - 0.35) / 0.6)) : 1,
-        w = q * q * (3 - 2 * q);
-      /* cesta domů: nejdřív rovnoměrně (hodiny odpočítávají minuty), ke konci logaritmicky (Země plynule roste) */
-      cam.t = (1 - w) * (a + (b - a) * e) + w * lg;
-    }
-    naPaprsku(cam.t, L.kSlunci);
-    if (!L.kSlunci && L.b > 100 && L.b > L.a) {
-      const d = [
-        [138, 'dráha Venuše'],
-        [305, 'dráha Merkuru'],
-      ].find(([t]) => cam.t > t * 0.8 && cam.t < t * 1.45);
-      H.pocitadlo(d ? d[1] : null, '');
-    }
-    if (u >= 1) {
-      H.pocitadlo(null);
-      V.let = null;
-      if (L.konec) L.konec();
-    }
-  }
+  /* let po paprsku mezi Zemí a Sluncem (paprsek.js); hodiny ukazují, kolik vteřin letí světlo ze Země až ke kameře */
+  const PA = createPaprsek(S, H, V),
+    { AU_T, cam, letet } = PA;
 
   /* kolik obrazu dole zabere posuvník s titulkem */
   const dole = () => Math.min(0.66, 0.09 + 256 / innerHeight);
@@ -208,20 +136,31 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
         za = ms(x, V.veta || 5000);
       if (k === 'start') {
         if (S.surf) povrch.exit({ now: true });
-        return letet(0.03, 0.22, 2600, false, rychle);
+        return letet(0.03, 0.22, 2600, { h: [0, 0] }, rychle);
       }
       if (S.surf) povrch.exit({ now: true });
       const K = AU_T();
       if (k === 'slunce') {
-        /* otočka: půl vteřiny bílo přes otočení pohledu dopředu ke Slunci */
-        if (!rychle) H.blesk(0.55, 700);
-        return letet(Math.max(cam.t, 300), K - (shape[SUN].rmax * 0.95) / C_KM, za, true, rychle);
+        const o = { h: [cam.h, 1], ot: [0, 0.3], kSlunci: true };
+        return letet(Math.max(cam.t, 300), K - (shape[SUN].rmax * 0.95) / C_KM, za, o, rychle);
       }
       if (k === 'domu') {
         V.sway = null;
-        return letet(K, 0.045, ms(x, (V.veta || 5000) + 2600), false, rychle);
+        /* od povrchu Slunce: nejdřív se dívá, jak Slunce klesá, potom se otočí k Zemi */
+        const o = { h: [1, 0], ot: [0.06, 0.3] };
+        return letet(cam.t > K * 0.9 ? cam.t : K, 0.045, ms(x, (V.veta || 5000) + 2600), o, rychle);
       }
-      return letet(Math.max(0.05, cam.t), +k, za, false, rychle);
+      const a = Math.max(0.05, cam.t);
+      if (+k < 60) return letet(a, +k, za, { h: [cam.h, 0] }, rychle);
+      /* dál se dívá dopředu na Slunce; dráhu Venuše mine s koncem první věty, dráhu Merkuru na konci druhé */
+      const v = V.info && V.info.v && V.info.v.length > 1 ? V.info.v[1] : za * 0.6,
+        body = [
+          [0, a],
+          [v - 350, 138],
+          [za, Math.max(306, +k)],
+        ],
+        o = { h: [cam.h, 1], ot: [0.03, 0.36], v: body, obruce: [v - 1900, v - 60, v + 60] };
+      return letet(a, +k, za, o, rychle);
     },
     zvon(x, rychle) {
       const on = x.a[0] !== '0';
@@ -308,13 +247,21 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     cesta(x, rychle) {
       const r = x.a[0];
       if (r === 'ven') {
-        if (!rychle) H.blesk(1, 1900);
+        if (!rychle) H.blesk(1, 1300);
         N.ven();
         Z.hukot(0);
         H.hloubka(false);
-        H.hodiny(AU_T(), 0);
-        naPaprsku(AU_T() * 0.9995, false);
-        cam.t = AU_T();
+        const K = AU_T(),
+          kus = shape[SUN].rmax / C_KM;
+        if (rychle) {
+          H.hodiny(K, 0);
+          PA.na(K - 0.3 * kus, 1);
+          return;
+        }
+        /* prorazí povrchem a stoupá: zrna klesají pod kameru, Slunce se zakulatí */
+        letet(K - 0.0045 * kus, K, ms(x, 3000), { h: [1, 1], ven: true }, false);
+        S.naklon(1.05, true);
+        S.naklon(0);
         return;
       }
       const venku = !N.uvnitr();
@@ -420,7 +367,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     V.tp = now;
     H.dt = Math.min(dt, 100);
     if (V.on) {
-      if (V.let) krokLetu(now);
+      if (V.let) PA.krok(now);
       if (V.sway && S.focus === SUN && !S.flying()) {
         const t = (now - V.sway.t0) / 1000;
         S.cam.yaw = V.sway.y + 0.1 * Math.sin(t * 0.21);
@@ -456,7 +403,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
   }
   function cisto() {
     V.let = V.hra = V.poc = V.sway = V.vrs = null;
-    cam.t = 0;
+    cam.t = cam.h = 0;
     S.naklon(0, true);
     H.cisto();
     T.ukaz(null, true);

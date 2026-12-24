@@ -4,6 +4,8 @@
 // pláště jsou skutečné rozlehlé oblasti (Garnero a McNamara 2008). Slunce: snímek sondy NASA/SDO, 23. 12. 2026.
 import { dio } from './dio.js';
 import { obr } from './obrazky.js';
+import { srazkaPas, PAS_POMER, PAS_ZEME } from './srazka_pas.js';
+import { planeta } from './cesta_spol.js';
 import ILU from '../../data/ilustrace.json';
 import { hl, sat, mix, rng, TAU } from './bunka_kresba.js';
 
@@ -209,9 +211,27 @@ export function createZemeRez(K) {
         st = J.stred,
         g = D.g;
       if (f === 'srazka') {
-        const u = hl(sat((tf - 3) / 1.1));
-        D.deska('p15_srazka', 0.2, 0.5, 0.5, 1.06 + 0.02 * tf, 1);
-        if (u > 0) D.deska('p15_mesic', 0.15, 0.5, 0.5, 1.12 - 0.01 * tf, u);
+        /* pohyb ze simulace; potom Měsíc složený z trosek a za ním Země, která ještě žhne */
+        const u = hl(sat((tf - 3.1) / 1.2)),
+          v = Math.min(D.W * (D.tel ? 1.75 : 0.98), (D.B - D.T) * 2.02),
+          x0 = D.W / 2 - v * (D.tel ? mix(0.47, 0.53, sat(tf / 4)) : 0.5),
+          y0 = (D.T + D.B) / 2 - (v / PAS_POMER) * 0.52;
+        g.globalAlpha = 1;
+        g.fillStyle = '#05040a';
+        g.fillRect(0, 0, D.W, D.H);
+        vesmir(t, 0.6);
+        if (u < 1) srazkaPas(D, (tf - 0.7) * 1.5, x0, y0, v, 1 - u);
+        if (u > 0) {
+          const [kx, ky, kr] = PAS_ZEME.do,
+            X = x0 + kx * v,
+            Y = y0 + (ky * v) / PAS_POMER,
+            r = Math.min((D.B - D.T) * 0.31, D.W * 0.36) * (1 + 0.006 * tf);
+          D.svit(X, Y, kr * v * 2.6, '255,120,50', 0.6 * u);
+          planeta(D, 'p15_lava', X, Y, kr * v * mix(1.18, 1, u), u, t * 0.03);
+          D.svit(D.W * (D.tel ? 0.42 : 0.36), (D.T + D.B) / 2 + D.H * 0.03, r * 1.5, '255,214,190', 0.16 * u);
+          planeta(D, 'p15_mesic', D.W * (D.tel ? 0.42 : 0.36), (D.T + D.B) / 2 + D.H * 0.03, r, u, 0.1);
+          g.globalAlpha = 1;
+        }
         D.popis(
           u > 0.5 ? 'z trosek se složil Měsíc' : 'srážka mladé Země s cizí planetou',
           D.W / 2,
