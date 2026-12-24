@@ -54,6 +54,8 @@ export function createPad(K) {
       st.fiP = kde(now).fi % TAU;
       st.pad = now;
     };
+  /* časový krok kreslení: nejvýš desetina otočky, ať jsou i nejrychlejší oběhy kulaté */
+  const krok = (tp, nej) => Math.min(nej, tp >= 0 && tp < T ? Math.max(0.0016, (0.17 / W0) * Math.sqrt(1 - tp / T)) : 0.17 / W0);
   /* spirálová vlna: body vyslané v minulých sekundách */
   function vlna(G, now, a) {
     const od = st.pad ? (now - st.pad) / 1000 : 0,
@@ -63,7 +65,7 @@ export function createPad(K) {
       dtMax = dosah / v;
     g.save();
     g.globalCompositeOperation = 'lighter';
-    g.lineCap = 'round';
+    g.lineCap = 'butt';
     g.lineJoin = 'round';
     let skup = [];
     const kresli = (l, al) => {
@@ -80,11 +82,15 @@ export function createPad(K) {
         g.stroke();
       }
     };
-    for (let i = 0; i <= N; i++) {
-      const s = (i / N) * dtMax /* kolik sekund zpátky */,
-        te = now - s * 1000;
-      if (te < st.svit) break;
-      const tp = od - s;
+    /* s = kolik sekund zpátky; krok se zkracuje s rostoucími otáčkami, jinak by spirála ke konci byla hranatá */
+    for (let s = 0, i = 0, dal = 0; i < 1800; i++, s += dal) {
+      const te = now - s * 1000,
+        tp = od - s;
+      dal = krok(st.pad ? tp : -1, dtMax / N);
+      if (s >= dtMax || te < st.svit) {
+        kresli(st.lk || 690, 0.2);
+        break;
+      }
       let r, fi, l;
       if (st.pad && tp >= 0) {
         if (tp > T * 0.999) continue;
@@ -92,7 +98,8 @@ export function createPad(K) {
       } else ((r = 1), (l = 690), (fi = st.pad ? st.fiP - (s - od) * W0 : kde(te).fi));
       const p = vRovine(G, r * G.R + v * s, fi);
       skup.push(p);
-      if (skup.length >= 9 || i === N) {
+      st.lk = l;
+      if (skup.length >= 9) {
         const d = (v * s) / dosah;
         kresli(l, sat(1 - d) ** 1.2 * sat(d * 14 + 0.25));
         skup = [p];
@@ -121,13 +128,29 @@ export function createPad(K) {
     const [x, y] = vRovine(G, p.r * G.R, p.fi),
       r = D.tel ? 7 : 9;
     /* stopa: kde byl elektron v poslední třetině sekundy */
-    if (st.bezi || st.pad)
-      for (let i = 1; i < 14; i++) {
-        const q = kde(now - i * 24);
-        if (now - i * 24 < st.tb) break;
-        const [u, v] = vRovine(G, q.r * G.R, q.fi);
-        D.svit(u, v, r * (1.5 - i * 0.06), '110,160,255', 0.32 * a * (1 - i / 14));
+    if (st.bezi || st.pad) {
+      const S = [[x, y, 0]],
+        DEL = 0.42;
+      for (let s = 0, i = 0; i < 260 && s < DEL; i++) {
+        s += krok(p.t >= 0 ? p.t - s : -1, 0.02);
+        if (now - s * 1000 < st.tb) break;
+        const q = kde(now - s * 1000);
+        S.push([...vRovine(G, q.r * G.R, q.fi), s / DEL]);
       }
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      g.lineCap = 'butt'; /* zaoblené konce by se sčítaly do korálků */
+      for (let i = 1; i < S.length; i++) {
+        const u = 1 - S[i][2];
+        g.strokeStyle = `rgba(120,170,255,${(0.75 * a * u * u).toFixed(3)})`;
+        g.lineWidth = r * (0.35 + 1.15 * u);
+        g.beginPath();
+        g.moveTo(S[i - 1][0], S[i - 1][1]);
+        g.lineTo(S[i][0], S[i][1]);
+        g.stroke();
+      }
+      g.restore();
+    }
     D.svit(x, y, r * 4.4, '110,160,255', 0.5 * a);
     K.koule(x, y, r, '#f4f8ff', '#3d6fe0', a);
     return [x, y];

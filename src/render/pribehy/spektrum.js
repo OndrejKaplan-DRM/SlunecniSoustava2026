@@ -1,7 +1,7 @@
 // Soustava 200 – spektrum (3.2, P17 F-SER-05): barva světla podle vlnové délky a pruhy, jaké ukáže spektroskop. Barva se počítá
 // z citlivosti oka (CIE 1931, přibližné vzorce Wyman, Sloan a Shirley 2013) a převádí do sRGB; čisté spektrální barvy obrazovka
 // neumí, proto se srovnají na nejbližší, které umí. Polohy čar ve vzduchu: NIST Atomic Spectra Database; poměry čar mlhoviny
-// v Orionu podle Estebana a kol. 2004. Jas čar je stlačený (odmocnina), jinak by slabé fialové čáry nebyly na obrazovce vidět.
+// v Orionu tak, jak přicházejí k Zemi (sloupec F v tabulce 2, Esteban a kol. 2004, MNRAS 355, 229; Hα = 1). Jas čar je stlačený (odmocnina), jinak by slabé fialové čáry nebyly na obrazovce vidět.
 import { TAU, sat } from './bunka_kresba.js';
 
 export const OD = 380,
@@ -62,14 +62,14 @@ export const VODIK = [
   ],
   PATA = [397.01, 0.16],
   MLHOVINA = [
-    [656.28, 0.95],
-    [658.35, 0.17],
-    [500.68, 1],
-    [495.89, 0.36],
-    [486.13, 0.34],
-    [434.05, 0.17],
-    [410.17, 0.1],
-    [587.56, 0.05],
+    [656.28, 1],
+    [658.35, 0.132],
+    [500.68, 0.855],
+    [495.89, 0.282],
+    [486.13, 0.215],
+    [434.05, 0.083],
+    [410.17, 0.043],
+    [587.56, 0.04],
   ];
 export const balmer = (m) => (364.56 * m * m) / (m * m - 4); /* nm ve vzduchu, Balmer 1885: 3645,6 · m² / (m² − 2²) */
 

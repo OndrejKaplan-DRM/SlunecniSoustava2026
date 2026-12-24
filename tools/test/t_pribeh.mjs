@@ -178,6 +178,12 @@ const prekryvy = () =>
         '#at-tt',
         '#at-mer .uk span',
         '#at-mer .us.on b',
+        /* P17 Elektron není kulička */
+        '#el-tip .ot',
+        '#el-tip button',
+        '#el-od .r',
+        '#el-tt',
+        '#el-ha button',
       ]
         .flatMap((q) => [...document.querySelectorAll(q)].map((e) => [q, e]))
         .filter(([, e]) => {
@@ -317,11 +323,15 @@ for (const k of KAP || [0]) {
             d = document.querySelector('#ne-dr.on button.chci'),
             sl = document.querySelector('#sl-tip.on:not(.vybrano) button[data-k="3"]'),
             bk = document.querySelector('#bk-tip.on:not(.vybrano) button[data-k="3"]'),
-            at = document.querySelector('#at-tip.on:not(.vybrano) button[data-k="2"]');
+            at = document.querySelector('#at-tip.on:not(.vybrano) button[data-k="2"]'),
+            el = document.querySelector('#el-tip.on:not(.vybrano) button[data-k="0"]'),
+            ha = document.querySelector('#el-ha.on:not(.hotovo) button');
           if (s) return (s.click(), 'stáří');
           if (sl) return (sl.click(), 'slza');
           if (bk) return (bk.click(), 'buňka');
           if (at) return (at.click(), 'prázdno');
+          if (el) return (el.click(), 'elektron');
+          if (ha) return (ha.click(), 'filtr H-alfa');
           if (w) return (w.click(), 'watty');
           if (o) return (o.click(), 'odhad');
           if (d) return (d.click(), 'druh');
@@ -354,7 +364,13 @@ for (const k of KAP || [0]) {
         }
         if (co === 'hra') {
           for (let i = 0; i < 9; i++) {
-            await p.mouse.click(W * (0.3 + 0.05 * i), H * 0.3);
+            /* P17: Balmerovy lístky s čísly leží na papíru, klikne se přímo na ně */
+            const li = await p.evaluate((i) => {
+              const s = window.S200.vyprava.pribeh.EL.Z.stav();
+              return s && s.listky && s.listky.length ? s.listky[[2, 3, 1, 0][i % 4]] : null;
+            }, i);
+            if (li) await p.mouse.click(li[0], li[1]);
+            else await p.mouse.click(W * (0.3 + 0.05 * i), H * 0.3);
             await p.waitForTimeout(500);
             if (i === 5 && !process.env.BEZ)
               await p.screenshot({
@@ -364,7 +380,7 @@ for (const k of KAP || [0]) {
               });
           }
         }
-        console.log('  ' + kl + ' odpověď: ' + co);
+        console.log('  ' + kl + ' odpověď: ' + co + (id === 'p17' && co === 'hra' ? ' ' + (await p.evaluate(() => JSON.stringify(window.S200.vyprava.pribeh.EL.Z.stav()))).slice(0, 160) : ''));
       }
     }
     await p.waitForTimeout(150);

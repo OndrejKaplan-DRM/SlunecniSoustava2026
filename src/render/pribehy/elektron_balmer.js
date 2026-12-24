@@ -1,6 +1,7 @@
 // Soustava 200 – P17 Elektron není kulička: učitel z dívčí školy (F-SER-05, 3.2). Učebna v Basileji a stůl shora jsou vykreslené
 // předem v Cycles (tools/ilustrace/elektron.py), oblohu za oknem a písmo na listu kreslí aplikace. Čísla jsou ta, která měl
-// Balmer v roce 1885 (Ångströmova měření v desetimiliontinách milimetru: 6562,1 · 4860,7 · 4340,1 · 4101,2), vzorec je jeho:
+// Balmer v roce 1885 (Ångströmova měření v desetimiliontinách milimetru: 6562,1 · 4860,74 · 4340,1 · 4101,2; Verh. Naturf. Ges. Basel 7,
+// 548, ověřeno 24. 12. 2026 na zobodat.at), vzorec je jeho:
 // 3645,6 · m² / (m² − 2²). Pro m = 7 vyjde 3969,7, tedy 397 nm; tu čáru našli astronomové už dřív ve světle bílých hvězd.
 import { dio } from './dio.js';
 import { hl, sat, mix, rng } from './bunka_kresba.js';
@@ -8,7 +9,7 @@ import { obr, prednacti, kryj } from './obrazky.js';
 import { cara, duha, ram, mista, stupnice, tma, zar, kde, balmer, barvaVlny } from './spektrum.js';
 import I from '../../data/ilustrace.json';
 
-export const MERENI = ['6562,1', '4860,7', '4340,1', '4101,2'];
+export const MERENI = ['6562,1', '4860,74', '4340,1', '4101,2'];
 const NM = [656, 486, 434, 410, 397],
   VLNY = [656.28, 486.13, 434.05, 410.17, 397.01],
   SILA = [1, 0.62, 0.42, 0.34, 0.3],
@@ -317,7 +318,7 @@ export function createBalmer(K) {
     MERENI.forEach((c, i) => {
       const a = hl(sat((cas - CAS[i] - 0.3) / 0.5)),
         [u, v] = cislaV(D.tel, i),
-        [x, y] = Q(u + (D.tel ? 0.42 : 0.275), v - (D.tel ? 0.02 : 0.035));
+        [x, y] = Q(u + (D.tel ? 0.45 : 0.302), v - (D.tel ? 0.02 : 0.035));
       if (a <= 0) return;
       const vel = D.tel ? 14 : 15;
       g.globalAlpha = 0.92 * a * al;
@@ -341,7 +342,7 @@ export function createBalmer(K) {
       e = D.tel ? 1.42 : 1,
       r = D.tel ? 0.72 : 1; /* řádkování */
     const vel = 54 * e;
-    const zl = u0 + 0.215 * e,
+    const zl = u0 + (D.tel ? 0.215 : 0.243) * e,
       horni = v0 - 0.062 * r,
       dolni = v0 + 0.095 * r;
     /* druhá mocnina: číslice menší a výš, písmo vlastní horní index nemá */
@@ -350,7 +351,7 @@ export function createBalmer(K) {
       return w + pis('2', u + w + 0.004, v - 0.042 * r * (D.tel ? 0.7 : 1), vel * 0.58, { kolik: sat(q * 2 - 1) });
     };
     pis('3645,6', u0, v0 + 0.012, vel, { kolik: sat(k * 2.2) });
-    linka(g, Q, zl - 0.032 * e, v0 - 0.018 * r, zl - 0.0315 * e, v0 - 0.018 * r, 4.2, al, sat(k * 2.2 - 0.6)); /* tečka násobení */
+    linka(g, Q, zl - 0.024 * e, v0 - 0.02 * r, zl - 0.0235 * e, v0 - 0.02 * r, 4.6, al, sat(k * 2.2 - 0.6)); /* tečka násobení */
     na2('m', zl + 0.062 * e, horni, sat(k * 2.2 - 0.9));
     linka(g, Q, zl - 0.006, v0 - 0.02 * r, zl + 0.205 * e, v0 - 0.024 * r, 1.7, al, sat(k * 2.2 - 0.7));
     na2('m', zl, dolni, sat(k * 2.2 - 1.1));
