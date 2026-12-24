@@ -48,8 +48,8 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   z Blenderu, skutečných panoramat a skenů (`dist/obr/`, `tools/ilustrace/`), Průvodce s plakáty, vlastní písmo ikon, titulky v pruhu kina,
   skutečná oblačnost Země, světlo oblohy v krajině, celá tělesa na telefonu. Scény a přístroje příběhů jsou v `src/render/pribehy/`
   a `src/ui/pribehy/`. Namluvený text beze změny. Do `main` jen s Ondřejovým „ano“. 24. 12.: oblačná moře obrů z panoramat
-  (`oblaka.js`, `tools/ilustrace/oblaka/`), soumrak Země (`psi.json`, `npm run obloha`), karty úkazů podle dnešního modelu, scénář P17
-  „Elektron není kulička“ schválen (namluvení ne). Města podle repa `Barrandov` (jen číst, pracuje na něm jiná sešna): `mobiliar.js`
+  (`oblaka.js`, `tools/ilustrace/oblaka/`), soumrak Země (`psi.json`, `npm run obloha`), karty úkazů podle dnešního modelu; šestý
+  příběh P17 „Elektron není kulička“ hratelný s tichými titulky (namluvení neschválené); Slunce ve filtrech H-alfa a 304 Å ze skutečných snímků. Města podle repa `Barrandov` (jen číst, pracuje na něm jiná sešna): `mobiliar.js`
   (auta, kašna, lavičky), `stromy3d.js` (stromy u chodce jako sítě), pokoj za sklem ve `fasady.js` – `docs/KRAJINA.md` 17.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 
@@ -86,6 +86,9 @@ node tools/test/scena2d.mjs /tmp/s '[["jm","scéna",[["fáze",4]],"390x844"]]'  
 MOB=1 OKNO=390x844 node tools/test/sonda_pribeh.mjs /tmp/sp p16 '[["jm","akce|akce",2000]]'   # místo v příběhu na telefonu
 OKNA=povrch node tools/test/t_okna.mjs /tmp/ok nb1280,iphone   # 3.2: jen jedno okno na vybraných sestavách
 npm run obrazy                                          # 3.2: soupis obrazů → zdroje/ILUSTRACE.md
+GL=1 MS=1 node tools/test/scena2d.mjs /tmp/s '[…]'       # 3.2: totéž a cena snímku v ms (bez jiné zátěže)
+python3 tools/slunce/filtry.py stahni /tmp/slunce       # 3.2: snímky GONG a SDO, potom -I … mapa a mapa304 (dist/maps/slunce_*)
+node tools/test/t_struna_zvuk.mjs                       # 3.2: tóny struny P17 (110, 220, 330 Hz)
 GL=1 node tools/pribehy/plakaty.mjs p01                 # 3.2: plakát příběhu z jeho scény
 python3 -I tools/predlohy/hledej.py mammoth             # 3.2: volné 3D předlohy (CC0, CC BY) dřív než vlastní model
 node tools/test/sonda_povrch.mjs /tmp/sonda '[["mars",18.44,77.45,25,120]]'   # sonda vzhledu: snímky z povrchu (těleso, š, d, Slunce °, odklon °)
@@ -146,6 +149,10 @@ se dá dál sestavovat. Příběh na telefonu `MOB=1 OKNO=390x844 RYCHLE=1 t_pri
 ## Pasti (stály čas)
 - Město (3.2): zem (`ulice()` ve `fasady.js`) a domy (`budovy.js`) mají stejnou síť – rozteč 70 m a okraj `mestoDc` měnit na obou
   místech. Konstantní přechody mezi vrcholy a body (`vBud`, `vBu2`) musí být `flat`, jinak náhoda ve fasádě zrní.
+- Scéna příběhu (3.2) = továrna, která vrací objekt: co je pod `return { … }`, musí být `function`. `const` se tam nikdy nepřiřadí a esbuild
+  mlčí. Čekání na posluchače (`ui/pribehy/hra.js`) končí opožděně: konec jedné hry nesmí ukončit další (porovnává se, která čeká).
+- Při hře ve scéně (`body.pb-hra`) se ovládání příběhu neukazuje, vrátí ho až ruka u dolního okraje; zkouška kliká do horní části obrazu.
+- Slunce (3.2): `S.setSunMode(1|2)` stahuje mapy; v příběhu je předem objednat `S.filtrPredem(m)`. Mapa H-alfa nemá jádra skvrn, ta kreslí shader.
 - Povrch (3.2): barvy oblohy ladit podle změřeného poměru barev na snímku (`docs/KRAJINA.md` 14), ne od oka; mezi barvami prachu na
   Marsu nesmí být velký rozdíl asymetrie (duhové kruhy, hlídá `t_krajina`). Výška očí = `hOff` (sestup) + `vez` (vyhlídka nad domy).
 - Obraz příběhu (3.2): dřív než vlastní model hledej předlohu (`tools/predlohy/hledej.py`, Poly Haven, Smithsonian, PhyloPic) a deník STANDARDS.

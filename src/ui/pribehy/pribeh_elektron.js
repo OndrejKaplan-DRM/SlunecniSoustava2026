@@ -110,7 +110,12 @@ export function createElektronAkce(S, A, SL) {
       S.setSunMode(0);
       filtr = false;
       if (rychle) return zapni();
-      return H.filtr().then(zapni);
+      /* po zapnutí nechat chvíli dívat: skutečné protuberance kolem celého okraje, kamera se pomalu přiblíží */
+      return H.filtr().then(() => {
+        zapni();
+        S.cam.altT = alt * 0.8;
+        return new Promise((ok) => setTimeout(ok, 5200));
+      });
     },
   };
   return {

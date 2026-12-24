@@ -193,7 +193,10 @@ export function createStruna(K) {
       p = f === 'pul' ? hl(sat(tf / 0.9)) : 0,
       x0 = D.tel ? D.W * 0.1 : D.W * 0.27,
       x1 = D.tel ? D.W * 0.9 : D.W * 0.76,
-      Y = [mix(0.24, 0.16, p), mix(0.51, 0.37, p), mix(0.78, 0.58, p), 0.82];
+      /* na telefonu níž, ať „110 Hz“ nepíše přes štítek „ilustrace“ */
+      Y = D.tel
+        ? [mix(0.24, 0.205, p), mix(0.51, 0.405, p), mix(0.78, 0.605, p), 0.835]
+        : [mix(0.24, 0.16, p), mix(0.51, 0.37, p), mix(0.78, 0.58, p), 0.82];
     return { x0, x1, Y: Y.map((u) => T + v * u), A: v * mix(0.085, 0.062, p) * (D.tel ? 0.82 : 1), p };
   }
   function sloupek(x, y, v, a) {
