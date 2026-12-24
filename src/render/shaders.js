@@ -277,7 +277,7 @@ void main(){
       float vH = 0.50 + s * (s > 0.0 ? 1.45 : 2.30) + (big - 0.5) * 0.10 + ((fib - 0.5) * 0.12 + wM * (0.5 - cM.x) * 0.10 + wG * (0.5 - cG.x) * 0.10) * bl;
       v = mix(v, vH, uHa); }
     vec2 qn = q / max(length(q), 1e-5); float sup = vn(vec3(qn * 11.0, length(q) * 22.0 + kb));  // fibrily kolem skvrn
-    v = mix(v, 0.36 + 0.5 * sup, ar * 0.55 * (1.0 - sp.y));
+    v = mix(v, 0.36 + 0.5 * sup, ar * (0.55 - 0.33 * uHa) * (1.0 - sp.y));
     v += ar * 0.20 * (0.5 + 0.7 * vn(o * 55.0 + 2.0)) + 0.5 * arcs * (1.0 - sp.y) * (1.0 - 0.85 * uHa); // plage a oblouky mezi skvrnami
     v = mix(v, 0.16 + 0.2 * sp.z, sp.y * 0.8); v = mix(v, 0.05, sp.x);
     // 3.2: odstín podle skutečných snímků v čáře H-alfa (NSO, noao-5007): červená, jasná místa přes oranžovou do žluta
@@ -300,10 +300,15 @@ void main(){
     col += vec3(1.0, 0.9, 0.6) * max(0.0, v - 1.05) * 0.9; col *= 0.78 + 0.5 * pow(1.0 - mu, 2.0);
     col = mix(col, euv, uHa);
   }
-  /* erupce: 3.2 jasné stužky podél siločar místo bílého kotouče (jako na snímcích erupcí v čáře H-alfa) */
-  float fw = uFlare.w * exp(-(1.0 - dot(o, uFlare.xyz)) * 900.0);
-  if (fw > 0.002) { float wf = vn(o * 40.0 + 3.0), rb = 1.0 - abs(2.0 * vn(o * vec3(62.0, 62.0, 96.0) + wf * 2.0 + uTime * 0.15) - 1.0), rc = vn(o * 230.0 + uTime * 0.8);
-    col += vec3(1.0, 0.86, 0.62) * fw * (0.35 + 7.0 * pow(rb, 7.0) * (0.45 + 0.8 * rc)); }
+  /* erupce: 3.2 dvě roztřepené stužky podél rozhraní magnetických polarit, které se od sebe pomalu vzdalují (jako na snímcích
+     erupcí v H-alfa a v ultrafialovém světle); v bílém světle je erupce znát jen slabě */
+  if (uFlare.w > 0.002 && dot(o, uFlare.xyz) > 0.985) {
+    vec3 f1 = normalize(cross(vec3(0.0, 0.0, 1.0), uFlare.xyz)), f2 = cross(uFlare.xyz, f1); vec2 fp = vec2(dot(o, f1), dot(o, f2));
+    float fa = (hk(uFlare.x * 7.0) - 0.5) * 0.9, wf = vn(o * 46.0 + 3.0) - 0.5; fp = vec2(fp.x * cos(fa) + fp.y * sin(fa), fp.y * cos(fa) - fp.x * sin(fa));
+    fp.y += 0.007 * sin(fp.x * 52.0 + uFlare.y * 20.0) + 0.014 * wf;
+    float fd = (abs(fp.y) - mix(0.017, 0.010, uFlare.w)) / (0.0032 + 0.0026 * vn(o * 120.0 + 5.0));
+    float rib = exp(-fd * fd) * smoothstep(0.062, 0.022, abs(fp.x) + 0.02 * wf) * (0.35 + 1.1 * vn(o * 210.0 + vec3(0.0, 0.0, uTime * 0.9)));
+    col += vec3(1.0, 0.84, 0.58) * uFlare.w * (rib * 1.9 + 0.30 * exp(-dot(fp, fp) * 900.0)) * (foto ? 0.3 : 1.0); }
   if (uZv.x > 0.001) {                                // 3.1 zvon: modře, co se k nám blíží, červeně, co se vzdaluje (jako dopplerovské snímky)
     float w = zvonF(o, uZv.y), aw = smoothstep(0.03, 0.62, abs(w)); vec3 dop = w > 0.0 ? mix(vec3(0.04, 0.26, 0.86), vec3(0.42, 0.74, 1.0), smoothstep(0.45, 1.0, w)) : mix(vec3(0.72, 0.05, 0.02), vec3(1.0, 0.42, 0.20), smoothstep(0.45, 1.0, -w));
     float re = clamp((dFdx(w) - dFdy(w)) / max(px * 60.0, 1e-5), -1.0, 1.0);                   // vlnky vrhají světlo a stín

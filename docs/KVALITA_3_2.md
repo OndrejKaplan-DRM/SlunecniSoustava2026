@@ -376,7 +376,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 312. Slunce ve filtru H-alfa byla kresba ze šumu (klikyháky místo vláken, skupiny skvrn jako brouci) → skutečný povrch složený z 28 denních
      snímků sítě GONG, srpen 2024.
 313. Protuberance u okraje vypadaly jako kožíšek → skutečné protuberance z týchž snímků, pro každý směr pohledu jiné.
-314. Erupce byla bílý kotouč → jasné stužky.
+314. Erupce byla bílý kotouč → dvě jasné stužky, které se od sebe vzdalují, jako na skutečných snímcích.
 315. Karta mlhoviny v Orionu: 1 350 světelných let → 1 270 podle družice Gaia.
 316. Pruhy spektra zakrývaly spektroskop → skládají se odspodu a každý další je nadzvedne.
 317. Při každém klepnutí do obrazu vyskočila lišta ovládání a titulky se přesunuly přes přístroje → při hraní zůstává obraz čistý, ovládání
