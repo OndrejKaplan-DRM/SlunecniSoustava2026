@@ -61,6 +61,9 @@ Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amat�
 - Vznik Měsíce v příbězích je skutečná simulace srážky dvou světů (25 tisíc částic s vlastní gravitací), ne kresba výbuchu.
 - Vroucí vrstva Slunce zevnitř je spočítané 3D proudění; let ke Slunci míjí skutečné dráhy Měsíce, Venuše a Merkuru.
 - Neutronová hvězda se otáčí jako maják; granát Ernesta Rutherforda letí přesně na slova a na konci zasáhne obrazovku.
+- Elektron „jako planeta“ se na chvíli změní v mosazný planetostroj, čtyřicet tisíc vodíků je skleněná miska se 40 000 nasypanými kuličkami.
+- Buňka, která nikdy neumřela: kambrické moře se zvířaty z burgesských břidlic a konec dinosaurů s kostrou T. rexe nad Triceratopsem
+  (sken Smithsonian Institution), ptákem na jejím ocase a savcem, který přežil.
 - Prohlídka všech příběhů v tempu skutečného hlasu: popisky drží s větou a žádný text neleží na jiném (hlídá zkouška).
 - Soupis všech změn „dřív → teď“: `docs/KVALITA_3_2.md`; původ obrazů `zdroje/ILUSTRACE.md`.
 

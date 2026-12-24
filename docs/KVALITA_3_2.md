@@ -458,3 +458,8 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
      trilobiti ze skenu skutečné zkameněliny, nad nimi síť světla z vln. Tvůj předek je malá rybka, které lovec proplouvá nad hlavou.
 382. Hledání volných 3D modelů (`tools/predlohy/hledej.py`) nefungovalo tak, jak ho popisoval návod → stačí napsat slovo.
 383. Otázky pro astronomy, fyziky a biology, kteří mají aplikaci posoudit, jsou připravené po příbězích (`docs/POSUDEK_OTAZKY.md`).
+384. **P15: konec dinosaurů byly dvě siluety a kruh → svítání, záblesk, hořící nebe a z tmy kostra T. rexe nad Triceratopsem** (sken Smithsonian
+     Institution, obraz s vlastním ohořelým dřevem a popelem). Na slova „kromě ptáků“ si na ocas kostry sedne pták, na slova „malý savec“ vyleze
+     zpoza kmene tvůj předek a zvedne hlavu do svítání.
+385. P15: nad údolím měl letět pteranodon, ten ale 66 milionů let nazpátek dávno nežil → v údolí jsou jen T. rex a Triceratops, oba z posledních
+     milionů let křídy a oba z téhož kraje.

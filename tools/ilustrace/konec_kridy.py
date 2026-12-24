@@ -63,6 +63,8 @@ class Scena:
         self.f = f
         B.kamera(self.kam, self.cil, f)
         B.sc.camera.data.clip_end = 900
+        # poměr stran hned: world_to_camera_view (výřezy vrstev) ho čte z nastavení scény, ne až při vykreslení
+        B.sc.render.resolution_x, B.sc.render.resolution_y = (1080, 1920) if vysku else (1920, 1080)
         self.svetla()
 
     def nacti(self, kod):
