@@ -47,7 +47,10 @@ Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amat�
 - Karty úkazů přepočítané dnešním modelem (místa a trvání zatmění), opravené texty.
 - Města podle Ondřejova modelu Barrandova: pokoje za okny, omšelé omítky, zaparkovaná auta, stromořadí (v teplých krajích palmy), náměstí
   s kašnou a lavičkami. Stromy vrhají stíny a zblízka jsou skutečné, na podzim barevné podle fenologických měření.
-- Scénář příběhu P17 Elektron není kulička schválen 24. 12. 2026 (v aplikaci zatím mezi chystanými).
+- Šestý příběh **P17 Elektron není kulička** jde pustit, zatím s tichými titulky (hlas čeká na souhlas): Orion v lednovém okně, spektroskop
+  na nočním stole, Balmerův papír, elektron jako planeta, dvě štěrbiny s 10 000 elektrony, struna na kytaře, zeptej se atomu.
+- Filtr H-alfa ukazuje Slunce červené jako skutečné snímky v téhle čáře (dřív oranžové), protuberance mají vlákna, erupce stužky.
+- Mlhovina v Orionu je na kartě daleko 1 270 světelných let (družice Gaia), dřív 1 350.
 - Soupis všech změn „dřív → teď“: `docs/KVALITA_3_2.md`; původ obrazů `zdroje/ILUSTRACE.md`.
 
 ## 2.5 až 3.1 – zkušební (5.–22. 12. 2026)

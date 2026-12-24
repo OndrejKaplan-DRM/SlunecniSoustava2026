@@ -115,7 +115,12 @@ export function createOknoElektron(K) {
       if (!st.od && f === '1' && !rychle) Object.assign(kam, { az: D.tel ? 158 : 148, el: 10, fov: siroky().fov });
       else if (!st.od || rychle) Object.assign(kam, cil(f, 99));
     },
-    stitek: (f) => (f === 'atom' ? 'skutečná krajina i obloha, atom je ilustrace' : f === 'foto' ? 'skutečný snímek: NASA, ESA, M. Robberto' : 'skutečná krajina, obloha spočítaná'),
+    stitek: (f) =>
+      f === 'atom'
+        ? 'skutečná krajina i obloha, atom je ilustrace'
+        : f === 'foto'
+          ? 'skutečný snímek: NASA, ESA, M. Robberto'
+          : 'skutečná krajina, obloha spočítaná',
     stav: () => ({ faze: st.f, kam: { ...kam }, m42: P ? P.kde(...M42) : null }),
     draw(t, f, tf) {
       const p = panoP17(),
@@ -205,7 +210,15 @@ export function createOknoElektron(K) {
         kresliOblak(g, 'modry', x, y, A, t, 0.95 * u);
         jadro(D, x, y, D.tel ? 5 : 6.5, u, t);
         D.stitek('proton', x + 8, y - 7, x + A * 0.95, y - A * 0.85, sat((tf - 2.4) / 0.6), D.tel ? 14 : 16);
-        D.stitek('elektron', x - A * 0.95, y + A * 0.5, x - A * 1.75, y + A * 0.95, sat((tf - 3.4) / 0.6), D.tel ? 14 : 16);
+        D.stitek(
+          'elektron',
+          x - A * 0.95,
+          y + A * 0.5,
+          x - A * 1.75,
+          y + A * 0.95,
+          sat((tf - 3.4) / 0.6),
+          D.tel ? 14 : 16
+        );
       }
       if (f === 'podpis' && m) {
         /* pod skvrnou se na chvíli rozsvítí čtyři čáry vodíku: podpis */

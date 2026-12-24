@@ -229,13 +229,13 @@
    "vel": true,
    "vid": 2,
    "prio": 3,
-   "ly": 1350,
+   "ly": 1270,
    "lyz": null,
-   "lytxt": "asi 1 350 sv. l. (ESO); starší zdroje uvádějí 1 500",
+   "lytxt": "asi 1 270 sv. l. (družice Gaia, 2022); starší zdroje uvádějí 1 350 až 1 500",
    "lysrc": 0,
    "lead": "Jedna z nejbližších hvězdných porodnic. V Orionově meči je vidět pouhým okem jako mlhavá hvězda.",
    "txt": [
-    "Mlhovina v Orionu je oblak plynu a prachu, ve kterém se právě rodí hvězdy. Je to jedna z nejbližších porodnic lehkých i těžkých hvězd, vzdálená asi 1 350 světelných let. Plyn rozsvěcují mladé horké hvězdy uprostřed, známé jako Trapez."
+    "Mlhovina v Orionu je oblak plynu a prachu, ve kterém se právě rodí hvězdy. Je to jedna z nejbližších porodnic lehkých i těžkých hvězd, vzdálená asi 1 270 světelných let. Plyn rozsvěcují mladé horké hvězdy uprostřed, známé jako Trapez."
    ],
    "foto": "Hubbleova mozaika je nejostřejší pohled na celou mlhovinu. Snímek dalekohledu VST ukazuje mlhovinu i s okolní hvězdokupou.",
    "nase": "Na naší fotce je to jasná bílá tečka s růžovým okolím.",
@@ -271,6 +271,10 @@
     {
      "t": "ESA/Hubble: Hubble’s sharpest view of the Orion Nebula (heic0601a)",
      "u": "https://esahubble.org/images/heic0601a/"
+    },
+    {
+     "t": "Maíz Apellániz a kol. 2022: vzdálenost podle družice Gaia (390 pc)",
+     "u": "https://arxiv.org/abs/2110.01464"
     },
     {
      "t": "Katalog OpenNGC (poloha, úhlová velikost, jasnost)",

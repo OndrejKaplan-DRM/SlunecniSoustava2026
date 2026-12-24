@@ -46,7 +46,7 @@ const dopad = (r) => {
   }
 };
 export const KOLIK = 10000,
-  RYCHLE = 7000 /* ms: jak dlouho běží počítadlo */;
+  RYCHLE = 7000; /* ms: jak dlouho běží počítadlo */
 const TW = 1200,
   TH = 582; /* plátno s dopady */
 /* bod prostoru přes matici kamery z vykresleného obrázku na obrazovku */
@@ -74,7 +74,21 @@ const cislo = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 export function createSterbiny(K) {
   const D = dio(K),
     g = K.g;
-  const st = { f: '', B: [], fronta: 0, let: -1, tuk: null, posl: 0, n0: 0, kres: 0, tc: null, pole: null, prist: 0, vych: 0, tapu: 0 };
+  const st = {
+    f: '',
+    B: [],
+    fronta: 0,
+    let: -1,
+    tuk: null,
+    posl: 0,
+    n0: 0,
+    kres: 0,
+    tc: null,
+    pole: null,
+    prist: 0,
+    vych: 0,
+    tapu: 0,
+  };
   const V = (jm) => (D.tel ? jm + '_v' : jm);
   const R = rng(1989);
   prednacti('p17_medaile1', 'p17_medaile2', V('p17_pristroj'), 'p17_stinitko');
@@ -97,7 +111,14 @@ export function createSterbiny(K) {
     naTap: (f) => ((st.tuk = f), (st.tapu = 0)),
     dohraj: () => (st.fronta = 1),
     stav: () => ({ faze: st.f, dopadu: st.B.length, leti: st.let >= 0, hustotaStred: hustota(0.5) }),
-    stitek: (f) => (f === 'otec' || f === 'syn' ? 'ilustrace, medaile jsou vlastní návrh' : f === 'japonsko' ? 'pokus z roku 1989, mapa pro srovnání' : f === 'oba' ? 'ilustrace' : 'ilustrace, dopady jsou spočítané'),
+    stitek: (f) =>
+      f === 'otec' || f === 'syn'
+        ? 'ilustrace, medaile jsou vlastní návrh'
+        : f === 'japonsko'
+          ? 'pokus z roku 1989, mapa pro srovnání'
+          : f === 'oba'
+            ? 'ilustrace'
+            : 'ilustrace, dopady jsou spočítané',
     faze(f, rychle) {
       const drive = st.f;
       st.f = f;
@@ -147,7 +168,12 @@ export function createSterbiny(K) {
           ],
       svetlo = [f === 'syn' ? 0.55 : 1, f === 'otec' ? 0 : 1];
     M.forEach(([x, y], i) => {
-      const u = f === 'syn' && i === 1 ? hl(sat((tf - 0.2) / 1.1)) : f === 'otec' && i === 0 ? hl(sat((tf - 0.1) / 1.1)) : svetlo[i],
+      const u =
+          f === 'syn' && i === 1
+            ? hl(sat((tf - 0.2) / 1.1))
+            : f === 'otec' && i === 0
+              ? hl(sat((tf - 0.1) / 1.1))
+              : svetlo[i],
         im = obr(`p17_medaile${i + 1}`);
       D.svit(x, y, d * 0.95, '255,186,92', 0.22 * u);
       D.svit(x + d * 0.015, y + d * 0.05, d * 0.74, '0,0,0', 0.85, 'source-over');
@@ -160,7 +186,10 @@ export function createSterbiny(K) {
       const v = D.tel ? 19 : 25,
         yy = y + d / 2 + (D.tel ? 22 : 34);
       D.titul(['Joseph John Thomson', 'George Paget Thomson'][i], x, yy, v, { a: 0.25 + 0.75 * u, zar: 'center' });
-      D.napis(['otec, Nobelova cena 1906', 'syn, Nobelova cena 1937'][i], x, yy + v * 1.25, D.tel ? 14 : 16, { a: (0.3 + 0.7 * u) * 0.86, zar: 'center' });
+      D.napis(['otec, Nobelova cena 1906', 'syn, Nobelova cena 1937'][i], x, yy + v * 1.25, D.tel ? 14 : 16, {
+        a: (0.3 + 0.7 * u) * 0.86,
+        zar: 'center',
+      });
     });
     if (f === 'oba') balik(t, hl(sat((tf - 0.6) / 1)));
     D.vineta(0.4);
@@ -424,7 +453,7 @@ export function createSterbiny(K) {
         im = new Float32Array(N * M);
       for (let j = 0; j < M; j++)
         for (let i = 0; i < N; i++) {
-          const q = vlna((i + 0.5) / N - 0.5, ((M - j - 0.5) / N)),
+          const q = vlna((i + 0.5) / N - 0.5, (M - j - 0.5) / N),
             k = 0.36;
           re[j * N + i] = q[0] * k;
           im[j * N + i] = q[1] * k;
@@ -438,7 +467,7 @@ export function createSterbiny(K) {
       f = t * 7,
       cs = Math.cos(f),
       sn = Math.sin(f),
-      sah = sat((tf - 1.4) / 2.2) * (M + Z) /* čelo vlny dojde od desky až ke stínítku */;
+      sah = sat((tf - 1.4) / 2.2) * (M + Z); /* čelo vlny dojde od desky až ke stínítku */
     for (let j = 0; j < M + Z; j++) {
       const dole = j >= M,
         od = M + Z - j /* řádků ode dna */,
@@ -486,7 +515,13 @@ export function createSterbiny(K) {
       g.fillRect(x + p * w + (p ? s : 0), yd - th / 2, (q - p) * w - (p ? s : 0) - (q < 1 ? s : 0), th);
     g.restore();
     const vel = D.tel ? 13 : 15;
-    D.popis('pohled shora: vlna prošla oběma štěrbinami', x + w / 2, y + h - vel * 1.35, vel, a * hl(sat((tf - 2.4) / 0.8)));
+    D.popis(
+      'pohled shora: vlna prošla oběma štěrbinami',
+      x + w / 2,
+      y + h - vel * 1.35,
+      vel,
+      a * hl(sat((tf - 2.4) / 0.8))
+    );
   }
 
   /* ---------- mapa: sto padesát kilometrů ---------- */
@@ -582,7 +617,10 @@ export function createSterbiny(K) {
     }
     g.stroke();
     g.globalAlpha = 1;
-    D.titul('150 km', (p[0] + r[0]) / 2, (p[1] + r[1]) / 2 - (D.tel ? 22 : 28), D.tel ? 24 : 32, { a: c, zar: 'center' });
+    D.titul('150 km', (p[0] + r[0]) / 2, (p[1] + r[1]) / 2 - (D.tel ? 22 : 28), D.tel ? 24 : 32, {
+      a: c,
+      zar: 'center',
+    });
     const vel = D.tel ? 13 : 15;
     D.napis('Praha', x0 - 12, y0 + 24, vel, { a: u, zar: 'right' });
     D.napis('Svitavy', x1 + 8, y1 + 24, vel, { a: c });

@@ -126,8 +126,17 @@ export function createStul(K) {
     },
     naTap: (f) => (st.tuk = f),
     dohraj: () => (st.cil = 0.5),
-    stav: () => ({ faze: st.f, uhel: +st.u.toFixed(2), cil: st.cil, radku: st.r.filter(Boolean).length, sviti: st.sviti }),
-    stitek: (f) => (f === 'mlhovina' || f === 'shoda' ? 'stůl je ilustrace, obloha spočítaná' : 'ilustrace, čáry na změřených místech'),
+    stav: () => ({
+      faze: st.f,
+      uhel: +st.u.toFixed(2),
+      cil: st.cil,
+      radku: st.r.filter(Boolean).length,
+      sviti: st.sviti,
+    }),
+    stitek: (f) =>
+      f === 'mlhovina' || f === 'shoda'
+        ? 'stůl je ilustrace, obloha spočítaná'
+        : 'ilustrace, čáry na změřených místech',
     faze(f, rychle) {
       const now = performance.now(),
         poradi = ['1', 'svicka', 'trubice', 'hra', 'vodik', 'mlhovina', 'shoda'].indexOf(f);
@@ -155,7 +164,11 @@ export function createStul(K) {
       if (Math.abs(st.cil - st.u) < 0.002) st.u = st.cil;
       /* trubice se rozsvítí třemi zábleskvy, pak svítí klidně */
       const ts = (now - st.tSv) / 1000,
-        sv = !st.sviti ? 0 : ts < 0.75 ? (Math.sin(ts * 31) > 0.1 ? 0.75 : 0.1) * sat(ts * 5) : sat(0.7 + (ts - 0.75) * 1.4) * (0.985 + 0.015 * Math.sin(t * 37));
+        sv = !st.sviti
+          ? 0
+          : ts < 0.75
+            ? (Math.sin(ts * 31) > 0.1 ? 0.75 : 0.1) * sat(ts * 5)
+            : sat(0.7 + (ts - 0.75) * 1.4) * (0.985 + 0.015 * Math.sin(t * 37));
       const zv = 1.0 + 0.012 * Math.sin(t * 0.11),
         px = (K.R.mx || 0) * -0.004;
       const P0 = kryj(g, A, 0, y0, D.W, vh, 0.5 - px, D.tel ? 0.5 : 0.41, zv),
@@ -203,7 +216,8 @@ export function createStul(K) {
           [bx, by] = bod(d.vodik1),
           r = Math.abs(ay - by);
         D.svit((ax + bx) / 2, (ay + by) / 2, r * 1.15, '255,60,120', 0.3 * sv);
-        for (const u of [0.3, 0.42, 0.54, 0.66]) D.svit(mix(ax, bx, u), mix(ay, by, u), r * 0.16, '255,120,165', 0.35 * sv);
+        for (const u of [0.3, 0.42, 0.54, 0.66])
+          D.svit(mix(ax, bx, u), mix(ay, by, u), r * 0.16, '255,120,165', 0.35 * sv);
       }
       g.restore();
       if (M && st.cil === 1) {
@@ -238,7 +252,13 @@ export function createStul(K) {
     g.stroke();
     g.globalAlpha = 1;
     const [px, py] = bod(d.pristroj);
-    D.popis(D.tel ? 'natoč spektroskop k trubici' : 'natoč spektroskop k trubici, tahem nebo klepnutím', px, py - (D.tel ? 74 : 92), D.tel ? 14 : 16, a);
+    D.popis(
+      D.tel ? 'natoč spektroskop k trubici' : 'natoč spektroskop k trubici, tahem nebo klepnutím',
+      px,
+      py - (D.tel ? 74 : 92),
+      D.tel ? 14 : 16,
+      a
+    );
   }
   function pruhy(f, t, tf, now) {
     const m = mista(D, 3),

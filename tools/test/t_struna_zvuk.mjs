@@ -25,7 +25,9 @@ for (const f of [110, 220, 330]) {
     ef = (t) => Math.sqrt(y.slice(t * SR, t * SR + 2400).reduce((s, v) => s + v * v, 0) / 2400),
     ok = Math.abs(centy) < 8 && sp < 1 && !y.some(Number.isNaN) && ef(0.1) > 6 * ef(3);
   if (!ok) chyb++;
-  console.log(`${f} Hz: ${hz.toFixed(2)} Hz (${centy.toFixed(1)} centu), špička ${sp.toFixed(2)}, hlasitost po 0,1 s ${ef(0.1).toFixed(3)} a po 3 s ${ef(3).toFixed(4)}  ${ok ? 'ok' : 'CHYBA'}`);
+  console.log(
+    `${f} Hz: ${hz.toFixed(2)} Hz (${centy.toFixed(1)} centu), špička ${sp.toFixed(2)}, hlasitost po 0,1 s ${ef(0.1).toFixed(3)} a po 3 s ${ef(3).toFixed(4)}  ${ok ? 'ok' : 'CHYBA'}`
+  );
   if (kam) {
     fs.mkdirSync(kam, { recursive: true });
     const w = Buffer.alloc(44 + y.length * 2);

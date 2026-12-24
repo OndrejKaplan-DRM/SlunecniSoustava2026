@@ -18,7 +18,11 @@ const TAB = (() => {
   for (let i = 370; i <= 720; i++) {
     const l = Math.max(412, Math.min(645, i)) /* za krajem platnosti přiblížení drží odstín */,
       [x, y, z] = [X(l), Y(l), Z(l)],
-      c = [3.2406 * x - 1.5372 * y - 0.4986 * z, -0.9689 * x + 1.8758 * y + 0.0415 * z, 0.0557 * x - 0.204 * y + 1.057 * z],
+      c = [
+        3.2406 * x - 1.5372 * y - 0.4986 * z,
+        -0.9689 * x + 1.8758 * y + 0.0415 * z,
+        0.0557 * x - 0.204 * y + 1.057 * z,
+      ],
       n = Math.min(0, ...c) * 0.55,
       d = c.map((v) => Math.max(0, v - n));
     d[2] *= sat((600 - l) / 30); /* červená bez modré příměsi, jinak vypadá růžově */
@@ -79,7 +83,14 @@ export function mista(D, n) {
     h = Math.round(D.tel ? 24 : Math.max(24, Math.min(44, D.H * 0.043))),
     mez = Math.round(D.tel ? 30 : Math.max(28, h * 0.95)),
     dno = D.H * 0.91 - (D.tel ? 34 : 38);
-  return Array.from({ length: n }, (_, i) => ({ x: (D.W - w) / 2, y: dno - h - (n - 1 - i) * (h + mez), w, h, dno, vel: D.tel ? 13 : 15 }));
+  return Array.from({ length: n }, (_, i) => ({
+    x: (D.W - w) / 2,
+    y: dno - h - (n - 1 - i) * (h + mez),
+    w,
+    h,
+    dno,
+    vel: D.tel ? 13 : 15,
+  }));
 }
 export const kde = (l, x, w) => x + ((l - OD) / (DO - OD)) * w;
 const rgba = (l, a) => {
@@ -187,7 +198,11 @@ export function stupnice(D, x, y, w, a = 1, vel = 12) {
   for (let l = OD; l <= DO; l += 10) g.fillRect(kde(l, x, w) - 0.5, y, 1, l % 100 ? (l % 50 ? 3 : 5) : 8);
   g.globalAlpha = 1;
   for (const l of [400, 500, 600, 700])
-    D.napis(l === 700 ? '700 nm' : String(l), kde(l, x, w), y + 8 + vel * 0.8, vel, { a: a * 0.85, zar: 'center', barva: '#e9e2d2' });
+    D.napis(l === 700 ? '700 nm' : String(l), kde(l, x, w), y + 8 + vel * 0.8, vel, {
+      a: a * 0.85,
+      zar: 'center',
+      barva: '#e9e2d2',
+    });
 }
 /* vlnka letící z bodu: krátký balík vln v barvě délky l; u = 0–1 podél cesty */
 export function vlnka(g, x, y, smer, l, delka, vyska, a = 1, vln = 7) {

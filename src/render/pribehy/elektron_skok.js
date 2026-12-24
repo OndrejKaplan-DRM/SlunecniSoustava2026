@@ -23,7 +23,8 @@ export function createSkok(K) {
     stav: () => ({ faze: st.f }),
     stitek: () => 'ilustrace, oblaky i hladiny ve skutečném poměru',
     faze(f, rychle) {
-      if (f === 'foton' || (f === 'cislo' && st.f !== 'foton')) st.t0 = performance.now() - (rychle ? 2600 : f === 'cislo' ? 1500 : 0);
+      if (f === 'foton' || (f === 'cislo' && st.f !== 'foton'))
+        st.t0 = performance.now() - (rychle ? 2600 : f === 'cislo' ? 1500 : 0);
       if (f === '1') st.t0 = -1;
       st.f = f;
     },
@@ -80,7 +81,9 @@ export function createSkok(K) {
       /* Balmerův papír */
       let cil = null;
       if (pap > 0) {
-        const R = D.tel ? { x: D.W * 0.46, y: T0 + v * 0.62, w: D.W * 0.5, h: v * 0.31 } : { x: D.W * 0.705, y: T0 + v * 0.14, w: D.W * 0.25, h: v * 0.7 },
+        const R = D.tel
+            ? { x: D.W * 0.46, y: T0 + v * 0.62, w: D.W * 0.5, h: v * 0.31 }
+            : { x: D.W * 0.705, y: T0 + v * 0.14, w: D.W * 0.25, h: v * 0.7 },
           sviti = sat((c - 3.3) / 0.25) * (1 - sat((c - 5.6) / 0.6));
         cil = listVyrez(D, g, R, pap, Math.max(0.35, sviti), t);
       }
@@ -92,11 +95,25 @@ export function createSkok(K) {
           sm = Math.atan2(kam[1] - od[1], kam[0] - od[0]),
           de = D.tel ? 150 : 230;
         if (s < 1.02)
-          vlnka(g, mix(od[0], kam[0], s), mix(od[1], kam[1], s), sm, 656.28, de * sat(s / 0.12), D.tel ? 15 : 22, sat(s / 0.1) * (cil ? 1 - hl(sat((s - 0.86) / 0.14)) : 1), 6);
+          vlnka(
+            g,
+            mix(od[0], kam[0], s),
+            mix(od[1], kam[1], s),
+            sm,
+            656.28,
+            de * sat(s / 0.12),
+            D.tel ? 15 : 22,
+            sat(s / 0.1) * (cil ? 1 - hl(sat((s - 0.86) / 0.14)) : 1),
+            6
+          );
       }
       if (f !== '1') {
         const a = f === 'cislo' ? 1 : hl(sat((tf - 2.2) / 0.8));
-        D.titul('656 nm', D.tel ? D.W * 0.5 : A[0], D.tel ? T0 + v * 0.525 : T0 + v * 0.945, D.tel ? 22 : 28, { a: a * 0.95, zar: 'center', barva: '#ffb3a2' });
+        D.titul('656 nm', D.tel ? D.W * 0.5 : A[0], D.tel ? T0 + v * 0.525 : T0 + v * 0.945, D.tel ? 22 : 28, {
+          a: a * 0.95,
+          zar: 'center',
+          barva: '#ffb3a2',
+        });
       }
       D.vineta(0.35);
     },

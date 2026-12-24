@@ -358,3 +358,22 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 296. Zeď odvrácená od Slunce chytala světlo na krajích oken → jen zdi, na které Slunce svítí.
 297. Praha měla holé stromy už od 17. října → listí žloutne celý říjen, padá na začátku listopadu a raší koncem dubna (měření z fenologických zahrad).
 298. Vesnické domy mají u sebe auto předkem k silnici.
+
+### Příběh P17 Elektron není kulička a Slunce v čáře vodíku (24. 12. 2026)
+299. P17 byl jen jméno mezi chystanými → hratelný díl s osmi kapitolami, tiché titulky.
+300. Mlhovina v Orionu: vlevo tak, jak ji vidí fotoaparát, vpravo tvoje oko; skutečný Hubbleův snímek na spočítaném místě oblohy.
+301. Tip se čtyřmi textovými tlačítky → tip se čtyřmi malými obrázky (kulička na dráze, kroužek, tečka pokaždé jinde, nic).
+302. Spektroskop ze skenu skutečného přístroje, který se dá natočit od svíčky přes trubici k oknu.
+303. Balmerův papír s rukopisem v perspektivě stolu, jeho vlastní čísla (6562,1 · 4860,74 · 4340,1 · 4101,2) a lístky 3 až 7.
+304. Pád elektronu: spirálová vlna, která mění barvu, hodiny v biliontinách sekundy.
+305. Dvě štěrbiny: 10 000 teček a pod nimi pohled shora na vlny; pruhy na sebe navazují, protože je počítá jedna funkce.
+306. Sto padesát kilometrů mezi elektrony ukazuje noční mapa: přístroj v Praze, další elektron u Svitav.
+307. Kytara, na které kmitá struna A; brnknutí je slyšet (110, 220 a 330 Hz).
+308. Z kmitů struny vzniknou před očima oblaky prvních tří hladin.
+309. Co by bylo na fotce elektronu: snímek za snímkem, na každém tečka jinde.
+310. Protuberance: skutečný snímek z 20. 6. 1989 a Země ve stejném měřítku.
+311. Duha Slunce ze skutečných dat, s podpisy vodíku, sodíku, hořčíku, železa a vápníku.
+312. Filtr H-alfa v aplikaci byl oranžový → červený jako skutečné snímky v téhle čáře.
+313. Protuberance u okraje Slunce vypadaly jako kožíšek → vlákna a oblouky.
+314. Erupce byla bílý kotouč → jasné stužky.
+315. Karta mlhoviny v Orionu: 1 350 světelných let → 1 270 podle družice Gaia.

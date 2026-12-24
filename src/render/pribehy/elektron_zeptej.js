@@ -12,7 +12,7 @@ const NEJVIC = 2600,
   RYCHLE = 5600 /* ms: jak dlouho trvá tisíc otázek */,
   SIRKA0 = 1900 /* m: šířka snímku p16_shora0 */,
   A0M = 375,
-  SNIMEK = 1300 /* ms na jeden snímek */;
+  SNIMEK = 1300; /* ms na jeden snímek */
 /* jedno měření polohy: [x, y, z] v jednotkách a₀ */
 export function zmer(r = Math.random) {
   const d = -0.5 * Math.log(Math.max(1e-12, r() * r() * r())),
@@ -40,7 +40,8 @@ export function createZeptej(K) {
   };
   const pridej = () => {
     let b = zmer();
-    if (!st.B.length) while (Math.hypot(...b) < 0.8 || Math.hypot(...b) > 1.7) b = zmer(); /* první tečka ať není v záři jádra */
+    if (!st.B.length)
+      while (Math.hypot(...b) < 0.8 || Math.hypot(...b) > 1.7) b = zmer(); /* první tečka ať není v záři jádra */
     st.B.push([...b, performance.now()]);
     st.kolik++;
   };
@@ -64,7 +65,13 @@ export function createZeptej(K) {
         const a = promitni(st.B[i], G),
           b = promitni(st.B[j], G),
           d = Math.abs(a[0] - b[0]) / G.A;
-        if (d > 1.9 && d < 2.6 && Math.abs(a[1] - b[1]) < G.A * 0.6 && Math.abs(a[1] - G.y) > G.A * 0.45 && (a[1] - G.y) * (b[1] - G.y) > 0) {
+        if (
+          d > 1.9 &&
+          d < 2.6 &&
+          Math.abs(a[1] - b[1]) < G.A * 0.6 &&
+          Math.abs(a[1] - G.y) > G.A * 0.45 &&
+          (a[1] - G.y) * (b[1] - G.y) > 0
+        ) {
           st.dvojice = [i, j];
           n = 1;
           break;
@@ -105,7 +112,8 @@ export function createZeptej(K) {
       const now = performance.now();
       st.f = f;
       if (f === '1') st.B = [];
-      if (rychle && !st.B.length && f !== '1') while (st.B.length < (f === 'hra' ? 0 : f === 'deset' ? 1 : 11)) pridej();
+      if (rychle && !st.B.length && f !== '1')
+        while (st.B.length < (f === 'hra' ? 0 : f === 'deset' ? 1 : 11)) pridej();
       if (f === 'tisic') st.auto = { t0: rychle ? now - 60000 : now, od: st.B.length, do_: 1000 };
       else if (f === 'oblak' || f === 'namesti') {
         while (rychle && st.B.length < 1000) (pridej(), (st.B[st.B.length - 1][3] = 0));
@@ -152,7 +160,16 @@ export function createZeptej(K) {
           D.popis('Václavské náměstí ve stejném měřítku', G.x, G.y + G.A * 2.2, D.tel ? 14 : 16, a);
         }
       }
-      if (oblak || f === 'kudy') kresliOblak(g, 'modry', G.x, G.y, G.A, t, f === 'kudy' ? 0.8 * (1 - zh) : f === 'namesti' ? mix(0.8, 0.5, oblak) : 0.8 * oblak);
+      if (oblak || f === 'kudy')
+        kresliOblak(
+          g,
+          'modry',
+          G.x,
+          G.y,
+          G.A,
+          t,
+          f === 'kudy' ? 0.8 * (1 - zh) : f === 'namesti' ? mix(0.8, 0.5, oblak) : 0.8 * oblak
+        );
       /* tečky: vzdálenější dřív */
       const n = st.B.length,
         v = n < 60 ? 4.2 : mix(4.2, 1.35, sat((n - 60) / 700));
@@ -162,7 +179,16 @@ export function createZeptej(K) {
         if (zh >= 1 && !hl2) continue;
         const [x, y, z] = promitni(b, G);
         if (hl2) tecka(x, y, z, 1e6, 1, mix(v, D.tel ? 6 : 8, zh));
-        else tecka(x, y, z, now - b[3], (n > 400 ? 0.62 : 1) * (1 - zh) * mix(1, f === 'namesti' ? 0.3 : 0.75, oblak), v, n < 60);
+        else
+          tecka(
+            x,
+            y,
+            z,
+            now - b[3],
+            (n > 400 ? 0.62 : 1) * (1 - zh) * mix(1, f === 'namesti' ? 0.3 : 0.75, oblak),
+            v,
+            n < 60
+          );
       }
       jadro(D, G.x, G.y, D.tel ? 5 : 6.5, 1 - 0.55 * zh, t);
       /* popisky */
@@ -174,7 +200,10 @@ export function createZeptej(K) {
         const a = promitni(st.B[st.dvojice[0]], G),
           b = promitni(st.B[st.dvojice[1]], G),
           u = hl(sat((tf - 1.2) / 0.9));
-        D.titul('?', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 4, D.tel ? 54 : 76, { a: u * (0.86 + 0.14 * Math.sin(t * 2.2)), zar: 'center' });
+        D.titul('?', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 4, D.tel ? 54 : 76, {
+          a: u * (0.86 + 0.14 * Math.sin(t * 2.2)),
+          zar: 'center',
+        });
       }
       const pocet = f === 'hra' || f === 'deset' || f === 'tisic' ? n : 0;
       if (pocet) {
@@ -183,10 +212,22 @@ export function createZeptej(K) {
           zar = D.tel ? 'center' : 'left',
           c = Math.min(1000, pocet);
         D.titul(c.toLocaleString('cs-CZ'), x, y, D.tel ? 34 : 50, { zar });
-        D.napis(c === 1 ? 'otázka, jedna tečka' : c < 5 ? 'otázky' : 'otázek', x + (D.tel ? 0 : 3), y + (D.tel ? 28 : 40), D.tel ? 14 : 17, { zar, barva: '#cfdcf6' });
+        D.napis(
+          c === 1 ? 'otázka, jedna tečka' : c < 5 ? 'otázky' : 'otázek',
+          x + (D.tel ? 0 : 3),
+          y + (D.tel ? 28 : 40),
+          D.tel ? 14 : 17,
+          { zar, barva: '#cfdcf6' }
+        );
       }
       if (st.tuk && f === 'hra' && !n)
-        D.popis('klepni kamkoli', G.x, G.y + G.A * 1.5, D.tel ? 15 : 17, hl(sat((tf - 1.6) / 0.8)) * (0.72 + 0.28 * Math.sin(t * 3)));
+        D.popis(
+          'klepni kamkoli',
+          G.x,
+          G.y + G.A * 1.5,
+          D.tel ? 15 : 17,
+          hl(sat((tf - 1.6) / 0.8)) * (0.72 + 0.28 * Math.sin(t * 3))
+        );
       D.vineta(0.4);
     },
   };
@@ -244,7 +285,9 @@ export function createZeptej(K) {
       if (i < 0) continue;
       const q = j - 1 + pos,
         a = q > n - 1 ? 1 - (q - (n - 1)) : 1,
-        [cx, cy] = D.tel ? [x - s / 2 + mv / 2 + (n - q) * krok * 0.94 - krok * 0.0, y + s / 2 + mv * 0.72] : [x + s / 2 + mv * 0.78, y - s / 2 + mv / 2 + (q - 0) * krok - krok * 0.0];
+        [cx, cy] = D.tel
+          ? [x - s / 2 + mv / 2 + (n - q) * krok * 0.94 - krok * 0.0, y + s / 2 + mv * 0.72]
+          : [x + s / 2 + mv * 0.78, y - s / 2 + mv / 2 + (q - 0) * krok - krok * 0.0];
       list(i, D.tel ? Math.min(cx, D.W - mv * 0.62) : cx, cy, mv, a * (j === 1 ? pos : 1));
     }
     list(k, x, y, s, 1, 0.75 * sat(1 - fr / 0.13));

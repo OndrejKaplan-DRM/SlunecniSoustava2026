@@ -28,7 +28,11 @@ export function createPad(K) {
   const geo = () => {
     const T0 = D.H * 0.09,
       B = D.H * 0.91;
-    return { x: D.W / 2, y: mix(T0, B, st.f === 'duha' ? 0.36 : 0.46), R: Math.min(D.W * (D.tel ? 0.4 : 0.3), (B - T0) * 0.46) };
+    return {
+      x: D.W / 2,
+      y: mix(T0, B, st.f === 'duha' ? 0.36 : 0.46),
+      R: Math.min(D.W * (D.tel ? 0.4 : 0.3), (B - T0) * 0.46),
+    };
   };
   const vRovine = (G, r, fi) => {
     const x = r * Math.cos(fi),
@@ -55,7 +59,8 @@ export function createPad(K) {
       st.pad = now;
     };
   /* časový krok kreslení: nejvýš desetina otočky, ať jsou i nejrychlejší oběhy kulaté */
-  const krok = (tp, nej) => Math.min(nej, tp >= 0 && tp < T ? Math.max(0.0016, (0.17 / W0) * Math.sqrt(1 - tp / T)) : 0.17 / W0);
+  const krok = (tp, nej) =>
+    Math.min(nej, tp >= 0 && tp < T ? Math.max(0.0016, (0.17 / W0) * Math.sqrt(1 - tp / T)) : 0.17 / W0);
   /* spirálová vlna: body vyslané v minulých sekundách */
   function vlna(G, now, a) {
     const od = st.pad ? (now - st.pad) / 1000 : 0,
@@ -70,7 +75,10 @@ export function createPad(K) {
     let skup = [];
     const kresli = (l, al) => {
       if (skup.length < 2) return;
-      const [r, gg, b] = l < 380 ? [150 + (380 - Math.max(200, l)) * 0.5, 120 + (380 - Math.max(200, l)) * 0.7, 255] : barvaVlny(Math.max(405, l));
+      const [r, gg, b] =
+        l < 380
+          ? [150 + (380 - Math.max(200, l)) * 0.5, 120 + (380 - Math.max(200, l)) * 0.7, 255]
+          : barvaVlny(Math.max(405, l));
       for (const [w, k] of [
         [7, 0.16],
         [2.2, 0.62],
@@ -166,7 +174,8 @@ export function createPad(K) {
     dohraj: () => spust(performance.now()),
     stav: () => ({ faze: st.f, bezi: st.bezi, pad: !!st.pad }),
     stitek: (f) =>
-      ({ 1: 'stará představa', hra: 'stará představa', svit: 'ilustrace', konec: 'ilustrace' })[f] || 'ilustrace, zpomaleně a v posunutých barvách',
+      ({ 1: 'stará představa', hra: 'stará představa', svit: 'ilustrace', konec: 'ilustrace' })[f] ||
+      'ilustrace, zpomaleně a v posunutých barvách',
     faze(f, rychle) {
       const now = performance.now();
       st.f = f;
@@ -195,7 +204,8 @@ export function createPad(K) {
       if (!vzadu) jadro(D, G.x, G.y, D.tel ? 8 : 10, 1, t);
       if (dopad < 0) {
         const [x, y] = elektron(G, p, now, 1 - konec);
-        if (f === '1') D.stitek('elektron', x - 7, y - 6, x - G.R * 0.18, y - G.R * 0.26, sat((tf - 1) / 0.7), D.tel ? 14 : 16);
+        if (f === '1')
+          D.stitek('elektron', x - 7, y - 6, x - G.R * 0.18, y - G.R * 0.26, sat((tf - 1) / 0.7), D.tel ? 14 : 16);
         if (f === 'hra' && !st.bezi) {
           const a = sat((tf - 1) / 0.6) * (0.7 + 0.3 * Math.sin(t * 3.2));
           g.globalAlpha = a;
@@ -209,7 +219,16 @@ export function createPad(K) {
         }
       }
       if (vzadu) jadro(D, G.x, G.y, D.tel ? 8 : 10, 1, t);
-      if (f === '1') D.stitek('jádro', G.x + 12, G.y - 10, G.x + G.R * 0.3, G.y - G.R * 0.26, sat((tf - 1.5) / 0.7), D.tel ? 14 : 16);
+      if (f === '1')
+        D.stitek(
+          'jádro',
+          G.x + 12,
+          G.y - 10,
+          G.x + G.R * 0.3,
+          G.y - G.R * 0.26,
+          sat((tf - 1.5) / 0.7),
+          D.tel ? 14 : 16
+        );
       /* dopad: záblesk a kruh, který doběhne do ztracena */
       if (dopad >= 0 && dopad < 1.6 && f !== 'konec') {
         const u = dopad / 1.6;

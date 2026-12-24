@@ -620,5 +620,14 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
   téhož stromu má 420 kB a hloubku. Vyměňuje se jen do 30 m, takže T460 kreslí nejvýš 18 stromů od druhu.
 - **Stíny stromů z obrázků, ne ze sítí:** stíní všechny stromy v dosahu mapy stínů a stojí jen dva trojúhelníky na strom.
 - **Roční období stromů podle měření, ne odhadu** (fenologické zahrady 1961–1998). Od té doby se jaro posunulo asi o týden dopředu; nezohledněno.
-- **P17 = A2 „Elektron není kulička“:** kostra schválená 24. 12. 00:15, scénář 24. 12. 01:17 („Schvaluji P17“). Namluvení schválené není, díl se staví s tichými titulky. V textu je mlhovina „asi třináct set světelných let“ (Gaia 390 pc
+- **P17 = A2 „Elektron není kulička“:** kostra schválená 24. 12. 00:15, scénář 24. 12. 01:17 („Schvaluji P17“). Namluvení schválené není, díl jde pustit s tichými titulky. V textu je mlhovina „asi třináct set světelných let“ (Gaia 390 pc
   = 1 272), ne 1 350 z kostry, a „žádnou dráhu nikdo nenaměřil a rovnice žádnou nezná“ místo „žádná není“ (existují výklady s drahami).
+- **P17, oprava schválené věty (řečeno Ondřejovi při předání):** „A cestou by elektron vyslal celou duhu“ → „A světlo by přitom plynule měnilo barvu.
+  Spektroskop by ukázal souvislý pruh, ne čtyři čáry.“ Pád z Bohrova poloměru začíná na 46 nm a dál se zkracuje, duha by v něm nebyla.
+- **P17, dvě štěrbiny:** vlny i dopady počítá jedna funkce (`vlna` v `elektron_sterbiny.js`), proto pruhy na stínítku navazují na jasné paprsky vln.
+  Za cenu, že štěrbiny nejsou v měřítku. Mezi deskou a stínítkem se nekreslí nic: tam pokus nic neměří.
+- **P17, struna a atom:** vlna v atomu je u(r) = r·R(r) kulových stavů 1s, 2s, 3s: na jednom konci pevná v jádře, tolik oblouků, kolikátá je hladina.
+  Nekreslí se vlna obtočená po kružnici kolem jádra (stará kvantová teorie, vrací představu dráhy).
+- **Protuberance je skutečný snímek (noao-5007), ne shader;** měřítko Země z kružnice proložené okrajem Slunce. Filtr H-alfa v celé aplikaci
+  je podle stejných snímků červený, protože 656 nm je červená.
+- **Duha Slunce jsou data, ne kresba:** atlas z Kitt Peaku (Wallace a kol. 2011) nařezaný na 44 řádků po 7 nm.

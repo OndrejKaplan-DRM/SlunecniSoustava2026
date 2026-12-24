@@ -48,7 +48,13 @@ for (const f of [
   'src/ui/pribehy/pribeh_svit.js',
 ])
   for (const m of fs.readFileSync(f, 'utf8').matchAll(/^    ([a-z]+)\((?:x[^)]*)?\) \{/gm)) akce.add(m[1]);
-for (const jm of [...Object.keys(AKCE_P14), ...Object.keys(AKCE_P02), 'odhad', 'druhy', ...Object.keys(AKCE_P17).map((x) => x.toLowerCase())])
+for (const jm of [
+  ...Object.keys(AKCE_P14),
+  ...Object.keys(AKCE_P02),
+  'odhad',
+  'druhy',
+  ...Object.keys(AKCE_P17).map((x) => x.toLowerCase()),
+])
   akce.add(jm); /* scény P14, P02 a P17 se registrují v cyklu nebo z jedné funkce */
 const rozeber = (s) =>
   String(s || '')

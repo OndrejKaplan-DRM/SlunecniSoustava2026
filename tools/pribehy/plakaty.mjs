@@ -30,28 +30,76 @@ const ZABERY = {
   },
   /* buňka s jádrem */
   p15: { kroky: [['rod', [['jadro', 0.5]]]] },
+  /* atom vodíku z teček a jeho podpis: čtyři čáry na místech podle vlnové délky (380 až 700 nm přes šířku) */
+  p17: {
+    kroky: [
+      [
+        'zeptej',
+        [
+          ['tisic', 7],
+          ['oblak', 1.0],
+        ],
+      ],
+    ],
+    okno: [2600, 1784, 500, 398],
+    cary: [
+      [151, '#7a2bff'],
+      [270, '#4b3cff'],
+      [531, '#19d6e6'],
+      [1381, '#ff2414'],
+    ],
+    ladeni: (o) => o.linear(1.25, -8).modulate({ saturation: 1.15 }),
+  },
 };
 const chci = process.argv.slice(2),
   T = '/tmp/plakaty',
   dily = Object.entries(ZABERY).filter(([id]) => !chci.length || chci.includes(id)),
-  vyrez = (f) => sharp(f).extract({ left: 0, top: 99, width: 1600, height: 900 });
+  /* okno = [šířka, výška, výřez zleva, výřez shora]: větší okno = větší a jemnější postava uprostřed */
+  vyrez = (f, z) =>
+    sharp(f).extract({ left: z.okno ? z.okno[2] : 0, top: z.okno ? z.okno[3] : 99, width: 1600, height: 900 });
 fs.mkdirSync(T, { recursive: true });
 execFileSync(
   'node',
   [
     'tools/test/scena2d.mjs',
     T,
-    JSON.stringify(dily.flatMap(([id, z]) => z.kroky.map(([sc, f], i) => [id + '_' + i, sc, f, '1600x1098']))),
+    JSON.stringify(
+      dily.flatMap(([id, z]) =>
+        z.kroky.map(([sc, f], i) => [id + '_' + i, sc, f, z.okno ? z.okno[0] + 'x' + z.okno[1] : '1600x1098'])
+      )
+    ),
   ],
   { stdio: 'inherit', env: { ...process.env, GL: '1' } }
 );
 for (const [id, z] of dily) {
   const cil = `dist/pribehy/${id}.webp`;
-  let o = await vyrez(`${T}/${id}_0.jpg`).toBuffer();
+  let o = await vyrez(`${T}/${id}_0.jpg`, z).toBuffer();
   for (let i = 1; i < z.kroky.length; i++)
     o = await sharp(o)
-      .composite([{ input: await vyrez(`${T}/${id}_${i}.jpg`).toBuffer(), blend: 'lighten' }])
+      .composite([{ input: await vyrez(`${T}/${id}_${i}.jpg`, z).toBuffer(), blend: 'lighten' }])
       .toBuffer();
+  if (z.cary) {
+    /* čáry vodíku přes celý plakát: bílé jádro, barva a měkká záře */
+    const pas = (w, b, a) =>
+        z.cary
+          .map(
+            ([x, c]) => `<rect x="${x - w / 2}" y="-60" width="${w}" height="1020" fill="${b || c}" opacity="${a}"/>`
+          )
+          .join(''),
+      vrstva = (telo, r) =>
+        sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900">${telo}</svg>`))
+          .blur(r)
+          .png()
+          .toBuffer();
+    for (const v of [
+      await vrstva(pas(46, null, 0.5), 38),
+      await vrstva(pas(10, null, 0.9), 5),
+      await vrstva(pas(3.2, '#fff', 0.85), 0.7),
+    ])
+      o = await sharp(o)
+        .composite([{ input: v, blend: 'screen' }])
+        .toBuffer();
+  }
   if (z.ladeni) o = await z.ladeni(sharp(o)).toBuffer();
   /* přepálené Slunce (255, 255, x) pod závojem dlaždice zezelená: jen nejsvětlejší místa dostanou méně zelené a modré */
   if (z.svetla) {

@@ -25,7 +25,17 @@ export function createProtuberance(K) {
       const y0 = D.H * 0.09,
         vh = D.H * 0.82,
         u = hl(sat(t / 9)),
-        P = kryj(g, im, 0, y0, D.W, vh, D.tel ? 0.43 : mix(0.4, 0.5, u), mix(0.5, 0.44, u), mix(1.0, D.tel ? 1.04 : 1.16, u));
+        P = kryj(
+          g,
+          im,
+          0,
+          y0,
+          D.W,
+          vh,
+          D.tel ? 0.43 : mix(0.4, 0.5, u),
+          mix(0.5, 0.44, u),
+          mix(1.0, D.tel ? 1.04 : 1.16, u)
+        );
       /* plyn ve smyčce se jemně přelévá: tentýž snímek přes sebe s nepatrným posunem a proměnlivou silou */
       g.save();
       g.beginPath();

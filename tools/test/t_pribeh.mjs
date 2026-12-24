@@ -380,7 +380,15 @@ for (const k of KAP || [0]) {
               });
           }
         }
-        console.log('  ' + kl + ' odpověď: ' + co + (id === 'p17' && co === 'hra' ? ' ' + (await p.evaluate(() => JSON.stringify(window.S200.vyprava.pribeh.EL.Z.stav()))).slice(0, 160) : ''));
+        console.log(
+          '  ' +
+            kl +
+            ' odpověď: ' +
+            co +
+            (id === 'p17' && co === 'hra'
+              ? ' ' + (await p.evaluate(() => JSON.stringify(window.S200.vyprava.pribeh.EL.Z.stav()))).slice(0, 160)
+              : '')
+        );
       }
     }
     await p.waitForTimeout(150);

@@ -34,7 +34,11 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
   const NE = createNeutrinaAkce(S, A, SL, () => V.veta || 0);
   const BK = createBunkaAkce(S, SL); /* P15 sdílí kalendář vesmíru z V1 */
   const AT = createAtomAkce(S, SL); /* P16: dlaň, měřítko 10ⁿ, fólie, náměstí, cukr, dotek (štítek ilustrace z V1) */
-  const EL = createElektronAkce(S, A, SL); /* P17: Orion, spektroskop, Balmer, štěrbiny, struna, zeptej se atomu, H-alfa */
+  const EL = createElektronAkce(
+    S,
+    A,
+    SL
+  ); /* P17: Orion, spektroskop, Balmer, štěrbiny, struna, zeptej se atomu, H-alfa */
   /* P01: ranní a půlnoční okno; z přezářeného okna se letí po paprsku ke Slunci */
   const SV = createSvitAkce(
     S,

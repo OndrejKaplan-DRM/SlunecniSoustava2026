@@ -14,7 +14,7 @@ const ZLATA = [255, 214, 150],
   TONY = ['110 Hz', '220 Hz', '330 Hz'],
   JAK = ['vcelku', 'na dvě poloviny', 'na tři třetiny'],
   KMIT = 1.15 /* kmitů za sekundu u nejnižšího tónu na obrazovce */,
-  RMAX = [0, 6.5, 15, 27] /* kam sahá vlna v atomu, v poloměrech a₀ */;
+  RMAX = [0, 6.5, 15, 27]; /* kam sahá vlna v atomu, v poloměrech a₀ */
 /* vlna podél poloměru u(r) = r·R_n0(r), nejvyšší výchylka 1 */
 const RAD = [
     null,
@@ -54,7 +54,10 @@ export function createStruna(K) {
     naZvuk: (f) => (st.zvuk = f),
     dohraj: () => zahraj(1),
     stav: () => ({ faze: st.f, n: st.n, brnknuti: st.brnk }),
-    stitek: (f) => (f === '1' || f === 'hra' || f === 'tri' || f === 'pul' ? 'ilustrace, kmit je zpomalený a zvětšený' : 'ilustrace podle výpočtu, jádro zvětšené'),
+    stitek: (f) =>
+      f === '1' || f === 'hra' || f === 'tri' || f === 'pul'
+        ? 'ilustrace, kmit je zpomalený a zvětšený'
+        : 'ilustrace podle výpočtu, jádro zvětšené',
     faze(f, rychle) {
       st.f = f;
       if (f === '1') ((st.brnk = 0), (st.t0 = -1e9));
@@ -65,7 +68,16 @@ export function createStruna(K) {
       const now = performance.now();
       g.fillStyle = '#05060a';
       g.fillRect(0, 0, D.W, D.H);
-      const kyt = f === '1' || f === 'hra' ? 1 : f === 'tri' ? 1 - 0.93 * hl(sat(tf / 1.2)) : f === 'pul' ? 0.07 : f === 'atom' ? 0.07 * (1 - hl(sat(tf / 0.8))) : 0;
+      const kyt =
+        f === '1' || f === 'hra'
+          ? 1
+          : f === 'tri'
+            ? 1 - 0.93 * hl(sat(tf / 1.2))
+            : f === 'pul'
+              ? 0.07
+              : f === 'atom'
+                ? 0.07 * (1 - hl(sat(tf / 0.8)))
+                : 0;
       const S = kytara(kyt, f === '1' ? tf : 9);
       if (f === '1' || f === 'hra') naKytare(t, f, tf, now, S);
       else if (f === 'tri' || f === 'pul') tri(t, f, tf, S);
@@ -136,7 +148,8 @@ export function createStruna(K) {
     const bod = usecka(...S),
       s = (now - st.t0) / 1000,
       n = st.n,
-      A = (D.tel ? D.W * 0.17 : D.H * 0.105) * Math.exp(-s * 0.42) * sat(s * 30) * (n === 1 ? 1 : n === 2 ? 0.86 : 0.74);
+      A =
+        (D.tel ? D.W * 0.17 : D.H * 0.105) * Math.exp(-s * 0.42) * sat(s * 30) * (n === 1 ? 1 : n === 2 ? 0.86 : 0.74);
     kmitej((u) => Math.sin(n * Math.PI * u), bod, s * TAU * KMIT * n, A, ZLATA, D.tel ? 0.9 : 1.15);
     /* pevné konce */
     const z = f === '1' ? hl(sat((tf - 2.2) / 0.8)) : 1;
@@ -154,7 +167,13 @@ export function createStruna(K) {
     }
     if (!st.brnk && s > 60) {
       const [x, y] = bod(0.5, 0);
-      D.popis('klepni na strunu', x + (D.tel ? 0 : 0), D.tel ? y - 90 : y + 86, D.tel ? 14 : 16, hl(sat((tf - 0.4) / 0.6)) * (0.8 + 0.2 * Math.sin(t * 3)));
+      D.popis(
+        'klepni na strunu',
+        x + (D.tel ? 0 : 0),
+        D.tel ? y - 90 : y + 86,
+        D.tel ? 14 : 16,
+        hl(sat((tf - 0.4) / 0.6)) * (0.8 + 0.2 * Math.sin(t * 3))
+      );
       return;
     }
     /* uzly a název kmitu */
@@ -202,8 +221,17 @@ export function createStruna(K) {
         kr = f === 'pul' ? mix(1, 0.42, G.p) : 1;
       if (z <= 0) continue;
       for (const q of P) sloupek(q[0], q[1], G.A * 2.3, u * kr);
-      kmitej((s) => Math.sin(n * Math.PI * s), usecka(...P), t * TAU * KMIT * n * 0.62, G.A * (0.55 + 0.45 * u), ZLATA, 1, z * kr);
-      for (let k = 1; k < n; k++) D.svit(mix(P[0][0], P[1][0], k / n), mix(P[0][1], P[1][1], k / n), 11, '255,240,210', 0.8 * u * kr);
+      kmitej(
+        (s) => Math.sin(n * Math.PI * s),
+        usecka(...P),
+        t * TAU * KMIT * n * 0.62,
+        G.A * (0.55 + 0.45 * u),
+        ZLATA,
+        1,
+        z * kr
+      );
+      for (let k = 1; k < n; k++)
+        D.svit(mix(P[0][0], P[1][0], k / n), mix(P[0][1], P[1][1], k / n), 11, '255,240,210', 0.8 * u * kr);
       const a = hl(sat((tf - 0.9 - i * 0.55) / 0.6)) * kr * (f === 'pul' ? 1 : 1),
         aa = f === 'pul' ? kr : a;
       if (D.tel) {
@@ -231,7 +259,10 @@ export function createStruna(K) {
     const faz = t * TAU * KMIT * 2.5 * 0.62,
       zlom = 0.975;
     kmitej(
-      (q) => (Math.sin(2.5 * Math.PI * q) * (q > zlom ? (1 - q) / (1 - zlom) : 1) + chv * 0.5 * Math.sin(q * 71 + t * 43) * Math.sin(Math.PI * q)) * zit,
+      (q) =>
+        (Math.sin(2.5 * Math.PI * q) * (q > zlom ? (1 - q) / (1 - zlom) : 1) +
+          chv * 0.5 * Math.sin(q * 71 + t * 43) * Math.sin(Math.PI * q)) *
+        zit,
       bod,
       faz,
       G.A,
@@ -317,7 +348,11 @@ export function createStruna(K) {
         r = [0, 3.6, 10.5, 23][n] * k;
       if (f !== 'atom') D.titul(String(n), x, y + r + (D.tel ? 14 : 20), D.tel ? 19 : 26, { a: a * p, zar: 'center' });
       else if (D.tel) D.napis(['1 oblouk', '2 oblouky', '3 oblouky'][i], 16, y, 14, { a: a * 0.9 });
-      else D.napis(['1 oblouk', '2 oblouky', '3 oblouky'][i], x, Math.min(y + r + 16, D.H * 0.885), 16, { a: a * 0.9, zar: 'center' });
+      else
+        D.napis(['1 oblouk', '2 oblouky', '3 oblouky'][i], x, Math.min(y + r + 16, D.H * 0.885), 16, {
+          a: a * 0.9,
+          zar: 'center',
+        });
     });
     if (f !== 'atom') hladiny(t, f, tf);
   }

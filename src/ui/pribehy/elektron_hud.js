@@ -28,7 +28,10 @@ function zar(g, x, y, r, b, a = 1) {
   g.fillStyle = q;
   g.fillRect(x - r, y - r, 2 * r, 2 * r);
 }
-const bod = (g, x, y, r, a = 1) => (zar(g, x, y, r * 4.2, '130,190,255', 0.8 * a), zar(g, x, y, r * 1.6, '255,255,255', a));
+const bod = (g, x, y, r, a = 1) => (
+  zar(g, x, y, r * 4.2, '130,190,255', 0.8 * a),
+  zar(g, x, y, r * 1.6, '255,255,255', a)
+);
 const jadro = (g, x, y, r) => (zar(g, x, y, r * 4, '255,110,60', 0.6), zar(g, x, y, r * 1.7, '255,226,200', 1));
 const KRESBY = [
   (g, w, v) => {
@@ -92,7 +95,12 @@ export function createElektronHud() {
   const tip = createOtazka('el-tip', OTAZKA, TIPY, KRESBY),
     odp = createOdpoved('el-od', 'nahore'),
     tt = el('el-tt'),
-    tl = h('button', { type: 'button', title: 'Filtr H-alfa propustí jen červenou vodíku' }, h('i'), h('span', null, 'Zapnout filtr')),
+    tl = h(
+      'button',
+      { type: 'button', title: 'Filtr H-alfa propustí jen červenou vodíku' },
+      h('i'),
+      h('span', null, 'Zapnout filtr')
+    ),
     ha = el('el-ha', tl);
   const H = { tip: -1 };
   let ceka = null;
@@ -132,7 +140,10 @@ export function createElektronHud() {
   H.tipVysledek = () => {
     if (ceka) ceka.hotovo(-1);
     tt.classList.remove('on');
-    odp.ukaz([['na snímku by bylo', TIPY[SPRAVNE], H.tip === SPRAVNE]], H.tip >= 0 && H.tip !== SPRAVNE ? TIPY[H.tip] : '');
+    odp.ukaz(
+      [['na snímku by bylo', TIPY[SPRAVNE], H.tip === SPRAVNE]],
+      H.tip >= 0 && H.tip !== SPRAVNE ? TIPY[H.tip] : ''
+    );
   };
   H.odpovedPryc = () => odp.zavri();
   H.tipZavri = () => {
@@ -154,7 +165,11 @@ export function createElektronHud() {
     setTimeout(() => ha.classList.remove('on'), 2600);
   };
   H.filtrPryc = () => ha.classList.remove('on', 'hotovo');
-  H.stav = () => ({ tip: H.tip, ptaSe: tip.classList.contains('on'), filtr: ha.classList.contains('on') }); /* zkoušky */
+  H.stav = () => ({
+    tip: H.tip,
+    ptaSe: tip.classList.contains('on'),
+    filtr: ha.classList.contains('on'),
+  }); /* zkoušky */
   H.novy = () => {
     H.tip = -1;
   };

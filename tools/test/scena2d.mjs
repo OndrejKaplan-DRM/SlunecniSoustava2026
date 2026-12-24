@@ -95,8 +95,8 @@ for (const [jm, sc, faze, okno = '1280x720'] of JSON.parse(kj)) {
   await p.waitForFunction(() => window.Q);
   await p.evaluate(() =>
     Promise.all(
-      ['650 20px "S200 Titul"', '420 20px "S200 Titul"', 'italic 420 20px "S200 Titul"', '20px "S200 Rukopis"'].map((f) =>
-        document.fonts.load(f, 'Příběh')
+      ['650 20px "S200 Titul"', '420 20px "S200 Titul"', 'italic 420 20px "S200 Titul"', '20px "S200 Rukopis"'].map(
+        (f) => document.fonts.load(f, 'Příběh')
       )
     )
   );

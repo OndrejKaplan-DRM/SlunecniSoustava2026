@@ -36,6 +36,16 @@ u každé kapitoly.
 | Siluety živočichů a rostlin: PhyloPic, autoři jmenovitě v zdroje/ILUSTRACE.md | CC0 a volná díla | https://www.phylopic.org/ |
 | Atomy DNA: struktura 1BNA, Drew a kol. 1981, RCSB PDB | CC0 | https://www.rcsb.org/structure/1BNA |
 | Domy a ulice Prahy: © přispěvatelé OpenStreetMap | ODbL | https://www.openstreetmap.org/copyright |
+| Mlhovina v Orionu: NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) a tým Hubble Space Telescope Orion Treasury Project | CC BY 4.0 | https://esahubble.org/images/heic0601a/ |
+| Protuberance v čáře H-alfa 20. 6. 1989 (noao-5007): NSO/AURA/NSF, archiv NOIRLab | CC BY 4.0 | https://noirlab.edu/public/images/noao-5007/ |
+| 3D sken „Spectroscope“, Virtual Museums of Małopolska, Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/0005df571e71437991594d0affec9c2b |
+| 3D sken „Commemorative inkwell“, Virtual Museums of Małopolska, Sketchfab | CC0 | https://sketchfab.com/3d-models/645285f324d143de9251b369bd08f423 |
+| Model „Victorian Brass Oil Lamp“, Tijerín Art Studio, Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/c932f6165fef40029c3f18afe19b9934 |
+| Model „Classical Guitar“, davidstr, Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/2c65b393c6bf4064a1c48423e08f6112 |
+| Stůl, svícen, brýle, hodinky, dřevo a omítka: modely a povrchy Poly Haven | CC0 | https://polyhaven.com/models |
+| Spektrum Slunce: L. Wallace, K. H. Hinkle, W. C. Livingston a S. P. Davis (2011), Kitt Peak, National Solar Observatory | volně přístupná vědecká data | https://nispdata.nso.edu/ftp/pub/Wallace_2011_solar_flux_atlas/ |
+| Hranice Česka: Natural Earth 1 : 10 milionům | volné dílo | https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/ |
+| Polohy a velikost měst: GeoNames | CC BY 4.0 | https://www.geonames.org/ |
 | Rozložení lidí na Zemi: Natural Earth, 10m Populated Places | volné dílo | https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/ |
 
 Úpravy: výřez, zmenšení, převod do WebP, u panoramat tónování a u dvou z nich přesvícení na noc, u snímků vesmíru ztmavené okraje.
@@ -51,7 +61,7 @@ u každé kapitoly.
 | stínohra: mamut podle kostry z muzea | `stin_mamut` | p01.ven | Kostra mamuta srstnatého USNM 23792 (3D sken), Smithsonian Institution | `tools/postavy/mamut.py` |
 | ruce modelují Věstonickou venuši | `stin_soska0` `stin_soska1` `stin_soska2` `stin_soska3` `stin_soska4` `stin_soska5` `stin_soska6` `stin_soska7` | p01.ven | 3D sken „Hand“, sk1kko, Sketchfab | `tools/postavy/ruce_sken.py soska` |
 | povrch Slunce zblízka (dist/maps/granule_*.webp) | – | p01.zpatky, p01.zvon, p01.dolu | Povrch Slunce: film dalekohledu Inouye (DKIST) z 10. 12. 2019, NSO/AURA/NSF | `tools/slunce/granulace.py` |
-| zimní noc za oknem | `pano_noc` | p02.pulnoc, p02.snimek, p16.dlan, p16.prazdno, p16.nahoru | Panorama Snowy Hillside, Andreas Mischok, Poly Haven; na noc přesvícené | `tools/ilustrace/noc.py` |
+| zimní noc za oknem | `pano_noc` | p02.pulnoc, p02.snimek, p16.dlan, p16.prazdno, p16.nahoru, p17.skvrna, p17.duha, p17.podpis | Panorama Snowy Hillside, Andreas Mischok, Poly Haven; na noc přesvícené | `tools/ilustrace/noc.py` |
 | Slunce skrz Zemi | `p02_slunce` | p02.pulnoc, p02.zeme, p02.podezreli, p02.kanada | Koróna Slunce 23. 12. 2026 ve 13:06 UT (17,1 nm): NASA/SDO a vědecké týmy AIA, EVE a HMI | `tools/ilustrace/foto.py slunce_sdo` |
 | Země v řezu podle modelu PREM | `p02_rez` `p02_rez_mista` | p02.zeme, p02.snimek | Země: NASA Blue Marble Next Generation, R. Stöckli, NASA Earth Observatory | `tools/ilustrace/neutrina_zeme.py rez` |
 | hora Ikenojama v řezu s nádrží | `p02_hora` | p02.detektor | Výšky hory Ikenojama: AWS Terrain Tiles (Mapzen, SRTM a další) | `tools/ilustrace/nastenka.py hora` |
@@ -77,10 +87,18 @@ u každé kapitoly.
 | siluety živočichů a rostlin (src/data/siluety.json) | – | p15.zpet, p15.vpred, p15.strom | Siluety živočichů a rostlin: PhyloPic, autoři jmenovitě v zdroje/ILUSTRACE.md | `tools/ilustrace/siluety.py` |
 | dlaň na skle a dech kolem ní | `p16_dlan` `p16_mlha` | p16.dlan, p16.prazdno, p16.dotek | 3D sken „Hand Nadia“, 3dscanservice, Sketchfab | `tools/postavy/ruce_sken.py dlan` |
 | šroubovice DNA atom po atomu | `p16_dna` | p16.rady | Atomy DNA: struktura 1BNA, Drew a kol. 1981, RCSB PDB | `tools/ilustrace/mikro.py dna` |
-| noční Praha kolem Václavského náměstí | `p16_mesto` `p16_mesto_v` `p16_mesto_m` `p16_mesto_m_v` `p16_shora0` `p16_shora1` | p16.namesti | Domy a ulice Prahy: © přispěvatelé OpenStreetMap | `tools/ilustrace/mesto.py` |
+| noční Praha kolem Václavského náměstí | `p16_mesto` `p16_mesto_v` `p16_mesto_m` `p16_mesto_m_v` `p16_shora0` `p16_shora1` | p16.namesti, p17.zeptej | Domy a ulice Prahy: © přispěvatelé OpenStreetMap | `tools/ilustrace/mesto.py` |
 | chodci na mozaice shora | `p16_shora2` `p16_shora3` | p16.namesti | Domy a ulice Prahy: © přispěvatelé OpenStreetMap; Postavy lidí: MakeHuman, síť hm08 a kůže; Pohyby postav: Carnegie Mellon University Motion Capture Database | `tools/ilustrace/dlazba.py shora` |
 | noční Země | `p16_zeme` | p16.cukr | Noční světla: Black Marble 2016, NASA Earth Observatory (M. Román, NASA GSFC; Suomi NPP VIIRS); Země: NASA Blue Marble Next Generation, R. Stöckli, NASA Earth Observatory | `tools/ilustrace/zeme_noc.py` |
 | body lidí na Zemi (src/data/lide_svet.json) | – | p16.cukr | Rozložení lidí na Zemi: Natural Earth, 10m Populated Places | `tools/ilustrace/lide_svet.py` |
+| mlhovina v Orionu tak, jak ji vidí fotoaparát a jak oko | `p17_m42` `p17_m42_oko` | p17.skvrna, p17.podpis | Mlhovina v Orionu: NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) a tým Hubble Space Telescope Orion Treasury Project | `tools/ilustrace/m42.py` |
+| noční stůl se svíčkou, trubicí s vodíkem a spektroskopem | `p17_stul` `p17_stul_v` `p17_stul_h` `p17_stul_h_v` `p17_ot` `p17_ot_v` | p17.duha | 3D sken „Spectroscope“, Virtual Museums of Małopolska, Sketchfab; Stůl, svícen, brýle, hodinky, dřevo a omítka: modely a povrchy Poly Haven | `tools/ilustrace/elektron.py stul` |
+| Balmerova učebna a list se čtyřmi čísly | `p17_ucebna` `p17_ucebna_v` `p17_papir` `p17_papir_v` | p17.ucitel, p17.podpis | Model „Victorian Brass Oil Lamp“, Tijerín Art Studio, Sketchfab; 3D sken „Commemorative inkwell“, Virtual Museums of Małopolska, Sketchfab; Stůl, svícen, brýle, hodinky, dřevo a omítka: modely a povrchy Poly Haven | `tools/ilustrace/elektron.py ucebna, papir` |
+| zdroj elektronů, deska se dvěma štěrbinami a stínítko | `p17_pristroj` `p17_pristroj_v` `p17_stinitko` | p17.otec | Stůl, svícen, brýle, hodinky, dřevo a omítka: modely a povrchy Poly Haven | `tools/ilustrace/elektron.py pristroj` |
+| noční mapa Česka (src/data/mapa_cesko.json) | – | p17.otec | Hranice Česka: Natural Earth 1 : 10 milionům; Polohy a velikost měst: GeoNames | `tools/data/mapa_cesko.py` |
+| kytara bez struny, kterou kreslí aplikace | `p17_struna` `p17_struna_v` | p17.struna | Model „Classical Guitar“, davidstr, Sketchfab; Stůl, svícen, brýle, hodinky, dřevo a omítka: modely a povrchy Poly Haven | `tools/ilustrace/elektron.py struna` |
+| skutečná protuberance v červené čáře vodíku | `p17_protuberance` | p17.podpis | Protuberance v čáře H-alfa 20. 6. 1989 (noao-5007): NSO/AURA/NSF, archiv NOIRLab | `tools/ilustrace/uloz.py (jen ořez okraje)` |
+| skutečné spektrum Slunce nařezané na řádky | `p17_slunce` `p17_slunce_v` | p17.podpis | Spektrum Slunce: L. Wallace, K. H. Hinkle, W. C. Livingston a S. P. Davis (2011), Kitt Peak, National Solar Observatory | `tools/ilustrace/slunce_spektrum.py` |
 
 ## Obrazy celé vlastní
 Modely v Blenderu (bpy, Cycles) nebo kresba na plátně. Jsou to ilustrace podle rozměrů a popisů z pramenů, které má každá kapitola pod 📚.
@@ -105,6 +123,7 @@ Modely v Blenderu (bpy, Cycles) nebo kresba na plátně. Jsou to ilustrace podle
 | granát a hedvábný papír | `p16_granat` `p16_papir0` `p16_papir1` | p16.folie | vlastní model a kresba | `tools/ilustrace/citat.py` |
 | kulička na mozaice | `p16_kulicka` `p16_kulicka_v` `p16_zlato` `p16_zlato_v` | p16.namesti | vlastní model a kresba | `tools/ilustrace/dlazba.py kulicka` |
 | kostka cukru; laboratoř na výšku | `p16_cukr` `p16_cukr_v` `p16_lab_v` | p16.cukr, p16.folie | vlastní model a kresba | `tools/ilustrace/predmety.py` |
+| medaile otce a syna (vlastní návrh, ne skutečná medaile) | `p17_medaile1` `p17_medaile2` | p17.otec | vlastní model a kresba | `tools/ilustrace/elektron.py medaile` |
 
 ## Siluety z PhyloPic
 | Jméno v `src/data/siluety.json` | Druh | Autor | Licence | Stránka |

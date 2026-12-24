@@ -167,7 +167,13 @@ export function createBalmer(K) {
     },
     naTap: (f) => (st.tuk = f),
     dohraj: () => zvol(5, performance.now()),
-    stav: () => ({ faze: st.f, m: st.m, vyzkouseno: [...st.zkus], papir: +st.papir.toFixed(2), listky: st.listky.map((q) => q.map(Math.round)) }),
+    stav: () => ({
+      faze: st.f,
+      m: st.m,
+      vyzkouseno: [...st.zkus],
+      papir: +st.papir.toFixed(2),
+      listky: st.listky.map((q) => q.map(Math.round)),
+    }),
     stitek: (f) => (f === 'hvezdy' ? 'ilustrace, čáry na změřených místech' : 'ilustrace, čísla jsou Balmerova'),
     faze(f, rychle) {
       const now = performance.now();
@@ -218,7 +224,13 @@ export function createBalmer(K) {
     kryj(g, im, 0, y0, D.W, vh, fx, fy, z);
     /* lampa: teplá zář, která nepatrně dýchá */
     const [lx, ly] = [P.x(d.lampa[0]), P.y(d.lampa[1])];
-    D.svit(lx, ly, P.m * (D.tel ? 0.42 : 0.2), '255,170,86', 0.3 * (1 + 0.04 * Math.sin(t * 2.3) + 0.03 * Math.sin(t * 7.1)));
+    D.svit(
+      lx,
+      ly,
+      P.m * (D.tel ? 0.42 : 0.2),
+      '255,170,86',
+      0.3 * (1 + 0.04 * Math.sin(t * 2.3) + 0.03 * Math.sin(t * 7.1))
+    );
     /* čísla na listu v šikmém pohledu */
     const Q = naListu3d(d.m, P);
     pisCisla(g, D.tel, pisar(g, Q, pomer(D.tel)), Q, () => 1, -1, 0.92);
@@ -240,7 +252,13 @@ export function createBalmer(K) {
     g.fillRect(x0, y0, w, h);
     if (n > 0.05)
       for (const [u, v, s, r] of hvezdy)
-        D.svit(x0 + u * w, y0 + v * h * 0.8, 1.6 + 2.2 * s * s, '214,226,255', n * (0.2 + 0.5 * s) * (0.8 + 0.2 * Math.sin(t * (2 + 3 * r) + u * 40)));
+        D.svit(
+          x0 + u * w,
+          y0 + v * h * 0.8,
+          1.6 + 2.2 * s * s,
+          '214,226,255',
+          n * (0.2 + 0.5 * s) * (0.8 + 0.2 * Math.sin(t * (2 + 3 * r) + u * 40))
+        );
   }
   /* Vega nad střechami a její světlo rozložené na duhu s tmavými čarami vodíku */
   function hvezda(t, tf, a, b) {
@@ -248,7 +266,8 @@ export function createBalmer(K) {
       x = mix(a[0], b[0], D.tel ? 0.62 : 0.7),
       y = mix(Math.max(a[1], D.H * 0.09), b[1], D.tel ? 0.3 : 0.26),
       s = D.tel ? 9 : 11;
-    for (const [dr, dd, m] of LYRA.slice(1)) D.svit(x - dr * 0.77 * s, y - dd * s, 5.5 - m * 0.7, '214,226,255', 0.85 * u);
+    for (const [dr, dd, m] of LYRA.slice(1))
+      D.svit(x - dr * 0.77 * s, y - dd * s, 5.5 - m * 0.7, '214,226,255', 0.85 * u);
     const j = 1 + 0.1 * Math.sin(t * 6.3) * Math.sin(t * 2.7);
     D.svit(x, y, 34 * u, '170,196,255', 0.42 * u * j);
     D.svit(x, y, 11, '216,228,255', 0.9 * u * j);
@@ -313,7 +332,15 @@ export function createBalmer(K) {
     const cas = f === 'cary' ? tf : 99,
       CAS = [1.7, 3.6, 5.2, 6.7]; /* kdy hlas dojde ke kterému číslu */
     const sviti = f === 'cary' ? CAS.filter((s) => tf > s).length - 1 : -1;
-    pisCisla(g, D.tel, pis, Q, (i) => (i < 0 ? sat((cas - 0.2) / 0.9) : sat((cas - CAS[i] + 0.35) / 0.6)), f === 'cary' && tf < 8.6 ? sviti : st.m && now - st.tm < 2600 ? st.m - 3 : -1, 1);
+    pisCisla(
+      g,
+      D.tel,
+      pis,
+      Q,
+      (i) => (i < 0 ? sat((cas - 0.2) / 0.9) : sat((cas - CAS[i] + 0.35) / 0.6)),
+      f === 'cary' && tf < 8.6 ? sviti : st.m && now - st.tm < 2600 ? st.m - 3 : -1,
+      1
+    );
     /* náš popisek ke každému číslu: tatáž délka v nanometrech a její barva */
     MERENI.forEach((c, i) => {
       const a = hl(sat((cas - CAS[i] - 0.3) / 0.5)),
@@ -351,7 +378,17 @@ export function createBalmer(K) {
       return w + pis('2', u + w + 0.004, v - 0.042 * r * (D.tel ? 0.7 : 1), vel * 0.58, { kolik: sat(q * 2 - 1) });
     };
     pis('3645,6', u0, v0 + 0.012, vel, { kolik: sat(k * 2.2) });
-    linka(g, Q, zl - 0.024 * e, v0 - 0.02 * r, zl - 0.0235 * e, v0 - 0.02 * r, 4.6, al, sat(k * 2.2 - 0.6)); /* tečka násobení */
+    linka(
+      g,
+      Q,
+      zl - 0.024 * e,
+      v0 - 0.02 * r,
+      zl - 0.0235 * e,
+      v0 - 0.02 * r,
+      4.6,
+      al,
+      sat(k * 2.2 - 0.6)
+    ); /* tečka násobení */
     na2('m', zl + 0.062 * e, horni, sat(k * 2.2 - 0.9));
     linka(g, Q, zl - 0.006, v0 - 0.02 * r, zl + 0.205 * e, v0 - 0.024 * r, 1.7, al, sat(k * 2.2 - 0.7));
     na2('m', zl, dolni, sat(k * 2.2 - 1.1));
@@ -365,7 +402,10 @@ export function createBalmer(K) {
         s = (now - st.tm) / 1000,
         v1 = v0 + (D.tel ? 0.135 : 0.285),
         w = pis(`${m2}/${m2 - 4}  =`, u0 + 0.0, v1, vel * 0.86, { kolik: sat(s / 0.6) });
-      pis(cz(3645.6 * (m2 / (m2 - 4))), u0 + w + 0.025, v1, vel * 1.02, { kolik: sat((s - 0.6) / 0.5), barva: '#7a1712' });
+      pis(cz(3645.6 * (m2 / (m2 - 4))), u0 + w + 0.025, v1, vel * 1.02, {
+        kolik: sat((s - 0.6) / 0.5),
+        barva: '#7a1712',
+      });
     }
     st.listky = [];
     if (lis <= 0) return;
@@ -417,7 +457,14 @@ export function createBalmer(K) {
     else D.napis('čáry vodíku', p.x - 16, p.y + p.h / 2, p.vel, { a, zar: 'right' });
     stupnice(D, p.x, p.y + p.h + 6, p.w, a, 11);
     VLNY.forEach((l, i) => {
-      const zna = i < 4 ? (f === 'cary' ? hl(sat((tf - CAS[i]) / 0.5)) : 1) : st.zkus.has(7) || f === 'pata' ? hl(sat((s - 1.0) / 0.6)) : 0,
+      const zna =
+          i < 4
+            ? f === 'cary'
+              ? hl(sat((tf - CAS[i]) / 0.5))
+              : 1
+            : st.zkus.has(7) || f === 'pata'
+              ? hl(sat((s - 1.0) / 0.6))
+              : 0,
         vyb = st.m === i + 3 && f !== 'cary' ? hl(sat((s - 0.9) / 0.4)) : 0,
         zak = f === 'cary' ? 0.95 : st.m ? 0.42 : 0.75;
       if (zna <= 0 && vyb <= 0) return;

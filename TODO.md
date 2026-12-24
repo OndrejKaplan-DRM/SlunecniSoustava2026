@@ -40,11 +40,11 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
 - [x] Karty úkazů přepočítané dnešním modelem a hlídané zkouškou.
 - [x] Města podle Ondřejova modelu Barrandova (24. 12. 00:12 „Klidně si z toho vytáhni nějaké struktury“): pokoje za okny, stopy počasí, auta,
       stromořadí a palmy, náměstí s kašnou, stíny stromů, stromy u chodce jako sítě, období stromů podle fenologie (`docs/KRAJINA.md` 17).
+- [x] **P17 Elektron není kulička** (24. 12.): všech 8 kapitol, 10 celoobrazových scén, tip se čtyřmi obrázky, zvuk struny, filtr H-alfa.
+      Věta o „celé duze“ při pádu elektronu opravena (viz poznámky ve scénáři), přibyly obrazy: snímky elektronu, „nic“ mezi hladinami, mapa.
 ### Zbývá
-- [ ] **P17: funkce a obrazy** (F-SER-05, F-ATO-07 až 10, noc s Orionem), zkoušky, plakát.
 - [ ] Vada v repu Barrandov (jen nahlásit Ondřejovi, nezapisovat tam): hrubá úroveň aut (`auta2.bin`, 3. úroveň) má na dveřích černý klín.
-- [ ] Karta mlhoviny M 42 uvádí 1 350 světelných let (ESO); podle družice Gaia je to 1 270 (Maíz Apellániz a kol. 2022) – opravit i
-      s kontrolou ostatních vzdáleností v `src/data/obloha.json`.
+- [ ] Vzdálenosti ostatních objektů v `src/data/obloha.json` porovnat s novějšími měřeními (M 42 opravena 24. 12. podle družice Gaia).
 - [ ] Zbylé dopady 3.2 na velikost: `dist/obr/` a mapy, celá složka viz `docs/ZMENY.md`.
 - [ ] Tvar archeona podle Imachi a kol. (2020) mám z paměti – ověřit v článku.
 - [ ] Jazyková kontrola nenamluvených textů (karty, Průvodce) přes Gemini, až bude Atelier.
