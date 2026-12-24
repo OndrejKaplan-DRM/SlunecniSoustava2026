@@ -106,7 +106,9 @@ a volají jeho funkce (`flyTo`, `jump`, `setSunMode`…); zpět dostávají udá
 | `core/slunce_nitro.js`, `data/slunce_model.js` | Model S: `nitro(r)`, `vzorek(r)`; tabulku vyrábí `tools/data/slunce_model_build.py` |
 | `render/nitro.js` | řídicí modul (`S.nitro`): stav řezu a ponoru, `zahrej()` = překlad shaderů po krocích, pořadí kreslení |
 | `render/nitro_rez.js`, `nitro_objem.js`, `nitro_nit.js` | stěny řezu; pohled zevnitř; zlatá nit (náhodná procházka) |
-| `render/nitro_proud.js` + `dist/nitro/` | předem spočítané proudění jako 3D textura (1024 × 160 × 160) |
+| `render/nitro_proud.js` + `dist/nitro/` | předem spočítané proudění: smyčka pro řez (1024 × 160 × 160, 2D v čase) a vroucí vrstva pro pohled zevnitř (3.2, `createVaric`, 256 × 256 × 64); výpočty `tools/data/konvekce/` |
+| `ui/pribehy/paprsek.js`, `render/pribehy/paprsek_vrstva.js` | P01 (3.2): let po paprsku mezi Zemí a Sluncem (kamera, otočky, časování s hlasem) a vrstva s obručemi drah, jmenovkami a oslněním |
+| `core/hlas_ted.js` | právě čtená replika (délka, začátky vět), podle které scény časují děj na slovo (3.2) |
 | `render/sklenice.js`, `render/mikroskop.js` | zavařovačka na váze; protony a jedna fúze |
 | `audio/zvon.js` | kmity Slunce z dat BiSON, hukot vroucí vrstvy |
 | `render/trava.js` | tráva kolem chodce: trsy stébel v buňkách 3 × 3 m, dvě úrovně (12 a 42 m) × 8 výsečí, stavba po kouscích; `S.krajina.travaKontrola()` pro zkoušky |
@@ -122,7 +124,8 @@ Když je kamera uvnitř (`S.nitro.uvnitr()`), engine nekreslí scénu ani popisk
 | `render/pribehy/neu_*.js` | P02: okno, Země, nádrž, koule SNO, snímek z teček, nástěnka (`neu_scena.js` je rozcestník) |
 | `render/pribehy/slza_*.js` | P14: okno, slza a voda, rok vesmíru, pec, hvězda, mračno, koloběh, odpověď (`slza_scena.js`) |
 | `render/pribehy/cesta_*.js`, `kuze_scena.js`, `pocatek_scena.js`, `strom_zivota.js`, `jaro_scena.js` | P15: cesta po niti (`bunka_cesta.js`), mikroskop, mladá Země, strom života, jaro (`bunka_scena.js`) |
-| `render/pribehy/atom_*.js`, `oblak.js` | P16: okno, řády, laboratoř, náměstí, cukr a dotek, závěr nad Sluneční soustavou, elektronový oblak (`atom_scena.js`) |
+| `render/pribehy/srazka_pas.js` | velká srážka v P15 a P02: ostré obrázky těles po dráze ze simulace, potom pás 45 snímků `obr/p15_srazka.webp`, čas od dotyku (`data/srazka.json`; výpočet a vykreslení `tools/ilustrace/srazka/`) |
+| `render/pribehy/atom_*.js`, `oblak.js` | P16: okno, řády, laboratoř, náměstí, cukr a dotek, neutronová hvězda (`atom_pulsar.js`), závěr nad Sluneční soustavou, elektronový oblak (`atom_scena.js`) |
 | `render/pribehy/elektron_*.js`, `spektrum.js` | P17 (`elektron_scena.js`): okno s Orionem, noční stůl se spektroskopem, Balmerův stůl (rukopis v perspektivě listu), pád elektronu, dvě štěrbiny, struna, zeptej se atomu, přechod mezi hladinami, protuberance, duha Slunce; `spektrum.js` = barva vlnové délky a pruhy čar, `elektron_hladiny.js` = žebřík hladin, `oblak.js` = oblaky hladin 1 až 3 |
 | `render/slunce_filtry.js` | Slunce ve filtrech H-alfa a 304 Å ze skutečných snímků (3.2): mapa povrchu a 28 pásů okraje, načítá se až s filtrem; data `tools/slunce/filtry.py` |
 | `audio/struna.js` | brnknutí na strunu (Karplus–Strong) jako čistá funkce; `A.struna(f)` |

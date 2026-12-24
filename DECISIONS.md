@@ -652,3 +652,18 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
 - **Stroj času je časová osa** seřazená podle data s čárou „dnes“, ne seznam podle témat: otázka u něj zní „kdy“.
 - **Objemy těles se zploštěním** (`objem()` v `sim.js`): z rovníkového poloměru vyšlo do Saturnu 844 Zemí místo 764. Velká čísla se píší
   slovy („1,3 milionu“), zaokrouhlení na dvě až tři platné číslice.
+- **Velká srážka je simulace, ne animace (24. 12. odpoledne).** Metoda SPH v C (`tools/ilustrace/srazka/sph.c`): 25 214 částic, vlastní gravitace,
+  Tillotsonova stavová rovnice, 0,89 + 0,13 hmotnosti Země, dopad 45° rychlostí 9,6 km/s podle Canupové a Asphauga 2001. Vyšlo rameno trosek i druhý
+  dopad jako v literatuře. Stavové rovnice i počet částic jsou na obraz, ne na vědu; v aplikaci je štítek „ilustrace“ a „pohyb počítala simulace
+  z 25 tisíc částic“. Obraz počítá řez hustotou podél pohledu (`obraz.c`), povrch si nese kresbu obrázků obou těles, proto první snímek plynule
+  navazuje. Pás 45 snímků (3,1 MB) místo videa: hraje i z disku (`file://`) a jde zastavit. Zavrženo: video (kodeky v Safari a v souboru na
+  flashku), částice kreslené za chodu (slabý notebook).
+- **Pohled zevnitř Slunce prochází 3D prouděním** (`konvekce3d.c`, Ra = 1e7, 256 × 256 × 64, 0,7 MB). Pohyb dodá posun vzorku po proudu ve dvou
+  fázích, takže stačí jediný okamžik výpočtu. Válcové závěsy s 2D daty (3.1) byly zblízka „žížaly“; řez Sluncem dál používá 2D smyčku.
+- **P01, let ke Slunci se dívá dopředu.** Pohled zpátky na Zemi byl věrný větě „pozpátku“, ale dvě věty ukazoval prázdnou oblohu. Kamera letí
+  až 0,2 vzdálenosti nad spojnicí, aby dráhy byly vidět jako elipsy; dráhy ostatních planet se po dobu letu nekreslí.
+- **Děj na slovo:** scéna zná délku právě čtené věty (`core/hlas_ted.js`) a klíčové okamžiky jsou podíly změřené z nahrávky (Whisper s časy slov).
+  Granát v P16 tak dopadne na slovo „papír“ a posluchače zasáhne na „zasáhl vás“.
+- **Neutronová hvězda se kreslí za chodu** (dipól, svazky, ohyb světla u skvrn podle Beloborodova 2002), ne ze snímků: na každém displeji je ostrá
+  a otáčí se plynule.
+

@@ -137,7 +137,7 @@ export const OBRAZY = [
   { s: 'p16_bunky p16_bakterie', k: 'p16.rady p16.prazdno', co: 'buňky kůže a bakterie', z: '', jak: 'ilustrace/mikro.py bunky, predmety.py bakterie' },
   { s: 'p16_dna', k: 'p16.rady', co: 'šroubovice DNA atom po atomu', z: 'dna', jak: 'ilustrace/mikro.py dna' },
   { s: 'p16_thomson p16_lab', k: 'p16.folie', co: 'Thomsonův atom a laboratoř se zlatou fólií', z: '', jak: 'ilustrace/predmety.py' },
-  { s: 'p16_granat p16_papir0 p16_papir1', k: 'p16.folie', co: 'granát a hedvábný papír', z: '', jak: 'ilustrace/citat.py' },
+  { s: 'p16_granat p16_navrat p16_papir0 p16_papir1', k: 'p16.folie', co: 'granát, jeho návrat a hedvábný papír', z: '', jak: 'ilustrace/citat.py' },
   { s: 'p16_mesto p16_mesto_v p16_mesto_m p16_mesto_m_v p16_shora0 p16_shora1', k: 'p16.namesti p17.zeptej', co: 'noční Praha kolem Václavského náměstí', z: 'osm', jak: 'ilustrace/mesto.py' },
   { s: 'p16_shora2 p16_shora3', k: 'p16.namesti', co: 'chodci na mozaice shora', z: 'osm makehuman cmu', jak: 'ilustrace/dlazba.py shora' },
   { s: 'p16_kulicka p16_kulicka_v p16_zlato p16_zlato_v', k: 'p16.namesti', co: 'kulička na mozaice', z: '', jak: 'ilustrace/dlazba.py kulicka' },

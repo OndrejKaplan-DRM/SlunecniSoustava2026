@@ -1,5 +1,6 @@
 """Rutherfordův výrok pro P16 (3.2): patnáctipalcový granát a arch hedvábného papíru, vlastní modely, metry.
 python3 tools/ilustrace/citat.py papir0|papir1|granat <výstup.png> [šířka] [vzorků]
+python3 tools/ilustrace/citat.py navrat <složka> [šířka] [vzorků] [od] [do]   návrat střely do kamery, NAVRAT snímků
 papir0 = visící papír, papir1 = tentýž papír prohnutý nárazem, granat = střela ráže 38,1 cm (15 palců), průhledné pozadí.
 Kamera je u všech tří stejná; aplikace (src/render/pribehy/atom_folie.js) posouvá střelu po ose x."""
 import math
@@ -154,13 +155,31 @@ def granat():
     return ot
 
 
-def main(co, out, W=1600, vz=64):
+NAVRAT = 20
+
+
+def draha(s):
+    """střed střely a úhel (kolem svislé osy) při návratu: od papíru do kamery, špička se cestou otočí na diváka;
+    stejný vzorec má src/render/pribehy/atom_folie.js"""
+    A, Z = (-0.30, 0.0, 1.42), (-3.13, -4.08, 1.52)
+    e = s * s * (3 - 2 * s)
+    return tuple(a + (z - a) * s for a, z in zip(A[:2], Z[:2])) + (A[2] + (Z[2] - A[2]) * s + 0.22 * math.sin(math.pi * s),), -math.radians(122.4) * e
+
+
+def main(co, out, W=1600, vz=64, od=0, do=NAVRAT):
     cisto()
     H = int(W * 9 / 16)
     P = (-3.75, -5.05, 1.62)
+    osa = None
     if co == 'granat':
         for o in granat():
             o.location = (-1.0, 0, STRED[2])
+    elif co == 'navrat':
+        osa = bpy.data.objects.new('osa', None)
+        B.sc.collection.objects.link(osa)
+        for o in granat():
+            o.location = (0.725, 0, 0)  # střed střely do počátku
+            o.parent = osa
     else:
         papir(co == 'papir1')
         zaves()
@@ -168,10 +187,18 @@ def main(co, out, W=1600, vz=64):
         kvadr((0, 0, -0.05), (60, 60, 0.1), kov('podlaha', (0.018, 0.016, 0.016), 0.34, 0.0, 0.14), 0.001)
     # teplé světlo zezadu papír prosvítí, studené shora vykreslí střelu
     svetlo('AREA', (1.5, 0.35, 1.55), (0, 0, 1.40), 62, (1.0, 0.66, 0.34), 0.5)
-    svetlo('AREA', (-2.6, 3.0, 3.6), (-1.6, 0, 1.4), 460 if co == 'granat' else 190, (0.58, 0.74, 1.0), 1.2)
-    svetlo('AREA', (-3.6, -4.0, 4.2), (-1.4, 0, 1.4), 420 if co == 'granat' else 46, (1.0, 0.90, 0.76), 1.6)
-    k = kamera(P, (-0.55, 0, 1.34), 44, None if co == 'granat' else 4.0, 6.0)
+    svetlo('AREA', (-2.6, 3.0, 3.6), (-1.6, 0, 1.4), 190 if co.startswith('papir') else 460, (0.58, 0.74, 1.0), 1.2)
+    svetlo('AREA', (-3.6, -4.0, 4.2), (-1.4, 0, 1.4), 46 if co.startswith('papir') else 420, (1.0, 0.90, 0.76), 1.6)
+    k = kamera(P, (-0.55, 0, 1.34), 44, 4.0 if co.startswith('papir') else None, 6.0)
     k.data.shift_y = 0.02
+    if osa:
+        os.makedirs(out, exist_ok=True)
+        for i in range(od, do):
+            c, f = draha(i / (NAVRAT - 1))
+            osa.location = c
+            osa.rotation_euler = (0.9 * i / NAVRAT, 0, f)
+            rendruj('%s/n%02d.png' % (out, i), W, H, vz, pozadi=(0.006, 0.007, 0.012), sila=1.0, pruhledne=True, expozice=0.05, look='AgX - Medium High Contrast')
+        return
     rendruj(out, W, H, vz, pozadi=(0.006, 0.007, 0.012), sila=1.0, pruhledne=co == 'granat', expozice=0.05, look='AgX - Medium High Contrast')
     from mesto import zapis_kameru
 
@@ -180,4 +207,4 @@ def main(co, out, W=1600, vz=64):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    main(a[0], a[1], int(a[2]) if len(a) > 2 else 1600, int(a[3]) if len(a) > 3 else 64)
+    main(a[0], a[1], int(a[2]) if len(a) > 2 else 1600, int(a[3]) if len(a) > 3 else 64, *[int(x) for x in a[4:6]])

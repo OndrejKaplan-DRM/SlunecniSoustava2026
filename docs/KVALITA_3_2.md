@@ -416,3 +416,34 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 350. Archeon, ze kterého vznikly naše buňky, měl zužující se chapadélka od oka → rozměry a dlouhé větvené výběžky podle jediného vypěstovaného příbuzného (Imachi a kol. 2020); objímá jimi bakterii.
 351. Pruhy spektra ležely na titulku → stojí o kus výš, pod stupnicí je volné místo.
 352. Úvod v nízkém okně přes půl obrazovky (980 × 700) byl drobný a rozházený → skládá se na výšku jako na tabletu.
+
+## Prohlídka všech příběhů v tempu skutečného hlasu (24. 12. odpoledne)
+
+353. Vesmír v příbězích měl v tmavých přechodech viditelné pruhy → jemné zrno, přechody jsou hladké (všech šest příběhů).
+354. Hvězdy byly kreslené křížky → paprsky jako na snímcích dalekohledu Webb.
+355. P17: na konci pohled vyjel z dalekohledu, oddálil se a hned se vracel → začíná tam, kde pohyb opravdu začíná.
+356. P17: přístroj na snímky elektronů: sklo jako mlha a desky bez děr → tenké sklo s odlesky, desky s dvojicemi děr, zeď laboratoře.
+357. P15: Měsíc ležel na smrku pod štítkem → stojí v mezeře mezi stromy, bledý jako ráno.
+358. P15: výbuch hvězdy byla kreslená hvězdička → skutečný zbytek hvězdy Cassiopeia A (Webb).
+359. P15: Země bez života, sněhová koule, mladý Měsíc a cizí planeta měly vymyšlené povrchy → skutečné mapy: oblačnost, led Europy, odvrácená
+     strana Měsíce s krátery, Merkur.
+360. P15: předkové stáli přes sebe a zády k prstu → jdou po niti za sebou a světlo jimi doběhne až k prstu.
+361. P15: „sinice“ ležela přes „bakterie“ → stojí vlevo od své větve.
+362. P14: „všechno se vzdaluje od všeho“ leželo přes měřenou dvojici; kolo koloběhu ujelo z osy nadpisu → obojí na místě.
+363. **Velká srážka (P15, P02): dvě hnědé brambory s konfetami → skutečná simulace srážky mladé Země s tělesem velikosti Marsu:** 25 tisíc částic
+     s vlastní gravitací, rameno trosek, druhý dopad a hodiny od dotyku. Pohyb nikdo nekreslil, vyšel z výpočtu.
+364. P02: na konci byl vidět jen výřez Měsíce přes celý obraz → celý Měsíc, za ním Země, která ještě žhne.
+365. P16: neutronová hvězda byl kruh s dvěma šedými skvrnami a kužely s ostrou hranou → otáčí se v prostoru, siločáry, měkké svazky, záblesk majáku.
+366. P16: granát dopadl dřív, než o něm hlas mluvil, a šest vteřin visel jen papír → letí přesně na slova; na „zasáhl vás“ se otočí a zasáhne obrazovku.
+367. P16: míra kostky cukru zůstala schovaná pod titulky → stojí u svislé hrany.
+368. P16: konec Václavského náměstí byl pod pruhem kina → celá osa od Můstku k muzeu je v obraze.
+369. P16: „4 cm“ na rozmazaných světlech nebylo čitelné → tmavá mlha pod mírou.
+370. **P01: let ke Slunci byla černá obloha s nápisem „dráha Venuše“ → dívá se dopředu:** oslnivé Slunce uprostřed, skutečné dráhy Měsíce, Venuše
+     a Merkuru jako obruče, kterými foton proletí, planety se jmény.
+371. P01: popisky drah chodily pozdě → drží s hlasem („za pět dráhu Merkuru“).
+372. P01: na slovo „Povrch.“ šedý závoj a hvězdy → foton prorazí mezi zrny, ta klesají pod kameru a Slunce se zakulatí.
+373. P01: skok mezi pohledem na Slunce a na Zemi → plynulá otočka; Země má cestou domů kroužek a jméno, dokud je jen tečka.
+374. **P01: uvnitř vroucí vrstvy visely světlé žížaly → skutečné 3D proudění** (vlastní výpočet, 256 × 256 × 64): horké proudy svítí a stoupají, chladné
+     klesají a stíní.
+375. Texty kreslené do obrazu hlídá zkouška sama: překryvy, písmo pod pruhem kina a příliš malá písmena (dřív jen okem).
+

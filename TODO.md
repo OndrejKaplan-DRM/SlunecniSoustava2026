@@ -49,6 +49,9 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
 - [x] **Regrese 24. 12. (03:00–07:04):** pět příběhů celých na počítači, P16 a P17 i na telefonu (390 × 844), `t_cekam`, `t_dosah`, `t_nitro`, `t_24`, `t_26`,
       `t_30b`, `t_displej`, `t_okna` (18 sestav × 2 rozhraní), `t_karty`, `t_obloha` (počítač i telefon), `t_ukazy`, `t_vypravy`, `t_preload`, ukázka 10/10, složka z disku (25 kontrol včetně P17), `test:pribehy`
       8 459 kontrol, `test:fakta`. Dva plané poplachy zkoušky (pohyblivý ukazatel měřítka, vypařující se lišta) opravené v pravidlech.
+- [x] **Prohlídka všech šesti příběhů v tempu skutečného hlasu (24. 12. odpoledne):** velká srážka ze simulace (P15, P02), vroucí nitro Slunce ze 3D
+      proudění a let ke Slunci s dráhami planet (P01), neutronová hvězda a granát na slova citátu (P16), nové obrazy mladé Země, Měsíce a cizí
+      planety (P15); kontrola textů kreslených do obrazu ve zkoušce `t_pribeh`. Soupis `docs/KVALITA_3_2.md` 353–375.
 ### Zbývá
 - [ ] Vada v repu Barrandov (jen nahlásit Ondřejovi, nezapisovat tam): hrubá úroveň aut (`auta2.bin`, 3. úroveň) má na dveřích černý klín.
 - [x] Vzdálenosti na kartách: M 42 a šest kulových hvězdokup opraveno 24. 12. podle družice Gaia. Otevřené hvězdokupy (M 7, NGC 3532) zbývají: katalog VizieR z prostředí nešel stáhnout.

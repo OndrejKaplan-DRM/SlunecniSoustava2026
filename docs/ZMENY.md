@@ -58,6 +58,10 @@ Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amat�
   přes ovládání.
 - Slza stará 13,8 miliardy let: nová kapka, ve které se láme zbytek hvězdy (plakát a konec kapitoly o hvězdách). Plakáty stojí v plných řadách
   a úvod vypadá dobře i v okně přes půl obrazovky.
+- Vznik Měsíce v příbězích je skutečná simulace srážky dvou světů (25 tisíc částic s vlastní gravitací), ne kresba výbuchu.
+- Vroucí vrstva Slunce zevnitř je spočítané 3D proudění; let ke Slunci míjí skutečné dráhy Měsíce, Venuše a Merkuru.
+- Neutronová hvězda se otáčí jako maják; granát Ernesta Rutherforda letí přesně na slova a na konci zasáhne obrazovku.
+- Prohlídka všech příběhů v tempu skutečného hlasu: popisky drží s větou a žádný text neleží na jiném (hlídá zkouška).
 - Soupis všech změn „dřív → teď“: `docs/KVALITA_3_2.md`; původ obrazů `zdroje/ILUSTRACE.md`.
 
 ## 2.5 až 3.1 – zkušební (5.–22. 12. 2026)

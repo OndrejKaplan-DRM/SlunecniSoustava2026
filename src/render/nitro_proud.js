@@ -97,12 +97,13 @@ export function createVaric(onZmena) {
         return r.blob();
       })
       .then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }))
-      .then((bm) => {
+      .then(async (bm) => {
         const c = document.createElement('canvas'),
           D = new Uint8Array(n * n * v);
         c.width = n * 8;
         c.height = n;
         const g = c.getContext('2d', { willReadFrequently: true });
+        /* po řadách dlaždic, mezi nimi se kreslí dál (rozbalení naráz by na chvíli zastavilo obraz) */
         for (let r = 0; r < 8; r++) {
           g.drawImage(bm, 0, -r * n);
           const d = g.getImageData(0, 0, n * 8, n).data;
@@ -112,6 +113,7 @@ export function createVaric(onZmena) {
                 i = (y * n * 8 + s * n) * 4;
               for (let x = 0; x < n; x++, i += 4) D[j++] = d[i];
             }
+          await new Promise((ok) => setTimeout(ok));
         }
         if (bm.close) bm.close();
         c.width = c.height = 1;

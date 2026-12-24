@@ -15,9 +15,11 @@ Všechna čísla, která průvodkyně v P01 říká, přepočítává z modelu z
 
 ## Co je ilustrace
 - **Barvy a tvary plynu uvnitř.** Vnitřek Slunce je neprůhledný a svítí hlavně rentgenově. Proudění v řezu a kolem kamery je
-  vlastní výpočet jednoduché vrstvy tekutiny hřáté zdola (Rayleighova–Bénardova konvekce ve 2D, Ra = 2·10⁸, Pr = 1,
-  `tools/data/konvekce/konvekce.c`). Skutečná vrstva je stlačitelná, nahoře mnohem řidší než dole a proudění je v ní
-  o mnoho řádů bouřlivější.
+  vlastní výpočet jednoduché vrstvy tekutiny hřáté zdola (Rayleighova–Bénardova konvekce): řez Sluncem ve 2D (Ra = 2·10⁸,
+  Pr = 1, `tools/data/konvekce/konvekce.c`), pohled zevnitř od 24. 12. 2026 ve 3D (Ra = 10⁷, Pr = 1, síť 256 × 256 × 64,
+  poměr stran 4 : 1, čas 10 volných pádů, `konvekce3d.c`); jas ukazuje odchylku od střední teploty dané hloubky. Skutečná
+  vrstva je stlačitelná, nahoře mnohem řidší než dole a proudění je v ní o mnoho řádů bouřlivější. Data pohledu zevnitř jsou
+  jeden okamžik výpočtu; pohyb se v aplikaci napodobuje posunem vzorku po proudu (horký plyn nahoru, chladný dolů).
 - **Chvění povrchu** je přehnané (skutečné výchylky jsou stovky metrů až kilometry z 696 000 km) a jeho vzor je součet
   několika kruhových vln; modrá a červená znamenají pohyb k nám a od nás jako na snímcích z SOHO.
 - **Mikroskop:** velikosti a vzdálenosti protonů nejsou v měřítku, čekání je zrychlené.
@@ -30,4 +32,6 @@ Všechna čísla, která průvodkyně v P01 říká, přepočítává z modelu z
 ```sh
 gcc -O3 -march=native -ffast-math -fopenmp tools/data/konvekce/konvekce.c -o /tmp/konvekce -lm && /tmp/konvekce /tmp/S.raw 188   # asi 4 min
 python3 tools/data/konvekce/balit.py /tmp/S.raw 62      # → dist/nitro/konvekce_0–3.webp (741 kB)
+gcc -O3 -march=native -ffast-math -fopenmp tools/data/konvekce/konvekce3d.c -o /tmp/k3 -lm && /tmp/k3 /tmp/b 1e7 12 10 2   # asi 6 min
+python3 tools/data/konvekce/balit3d.py /tmp/b_00.raw 86 # → dist/nitro/varic.webp (756 kB)
 ```

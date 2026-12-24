@@ -378,14 +378,12 @@ export function createZemeRez(K) {
           X = D.tel ? D.W - r - 16 : Math.min(D.W - r - 60, q.x(J.stred[0]) + q.m * 0.8),
           Y = D.tel ? D.H * 0.695 : q.y(J.stred[1]) - q.m * 0.16;
         if (u > 0) {
-          const gr = g.createRadialGradient(X - r * 0.3, Y - r * 0.35, r * 0.1, X, Y, r);
-          gr.addColorStop(0, `rgba(214,120,72,${0.62 * u})`);
-          gr.addColorStop(0.75, `rgba(120,48,30,${0.5 * u})`);
-          gr.addColorStop(1, `rgba(60,20,16,${0.32 * u})`);
-          g.fillStyle = gr;
+          /* táž planeta, která o dvě věty později do Země narazí; čárkovaný obrys: dávno neexistuje */
+          D.svit(X, Y, r * 1.5, '255,150,90', 0.22 * u);
+          planeta(D, 'p15_theia', X, Y, r, 0.86 * u, t * 0.03);
+          g.globalAlpha = 1;
           g.beginPath();
-          g.arc(X, Y, r, 0, TAU);
-          g.fill();
+          g.arc(X, Y, r * 1.06, 0, TAU);
           g.strokeStyle = `rgba(255,206,170,${0.7 * u})`;
           g.lineWidth = 1.4;
           g.setLineDash([4, 7]);

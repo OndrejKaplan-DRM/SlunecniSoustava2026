@@ -3,6 +3,7 @@
 // nebo obrazovku, převezme řízení: hlas se zastaví a rozhraní se vrátí jako po konci herní scény. Tlačítkem ▶ Pokračovat
 // se výprava vrátí přesně do rozehrané věty (scéna se obnoví skokem). Občas výprava „navnadí“: Vyzkoušej sám.
 // Obsah (scény, repliky, akce, zdroje): src/data/vypravy/, skládání dílů: src/ui/vyprava_sklad.js.
+import { TED } from '../core/hlas_ted.js';
 import { createHlas } from '../audio/hlas.js';
 import { createAkce, rozeber } from './vyprava_akce.js';
 import { vety } from '../core/rec.js';
@@ -376,6 +377,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
         drzet = performance.now() + H.info(r.t, r.s).ms + 600;
       pb.info = H.info(r.t, r.s);
       pb.veta = pb.info.ms;
+      Object.assign(TED, { ms: pb.info.ms, v: pb.info.v || null });
       /* první scénu příběhu připravila titulní karta, letadlo z oběžné dráhy by sem nepatřilo */
       const cek = ak.proved(r.a, prvni);
       prvni = false;
@@ -600,6 +602,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     if (!b) return;
     if (ep.pribeh) {
       pb.info = null;
+      TED.ms = 0;
       pb.cisto();
       ak.proved(b.od, true); /* výchozí stav kapitoly */
     }

@@ -4,6 +4,7 @@
 // kreslí aplikace přesně do prostoru přístroje (matice kamery v data/ilustrace.json). Rozptyl: skoro všechny částice projdou
 // s odchylkou kolem jednoho stupně; ve zlaté fólii tlusté 0,00004 cm se asi jedna z 20 000 stočí v průměru o 90° (Rutherford
 // 1911) – počítadlo proto ukáže při 20 000 částicích jednu velkou odchylku. Posluchač střílí sám (fáze „hra“).
+import { TED } from '../../core/hlas_ted.js';
 import { TAU, rng, hl, sat, mix } from './bunka_kresba.js';
 import { obr, prednacti, kryj } from './obrazky.js';
 import D from '../../data/ilustrace.json';
@@ -29,7 +30,7 @@ export function createFolie(K) {
   const vysku = () => K.H > K.W * 1.1,
     V = (jm) => (vysku() ? jm + '_v' : jm),
     jev = () => ({ y: K.H * 0.09, h: K.H * 0.82 });
-  prednacti(V('p16_lab'), 'p16_thomson', 'p16_papir0', 'p16_papir1', 'p16_granat');
+  prednacti(V('p16_lab'), 'p16_thomson', 'p16_papir0', 'p16_papir1', 'p16_granat', 'p16_navrat');
   let P = null; /* bod přístroje → plátno */
   /* úhel rozptylu ve stupních: skoro vždy kolem 1° (mnoho drobných odchylek), velký jen u velké odchylky */
   const maly = () => {
@@ -223,17 +224,28 @@ export function createFolie(K) {
       i1 = obr('p16_papir1'),
       im = obr('p16_granat');
     if (!i0 || !d) return;
-    const T = 1.9 /* náraz */,
+    /* děj drží s hlasem (časy slov v nahrávce dlouhé 10,64 s): „vystřelili“ 3,4 s, „papír“ 6,7 s, „vrátil“ 7,8 s, „zasáhl vás“ 9,6 s */
+    const q0 = st.kuk,
+      T0 = 3.3 * q0,
+      T = 6.7 * q0 /* náraz */,
+      DR = 1.05 * q0 /* jak dlouho papír střelu drží */,
+      TV = 9.6 * q0 /* zásah do obrazovky */,
       u = t - T,
+      vas = t - TV,
       a = hl(sat(t / 0.8)),
       v = vysku(),
       zv = 1.02 + 0.03 * hl(sat(t / 9)),
-      otres = u > 0 && u < 0.5 ? Math.sin(u * 60) * 5 * (0.5 - u) : 0;
+      otres =
+        vas > 0 && vas < 0.9
+          ? Math.sin(vas * 64) * 26 * (0.9 - vas) ** 2
+          : u > 0 && u < 0.5
+            ? Math.sin(u * 60) * 5 * (0.5 - u)
+            : 0;
     g.save();
     g.beginPath();
     g.rect(0, y, K.W, h);
     g.clip();
-    g.translate(otres, 0);
+    g.translate(otres, otres * 0.55);
     /* na výšku se obraz nevejde celý: leží uprostřed v tmě, ať je vidět i let střely, a jeho okraje se do tmy rozplynou */
     const M = K.W * 1.62 * zv,
       Hh = (M * i0.height) / i0.width,
@@ -252,13 +264,7 @@ export function createFolie(K) {
     const Q = obraz(i0, a);
     /* prohnutí: náraz, doznívající kmitání; v klidu papír jen dýchá */
     const pr =
-      u < 0
-        ? 0
-        : u < 0.12
-          ? u / 0.12
-          : u < 0.4
-            ? 1
-            : Math.exp(-(u - 0.4) * 1.9) * (0.5 + 0.5 * Math.cos((u - 0.4) * 8));
+      u < 0 ? 0 : u < 0.12 ? u / 0.12 : u < DR ? 1 : Math.exp(-(u - DR) * 1.9) * (0.5 + 0.5 * Math.cos((u - DR) * 8));
     if (i1 && pr > 0.01) obraz(i1, a * pr);
     if (v) {
       g.globalAlpha = 1;
@@ -278,27 +284,23 @@ export function createFolie(K) {
       return [Q.x((q[0] / q[3] + 1) / 2), Q.y((1 - q[1] / q[3]) / 2), q[3]];
     };
     /* špička střely na ose x: přílet, zaboření do papíru, návrat k divákovi (blíž ke kameře a trochu k zemi) */
-    const zpet = Math.max(0, u - 0.34),
-      X =
+    const X =
         u < 0
-          ? mix(-9, 0, sat((t - 0.3) / (T - 0.3)))
-          : u < 0.34
-            ? 0.42 * Math.sin((u / 0.34) * (Math.PI / 2))
-            : 0.42 - 3.1 * zpet - 2.6 * zpet * zpet,
-      Y = -2.5 * zpet * zpet,
-      Z = 1.42 - 0.12 * zpet;
-    if (im && t > 0.3 && X > -7.5) {
+          ? mix(-5.6, 0, sat((t - T0) / (T - T0)) ** 1.15)
+          : 0.42 * Math.sin(Math.min(1, u / (DR * 0.6)) * (Math.PI / 2)),
+      Y = 0,
+      Z = 1.42;
+    if (im && t > T0 && X > -7.5 && u < DR) {
       const [cx, cy, cw] = bod(-1.0 - 0.725, 0, 1.42),
         kresli = (dx, al) => {
           const [px, py, pw] = bod(X - 0.725 + dx, Y, Z),
             s = cw / Math.max(0.4, pw),
             W = Q.m * s,
             H2 = (Q.m * im.height * s) / im.width;
-          if (pw < 0.5) return;
+          if (pw < 0.45) return;
           g.save();
           g.globalAlpha = a * al;
           g.translate(px, py);
-          g.rotate(-0.5 * zpet * zpet - 0.12 * zpet);
           g.drawImage(im, ((Q.x(0) - cx) / Q.m) * W, ((Q.y(0) - cy) / Q.m) * W, W, H2);
           g.restore();
         };
@@ -311,7 +313,7 @@ export function createFolie(K) {
       }
     }
     g.restore();
-    const b = hl(sat((t - 2.9) / 1)),
+    const b = hl(sat((t - 0.7) / 1)),
       x = v ? K.W / 2 : K.W * 0.22,
       yy = v ? y + h * 0.4 + Hh * 0.62 : y + h * 0.3;
     g.globalAlpha = b;
@@ -319,13 +321,47 @@ export function createFolie(K) {
     g.globalAlpha = b * 0.92;
     K.text('přednáška v Cambridgi, 1936', x, yy + (v ? 26 : 36), v ? 14 : 17, '#f6ecd6', 'center', 500);
     g.globalAlpha = 1;
+    if (u >= DR && vas < 0.02) navrat(sat((u - DR) / (TV - T - DR)) ** 1.3, Q, bod, a);
+    if (vas > -0.03 && vas < 1.2) {
+      /* zásah: obraz na okamžik zbělá a pohasne */
+      g.globalAlpha = 1;
+      g.fillStyle = `rgba(255, 240, 214, ${(0.85 * Math.exp(-Math.max(0, vas) * 14)).toFixed(3)})`;
+      g.fillRect(0, y, K.W, h);
+      g.fillStyle = `rgba(2, 4, 8, ${(0.8 * sat(vas / 0.08) * Math.exp(-Math.max(0, vas - 0.1) * 3.4)).toFixed(3)})`;
+      g.fillRect(0, y, K.W, h);
+    }
+  }
+  /* návrat střely „a on se vrátil a zasáhl vás“: výřezy z tools/ilustrace/citat.py navrat; mezi snímky se posouvá a zvětšuje
+     podle skutečné dráhy (stejný vzorec jako ve skriptu), takže je pohyb plynulý */
+  function navrat(s, Q, bod, a) {
+    const im = obr('p16_navrat'),
+      d = D.p16_navrat;
+    if (!im || !d) return;
+    const kde = (s) => bod(-0.3 - 2.83 * s, -4.08 * s, 1.42 + 0.1 * s + 0.22 * Math.sin(Math.PI * s)),
+      N = d.r.length,
+      f = s * (N - 1),
+      i = Math.min(N - 2, Math.floor(f)),
+      [x, y, w] = kde(s),
+      snimek = (k, al) => {
+        const [sx, sy, sw, sh, dx, dy] = d.r[k],
+          [xk, yk, wk] = kde(k / (N - 1)),
+          m = wk / w,
+          j = (Q.m / d.W) * m;
+        g.globalAlpha = a * al;
+        g.drawImage(im, sx, sy, sw, sh, x + (Q.x(dx / d.W) - xk) * m, y + (Q.y(dy / d.H) - yk) * m, sw * j, sh * j);
+      };
+    snimek(i, 1);
+    /* prolnutí jen krátce uprostřed mezi snímky, jinak by špička byla dvakrát */
+    if (f - i > 0.3) snimek(i + 1, hl(sat((f - i - 0.3) / 0.4)));
+    g.globalAlpha = 1;
   }
   let posl = 0;
   return {
     faze(f, rychle) {
       const now = performance.now();
       st.f = f;
-      st.tf0 = rychle ? now - 6000 : now;
+      st.kuk = f === 'citat' && TED.ms ? TED.ms / 10640 : 1;
+      st.tf0 = rychle ? now - (f === 'citat' ? 12000 : 6000) : now;
       if (f === 'thomson') st.thomson = rychle ? now - 5000 : now;
       if (f === '1') ((st.thomson = 0), (st.vel = null), (st.zab = []), (st.cast = []));
       if (f === 'pocitadlo') {

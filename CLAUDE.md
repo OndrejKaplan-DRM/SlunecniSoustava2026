@@ -82,7 +82,8 @@ node tools/test/t_nitro.mjs /tmp/nitro                 # 3.1: panel Nitro Slunce
 node tools/test/t_trava.mjs /tmp/tr                      # 3.1: tráva – posazení, ukotvení při chůzi, kde být nemá, rozpočet vrcholů
 node tools/test/sonda_nitro.mjs /tmp/n kroky.json       # 3.1: sonda vzhledu: [["jméno","kód",čekání ms],…]
 node tools/test/prohlidka_ui.mjs /tmp/ui [jméno,…]      # 3.2: 18 oken a stavů rozhraní na snímcích (kontrola zrakem)
-node tools/test/scena2d.mjs /tmp/s '[["jm","scéna",[["fáze",4]],"390x844"]]'   # 3.2: scéna příběhu bez aplikace za vteřiny (GL=1 pro panoramata)
+node tools/test/scena2d.mjs /tmp/s '[["jm","scéna",[["fáze",4]],"390x844"]]'   # 3.2: scéna příběhu bez aplikace za vteřiny (GL=1 pro panoramata, PNG=1 bez ztrát)
+HLAS=1 node tools/test/t_pribeh.mjs /tmp/pb p01         # 3.2: příběh v tempu skutečných nahrávek s kontrolou textů (8–10 min)
 MOB=1 OKNO=390x844 node tools/test/sonda_pribeh.mjs /tmp/sp p16 '[["jm","akce|akce",2000]]'   # místo v příběhu na telefonu
 OKNA=povrch node tools/test/t_okna.mjs /tmp/ok nb1280,iphone   # 3.2: jen jedno okno na vybraných sestavách
 npm run obrazy                                          # 3.2: soupis obrazů → zdroje/ILUSTRACE.md
@@ -215,5 +216,11 @@ se dá dál sestavovat. Příběh na telefonu `MOB=1 OKNO=390x844 RYCHLE=1 t_pri
 - Akce `let` se sklonem pohledu: let sklon přepíše (z povrchu vyjdou dráhy jako elipsy); `skok:` je let rychle a sklon drží.
 - Přístroje příběhů (`src/ui/pribehy/*_hud.js`) staví prvky funkcí `h()` z `src/ui/dom.js`, ne `innerHTML` (standard I4, ráčna).
   Přepis ověř výpisem `outerHTML` před a po (22. 12.: P14–P16 znak po znaku stejné). Písmo rozhraní nejméně 11 px (E5).
-- Text kreslený na plátno ilustrací `t_pribeh` nekontroluje (překryvy hlídá jen u prvků DOM): mřížku snímků projdi
-  i na telefonu 390 × 844.
+- Text kreslený na plátno se hlásí do `window.__texty` (`ohlas()` v `bunka_kresba.js`) a `t_pribeh` hlídá překryvy, pruh kina, okraj a písmo
+  pod 10,9 px (`tools/test/texty.mjs`). Nový způsob psaní na plátno = zavolat `ohlas`; nápis, který patří předmětu (lístek na nástěnce),
+  má `vec = 1`. Mřížku snímků projdi i tak, i na telefonu 390 × 844: kontrola nepozná ošklivý obraz.
+- Příběh prohlížej v tempu hlasu (`HLAS=1 t_pribeh`, snímek v 72 % věty). Rychlý průchod ukazuje konečné stavy a neodhalí popisek, který přijde
+  po větě, ani pohled, který se vrací. Kdy zazní slovo: `faster-whisper` s `word_timestamps`; scéna čte délku věty z `core/hlas_ted.js`.
+- První fáze scény začíná tam, kde její pohyb (P17: okno začínalo v dalekohledu, odjelo a vrátilo se).
+- Simulace pro obrazy patří do C a na pozadí s `nice -n 19`; výsledek jako pás snímků nebo 3D textura. U proudění s vlastním tlakem musí být
+  vodorovný průměr svislé rychlosti nula, jinak rychlosti rostou bez konce (`konvekce3d.c`).

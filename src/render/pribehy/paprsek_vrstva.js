@@ -42,39 +42,41 @@ export function createVrstvaPaprsku(S) {
 
   function obruc(c, o, a) {
     const s = o.kolem * 3,
-      zn = 0.02 * C_KM * (o.i === MOON ? 1 : 60);
+      zn = 0.02 * C_KM * (o.i === MOON ? 1 : 60),
+      bliz = o.i === MOON ? 1.4 : 130,
+      sila = V.sila[o.jm] || 0,
+      useky = [];
+    /* úseky dráhy na plátně: [x0, y0, x1, y1, blízkost]; úsek přes rovinu těsně před kamerou se v ní přesně uřízne */
     let min = null;
-    const sila = V.sila[o.jm] || 0,
-      kresli = (sirka, al) => {
-        g.strokeStyle = `rgba(${o.b}, 1)`;
-        min = null;
-        for (let k = 0; k <= N; k++) {
-          let q = promitni(c, P[s] + o.p[k * 3], P[s + 1] + o.p[k * 3 + 1], P[s + 2] + o.p[k * 3 + 2]);
-          const pred = q;
-          if (min && (min[2] > zn || q[2] > zn)) {
-            let A = min;
-            /* useknout přesně v rovině těsně před kamerou, ať obruč plynule vyjede z obrazu */
-            if (A[2] < zn || q[2] < zn) {
-              const u = (zn - A[2]) / (q[2] - A[2]),
-                m = [A[0] + (q[0] - A[0]) * u, A[1] + (q[1] - A[1]) * u, zn, q[3]];
-              if (A[2] < zn) A = m;
-              else q = m;
-            }
-            const [x0, y0] = plocha(A),
-              [x1, y1] = plocha(q),
-              bl = (o.i === MOON ? 1.4 : 130) / Math.max(1e-3, (A[2] + q[2]) / 2 / C_KM);
-            if (Math.max(x0, x1) > -40 && Math.min(x0, x1) < R.W + 40) {
-              g.lineWidth = sirka * Math.min(3.4, 0.75 + 0.55 * bl);
-              g.globalAlpha = al * Math.min(1, 0.42 + 0.3 * bl);
-              g.beginPath();
-              g.moveTo(x0, y0);
-              g.lineTo(x1, y1);
-              g.stroke();
-            }
-          }
-          min = pred;
+    for (let k = 0; k <= N; k++) {
+      const q = promitni(c, P[s] + o.p[k * 3], P[s + 1] + o.p[k * 3 + 1], P[s + 2] + o.p[k * 3 + 2]);
+      if (min && (min[2] > zn || q[2] > zn)) {
+        let A = min,
+          Z = q;
+        if (A[2] < zn || Z[2] < zn) {
+          const u = (zn - A[2]) / (Z[2] - A[2]),
+            m = [A[0] + (Z[0] - A[0]) * u, A[1] + (Z[1] - A[1]) * u, zn, Z[3]];
+          if (A[2] < zn) A = m;
+          else Z = m;
         }
-      };
+        const [x0, y0] = plocha(A),
+          [x1, y1] = plocha(Z);
+        if (Math.max(x0, x1) > -40 && Math.min(x0, x1) < R.W + 40 && Math.min(y0, y1) < R.H + 40)
+          useky.push([x0, y0, x1, y1, bliz / Math.max(1e-3, (A[2] + Z[2]) / 2 / C_KM)]);
+      }
+      min = q;
+    }
+    g.strokeStyle = `rgb(${o.b})`;
+    const kresli = (sirka, al) => {
+      for (const [x0, y0, x1, y1, bl] of useky) {
+        g.lineWidth = sirka * Math.min(3.4, 0.75 + 0.55 * bl);
+        g.globalAlpha = al * Math.min(1, 0.42 + 0.3 * bl);
+        g.beginPath();
+        g.moveTo(x0, y0);
+        g.lineTo(x1, y1);
+        g.stroke();
+      }
+    };
     g.globalCompositeOperation = 'lighter';
     kresli(9, a * (0.012 + 0.03 * sila));
     kresli(5, a * (0.02 + 0.05 * sila));

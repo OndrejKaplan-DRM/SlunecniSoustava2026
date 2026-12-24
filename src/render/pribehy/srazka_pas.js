@@ -40,7 +40,12 @@ export function srazkaPas(D, w, x0, y0, v, a = 1) {
     g.globalAlpha = 1;
   }
   const im = obr('p15_srazka');
-  if (w <= 0 || !im) return;
+  if (!im) return;
+  if (w <= 0) {
+    /* pás se na grafiku nahraje dopředu (neviditelný bod), ať obraz při dotyku neškubne */
+    if (w > -1.5) g.drawImage(im, 0, 0, 1, 1, -3, -3, 1, 1);
+    return;
+  }
   const k = Math.min(N - 1, w * TEMPO),
     i = Math.floor(k),
     q = k - i,
