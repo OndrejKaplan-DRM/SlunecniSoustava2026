@@ -4,7 +4,7 @@
 // k oknu. Pruhy: svíčka = zář tělesa o teplotě asi 1 900 K, vodík a kyslík = polohy čar podle NIST, mlhovina = poměry čar podle
 // Estebana a kol. 2004. Plamen a doutnání trubice kreslí aplikace.
 import { dio } from './dio.js';
-import { hl, sat, mix } from './bunka_kresba.js';
+import { hl, sat, mix, dobeh } from './bunka_kresba.js';
 import { obr, prednacti, kryj } from './obrazky.js';
 import { panoP17, nocBezMesice } from './elektron_okno.js';
 import { duha, ram, cary, mista, stupnice, zar, kde, VODIK, MLHOVINA } from './spektrum.js';
@@ -106,6 +106,7 @@ export function createStul(K) {
   const D = dio(K),
     g = K.g;
   const st = { f: '', u: 0, cil: 0, sviti: 0, tSv: -1e9, r: [0, 0, 0], tuk: null, tah: null, W: 0, pk: null };
+  const dob = dobeh();
   const V = (jm) => (D.tel ? jm + '_v' : jm);
   prednacti(...['p17_stul', 'p17_stul_h', 'p17_ot'].map(V));
   const radek = (i, now, rychle) => {
@@ -198,7 +199,8 @@ export function createStul(K) {
       g.fillRect(0, 0, D.W, D.H);
       if (!A || !d) return;
       /* rovnoměrné otáčení s měkkým dojezdem */
-      if (!st.tah) st.u += Math.max(-0.02, Math.min(0.02, (st.cil - st.u) * 0.13));
+      const mk = 0.6 * dob.krok(now / 1000); /* nejvíc 0,6 otáčky dílku za sekundu */
+      if (!st.tah) st.u += Math.max(-mk, Math.min(mk, (st.cil - st.u) * dob.podil(0.13)));
       if (Math.abs(st.cil - st.u) < 0.002) st.u = st.cil;
       /* trubice se rozsvítí třemi zábleskvy, pak svítí klidně */
       const ts = (now - st.tSv) / 1000,

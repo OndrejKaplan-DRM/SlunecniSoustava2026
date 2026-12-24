@@ -5,7 +5,7 @@
 import { dio } from './dio.js';
 import { createPanorama } from './panorama.js';
 import { createSnimek, fotka } from './neu_foto.js';
-import { hl, sat, mix, rng } from './bunka_kresba.js';
+import { hl, sat, mix, rng, dobeh } from './bunka_kresba.js';
 
 const DEG = Math.PI / 180;
 export const SLUNCE = { az: 359.9, el: -62.9 };
@@ -114,6 +114,7 @@ export function createOknoNoc(K) {
     g.globalCompositeOperation = 'source-over';
   }
   const kam = { az: 206, el: 6, fov: 54 };
+  const dob = dobeh();
   return {
     faze(f, rychle) {
       const c = POHLED[f] || POHLED.noc;
@@ -166,6 +167,7 @@ export function createOknoNoc(K) {
     draw(t, f, tf) {
       const p = pano(),
         g = D.g,
+        dt = dob.krok(t),
         now = performance.now();
       if (st.kam) {
         const u = hl(sat((now - st.t0) / st.za)),
@@ -175,8 +177,8 @@ export function createOknoNoc(K) {
         kam.fov = mix(q.f0, q.f1, u);
       } else if (f === 'hledej' && now - (st.rucne || 0) > 2600 && tf > 2.4) {
         /* nikdo se nerozhlíží: hledáček se pomalu porozhlédne sám */
-        kam.az = (kam.az + 0.32 * Math.cos((tf - 2.4) * 0.55) + 360) % 360;
-        kam.el += (17 - kam.el) * 0.02;
+        kam.az = (kam.az + 9.6 * dt * Math.cos((tf - 2.4) * 0.55) + 360) % 360;
+        kam.el += (17 - kam.el) * dob.podil(0.02);
       }
       const kl = f === 'hledej' || f === 'dolu' || f === 'cvak' ? 0.3 : 1;
       p.kam.az = (kam.az + Math.sin(t * 0.11) * 0.7 * kl - (K.R.mx || 0) * 1.2) * DEG;

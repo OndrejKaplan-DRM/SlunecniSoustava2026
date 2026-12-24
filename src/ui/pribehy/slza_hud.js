@@ -38,8 +38,8 @@ const VEK = 13.787e9,
   TIPY = ['pár vteřin', 'tolik co já', 'tolik co Země', 'víc než Slunce'];
 
 const CSS = `
-#sl-ilu { right: calc(6vw + 12px); top: calc(9vh + 26px); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
-#sl-ilu.on { opacity: 0.7; }
+#sl-ilu { right: calc(6vw + 12px); top: calc(9vh + 26px); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #f4eede; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 7px rgba(0, 0, 0, 0.9), 0 0 16px rgba(0, 0, 0, 0.85), 0 0 26px rgba(0, 0, 0, 0.7); } /* stín: štítek leží i na světlém papíru */
+#sl-ilu.on { opacity: 0.8; }
 body.mob #sl-ilu { font-size: 11px; line-height: 1.35; letter-spacing: 0.05em; right: 16px; text-align: right; max-width: 48vw; }
 #sl-tt { left: calc(6vw + 18px); bottom: calc(9vh + 96px); font-size: 15px; opacity: 0; padding: 3px 11px 4px; border-radius: 11px; background: rgba(4, 8, 18, 0.5); } #sl-tt.on { opacity: 0.9; }
 /* na počítači je tip v dolním pruhu kina, ať nezakrývá obraz ani popisky */

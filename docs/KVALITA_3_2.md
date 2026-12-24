@@ -409,3 +409,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 343. Atlas těles nechával vpravo prázdný pruh → dlaždice vyplní celou šířku.
 344. Povrch Slunce v prvním příběhu: na malé mapě při vypařování zůstalo jméno planety, u které byl posluchač před příběhem → mapa se překreslí.
 345. Porovnání velikostí a superkarta na menších monitorech ležely přes kartu tělesa a pruh měsíců → stojí ve volném místě vedle ní.
+346. Přiblížení k mlhovině v Orionu závisí na čase, ne na rychlosti počítače: dřív byl na pomalém stroji několik vteřin vidět prázdný kruh. Mlhovina teď zůstává v záběru celou cestu.
+347. Totéž u Jupitera v okně, hledání Slunce v noci, spektroskopu, otisku prstu a paralaxy: všude stejně dlouhý pohyb.
+348. S ukázaným ovládáním ležely titulky přes kresbu (spektra, papír, rámeček snímku) → stojí těsně nad ovládáním v pruhu kina.
+349. Štítek „ilustrace“ nebyl na světlém papíře čitelný → má tmavý stín.

@@ -7,7 +7,7 @@ import { dio } from './dio.js';
 import { createPanorama } from './panorama.js';
 import { createRuka } from './atom_ruka.js';
 import { obr } from './obrazky.js';
-import { TAU, hl, sat, mix } from './bunka_kresba.js';
+import { TAU, hl, sat, mix, dobeh } from './bunka_kresba.js';
 
 const DEG = Math.PI / 180,
   JUPITER = [136.8, 48.1];
@@ -34,6 +34,7 @@ export function createOknoAtom(K) {
     ruka = createRuka(),
     kam = { az: 118, el: 13 };
   const st = { tZr: 0, tJ: performance.now(), od: '', zrnko: false };
+  const dob = dobeh();
   /* kde je dlaň: vlevo pod Jupiterem, prsty nahoru, zápěstí za dolním okrajem */
   const geo = () =>
     D.tel
@@ -176,8 +177,9 @@ export function createOknoAtom(K) {
         k = Math.min(window.devicePixelRatio || 1, 1.25),
         c = D.tel ? 131 : 128;
       /* pohled se od zasněžených stromů zvedne k Jupiteru a pak už jen dýchá */
-      kam.az += (c - kam.az) * 0.028;
-      kam.el += (25 - kam.el) * 0.028;
+      dob.krok(t);
+      kam.az += (c - kam.az) * dob.podil(0.028);
+      kam.el += (25 - kam.el) * dob.podil(0.028);
       p.jas = 1.55;
       p.gama = 0.93;
       p.mlecna = 0.3;

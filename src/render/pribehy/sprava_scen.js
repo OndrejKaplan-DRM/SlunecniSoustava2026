@@ -2,7 +2,7 @@
 // přes tmu, paralaxa podle myši, předem načtené obrazy a úklid paměti. Scéna je funkce (K) → { draw(t, fáze, tf), faze?, volna?,
 // klik?, stav? }; t = sekundy od otevření scény, tf = sekundy od začátku fáze. Plátno kreslí nejvýš 30 snímků za sekundu
 // v poměru bodů nejvýš 1,25; když scéna kryje celý obraz, engine pod ní svět nekreslí (S.zakryto → Z.kryje).
-import { kit } from './bunka_kresba.js';
+import { kit, dobeh } from './bunka_kresba.js';
 import { uklidDio } from './dio.js';
 import { prednactiPostupne, uvolni } from './obrazky.js';
 
@@ -26,6 +26,7 @@ export function createSprava({ id, REZ, predpona, obrazy = [], uklid }) {
   let k = 1,
     nacteno = false;
   /* paralaxa: poloha myši −1 až 1, dobíhá plynule */
+  const dMysi = dobeh();
   const mys = { x: 0, y: 0 },
     pohybMysi = (e) => {
       if (e.pointerType === 'touch') return;
@@ -99,8 +100,9 @@ export function createSprava({ id, REZ, predpona, obrazy = [], uklid }) {
     if (now - Z.posl < 32) return;
     Z.posl = now;
     rozmer();
-    R.mx += (mys.x - R.mx) * 0.06;
-    R.my += (mys.y - R.my) * 0.06;
+    dMysi.krok(now / 1000);
+    R.mx += (mys.x - R.mx) * dMysi.podil(0.06);
+    R.my += (mys.y - R.my) * dMysi.podil(0.06);
     g.setTransform(k, 0, 0, k, 0, 0);
     const kresli = (c, a) => {
       g.save();

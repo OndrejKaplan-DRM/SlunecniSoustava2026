@@ -183,6 +183,14 @@ const { OBRAZY, PODKLADY, soubory } = await nacti('src/data/obrazy.js');
         for (const q of (m[1] || m[2]).matchAll(/'(\w+)'/g)) predem.add(q[1]);
       for (const m of s.replace(blok, '').matchAll(/'((?:p\d\d|pano)_\w+)'/g)) if (zna.has(m[1])) kreslene.set(m[1], f);
     }
+  /* doběh „x += (cíl − x) · 0,05“ na snímek je na pomalém počítači pomalý (prázdný kruh místo mlhoviny): patří na něj dobeh() */
+  for (const d of ['src/render/pribehy', 'src/ui/pribehy'])
+    for (const f of fs.readdirSync(d).filter((x) => x.endsWith('.js')))
+      for (const m of fs
+        .readFileSync(`${d}/${f}`, 'utf8')
+        .matchAll(/(\w+\.\w+) \+= [^;\n]*\([^;\n]* - \1\) \* (?:0\.\d+|\([^)]*0\.\d+\))/g))
+        if (!m.input.slice(m.index, m.input.indexOf('\n', m.index)).includes('podil('))
+          ok(false, `${f}: pohyb podle počtu snímků (${m[0].slice(0, 60)})`);
   ok(kreslene.size > 90, `nalezeno jen ${kreslene.size} kreslených obrazů`);
   for (const [j, f] of kreslene) ok(predem.has(j), `${f}: obraz ${j} se nenačítá předem`);
   const md = fs.readFileSync('zdroje/ILUSTRACE.md', 'utf8');

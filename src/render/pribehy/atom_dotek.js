@@ -5,7 +5,7 @@
 // a kol. 2012), hrana 1,26 cm. Neutronová hvězda: kreslená, magnetické pole jako pole dipólu. Dotek: atomy kůže a skla jako
 // oblaka elektronů; když se přiblíží, odpuzují se (elektrická síla a Pauliho princip, Dyson a Lenard 1967) a mezi nimi
 // zůstane mezera. Schéma, ne obraz skutečných atomů (štítek „ilustrace“).
-import { TAU, rng, hl, sat, mix } from './bunka_kresba.js';
+import { TAU, rng, hl, sat, mix, dobeh } from './bunka_kresba.js';
 import { obr, prednacti, kryj } from './obrazky.js';
 import D from '../../data/ilustrace.json';
 import LIDE from '../../data/lide_svet.json';
@@ -355,6 +355,7 @@ export function createDotek(K) {
   const g = K.g;
   /* d = o kolik je kůže přitlačená (0 = volně, 1 = nejblíž, kam ji oblaka pustí) */
   const st = { f: '1', d: 0, cil: 0, tah: null, v: 0, auto: null, sily: 0, at: null, klic: '' };
+  const dob = dobeh();
   /* oblak jednoho atomu jako předkreslený obrázek: [barva okraje, barva středu, poměrná velikost] */
   const DRUH = {
       C: ['255, 150, 120', '255, 214, 190', 1],
@@ -467,7 +468,8 @@ export function createDotek(K) {
         const u = (now - st.auto.t0) / 1000;
         st.cil = u < 1.8 ? hl(sat(u / 1.8)) : 1 - 0.18 * hl(sat((u - 1.8) / 1.2));
       }
-      st.d += (st.cil - st.d) * 0.22;
+      dob.krok(t);
+      st.d += (st.cil - st.d) * dob.podil(0.22);
       const mez = mix(mez0, mezMin, st.d),
         xk = xs - mez /* povrch kůže */,
         xm = (xk + xs) / 2,

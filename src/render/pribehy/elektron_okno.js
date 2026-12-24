@@ -6,7 +6,7 @@
 import { dio } from './dio.js';
 import { createPanorama } from './panorama.js';
 import { obr, prednacti } from './obrazky.js';
-import { TAU, hl, sat, mix } from './bunka_kresba.js';
+import { TAU, hl, sat, mix, dobeh } from './bunka_kresba.js';
 import { kresliOblak } from './oblak.js';
 import { jadro } from './elektron_zeptej.js';
 import { cary, ram, VODIK } from './spektrum.js';
@@ -51,7 +51,8 @@ export function createOknoElektron(K) {
   prednacti('p17_m42_oko', 'p17_m42');
   /* pohled: azimut, výška (°) a svislé zorné pole (°); cíle podle fáze */
   const kam = { az: 148, el: 11, fov: 60 };
-  const st = { f: '', od: '' };
+  const st = { f: '', od: '', z: null, blizko: false };
+  const dob = dobeh();
   const siroky = () => (D.tel ? { az: 166, el: 24, fov: 66 } : { az: 160, el: 24.5, fov: 58 });
   const cil = (f, tf) => {
     if (f === 'foto' || (f === 'mlhovina' && tf > 1.7)) {
@@ -128,11 +129,21 @@ export function createOknoElektron(K) {
         c = cil(f, tf),
         blizko = c.fov < 5;
       /* zorné pole se mění v poměru (přiblížení je plynulé), směr dohání podle zbývajícího přiblížení */
-      const v = f === '1' && !st.od ? 0.022 : 0.045;
+      dob.krok(t);
+      const v = dob.podil(f === '1' && !st.od ? 0.022 : 0.045);
       kam.fov = Math.exp(mix(Math.log(kam.fov), Math.log(c.fov), v));
-      const vs = blizko ? Math.max(v * 1.7, 0.08) : v;
-      kam.az += (c.az - kam.az) * vs;
-      kam.el += (c.el - kam.el) * vs;
+      /* směr se řídí přiblížením, ne vlastním doběhem: mlhovina zůstává v záběru po celou cestu tam i zpátky */
+      if (blizko !== st.blizko) ((st.z = { ...kam }), (st.blizko = blizko));
+      const z = st.z,
+        cesta = z && Math.abs(Math.log(z.fov / c.fov)) > 0.3 ? sat((kam.fov - z.fov) / (c.fov - z.fov)) : -1;
+      if (cesta >= 0) {
+        const w = blizko ? 1 - (1 - cesta) ** 1.25 : cesta ** 0.85;
+        kam.az = mix(z.az, c.az, w);
+        kam.el = mix(z.el, c.el, w);
+      } else {
+        kam.az += (c.az - kam.az) * v;
+        kam.el += (c.el - kam.el) * v;
+      }
       const dych = kam.fov / 60;
       const zoom = 1 - sat((Math.log(kam.fov) - Math.log(1.1)) / (Math.log(20) - Math.log(1.1)));
       nocBezMesice(p);

@@ -1,6 +1,20 @@
 // Soustava 200 – společné kreslení 2D ilustrací příběhu P15 Buňka, která nikdy neumřela (3.1): kruh, koule, elipsa,
 // popisky se stínem, světlá nit rodokmenu a okraje obrazu mezi pruhy kina. Používají bunka_scena.js, bunka_obrazy.js
 // a bunka_svet.js; plátno a jeho rozměr drží správce scén (R.W, R.H v bodech CSS).
+/* doběh k cíli podle času, ne podle počtu snímků: na pomalém stroji trvá stejně dlouho jako na rychlém (3.2).
+   const d = dobeh(); … každý snímek d.krok(t v sekundách); x += (cil - x) * d.podil(0.045) – podíl na snímek při 30 za sekundu */
+export function dobeh() {
+  let t0 = null,
+    dt = 1 / 30;
+  return {
+    krok(t) {
+      dt = t0 === null || t < t0 ? 1 / 30 : Math.min(0.5, t - t0);
+      t0 = t;
+      return dt;
+    },
+    podil: (v) => 1 - Math.pow(1 - v, dt * 30),
+  };
+}
 export const TAU = Math.PI * 2,
   rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647,
   hl = (u) => u * u * (3 - 2 * u),

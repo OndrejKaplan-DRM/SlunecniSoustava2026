@@ -241,6 +241,18 @@ const prekryvy = () =>
         /* tři řádky na telefonu smějí přečnívat o kousek do obrazu, ne za okraj obrazovky */
         if (r.top < innerHeight - ph - 16 || r.bottom > innerHeight + 1 || r.left < -2 || r.right > innerWidth + 2)
           o.push(`titulky nejsou v dolním pruhu kina (${Math.round(r.top)}–${Math.round(r.bottom)} z ${innerHeight})`);
+      } else if (q === '#vy-tit' && !document.body.classList.contains('land')) {
+        /* 3.2: ovládání je vidět – titulky stojí těsně nad ním a do obrazu sahají nejvýš třemi řádky */
+        const l = document.querySelector('#vy-pill').getBoundingClientRect();
+        if (
+          (l.height > 0 && r.bottom > l.top + 1) ||
+          r.top < innerHeight - ph - 62 ||
+          r.left < -2 ||
+          r.right > innerWidth + 2
+        )
+          o.push(
+            `titulky nestojí nad ovládáním (${Math.round(r.top)}–${Math.round(r.bottom)}, lišta od ${Math.round(l.top)})`
+          );
       } else if (r.top < ph - 2 || r.bottom > innerHeight - ph + 2 || r.left < -2 || r.right > innerWidth + 2)
         o.push(`${q} je pod černým pruhem nebo mimo obraz`);
     if (N.ma().sklenice && N.sklenice().viditelna()) {

@@ -5,7 +5,7 @@
 import { dio } from './dio.js';
 import { createPanorama } from './panorama.js';
 import { obr } from './obrazky.js';
-import { hl, sat, mix, rng } from './bunka_kresba.js';
+import { hl, sat, mix, rng, dobeh } from './bunka_kresba.js';
 
 const DEG = Math.PI / 180,
   SL = { x: 0.5904, y: 0.4599 } /* Slunce v obraze p01_svit (změřeno) */,
@@ -38,6 +38,7 @@ export function createSvit(K) {
   let q = null,
     F = 1; /* ohnisková délka v bodech obrazovky */
   const st = { zv: 1.05 };
+  const dob = dobeh();
   function krajina(t, zv, noc) {
     /* střed záběru: na telefonu Slunce doprostřed */
     const fx = D.tel ? SL.x : 0.53,
@@ -257,7 +258,8 @@ export function createSvit(K) {
         noc = f === 'pulnoc' ? hl(sat((tf - 0.5) / 2.6)) : f === 'konec' ? 1 : 0,
         cil =
           f === 'cesta' ? 1.05 + 0.1 * hl(sat(tf / 6)) : f === 'pozpatku' ? 1.12 + 2.6 * sat(tf / 1.7) ** 2.6 : 1.05;
-      st.zv += (cil - st.zv) * (f === 'pozpatku' ? 1 : 0.05);
+      dob.krok(t);
+      st.zv += (cil - st.zv) * (f === 'pozpatku' ? 1 : dob.podil(0.05));
       krajina(t, st.zv, noc);
       if (!q) return;
       if (f === 'rano') D.zastavka('24. května', 'Ráno u okna', tf - 0.8, 0.5);

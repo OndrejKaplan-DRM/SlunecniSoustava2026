@@ -80,6 +80,8 @@ body.mob #vy-pill .kap button { width: 13px; } body.mob:not(.land) #vy-pill:has(
 /* nejdřív zmizí lišta, teprve potom na její místo sjedou titulky */
 body.pribeh.vy-klid:not(.land):not(.pb-ui) #vy-tit { bottom: calc(4.5vh - 0.71em * var(--n, 1)); color: #f8f5ec; text-shadow: none; transition: opacity 0.35s, bottom 0.35s 0.2s; }
 body.pribeh:not(.mob) #vy-tit { max-width: min(980px, calc(88vw - 390px)); }
+/* ovládání je vidět: titulky stojí těsně nad ním, v pruhu kina, a nezakryjí obraz (dřív ležely 18 bodů nad pruhem přes kresbu) */
+body.pribeh:not(.vy-klid):not(.pb-ui):not(.land) #vy-tit { bottom: 54px; } body.mob.pribeh:not(.vy-klid):not(.pb-ui):not(.land) #vy-tit { bottom: 60px; }
 body.pribeh.vy-klid:not(.land):not(.pb-ui) #vy-tit::before { opacity: 0; }
 /* totéž ve výpravách: ovládání stojí nahoře, dolní pruh je volný; při pauze se do něj ovládání přesune a titulky uhnou */
 body.vy:not(.pribeh):not(.land):not(:has(#vy-pill.pauza)) #vy-tit { bottom: calc(4.5vh - 0.71em * var(--n, 1)); text-shadow: none; }
