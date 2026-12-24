@@ -345,7 +345,7 @@ export function createSterbiny(K) {
         S = [
           [bod3(d.m, P, 0, -4.4, 2.3), 'zdroj elektronů', D.tel ? [0.78, -0.1] : [0.115, -0.05], 0.8],
           [bod3(d.m, P, 0.24, 0, 2.1), 'dvě štěrbiny', D.tel ? [0.8, -0.09] : [0.2, -0.1], 2.4],
-          [naStinitku(d.m, P, D.tel ? 0.5 : 0.86, 0.1), 'stínítko', D.tel ? [0.62, -0.075] : [0.13, -0.045], 4.4],
+          [naStinitku(d.m, P, D.tel ? 0.5 : 0.86, 0.1), 'stínítko', D.tel ? [0.62, -0.075] : [0.13, 0.055], 4.4],
         ];
       S.forEach(([[x, y], txt, [dx, dy], kdy]) => {
         const a = hl(sat((tf - kdy) / 0.7));

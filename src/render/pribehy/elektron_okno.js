@@ -114,7 +114,8 @@ export function createOknoElektron(K) {
       st.od = st.f;
       st.f = f;
       if (!st.od && f === '1' && !rychle) Object.assign(kam, { az: D.tel ? 158 : 148, el: 10, fov: siroky().fov });
-      else if (!st.od || rychle) Object.assign(kam, cil(f, 99));
+      /* první fáze scény začíná tam, kde začíná její pohyb (dřív v cíli: pohled od dalekohledu odjel a hned se vracel) */
+      else if (!st.od || rychle) Object.assign(kam, cil(f, rychle ? 99 : 0));
     },
     stitek: (f) =>
       f === 'atom'
@@ -131,9 +132,10 @@ export function createOknoElektron(K) {
       /* zorné pole se mění v poměru (přiblížení je plynulé), směr dohání podle zbývajícího přiblížení */
       dob.krok(t);
       const v = dob.podil(f === '1' && !st.od ? 0.022 : 0.045);
-      kam.fov = Math.exp(mix(Math.log(kam.fov), Math.log(c.fov), v));
-      /* směr se řídí přiblížením, ne vlastním doběhem: mlhovina zůstává v záběru po celou cestu tam i zpátky */
+      /* směr se řídí přiblížením, ne vlastním doběhem: mlhovina zůstává v záběru po celou cestu tam i zpátky; výchozí místo
+         se ukládá před prvním krokem, jinak při pomalém kreslení o jeden snímek předběhne přiblížení */
       if (blizko !== st.blizko) ((st.z = { ...kam }), (st.blizko = blizko));
+      kam.fov = Math.exp(mix(Math.log(kam.fov), Math.log(c.fov), v));
       const z = st.z,
         cesta = z && Math.abs(Math.log(z.fov / c.fov)) > 0.3 ? sat((kam.fov - z.fov) / (c.fov - z.fov)) : -1;
       if (cesta >= 0) {
