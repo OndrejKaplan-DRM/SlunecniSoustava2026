@@ -413,3 +413,6 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 347. Totéž u Jupitera v okně, hledání Slunce v noci, spektroskopu, otisku prstu a paralaxy: všude stejně dlouhý pohyb.
 348. S ukázaným ovládáním ležely titulky přes kresbu (spektra, papír, rámeček snímku) → stojí těsně nad ovládáním v pruhu kina.
 349. Štítek „ilustrace“ nebyl na světlém papíře čitelný → má tmavý stín.
+350. Archeon, ze kterého vznikly naše buňky, měl zužující se chapadélka od oka → rozměry a dlouhé větvené výběžky podle jediného vypěstovaného příbuzného (Imachi a kol. 2020); objímá jimi bakterii.
+351. Pruhy spektra ležely na titulku → stojí o kus výš, pod stupnicí je volné místo.
+352. Úvod v nízkém okně přes půl obrazovky (980 × 700) byl drobný a rozházený → skládá se na výšku jako na tabletu.

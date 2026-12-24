@@ -291,36 +291,52 @@ def mito(out, W=1100, vz=56):
     rendruj(out, W, int(W * 0.62), vz, expozice=0.1, look=LOOK)
 
 
-def archeon(out, W=1100, vz=56):
-    """archeon ze skupiny Asgard: malá buňka bez jádra s dlouhými výběžky (podle snímků Prometheoarchaeum, Imachi a kol. 2020)"""
+def archeon(out, W=1400, vz=56):
+    """archeon ze skupiny Asgard: malá kulatá buňka bez jádra s dlouhými větvenými výběžky (Prometheoarchaeum, Imachi a kol. 2020, Nature 577, 519)"""
     from skimage import measure
 
     cisto()
     r = np.random.default_rng(1640)
-    h = 0.035
-    ax = [np.arange(-3.4, 3.4, h), np.arange(-2.2, 2.2, h), np.arange(-2.4, 2.4, h)]
+    h = 0.04
+    ax = [np.arange(-4.7, 4.7, h), np.arange(-2.2, 2.2, h), np.arange(-3.6, 3.6, h)]
     G = np.stack(np.meshgrid(*ax, indexing='ij'), -1).astype(np.float32)
     D = np.linalg.norm(G / np.array([1.06, 0.98, 0.98], np.float32), axis=-1) - 1.0
     D += 0.030 * np.sin(G[..., 0] * 3.1 + 1) * np.sin(G[..., 1] * 2.7) + 0.025 * np.sin(G[..., 2] * 4.3 + G[..., 0] * 2)
-    # výběžky: zužující se chapadélka, některá rozvětvená, vpravo nechat místo pro bakterii
-    for k in range(17):
-        a = 0.62 + k / 17 * 5.05
-        d = np.array([math.cos(a), r.uniform(-0.45, 0.35), math.sin(a)])
-        d /= np.linalg.norm(d)
-        p, L = d * 0.90, r.uniform(1.0, 1.9)
-        q, ra = d.copy(), r.uniform(0.085, 0.125)
-        for i in range(26):
-            t = i / 25
-            lo = [np.searchsorted(ax[c], p[c] - 0.42) for c in range(3)]
-            hi = [np.searchsorted(ax[c], p[c] + 0.42) for c in range(3)]
+    # výběžky podle Imachi a kol. 2020: všude stejně tlusté, 80–100 nm (buňka má 550 nm, tedy poloměr 0,145–0,18), dlouhé a větvené;
+    # vpravo nechat místo pro bakterii
+    def vybezek(p, q, d, L, ra, n, odboc):
+        for i in range(n):
+            t = i / (n - 1)
+            lo = [np.searchsorted(ax[c], p[c] - 0.5) for c in range(3)]
+            hi = [np.searchsorted(ax[c], p[c] + 0.5) for c in range(3)]
             sl = tuple(slice(a_, b_) for a_, b_ in zip(lo, hi))
-            dd = np.linalg.norm(G[sl] - p.astype(np.float32), axis=-1) - ra * (1 - 0.72 * t)
-            kk = 0.10 * (1 - t) + 0.02
+            dd = np.linalg.norm(G[sl] - p.astype(np.float32), axis=-1) - ra * (1 - 0.10 * t + 0.04 * math.sin(i * 0.33))
+            kk = 0.16 * max(0, 1 - 3 * t) + 0.03
             u = np.clip(0.5 + 0.5 * (dd - D[sl]) / kk, 0, 1)
             D[sl] = dd * (1 - u) + D[sl] * u - kk * u * (1 - u)
-            q = q + r.normal(0, 0.16, 3) + d * 0.10
+            if odboc and i == odboc:
+                bok = np.cross(q, (0, 1.0, 0)) * r.choice((-1, 1))
+                e = q + bok * 0.85
+                e /= np.linalg.norm(e)
+                q = q - bok * 0.32
+                vybezek(p.copy(), e, e, delka(p, e, L * r.uniform(0.4, 0.6)), ra * 0.96, 30, 0)
+            q = q + r.normal(0, 0.10, 3) * (1, 0.35, 1) + d * 0.045
             q /= np.linalg.norm(q)
-            p = p + q * L / 25
+            p = p + q * L / (n - 1)
+
+    def delka(p, d, L):
+        """aby konec zůstal v obraze: |x| ≤ 4,1, |z| ≤ 3,1"""
+        for c, m in ((0, 4.1), (2, 3.1)):
+            if abs(d[c]) > 0.05:
+                L = min(L, (m - p[c] * math.copysign(1, d[c])) / abs(d[c]))
+        return max(L, 0.25)
+
+    for k in range(10):
+        a = 0.62 + k / 10 * 5.45 + r.uniform(-0.1, 0.1)
+        d = np.array([math.cos(a), r.uniform(-0.25, 0.25), math.sin(a)])
+        d /= np.linalg.norm(d)
+        p = d * 0.90
+        vybezek(p, d.copy(), d, delka(p, d, r.uniform(1.9, 3.2)), r.uniform(0.125, 0.15), 56, (22, 0, 30)[k % 3])
     V, F, _, _ = measure.marching_cubes(D, 0, spacing=(h,) * 3)
     V += [a[0] for a in ax]
     o = sit('blana', V, F, None, 0)
@@ -338,7 +354,7 @@ def archeon(out, W=1100, vz=56):
     svetlo('AREA', (5, 1, -2), (0, 0, 0), 420, (1.0, 0.55, 0.35), 3)
     svetlo('AREA', (0, 5, 4), (0, 0, 0), 420, (0.45, 0.65, 1.0), 3)
     B.sc.cycles.transparent_max_bounces = 10
-    kamera((0, -10, 0.6), (0, 0, 0), 62)
+    kamera((0, -10, 0.6), (0, 0, 0), 41)
     rendruj(out, W, int(W * 0.78), vz, expozice=0.15, look=LOOK)
 
 

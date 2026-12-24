@@ -18,6 +18,7 @@
 | Mezi 2 a 1 miliardou let den asi 19 hodin | Mitchell a Kirscher 2023, Nature Geoscience 16, 567 | úsek „nuda“, hodiny dne 19 h |
 | Buňky s jádrem nejméně 1,64 miliardy let | Brocks a kol. 2023, Nature 618, 767 | značka a zastávka Jádro |
 | Buňky s jádrem vznikly uvnitř archeí Asgard | Eme a kol. 2023, Nature 618, 992 | zastávka Jádro, větev archeí Asgard na stromě |
+| Archeon: kulatá buňka 300–750 nm (průměr 550 nm), dlouhé větvené výběžky silné 80–100 nm | Imachi a kol. 2020, Nature 577, 519 (ověřeno 24. 12. 2026) | obraz `p15_archeon` ve větě o mitochondriích |
 | Mitochondrie a chloroplasty byly kdysi volně žijící bakterie (chloroplasty z předků sinic) | Sagan (Margulisová) 1967, J. Theor. Biol. 14, 225 | zastávka Mitochondrie, nit sinic ke smrku na stromě |
 | Asi 90 % kyslíku spotřebují mitochondrie | Rolfe a Brown 1997, Physiol. Rev. 77, 731 | zastávka Mitochondrie |
 | Kyslík ve vzduchu poprvé asi před 2,43 miliardy let (28. 10.) | Poulton a kol. 2021, Nature 592, 232 | značka „kyslík ve vzduchu“, zastávka Kyslík |
@@ -44,7 +45,8 @@ Původ a licence každého obrazu jsou v `ILUSTRACE.md`, v aplikaci pod 📚 u k
 - **Vlastní život pozpátku:** postavy ze světelných zrnek, zrnko není jedna buňka.
 - **Mladá Země, chladnoucí kůra, srážka, blízký Měsíc:** vykreslené obrazy podle Canupové a Asphauga (2001); velikost Měsíce nad
   obzorem je zvětšená pro působivost, skutečná vzdálenost po vzniku nebyla určena přesně.
-- **Buňka s jádrem, archeon s bakterií, LUCA:** vlastní tvary; LUCA nikdo neviděl.
+- **Buňka s jádrem, bakterie, LUCA:** vlastní tvary; LUCA nikdo neviděl. Archeon má rozměry a výběžky podle dnešního příbuzného
+  *Prometheoarchaeum syntrophicum* (Imachi a kol. 2020); jak vypadal před dvěma miliardami let, neví nikdo.
 - **Strom života:** rozvržení větví podle Hug a kol. 2016 a Eme a kol. 2023 (archea Asgard vedle eukaryot); počty větviček
   v jednotlivých skupinách a délky větví nejsou úměrné počtu druhů ani času.
 - **Jarní okno:** krajina je skutečné panorama, Měsíc má fázi, natočení a polohu z JPL Horizons (28. 5. 2027 ve 4:28 světového času)

@@ -156,7 +156,14 @@ export const BUNKY = {
       /* kužel výběžků se k bakterii mírně natočí */
       D.svit(ax, ay, v * 0.42, '160,140,255', 0.26 * a2);
       if (u < 0.62) D.kus('p15_bakterie', bx, by, v * 0.31, a2, uh);
-      D.kus('p15_archeon', ax, ay, v * dv, a2, 0.05 * Math.sin(t * 0.5) + 0.1 * u);
+      D.kus(
+        'p15_archeon',
+        ax,
+        ay,
+        v * 1.512 * dv,
+        a2,
+        0.05 * Math.sin(t * 0.5) + 0.1 * u
+      ); /* obraz sahá 1,5× dál než buňka: dlouhé výběžky */
       if (u >= 0.62) D.kus('p15_bakterie', bx, by, v * 0.31, a2, uh);
       D.svit(
         bx,

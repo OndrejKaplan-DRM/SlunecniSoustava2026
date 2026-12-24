@@ -345,6 +345,10 @@ export const ZDROJE = {
     n: 'Brocks a kol. (2023), Nature 618, 767: stopy buněk s jádrem (protosteroly) staré nejméně 1,64 miliardy let',
     u: 'https://doi.org/10.1038/s41586-023-06170-w',
   },
+  imachi2020: {
+    n: 'Imachi a kol. (2020), Nature 577, 519: archeon skupiny Asgard vypěstovaný v laboratoři, kulatá buňka s dlouhými větvenými výběžky',
+    u: 'https://doi.org/10.1038/s41586-019-1916-6',
+  },
   eme2023: {
     n: 'Eme a kol. (2023), Nature 618, 992: buňky s jádrem vznikly uvnitř archeí skupiny Asgard',
     u: 'https://doi.org/10.1038/s41586-023-06186-2',

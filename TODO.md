@@ -46,7 +46,7 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
 - [ ] Vada v repu Barrandov (jen nahlásit Ondřejovi, nezapisovat tam): hrubá úroveň aut (`auta2.bin`, 3. úroveň) má na dveřích černý klín.
 - [x] Vzdálenosti na kartách: M 42 a šest kulových hvězdokup opraveno 24. 12. podle družice Gaia. Otevřené hvězdokupy (M 7, NGC 3532) zbývají: katalog VizieR z prostředí nešel stáhnout.
 - [ ] Zbylé dopady 3.2 na velikost: `dist/obr/` a mapy, celá složka viz `docs/ZMENY.md`.
-- [ ] Tvar archeona podle Imachi a kol. (2020) mám z paměti – ověřit v článku.
+- [x] Tvar archeona ověřen v článku (Imachi a kol. 2020) a překreslen 24. 12.: výběžky všude stejně silné, dlouhé a větvené (dřív zužující se chapadélka).
 - [ ] Jazyková kontrola nenamluvených textů (karty, Průvodce) přes Gemini, až bude Atelier.
 
 ## Iterace 33 → verze 3.1 (větev `iterace-33` z `iterace-32`, 17. 12. 2026)
