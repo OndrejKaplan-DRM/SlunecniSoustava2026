@@ -17,7 +17,8 @@ Stav k 24. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 dopln�
     Museums of Małopolska), petrolejová lampa (Tijerín Art Studio), kytara (davidstr) a planetostroj „orrery“
     (korolevalidia) ze Sketchfabu, polohy měst z GeoNames,
     protuberance v čáře H-alfa (noao-5007, NSO/AURA/NSF, archiv NOIRLab). Příběh P15: zvířata z diorámat „Cambrian“
-    a „Ordovician“ (Dolores) a 3D sken velemloka japonského (Darwinovo muzeum v Moskvě) ze Sketchfabu.
+    a „Ordovician“ (Dolores), 3D sken velemloka japonského (Darwinovo muzeum v Moskvě) a model „Brachiosaurus V1“ (Richard Reimer)
+    ze Sketchfabu.
   - **ODbL:** domy a ulice Prahy © přispěvatelé OpenStreetMap (https://www.openstreetmap.org/copyright).
   - **CC0 a volná díla:** panoramata Poly Haven (Greg Zaal, Grzegorz Wronkowski, Andreas Mischok, Oliksiy Yakovlyev), kostra
     mamuta USNM 23792 (Smithsonian Institution), korál YPM IP 009158 (Yale Peabody Museum, foto Susan H. Butts), postavy MakeHuman,
@@ -27,7 +28,8 @@ Stav k 24. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 dopln�
     trilobita PRI 76837 (Paleontological Research Institution, Digital Atlas of Ancient Life), modely a povrchy Poly Haven
     (brass_candleholders, wooden_table_02, round_spectacles, pocket_watch, dark_wood, plaster_grey_04, coral_mud_01, street_rat od
     Seana Buckleyho, dead_tree_trunk, burned_ground_01, red_dirt_mud_01 a white_plaster_02 od Roba Tuytela, dead_tree_trunk_02
-    od Jenelle van Heerden a Rica Cillierse, root_cluster_02 od Jenelle van Heerden, shrub_04 od Rica Cillierse).
+    od Jenelle van Heerden a Rica Cillierse, root_cluster_02 od Jenelle van Heerden, shrub_04 od Rica Cillierse, fern_02
+    a forest_ground_04 od Roba Tuytela a Rica Cillierse, moss_wood od Roba Tuytela, japanese_cedar_bark od Charlotte Baglioni).
   - **Volně přístupná vědecká data:** spektrum Slunce z Kitt Peaku (Wallace, Hinkle, Livingston a Davis 2011, National Solar Observatory).
 - **Povrch Slunce zblízka** (`dist/nitro/granule_*.webp`): skutečná granulace z filmu DKIST (10. 12. 2019, 705 nm), složená na dlaždici
   nástrojem `tools/slunce/granulace.py`. **Chvění Slunce ve „Zvonu“:** kulové funkce pěti druhů kmitů, počítané ve shaderu.

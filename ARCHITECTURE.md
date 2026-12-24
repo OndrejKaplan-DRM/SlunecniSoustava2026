@@ -128,6 +128,7 @@ Když je kamera uvnitř (`S.nitro.uvnitr()`), engine nekreslí scénu ani popisk
 | `render/pribehy/cesta_devon.js` | P15, ryba s nohama: jeden obraz z Cycles a v něm dva pohyblivé výřezy (ocas, hrdlo) přes `D.pohyb`; výřezy balí `tools/ilustrace/zabal_pas.py` (`tools/ilustrace/devon.py`) |
 | `render/pribehy/cesta_perm.js` | P15, největší vymírání: totéž dno živé a mrtvé z téže kamery, přeživší svítí (`data/perm.json`), a nora s předkem savců (`tools/ilustrace/perm.py`, `nora.py`) |
 | `render/pribehy/cesta_ptaci.js` | P15, kos a tyranosaurus: zeď, průhledný kos a mezi nimi stín v 16 krocích proměny, násobený do zdi (`data/kos.json`, `tools/ilustrace/kos.py`) |
+| `render/pribehy/cesta_savec.js` | P15, malý savec mezi obry: les v mlze jako pozadí, průhledný kmen a v něm obdélník se zvířetem ve 12 snímcích (`D.krok` v `dio.js` = jednorázový pohyb), nit srdcem (`tools/ilustrace/obri.py`) |
 | `render/pribehy/cesta_dopad.js` | P15, dopad planetky: vrstvy ze stejné kamery (nebe klidné a hořící, kostra, kmen, žár, pták, savec se 16 polohami hlavy), místa výřezů `data/dopad.json` (`tools/ilustrace/konec_kridy.py`) |
 | `render/pribehy/slza_pole.js` | P14, miska se 40 000 kuličkami: nasypal je výpočet `tools/ilustrace/misky/nasyp.c`, vykreslil `miska.py`; modré kuličky na skutečných místech |
 | `render/pribehy/srazka_pas.js` | velká srážka v P15 a P02: ostré obrázky těles po dráze ze simulace, potom pás 45 snímků `obr/p15_srazka.webp`, čas od dotyku (`data/srazka.json`; výpočet a vykreslení `tools/ilustrace/srazka/`) |

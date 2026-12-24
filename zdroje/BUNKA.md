@@ -52,6 +52,9 @@ Původ a licence každého obrazu jsou v `ILUSTRACE.md`, v aplikaci pod 📚 u k
 - **Kos a tyranosaurus:** kos je přebarvený a upravený sken špačka (delší ocas, kratší zobák, žlutý kroužek kolem oka). Stín, který se protáhne
   v tyranosaura, je obrazná zkratka: ptáci a tyranosauři mají společné předky mezi dravými dinosaury (teropody), tyranosaurus sám předkem
   ptáků není. V proměně k sobě patří stejná místa na těle: zobák a čenich, hrdlo a hrdlo, ocas a ocas.
+- **Malý savec mezi obry:** brachiosaurus žil v pozdní juře, asi před 154 až 150 miliony let, v krajině s jehličnany, stromovými kapradinami a
+  kapradím (souvrství Morrison v Severní Americe, Wikipedie a Natural History Museum, ověřeno 24. 12. 2026). Savec je obecný malý
+  savec té doby, ne určitý druh: jeho tělo vychází z modelu dnešního hlodavce, ale hlodavci tehdy ještě nežili. Stromy mají kůru dnešní kryptomerie.
 - **Ryba s nohama:** tělo je upravený sken dnešního velemloka japonského (Darwinovo muzeum), protože celou Acanthostegu nikdo nenaskenoval
   k volnému užití. Přidané jsou osmiprsté přední nohy, ocas s ploutví a oči na temeni; barvu, kůži a řeku nikdo nezná. Skutečná Acanthostega měla asi
   60 cm a širší, plošší lebku. Stromy v obraze jsou dnešní kmeny a kořeny, devonský les tvořily jiné rostliny (Archaeopteris).

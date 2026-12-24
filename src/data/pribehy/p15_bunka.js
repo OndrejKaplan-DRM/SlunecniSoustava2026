@@ -156,7 +156,7 @@ export default {
           o: 'Zastávka 1: značka 31. 12. 23:49 a jednoduchá silueta člověka.',
         }),
         R('Mezi Vánoci a Silvestrem jsou druhohory, doba dinosaurů. Tvůj předek je většinu té doby malý savec.', 'rod:savec', {
-          o: 'Zastávka 2: úsek 25.–30. prosince; malý savec v trávě mezi nohama dinosaura (ilustrace).',
+          o: 'Zastávka 2: jurský les v ranní mlze, v něm brachiosauři. Vepředu na mechem porostlém kmeni malý savec zvedne hlavu k obrům a na slova „tvůj předek“ jím projde nit (ilustrace).',
         }),
         R('Jedna větev dinosaurů žije dodnes. Jsou to ptáci. I kos na zahradě je dinosaurus.', 'rod:ptaci', {
           o: 'Ranní zeď a na větvi kos. Jeho stín se na slovo „dinosaurus“ protáhne v tyranosaura (obrazná zkratka: jsou to příbuzní, ne předek a potomek).',
