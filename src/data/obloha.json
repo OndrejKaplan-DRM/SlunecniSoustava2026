@@ -3183,13 +3183,13 @@
    "vel": true,
    "vid": 1,
    "prio": 251,
-   "ly": 10000,
+   "ly": 10800,
    "lyz": null,
-   "lytxt": null,
+   "lytxt": "asi 10 800 sv. l. (družice Gaia, 2021); starší zdroje uvádějí 10 000",
    "lysrc": 0,
    "lead": "Blízká kulová hvězdokupa ve Střelci.",
    "txt": [
-    "M 22 je hustě nahloučená skupina velmi starých hvězd asi 10 000 světelných let daleko. Kulové hvězdokupy jsou pozůstatky z raných dob vesmíru, staré obvykle 12 až 13 miliard let. V M 22 astronomové našli i šest těles velikosti planet, která neobíhají žádnou hvězdu."
+    "M 22 je hustě nahloučená skupina velmi starých hvězd asi 10 800 světelných let daleko. Kulové hvězdokupy jsou pozůstatky z raných dob vesmíru, staré obvykle 12 až 13 miliard let. V M 22 astronomové našli i šest těles velikosti planet, která neobíhají žádnou hvězdu."
    ],
    "foto": "Hubble ukazuje střed hvězdokupy, dalekohled VISTA celou hvězdokupu v infračerveném světle.",
    "nase": null,
@@ -3227,6 +3227,10 @@
      "u": "https://www.eso.org/public/images/eso2413d/"
     },
     {
+     "t": "Baumgardt a Vasiliev 2021: vzdálenosti kulových hvězdokup podle družice Gaia a Hubbleova dalekohledu",
+     "u": "https://people.smp.uq.edu.au/HolgerBaumgardt/globular/"
+    },
+    {
      "t": "Katalog OpenNGC (poloha, úhlová velikost, jasnost)",
      "u": "https://github.com/mattiaverga/OpenNGC"
     }
@@ -3249,13 +3253,13 @@
    "vel": true,
    "vid": 1,
    "prio": 252,
-   "ly": 7000,
+   "ly": 6000,
    "lyz": null,
-   "lytxt": null,
+   "lytxt": "asi 6 000 sv. l. (družice Gaia, 2021); starší zdroje uvádějí 7 000",
    "lysrc": 0,
    "lead": "Jedna z nejbližších kulových hvězdokup, hned vedle hvězdy Antares.",
    "txt": [
-    "M 4 je hustý shluk několika set tisíc hvězd asi 7 000 světelných let daleko. Astronomové mají podezření, že se v jejím středu skrývá černá díra střední hmotnosti, až 800krát těžší než Slunce."
+    "M 4 je hustý shluk několika set tisíc hvězd asi 6 000 světelných let daleko. Astronomové mají podezření, že se v jejím středu skrývá černá díra střední hmotnosti, až 800krát těžší než Slunce."
    ],
    "foto": null,
    "nase": null,
@@ -3276,6 +3280,10 @@
     {
      "t": "ESA/Hubble: Globular Star Cluster M4 (potw1236a)",
      "u": "https://esahubble.org/images/potw1236a/"
+    },
+    {
+     "t": "Baumgardt a Vasiliev 2021: vzdálenosti kulových hvězdokup podle družice Gaia a Hubbleova dalekohledu",
+     "u": "https://people.smp.uq.edu.au/HolgerBaumgardt/globular/"
     },
     {
      "t": "Katalog OpenNGC (poloha, úhlová velikost, jasnost)",
@@ -3402,13 +3410,13 @@
    "vel": true,
    "vid": 1,
    "prio": 255,
-   "ly": 8000,
+   "ly": 8100,
    "lyz": null,
-   "lytxt": "asi 7 000 sv. l. (ESO) až 9 000 sv. l. (Hubble)",
+   "lytxt": "asi 8 100 sv. l. (družice Gaia, 2021); starší zdroje uvádějí 7 000 až 9 000",
    "lysrc": 0,
    "lead": "Jedna z nejbližších kulových hvězdokup, v souhvězdí Oltáře.",
    "txt": [
-    "NGC 6397 je od nás jen 7 000 až 9 000 světelných let. Je domovem neobvyklé dvojice: rychle rotujícího pulzaru a nafouknuté červené hvězdy."
+    "NGC 6397 je od nás jen asi 8 100 světelných let. Je domovem neobvyklé dvojice: rychle rotujícího pulzaru a nafouknuté červené hvězdy."
    ],
    "foto": "Snímek ESO ukazuje celou hvězdokupu, Hubble její střed.",
    "nase": null,
@@ -3444,6 +3452,10 @@
     {
      "t": "ESA/Hubble: Globular cluster NGC 6397 (heic0608b)",
      "u": "https://esahubble.org/images/heic0608b/"
+    },
+    {
+     "t": "Baumgardt a Vasiliev 2021: vzdálenosti kulových hvězdokup podle družice Gaia a Hubbleova dalekohledu",
+     "u": "https://people.smp.uq.edu.au/HolgerBaumgardt/globular/"
     },
     {
      "t": "Katalog OpenNGC (poloha, úhlová velikost, jasnost)",
@@ -6148,9 +6160,9 @@
    "vel": true,
    "vid": 0,
    "prio": 504,
-   "ly": 90000,
+   "ly": 85700,
    "lyz": null,
-   "lytxt": null,
+   "lytxt": "asi 85 700 sv. l. (družice Gaia, 2021); ESO uvádí 90 000",
    "lysrc": 0,
    "lead": "Kulová hvězdokupa, která nepatří k Mléčné dráze.",
    "txt": [
@@ -6175,6 +6187,10 @@
     {
      "t": "ESO: The globular star cluster Messier 54 (eso1428a)",
      "u": "https://www.eso.org/public/images/eso1428a/"
+    },
+    {
+     "t": "Baumgardt a Vasiliev 2021: vzdálenosti kulových hvězdokup podle družice Gaia a Hubbleova dalekohledu",
+     "u": "https://people.smp.uq.edu.au/HolgerBaumgardt/globular/"
     },
     {
      "t": "Katalog OpenNGC (poloha, úhlová velikost, jasnost)",
@@ -6250,9 +6266,9 @@
    "vel": true,
    "vid": 0,
    "prio": 506,
-   "ly": 30000,
+   "ly": 32800,
    "lyz": null,
-   "lytxt": null,
+   "lytxt": "asi 32 800 sv. l. (družice Gaia, 2021); starší zdroje uvádějí 30 000",
    "lysrc": 0,
    "lead": "Kulová hvězdokupa, ve které Hubbleův dalekohled našel tři generace hvězd.",
    "txt": [
@@ -6279,6 +6295,10 @@
      "u": "https://esahubble.org/images/heic0708a/"
     },
     {
+     "t": "Baumgardt a Vasiliev 2021: vzdálenosti kulových hvězdokup podle družice Gaia a Hubbleova dalekohledu",
+     "u": "https://people.smp.uq.edu.au/HolgerBaumgardt/globular/"
+    },
+    {
      "t": "Katalog OpenNGC (poloha, úhlová velikost, jasnost)",
      "u": "https://github.com/mattiaverga/OpenNGC"
     }
@@ -6301,9 +6321,9 @@
    "vel": true,
    "vid": 0,
    "prio": 507,
-   "ly": 19000,
+   "ly": 21600,
    "lyz": null,
-   "lytxt": null,
+   "lytxt": "asi 21 600 sv. l. (družice Gaia a Hubble, 2021); ESO uvádí 19 000",
    "lysrc": 1,
    "lead": "Hvězdokupa ukrytá za hustými oblaky prachu směrem ke středu Galaxie.",
    "txt": [
@@ -6332,6 +6352,10 @@
     {
      "t": "ESO, tisková zpráva: Astronomers Discover Rare Fossil Relic of Early Milky Way (eso1630)",
      "u": "https://www.eso.org/public/news/eso1630/"
+    },
+    {
+     "t": "Baumgardt a Vasiliev 2021: vzdálenosti kulových hvězdokup podle družice Gaia a Hubbleova dalekohledu",
+     "u": "https://people.smp.uq.edu.au/HolgerBaumgardt/globular/"
     },
     {
      "t": "Poloha: ESO: poloha středu snímku eso1630a",

@@ -36,3 +36,9 @@ Formát: `- [rozsah] pravidlo. (důkaz, datum)`. Nejvýš 40 řádků.
   titulky). Každý nový díl projít i na telefonu celý. (`t_pribeh` MOB=1, P15, 22. 12.)
 - [ruce, zvířata, postavy] Předloha dřív než vlastní model: sken ruky nebo kostra (`tools/predlohy/hledej.py`, Smithsonian 3D), ne úhly
   od oka. Vlastní ruce u sošky Ondřej 23. 12. 2026 odmítl, ze skenu byly hotové za 20 minut. Řez skenu schová rukáv.
+- [povrchy těles, úkazy] Skutečná data dřív než šum ve shaderu: Slunce v H-alfa a 304 Å z denních snímků (GONG, SDO) bylo hotové za hodinu
+  a nahradilo „klikyháky a brouky“; totéž duha Slunce (Kitt Peak) a protuberance (NOIRLab). Volné archivy jdou stáhnout přímo přes `curl`.
+  (`tools/slunce/filtry.py`, 24. 12. 2026)
+- [hry uvnitř příběhu] Opožděný konec jedné hry (setTimeout po ťuknutí) nesmí ukončit další: porovnat, která čeká, ne jestli něco čeká.
+  Díl jinak zamrzne u každého, kdo klepe rychle. Našel to `t_pribeh p17` s devíti klepnutími za sebou. (24. 12. 2026)
+- [zkoušky rozložení] Překryv měřit, jen když se prvky nehýbou (`getAnimations()`), jinak se hlásí okamžik, kdy si vyměňují místo. (24. 12. 2026)

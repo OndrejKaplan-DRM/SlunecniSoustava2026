@@ -44,7 +44,7 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
       Věta o „celé duze“ při pádu elektronu opravena (viz poznámky ve scénáři), přibyly obrazy: snímky elektronu, „nic“ mezi hladinami, mapa.
 ### Zbývá
 - [ ] Vada v repu Barrandov (jen nahlásit Ondřejovi, nezapisovat tam): hrubá úroveň aut (`auta2.bin`, 3. úroveň) má na dveřích černý klín.
-- [ ] Vzdálenosti ostatních objektů v `src/data/obloha.json` porovnat s novějšími měřeními (M 42 opravena 24. 12. podle družice Gaia).
+- [x] Vzdálenosti na kartách: M 42 a šest kulových hvězdokup opraveno 24. 12. podle družice Gaia. Otevřené hvězdokupy (M 7, NGC 3532) zbývají: katalog VizieR z prostředí nešel stáhnout.
 - [ ] Zbylé dopady 3.2 na velikost: `dist/obr/` a mapy, celá složka viz `docs/ZMENY.md`.
 - [ ] Tvar archeona podle Imachi a kol. (2020) mám z paměti – ověřit v článku.
 - [ ] Jazyková kontrola nenamluvených textů (karty, Průvodce) přes Gemini, až bude Atelier.

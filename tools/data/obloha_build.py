@@ -687,6 +687,20 @@ O += [
        ra=hms('17 45 50.52'), de=dms('-28 49 20.5'), konst='Sgr', possrc=('ESO: poloha středu snímku eso0921a', 'https://www.eso.org/public/images/eso0921a/'), kruh=0.05),
 ]
 
+# vzdálenosti kulových hvězdokup podle H. Baumgardta a E. Vasilieva (2021, MNRAS 505, 5957; Gaia a Hubble): tabulka combined_table.txt
+# na adrese ve zdroji, kiloparseky × 3261,56 světelného roku. Jen tam, kde se od údaje ESO nebo ESA liší o víc než pár procent.
+GC = dict(m4=(6000, 'asi 6 000 sv. l. (družice Gaia, 2021); starší zdroje uvádějí 7 000', 'asi 7 000 světelných let', 'asi 6 000 světelných let'),
+          m22=(10800, 'asi 10 800 sv. l. (družice Gaia, 2021); starší zdroje uvádějí 10 000', 'asi 10 000 světelných let', 'asi 10 800 světelných let'),
+          terzan5=(21600, 'asi 21 600 sv. l. (družice Gaia a Hubble, 2021); ESO uvádí 19 000', None, None),
+          n2808=(32800, 'asi 32 800 sv. l. (družice Gaia, 2021); starší zdroje uvádějí 30 000', None, None),
+          n6397=(8100, 'asi 8 100 sv. l. (družice Gaia, 2021); starší zdroje uvádějí 7 000 až 9 000', 'jen 7 000 až 9 000 světelných let', 'jen asi 8 100 světelných let'),
+          m54=(85700, 'asi 85 700 sv. l. (družice Gaia, 2021); ESO uvádí 90 000', None, None))
+for o in O:
+    if o['id'] in GC:
+        ly, t, a, b = GC[o['id']]
+        o.update(ly=ly, lytxt=t, txt=o['txt'].replace(a, b) if a else o['txt'])
+        o['src'].append(('Baumgardt a Vasiliev 2021: vzdálenosti kulových hvězdokup podle družice Gaia a Hubbleova dalekohledu', 'https://people.smp.uq.edu.au/HolgerBaumgardt/globular/'))
+
 # ---------- hvězdy (verze 2.0) ----------
 HVE = []
 
