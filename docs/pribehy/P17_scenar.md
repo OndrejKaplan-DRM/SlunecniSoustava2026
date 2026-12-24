@@ -3,7 +3,7 @@
 *Příběh o červené, kterou tvoje oko nevidí, o učiteli z dívčí školy a o atomu, kterého se můžeš zeptat*
 
 **Otázka dílu:** Kde je elektron?  
-**Délka:** 9:19 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 85 · **znaků k namluvení:** 5118
+**Délka:** 9:19 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 85 · **znaků k namluvení:** 5119
 (asi 2250 kreditů při 0,44 na znak, změřeno na P16)
 
 **Co je ilustrace (řekne se nahlas nebo ukáže nápisem):** svíčka, trubice s vodíkem, Balmerův stůl, elektron na dráze kolem jádra, dvě štěrbiny, struna, skok mezi hladinami. **Spočítané:** polohy čar, pád elektronu do jádra, dopady elektronů za štěrbinami, tečky a oblak atomu (hustota stavu 1s). **Skutečné:** okno a Orion 8. 1. 2027 večer (JPL Horizons a katalog hvězd), snímek mlhoviny a Slunce v čáře H-alfa z aplikace. **Zrychleně / zpomaleně:** počítadlo deseti tisíc elektronů, pád elektronu.
@@ -18,7 +18,7 @@
 
 **Zjednodušené a přiznané:** J. J. Thomson dostal Nobelovu cenu za výzkum vedení elektřiny plyny, při kterém elektron objevil; George Thomson ji dostal společně s Clintonem Davissonem; japonský pokus dělil elektrony tenkým nabitým vláknem místo dvou štěrbin, se skutečnými štěrbinami ho zopakovali v Nebrasce (Bach a kol. 2013). Všechno je pod 📚.
 
-**Výslovnost pro hlas (vrstva mluvené znění, před namluvením ověřit):** Joseph John Thomson → „Džouzef Džon Tomson“, George → „Džordž“, Balmer a Orion beze změny.
+**Výslovnost pro hlas (vrstva mluvené znění v `core/rec.js`):** Joseph John Thomson → „Džouzef Džon Tomson“, George → „Džordž“, Balmer a Orion beze změny.
 
 ## Šedá skvrna (0:00–1:04)
 **K čemu scéna je:** Otevřít otázku na tom, co posluchač opravdu může vidět z okna: mlhavá skvrna pod Orionovým pásem. Tip před měřením.  
@@ -95,7 +95,7 @@
 
 **Zdroje:** [J. D. Olsen a K. T. McDonald (Princeton, 2005): Classical Lifetime of a Bohr Atom – elektron na dráze by podle klasické fyziky spadl do jádra za 1,6·10⁻¹¹ s](https://home.agh.edu.pl/~czapli/Classical%20Lifetime%20of%20a%20Bohr%20Atom_Olsen.pdf) · [CODATA 2018 (Tiesinga a kol., Rev. Mod. Phys. 93, 025010, 2021): Bohrův poloměr 52,9 pm, poloměr protonu 0,8409 fm, poměr hmotností částice alfa a elektronu 7 294,3, protonu a elektronu 1 836,15](https://physics.nist.gov/cuu/Constants/)
 
-## Otec a syn (4:26–5:52)
+## Otec a syn (4:26–5:53)
 **K čemu scéna je:** Zvrat: částice a vlna, obojí změřené a obojí s Nobelovou cenou v jedné rodině. Posluchač pouští elektrony po jednom.  
 **Funkce:** F-ATO-08
 
@@ -105,7 +105,7 @@
 | 4:28 | Joseph John Thomson zjistil, že je to částice. V roce devatenáct set šest dostal Nobelovu cenu. | Dvě medaile vedle sebe, zatím svítí jedna. | `sterbiny:otec` |
 | 4:37 | Jeho syn George zjistil, že se elektrony chovají jako vlny. Nobelovu cenu dostal v roce devatenáct set třicet sedm. | Rozsvítí se druhá medaile. | `sterbiny:syn` |
 | 4:47 | Kdo z nich měl pravdu? |  |  |
-| 4:49 | Vyzkoušíme to. Elektrony poletí po jednom ke dvěma úzkým štěrbinám a za nimi dopadnou na stínítko. | Ilustrace: zdroj, deska se dvěma štěrbinami a stínítko, všechno ve tmě. | `sterbiny:1` |
+| 4:50 | Vyzkoušíme to. Elektrony poletí po jednom ke dvěma úzkým štěrbinám a za nimi dopadnou na stínítko. | Ilustrace: zdroj, deska se dvěma štěrbinami a stínítko, všechno ve tmě. | `sterbiny:1` |
 | 4:58 | Klepni a pusť první. *(čeká na posluchače)* | Každé klepnutí je jeden elektron a jedna tečka na stínítku. | `sterbiny:hra` |
 | 5:09 | Každý elektron dopadne jako jedna tečka. Celý a na jedno místo. |  |  |
 | 5:15 | Kam dopadne další, to ti předem nikdo neřekne. |  |  |
@@ -117,13 +117,13 @@
 
 **Zdroje:** [Nobelova cena za fyziku 1906: J. J. Thomson za výzkum vedení elektřiny plyny (při něm roku 1897 objevil elektron)](https://www.nobelprize.org/prizes/physics/1906/summary/) · [Nobelova cena za fyziku 1937: C. Davisson a G. P. Thomson za objev ohybu elektronů na krystalech](https://www.nobelprize.org/prizes/physics/1937/summary/) · [A. Tonomura a kol. (1989), American Journal of Physics 57, 117: elektrony po jednom, mezi dvěma po sobě jdoucími průměrně 150 km, ze zdroje ke stínítku 1,5 m; pruhy se ukázaly po tisících dopadů (místo dvou štěrbin tenké nabité vlákno)](https://doi.org/10.1119/1.16104) · [R. Bach a kol. (2013), New Journal of Physics 15, 033018: elektrony po jednom přes dvě skutečné štěrbiny, které jde zakrývat](https://doi.org/10.1088/1367-2630/15/3/033018)
 
-## Struna (5:52–6:45)
+## Struna (5:53–6:45)
 **K čemu scéna je:** Z vlny, která nemůže utéct, udělat hladiny. Vysvětlit, proč má vodík jen některé barvy a proč elektron nespadne do jádra.  
 **Funkce:** F-ATO-09
 
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
-| 5:52 | Co udělá vlna, která nemá kam utéct? |  |  |
+| 5:53 | Co udělá vlna, která nemá kam utéct? |  |  |
 | 5:56 | Tohle je struna na kytaře. Na obou koncích drží pevně. | Ilustrace: struna napnutá přes celý obraz, zblízka. | `struna:1` |
 | 6:01 | Brnkni na ni. *(čeká na posluchače)* | Struna se rozkmitá; další brnknutí přidá půlky a třetiny. Zazní tón, oktáva a kvinta nad ní. | `struna:hra` |
 | 6:11 | Kmitá vcelku. Umí taky kmitat na dvě poloviny nebo na tři třetiny. | Tři stojaté vlny pod sebou. | `struna:tri` |
@@ -147,10 +147,10 @@
 | 7:09 | Pokaždé jinde. Zatím to nedává smysl. |  |  |
 | 7:13 | Zeptáme se tisíckrát. | Tečky přibývají rychleji a rychleji, až z nich vyroste mlhavá kulička. | `zeptej:tisic` |
 | 7:17 | Z teček je oblak. Kde jsou hustší, tam elektron najdeš častěji. |  | `zeptej:oblak` |
-| 7:22 | Tomu oblaku se říká orbital. Je to ta mlhavá kulička z Václavského náměstí. | Na okamžik pod oblakem prosvítá plánek náměstí z P16. | `zeptej:namesti` |
+| 7:23 | Tomu oblaku se říká orbital. Je to ta mlhavá kulička z Václavského náměstí. | Na okamžik pod oblakem prosvítá plánek náměstí z P16. | `zeptej:namesti` |
 | 7:29 | Takže co by na snímku bylo? Tečka, pokaždé jinde. *(ticho)* | Jeden snímek za druhým a na každém tečka jinde. Nahoře odpověď a pod ní tip posluchače. | `zeptej:snimek` `tip:elektron_odpoved` |
 | 7:36 | A kudy se elektron dostal od jedné tečky ke druhé? *(ticho)* | Dvě tečky a mezi nimi otazník místo čáry. | `zeptej:kudy` |
-| 7:41 | Na to atom neodpoví. *(ticho)* |  |  |
+| 7:42 | Na to atom neodpoví. *(ticho)* |  |  |
 | 7:45 | Žádnou dráhu v něm ještě nikdo nenaměřil. A rovnice, která atom popisuje, žádnou nezná. |  |  |
 
 **Zdroje:** [OpenStax University Physics 3, kap. 8.1 The Hydrogen Atom: hladiny −13,6 eV / n², hustota pravděpodobnosti stavů s a p; elektron nemá dráhu, jen oblak](https://openstax.org/books/university-physics-volume-3/pages/8-1-the-hydrogen-atom) · [M. Born (1926), Zeitschrift für Physik 37, 863: vlna dává jen pravděpodobnost, kde se částice najde](https://doi.org/10.1007/BF01397477) · [CODATA 2018 (Tiesinga a kol., Rev. Mod. Phys. 93, 025010, 2021): Bohrův poloměr 52,9 pm, poloměr protonu 0,8409 fm, poměr hmotností částice alfa a elektronu 7 294,3, protonu a elektronu 1 836,15](https://physics.nist.gov/cuu/Constants/)
@@ -167,7 +167,7 @@
 | 8:10 | Šest set padesát šest nanometrů. První číslo na Balmerově papíru. | Vedle hladin se objeví Balmerův papír, první číslo svítí. | `skok32:cislo` |
 | 8:16 | Tu samou červenou najdeš na Slunci. Zapni filtr, který propustí jen ji. | Aplikace: Slunce a tlačítko filtru H-alfa. Bez zásahu se filtr po chvíli zapne sám. | `halfa:hra` |
 | 8:22 | Na okraji vystupují protuberance. Obrovské oblaky plynu, které svítí červenou vodíku. |  | `halfa:protuberance` |
-| 8:30 | A teď zpátky k oknu. |  | `chvile:50.52,15.22,zapad,slunce=-48.5,od=2027-01-08` `orion:mlhovina` |
+| 8:31 | A teď zpátky k oknu. |  | `chvile:50.52,15.22,zapad,slunce=-48.5,od=2027-01-08` `orion:mlhovina` |
 | 8:33 | Mlhovina v Orionu je asi třináct set světelných let daleko. Když z ní tohle světlo vyletělo, Pražský hrad ještě nestál. |  |  |
 | 8:44 | Tvoje oko tu červenou neuvidí. Ve tmě barvy nerozlišuje. |  |  |
 | 8:49 | Ale ty víš, že tam je. A víš, kdo se tam podepsal. | Pod šedou skvrnou se na chvíli rozsvítí čtyři čáry vodíku. | `orion:podpis` |

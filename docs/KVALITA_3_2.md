@@ -360,7 +360,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 298. Vesnické domy mají u sebe auto předkem k silnici.
 
 ### Příběh P17 Elektron není kulička a Slunce v čáře vodíku (24. 12. 2026)
-299. P17 byl jen jméno mezi chystanými → hratelný díl s osmi kapitolami, tiché titulky.
+299. P17 byl jen jméno mezi chystanými → hratelný díl s osmi kapitolami, namluvený hlasem Katy.
 300. Mlhovina v Orionu: vlevo tak, jak ji vidí fotoaparát, vpravo tvoje oko; skutečný Hubbleův snímek na spočítaném místě oblohy.
 301. Tip se čtyřmi textovými tlačítky → tip se čtyřmi malými obrázky (kulička na dráze, kroužek, tečka pokaždé jinde, nic).
 302. Spektroskop ze skenu skutečného přístroje, který se dá natočit od svíčky přes trubici k oknu.

@@ -49,7 +49,7 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   skutečná oblačnost Země, světlo oblohy v krajině, celá tělesa na telefonu. Scény a přístroje příběhů jsou v `src/render/pribehy/`
   a `src/ui/pribehy/`. Namluvený text beze změny. Do `main` jen s Ondřejovým „ano“. 24. 12.: oblačná moře obrů z panoramat
   (`oblaka.js`, `tools/ilustrace/oblaka/`), soumrak Země (`psi.json`, `npm run obloha`), karty úkazů podle dnešního modelu; šestý
-  příběh P17 „Elektron není kulička“ hratelný s tichými titulky (namluvení neschválené); Slunce ve filtrech H-alfa a 304 Å ze skutečných snímků. Města podle repa `Barrandov` (jen číst, pracuje na něm jiná sešna): `mobiliar.js`
+  příběh P17 „Elektron není kulička“ (namluvený 24. 12., 85 replik, 2 257 kreditů); Slunce ve filtrech H-alfa a 304 Å ze skutečných snímků. Města podle repa `Barrandov` (jen číst, pracuje na něm jiná sešna): `mobiliar.js`
   (auta, kašna, lavičky), `stromy3d.js` (stromy u chodce jako sítě), pokoj za sklem ve `fasady.js` – `docs/KRAJINA.md` 17.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 

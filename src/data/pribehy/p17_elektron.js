@@ -1,5 +1,6 @@
 // Příběh P17 (oblouk A2 bible série) – Elektron není kulička. Napsala Kristína 24. 12. 2026. SCÉNÁŘ SCHVÁLENÝ Ondřejem
-// 24. 12. 2026 v 01:17 („Schvaluji P17“), hratelný od téhož dne s tichými titulky; namluvení schválené není. Kostra schválená
+// 24. 12. 2026 v 01:17 („Schvaluji P17“), namluvený týž den v 09:48 po souhlasu v 09:42 („Namluv“): 85/85 replik, 2 257 kreditů.
+// Text replik už neměnit – změna = nový klíč a nové kredity; akce v poli `a` a stavy kapitol (`od`) se měnit smí. Kostra schválená
 // Ondřejem 24. 12. 2026 ve 00:15 („Schvaluji kostru A2“), písmena nenapsal, platí doporučené varianty a, a, a, a: noc 8. 1. 2027 bez Měsíce, struna do sady metafor (č. 10), Balmer s vlastní kapitolou, pointa s podpisem.
 // Kostra: docs/pribehy/A2_kostra.md. Čitelně: npm run scenar. Čísla hlídá tools/test/t_pribehy.mjs (CISLA6).
 // Slovník (bible, oddíl 5): atom, jádro, elektronový obal, orbital, hladina; „dráha elektronu“ jen jako vyvrácená představa.
@@ -18,7 +19,6 @@ export default {
   otazka: 'Kde je elektron?',
   pro: 'vsichni',
   nastroje: ['spektroskop', 'balmer', 'pad', 'sterbiny', 'struna', 'zeptej'],
-  navrh: 'scénář schválený 24. 12. 2026, díl jde pustit s titulky, hlas čeká na výslovné „namluv“',
   profil: {
     telesa: ['earth', 'sun'],
     ukaz: ['spektroskop', 'balmer', 'pad', 'sterbiny', 'struna', 'zeptej'],
@@ -48,7 +48,7 @@ export default {
     '**Zjednodušené a přiznané:** J. J. Thomson dostal Nobelovu cenu za výzkum vedení elektřiny plyny, při kterém elektron objevil; ' +
       'George Thomson ji dostal společně s Clintonem Davissonem; japonský pokus dělil elektrony tenkým nabitým vláknem místo dvou ' +
       'štěrbin, se skutečnými štěrbinami ho zopakovali v Nebrasce (Bach a kol. 2013). Všechno je pod 📚.',
-    '**Výslovnost pro hlas (vrstva mluvené znění, před namluvením ověřit):** Joseph John Thomson → „Džouzef Džon Tomson“, George → ' +
+    '**Výslovnost pro hlas (vrstva mluvené znění v `core/rec.js`):** Joseph John Thomson → „Džouzef Džon Tomson“, George → ' +
       '„Džordž“, Balmer a Orion beze změny.',
   ],
   bloky: [

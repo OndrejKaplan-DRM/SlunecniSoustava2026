@@ -18,7 +18,7 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
       zařízení v sandboxu ověřit nejde: plynulost obrazů na T460, telefon a tablet, brnknutí na strunu.
 - [x] **Kostra A2 „Elektron není kulička“** schválena 24. 12. 00:15 („Schvaluji kostru A2“), volby podle doporučení a, a, a, a.
 - [x] **Scénář P17 (A2)** `docs/pribehy/P17_scenar.md` schválen 24. 12. 01:17 („Schvaluji P17“): 85 replik, 8:13, 5 080 znaků.
-- [ ] **Namluvení P17** (5 118 znaků, asi 2 250 kreditů): zeptala jsem se 24. 12. 01:18, čeká na výslovné „namluv“. Díl se zatím staví s tichými titulky.
+- [x] **Namluvení P17** (24. 12. 09:42 „Namluv“): 85 z 85 replik, 5 119 znaků, 2 257 kreditů, řeč 7:20.
 - [ ] **Kostra P12 „Barva, kterou nemá nikdo“** (`docs/pribehy/P12_kostra.md`, 24. 12.): návrh dalšího dílu, na který odkazuje konec P17. Čeká na schválení
       a čtyři písmena (doporučuji a, a, a, a).
 - [ ] **Repo Atelier** pro ChatGPT a Gemini: Ondřej ho založí podle `NAVOD_ONDREJ.md` (24. 12. 00:12 „Jasně, založím repo podle návodu“)

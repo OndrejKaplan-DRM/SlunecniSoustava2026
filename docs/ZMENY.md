@@ -47,7 +47,7 @@ Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amat�
 - Karty úkazů přepočítané dnešním modelem (místa a trvání zatmění), opravené texty.
 - Města podle Ondřejova modelu Barrandova: pokoje za okny, omšelé omítky, zaparkovaná auta, stromořadí (v teplých krajích palmy), náměstí
   s kašnou a lavičkami. Stromy vrhají stíny a zblízka jsou skutečné, na podzim barevné podle fenologických měření.
-- Šestý příběh **P17 Elektron není kulička** jde pustit, zatím s tichými titulky (hlas čeká na souhlas): Orion v lednovém okně, spektroskop
+- Šestý příběh **P17 Elektron není kulička**, namluvený hlasem Katy: Orion v lednovém okně, spektroskop
   na nočním stole, Balmerův papír, elektron jako planeta, dvě štěrbiny s 10 000 elektrony, struna na kytaře, zeptej se atomu.
 - Slunce ve filtrech H-alfa a 304 Å jsou skutečné snímky z jedné otočky v srpnu 2024 (síť GONG a sonda SDO): vlákna, světlé oblasti, protuberance
   a magnetické smyčky nad okrajem, pro každý směr pohledu jiné. Dřív kresba ze šumu.
