@@ -61,10 +61,13 @@ export function obdobi(lat, jd) {
   const L = Math.abs(lat);
   if (L < 30) return 0;
   const n = denRoku(jd, lat),
-    /* ve vyšších šířkách padá listí dřív a raší později */
-    p0 = 268 - (L - 30) * 0.9,
-    z0 = 312 - (L - 30) * 1.1,
-    z1 = 105 + (L - 30) * 1.0;
+    /* 3.2: podle fenologických zahrad v Evropě (Rötzer a Chmielewski 2001, Climate Research 18: v Česku začíná vegetace 15.–25. dubna
+       a končí 25.–30. října, začátek se k severu opožďuje o 2,3 dne na 100 km; dub letní raší 17. dubna a je plně olistěný 6. května,
+       Bartošová, MENDELU). Na 50° s. š.: listí od 27. dubna, žloutne od 4. října, holé stromy od 5. listopadu – dřív měla Praha
+       holé stromy už 17. října. Jižněji než 50° v podzimu odhad podle Japonska a východu USA. */
+    z0 = 309 - (L - 50) * (L > 50 ? 1.5 : 2),
+    p0 = z0 - 32,
+    z1 = 117 + (L - 50) * 2.5;
   if (n >= z0 || n < z1) return 2;
   if (n >= p0) return 1;
   return 0;

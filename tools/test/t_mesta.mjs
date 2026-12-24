@@ -8,7 +8,7 @@ import sharp from 'sharp';
 import { buildBudovy, mestoKruh, mestoDc } from '../../src/render/budovy.js';
 import { ergV } from '../../src/render/duny.js';
 import { nastavVecer } from '../../src/render/fasady.js';
-import { stromyPatch } from '../../src/render/stromy.js';
+import { obdobi, stromyPatch } from '../../src/render/stromy.js';
 import { buildMobiliar } from '../../src/render/mobiliar.js';
 import { VOZY } from '../../src/data/vozy.js';
 import AUTA from '../../src/data/auta.js';
@@ -162,6 +162,18 @@ ok(
   stromu > 5000 && !silStrom && bezStromu <= 12,
   `stromořadí roste na chodníku, ne ve vozovce (${stromu} stromů, ve vozovce ${silStrom}, náměstí bez stromů ${bezStromu})`
 );
+{
+  /* podzim v Praze říjen, holé stromy listopad až duben (do 24. 12. 2026 byly holé už od 17. října) */
+  const o = (den, lat = 50.09) => obdobi(lat, Date.parse(den) / 864e5 + 2440587.5);
+  ok(
+    o('2026-10-20') === 1 &&
+      o('2026-11-15') === 2 &&
+      o('2026-04-20') === 2 &&
+      o('2026-05-05') === 0 &&
+      o('2026-11-10', 40.8) === 1,
+    'listí v Praze žloutne v říjnu, padá v listopadu a raší koncem dubna; v New Yorku je podzim ještě 10. listopadu'
+  );
+}
 /* chyby z 24. 12. 2026: svislý řez v korunách, prosvítání štítu ve stínu, černý klín na dveřích hrubého auta */
 {
   const m = { userData: { strom: {} } },
