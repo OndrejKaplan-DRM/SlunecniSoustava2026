@@ -33,8 +33,9 @@ void main(){
   vec3 P = P4.xyz;
   vec2 ex = vec2(uPx.x, 0.0), ey = vec2(0.0, uPx.y);
   vec4 Pl = bodT(uv0 - ex), Pr = bodT(uv0 + ex), Pb = bodT(uv0 - ey), Pt = bodT(uv0 + ey);
-  vec3 dx = abs(Pr.w - w) < abs(w - Pl.w) ? Pr.xyz - P : P - Pl.xyz;
-  vec3 dy = abs(Pt.w - w) < abs(w - Pb.w) ? Pt.xyz - P : P - Pb.xyz;
+  /* u kraje obrazu by soused byl tentýž bod: vzít druhého */
+  vec3 dx = (abs(Pr.w - w) < abs(w - Pl.w) || uv0.x < uPx.x * 2.0) && uv0.x < 1.0 - uPx.x * 2.0 ? Pr.xyz - P : P - Pl.xyz;
+  vec3 dy = (abs(Pt.w - w) < abs(w - Pb.w) || uv0.y < uPx.y * 2.0) && uv0.y < 1.0 - uPx.y * 2.0 ? Pt.xyz - P : P - Pb.xyz;
   vec3 N0 = normalize(cross(dx, dy));
   float R = uR * (1.0 + 0.05 * w), rp = min(0.5 * R / (w * uTan.y), 0.11), ph = ign(gl_FragCoord.xy) * 6.2831853, asp = uTan.y / uTan.x, s = 0.0, R2 = R * R;
   for (int i = 0; i < N; i++) {

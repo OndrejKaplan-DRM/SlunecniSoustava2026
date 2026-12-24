@@ -352,3 +352,55 @@ Research 18, 249; v Česku 15.–25. dubna a 25.–30. října, začátek +2,3 d
 
 **Cena** (náměstí v Praze, 640 × 360, měřeno na volání WebGL za dva snímky): před 32 volání a 513 tisíc trojúhelníků, teď 64 a 1,17 milionu.
 Na skutečné grafice neměřeno.
+## 18. Dvanáct grafických principů (3.3, `src/render/obraz.js`, `povrchy.js`, `tonovani.js`) – ROZDĚLÁNO
+Zadání (Ondřej 24. 12. 2026 20:10): na planetách a při procházení terénem uplatnit Procedural Noise, Normal Mapping, Roughness Map, Ambient
+Occlusion, Soft Shadows, Subsurface Scattering, Planar Reflection, Water Caustics, Fresnel Rim Light, Volumetric Fog, Emissive Bloom, ACES
+Tone Mapping. Větev `iterace-35`, složka verze zatím nevznikla. Stav k 24. 12. 2026 večer:
+
+| Princip | Před 3.3 | V 3.3 | Přepínač `S.efekty` | Kvalita |
+|---|---|---|---|---|
+| Procedural Noise | terén, půda, vlny, oblaka | navíc trhaná mlha a střídání dvou měřítek skenu (dlaždice se neopakuje) | – | 0–2 |
+| Normal Mapping | jen tělesa bez vzduchu, písek, Měsíc z oběžné dráhy | reliéf kamenů, půdy Marsu, sněhu a štěrku ze skutečných skenů | `normaly` | 0–2 |
+| Roughness Map | nebyla (Lambert) | drsnost ze skenu řídí lesk GGX; prach Měsíce a Marsu se neleskne | `drsnost` | 0–2 |
+| Ambient Occlusion | jen zapečené | zastínění koutů z hloubky obrazu (poloviční rozlišení, 10 vzorků) | `kouty` | 1–2 |
+| Soft Shadows | pevné rozmazání, nízké kameny bez stínu | rozmazání podle velikosti Slunce na obloze a vzdálenosti překážky; druhá mapa 30 × 30 m | `stiny` | 1–2 (jemná mapa jen 2) |
+| Subsurface Scattering | listí a tráva | sníh, led a kry: měkčí a modřejší přechod do stínu, prosvítání tenkých krajů, jiskření | `uvnitr` | 0–2 |
+| Planar Reflection | voda odráží jen oblohu | **není hotové** (návrh níže) | – | – |
+| Water Caustics | nejsou, moře je neprůhledné | **není hotové** (návrh níže) | – | – |
+| Fresnel Rim Light | voda, okraj planet | odraz oblohy a Slunce na šikmých plochách kamenů, ledu a sněhu | `okraj` | 0–2 |
+| Volumetric Fog | opar podle výšky | ranní přízemní mlha ve vlhkém podnebí a paprsky Slunce za stromy, domy a kopci | `mlha` | mlha 1–2, paprsky 2 |
+| Emissive Bloom | jen záře kolem Slunce | jasná místa krajiny září do okolí (okna, lampy, odlesky) | `bloom` | 2 |
+| ACES Tone Mapping | vlastní křivka | ACES (Hill) se zachovaným odstínem a mírnější patou, jde vypnout | `aces` | 0–2 |
+
+**Průběh kreslení.** Kvalita 1 a 2 na počítači: obloha s vesmírem do `poz`, krajina s plným rozsahem jasu do `kraj` (HalfFloat, 4 vzorky, hloubka
+32 bitů; `uHdr = 1` vypne křivku v látkách), potom zastínění (½) a jeho rozmazání po téže ploše, mlha (¼), záře (¼ a ⅛) a závěr `KON_FS`: ostrost,
+zastínění, mlha, tónová křivka. Telefon, kvalita 0 a oblačná moře obrů kreslí jako dřív přímo na obrazovku; křivka je tatáž (`kTone`).
+**Skeny** (`dist/krajina/povrchy.webp`, 1,8 MB, `tools/krajina/povrchy.py`): deset vrstev 512 × 512, v každé světlost, sklon u, sklon v, drsnost. Poly Haven
+a ambientCG, vše CC0 (seznam v `CREDITS.md`). Vrstva 9 je láva (místo drsnosti žár), zatím nepoužitá – připravená pro lávová jezera Io.
+**Stíny.** `sunL.shadow.bias = −0,0004` znamenalo při dosahu 3 000 m posun o 1,2 m: nic nižšího stín nemělo. Posun teď řeší shader. Vzdálenost překážky
+se odhadne ze šesti porovnání mapy posunutých ke Slunci o 0,3 až 86 m, z ní poloměr rozmazání = vzdálenost × úhlový poloměr Slunce. Na Merkuru jsou
+proto stíny měkčí než na Zemi, na Plutu ostré jako břitva. Druhé světlo `nearL` nesvítí, jen nese jemnou mapu; pořadí světel ve shaderu je
+[Slunce, nosič, těleso na obloze], bez jemné mapy [Slunce, těleso].
+**Mlha je ilustrace počasí:** podíl rán s mlhou podle podnebí (Köppen) je odhad, den a místo rozhodne otisk; s výškou Slunce se do 24° rozpustí. Jen Země.
+`S.surf.mlha = 0…1` ji nastaví natvrdo (zkoušky, příběhy).
+**ACES:** násobek 1,368 drží jas osvětlené půdy (0,25), 65 % odstínu se bere z nejjasnější složky (čistý ACES posouvá rudou do žluta), pod jasem 0,2
+přechází do původní křivky (čistý ACES srazí 0,03 na 0,012 a stinná strana lesa byla černá).
+**Srovnání a cena:** `node tools/test/efekty.mjs <složka> '<místa>' '<varianty>'`, s `MERIT=1` i doba snímku. V aplikaci tajné menu → „Obraz krajiny“.
+
+### Návrh vody (odraz krajiny, mělčina, kaustiky) – pro další sešnu
+1. **Břeh.** Hladina je v mřížce rovina `y = −ter.water0`, břeh dnes skok mezi dvěma vrcholy (mapa má bod po 10–20 km). V `teren.js setV`: vzdálenost
+   od břehu d ≈ f/|∇f| z míry „modrosti“ mapy a šumu (zálivy 100–1 000 m); pevnina klesá k hladině na posledních 300–1 000 m (pláž 2–5 %), dno 3–5 % × |d|
+   do 25 m hloubky, dál dnešní neprůhledné moře (`wat = 1`). `adjust()`: přistání v moři do 25 km od břehu posadit na pláž s výhledem na hladinu.
+2. **Hladina** jako vlastní síť (`src/render/voda.js`): kruhové prstence do 3 km, 5 cm nad `wat` (logaritmická hloubka to rozliší), barva = odraz × F + odlesk,
+   krytí = F (předem vynásobené). Vlnky a odlesk ze stávajícího `WATER_LIGHT`; pod hladinou nechat moři jen barvu vody, ať se odraz nesečte dvakrát.
+3. **Dno pod hladinou** stínuje shader terénu: hl = hladina − vWp.y > 0 → útlum (0,35; 0,07; 0,045)/m po cestě světla i pohledu, kaustiky z druhé derivace týchž
+   vln promítnuté po lomeném paprsku Slunce. Dno: vrstvy skenů `pisek` a `oblazky`.
+4. **Odraz krajiny:** zrcadlová kamera (y → 2·hladina − y) do cíle v polovičním rozlišení (HalfFloat, bez vzorků), ořez šikmou blízkou rovinou v projekční matici
+   (jako `Reflector` v three; `renderer.clippingPlanes` by přepínal programy látek), logaritmické hloubce to nevadí. Obloha pro zrcadlo druhým průchodem `SKY_FS`
+   v malém rozlišení; před průchodem přepnout `U.uRes` a `U.uSkyL`. Bez trávy. Jen kvalita 2 a voda v dosahu.
+5. **Kde to bude vidět:** pláž, skalisko uprostřed oceánu, jezera Titanu (Ligeia Mare, skoro bez vln = zrcadlo), v zimě zamrzlá hladina (vrstva `led`), lávová
+   jezera Io (vrstva `lava`, bloom).
+
+### Co dál u planet z oběžné dráhy (nezačato)
+Reliéf z výškové mapy má jen Měsíc (`tRel`, `tools/maps/moon_relief.py`); stejně jde Mars (MOLA), případně Země a Merkur. Drsnost oceánu, světla měst, okraj
+atmosféry a polostíny zatmění už tam jsou. Tónová křivka z oběžné dráhy se neměnila.

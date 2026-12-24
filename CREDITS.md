@@ -29,6 +29,11 @@ Stav k 24. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 dopln�
     Seana Buckleyho, dead_tree_trunk, burned_ground_01, red_dirt_mud_01 a white_plaster_02 od Roba Tuytela, dead_tree_trunk_02
     od Jenelle van Heerden a Rica Cillierse, root_cluster_02 od Jenelle van Heerden, shrub_04 od Rica Cillierse).
   - **Volně přístupná vědecká data:** spektrum Slunce z Kitt Peaku (Wallace, Hinkle, Livingston a Davis 2011, National Solar Observatory).
+- **Skeny povrchů krajiny** (3.3, `dist/krajina/povrchy.webp`, `tools/krajina/povrchy.py`; použitý je reliéf, drsnost a světlost, ne barva), vše CC0:
+  Poly Haven – Rock Boulder Dry (Dimitrios Savva, Rico Cilliers), Rock Face 03 (Dario Barresi, Rico Cilliers), Moon Macro 01 (Greg Zaal,
+  Jenelle van Heerden, Rico Cilliers, Dario Barresi), Gravelly Sand (Dario Barresi), Snow 02 (Rob Tuytel), Damp Beach Sand a Seaside Rock
+  (Dimitrios Savva), Dry River Pebbles (Amal Kumar); ambientCG – Ice003 a Lava005.
+- **Tónová křivka ACES** (3.3, `src/render/tonovani.js`): aproximace RRT a ODT Stephena Hilla (BakingLab, licence MIT) k Academy Color Encoding System.
 - **Povrch Slunce zblízka** (`dist/nitro/granule_*.webp`): skutečná granulace z filmu DKIST (10. 12. 2019, 705 nm), složená na dlaždici
   nástrojem `tools/slunce/granulace.py`. **Chvění Slunce ve „Zvonu“:** kulové funkce pěti druhů kmitů, počítané ve shaderu.
 - **Slunce ve filtru H-alfa** (`dist/maps/slunce_ha*.webp`, `slunce_prot.webp`): mapa celého povrchu a protuberance složené z 28 denních

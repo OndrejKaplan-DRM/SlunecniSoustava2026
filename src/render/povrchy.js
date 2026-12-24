@@ -172,7 +172,7 @@ export const PUDA_BARVA = `
   gSn = clamp(vPz.x, 0.0, 1.0) * smoothstep(0.015, 0.06, vColor.b - vColor.r) * smoothstep(0.38, 0.56, dot(vColor.rgb, vec3(0.2126, 0.7152, 0.0722)));
   gPro *= gSn; gJis *= gSn;
   float kS = gSn, kG = (1.0 - gSn) * vPz.x * clamp(vPz.y, 0.0, 1.0), kP = max(0.0, (1.0 - gSn) * vPz.x - kG), kk = kS + kG + kP;
-  fd *= step(vWat, 0.5); gF0 *= step(vWat, 0.5);
+  fd *= step(vWat, 0.5); gF0 *= step(vWat, 0.5) * clamp(vPz.x, 0.0, 1.0); /* louku kryjí stébla, zem pod nimi se neleskne */
   if (fd * kk > 0.004) {
     vec4 a = vec4(0.0), b = vec4(0.0);
     if (kS > 0.01) { a += kS * textureGrad(tLat, vec3(q, 4.0), gx, gy); b += kS * textureGrad(tLat, vec3(q2, 4.0), hx, hy); }

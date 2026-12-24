@@ -1923,9 +1923,30 @@ export function createUI(S, A) {
     A.play('a_tick');
     drawCmp(cmpFor);
   });
+  /* 3.3: grafické principy krajiny jdou v tajném menu vypínat po jednom (srovnání vzhledu a ceny na skutečném počítači) */
+  const EFEKTY = {
+    normaly: 'Reliéf povrchů',
+    drsnost: 'Drsnost a lesk',
+    okraj: 'Odraz na okrajích',
+    uvnitr: 'Světlo uvnitř ledu',
+    kouty: 'Stín v koutech',
+    stiny: 'Měkké stíny',
+    mlha: 'Mlha a paprsky',
+    bloom: 'Záře světel',
+    aces: 'Filmový tón ACES',
+  };
   function drawDev() {
     $('#dev-in').innerHTML =
-      `<h3>🛠 Tajné menu</h3><p>${nf(S.fps)} snímků/s · kvalita ${S.quality}/2 · zvuků ${A.count}</p><div class="row"><button data-d="q-">Kvalita −</button><button data-d="q+">Kvalita +</button><button data-d="disco">🪩 Disko</button><button data-d="real">🔦 Reálný jas</button><button data-d="all">Odemknout všechna razítka</button><button data-d="ufo">🛸 Zavolat talíř</button><button data-d="nahr">📷 Nahrávání testu</button></div><p>Skok na datum: <input id="dev-date" type="date" min="1600-01-01" max="2200-12-31"> <button data-d="go">Skoč</button></p><h4>Vývojářský režim</h4><p><button data-d="dev" class="${S.F.dev ? 'pri' : ''}">${S.F.dev ? '✓ Zapnutý – vypnout' : 'Zapnout'}</button> <button data-d="sk">🃏 Superkarta vybraného tělesa</button></p><table class="flags">${S.F.list()
+      `<h3>🛠 Tajné menu</h3><p>${nf(S.fps)} snímků/s · kvalita ${S.quality}/2 · zvuků ${A.count}</p><div class="row"><button data-d="q-">Kvalita −</button><button data-d="q+">Kvalita +</button><button data-d="disco">🪩 Disko</button><button data-d="real">🔦 Reálný jas</button><button data-d="all">Odemknout všechna razítka</button><button data-d="ufo">🛸 Zavolat talíř</button><button data-d="nahr">📷 Nahrávání testu</button></div><h4>Obraz krajiny (jen při pohledu z povrchu, kvalita 2)</h4><div class="row">${Object.entries(
+        EFEKTY
+      )
+        .map(
+          ([k, t]) =>
+            `<button data-d="ef-${k}" class="${S.efekty && S.efekty[k] ? 'pri' : ''}">${S.efekty && S.efekty[k] ? '✓ ' : ''}${t}</button>`
+        )
+        .join(
+          ''
+        )}</div><p>Skok na datum: <input id="dev-date" type="date" min="1600-01-01" max="2200-12-31"> <button data-d="go">Skoč</button></p><h4>Vývojářský režim</h4><p><button data-d="dev" class="${S.F.dev ? 'pri' : ''}">${S.F.dev ? '✓ Zapnutý – vypnout' : 'Zapnout'}</button> <button data-d="sk">🃏 Superkarta vybraného tělesa</button></p><table class="flags">${S.F.list()
         .map(
           (f) =>
             `<tr><td>${f.on ? '●' : '○'}</td><td>${f.popis}</td><td>${{ vse: 'všichni', dospeli: 'jen dospělí', dev: 'jen ?dev', vyp: 'vypnuto' }[f.stav]}</td></tr>`
@@ -1939,6 +1960,11 @@ export function createUI(S, A) {
     if (!d) return;
     if (d === 'q-') S.quality = Math.max(0, S.quality - 1);
     if (d === 'q+') S.quality = Math.min(2, S.quality + 1);
+    if (d.startsWith('ef-') && S.efekty) {
+      const k = d.slice(3);
+      S.efekty[k] = S.efekty[k] ? 0 : 1;
+      S.wake();
+    }
     if (d === 'disco') act.disco();
     if (d === 'real') act.real();
     if (d === 'dev') {

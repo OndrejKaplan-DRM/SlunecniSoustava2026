@@ -667,3 +667,17 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
 - **Neutronová hvězda se kreslí za chodu** (dipól, svazky, ohyb světla u skvrn podle Beloborodova 2002), ne ze snímků: na každém displeji je ostrá
   a otáčí se plynule.
 
+## 3.3 (24. 12. 2026, větev `iterace-35`) – dvanáct grafických principů
+- **Zadání (Ondřej 24. 12. 20:10):** Procedural Noise, Normal Mapping, Roughness Map, Ambient Occlusion, Soft Shadows, Subsurface Scattering, Planar
+  Reflection, Water Caustics, Fresnel Rim Light, Volumetric Fog, Emissive Bloom, ACES Tone Mapping – na planetách a při chůzi terénem.
+- **Krajina se kreslí s plným rozsahem jasu a tónová křivka je až poslední krok.** Bloom, zastínění, mlha a ACES potřebují lineární jas; dřív křivku
+  uplatňovala každá látka zvlášť. Zavrženo: `EffectComposer` z three (víc průchodů v plném rozlišení, cizí tónování).
+- **Reliéf a drsnost ze skenů, ne ze šumu** (Poly Haven, ambientCG, CC0): barvu dál dává mapa tělesa, sken přidá jen světlost, sklon a drsnost. Jedna
+  sada deseti vrstev pro všechna tělesa. Zavrženo: vlastní procedurální kámen a zvláštní textury pro každé těleso.
+- **Prach se neleskne.** Mars s odrazivostí 0,03 vypadal mokrý; půda Marsu a Měsíce proto nemá lesk žádný, jen kameny.
+- **Stíny počítají s velikostí Slunce** (úhlový poloměr z polohy), ne s pevným rozmazáním. Hardwarové porovnání mapy stínů zůstalo (vyhlazuje samo);
+  vzdálenost překážky se odhaduje porovnáními posunutými ke Slunci. Zavrženo: `BasicShadowMap` s ručním prolnutím (čtyřikrát víc čtení).
+- **ACES zapnutý, ale se dvěma úpravami** (65 % zachovaného odstínu, mírnější pata) a vypínačem. Která křivka zůstane výchozí, rozhodne Ondřej podle
+  srovnávacích snímků.
+- **Mlha je jen na Zemi, ráno, ve vlhkém podnebí** a je to ilustrace počasí, ne data.
+- **Každý princip má vypínač** (`S.efekty`, tajné menu): na T460 půjde změřit, co kolik stojí. V sandboxu není grafika, cena je jen poměrná.

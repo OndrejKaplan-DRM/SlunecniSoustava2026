@@ -21,7 +21,8 @@ vec3 kTone(vec3 c){
   c = max(c, vec3(0.0)); m = max(m, 1e-5);
   float t = clamp(acesF(m * 1.368 * 0.98) * 1.02, 0.0, 1.0);
   vec3 h = mix(c * (t / m), vec3(t), smoothstep(1.5, 14.0, m) * 0.85);
-  return mix(o, mix(aces(c * 1.368), h, uTonB), uTon);
+  /* pata křivky mírnější: čistý ACES srazí stíny (0,03 → 0,012) a stinná strana lesa byla černá */
+  return mix(o, mix(aces(c * 1.368), h, uTonB), uTon * smoothstep(0.0, 0.2, m));
 }`;
 /* výchozí stav: míra ACES a podíl odstínu (docs/KRAJINA.md 18) */
 export const TON = { uTon: { value: 1 }, uTonB: { value: 0.65 } };

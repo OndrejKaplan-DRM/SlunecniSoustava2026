@@ -2349,8 +2349,6 @@ export function createKrajina(S, renderer) {
     kouty: 1,
     stiny: 1,
     uvnitr: 1,
-    odraz: 1,
-    kaustiky: 1,
     okraj: 1,
     mlha: 1,
     bloom: 1,
@@ -2516,7 +2514,7 @@ export function createKrajina(S, renderer) {
         ao: EF.kouty ? 0.95 * EF.kouty : 0,
         mlha: drahe || (ml && ml.uHus > 0) ? ml : null,
         bloom: drahe && EF.bloom ? 0.9 * EF.bloom : 0,
-        prah: 1.02 - 0.42 * (stat.night || 0),
+        prah: 1.9 - 1.3 * (stat.night || 0) /* ve dne jen odlesky, v noci okna, lampy a láva */,
       });
     } else {
       renderer.setRenderTarget(null);
