@@ -8,7 +8,7 @@ export function ryba(D, t) {
     v = D.tel ? '_v' : '',
     q = D.deska('p15_devon' + v, 0.3, 0.5, 0.22, 1.03 + 0.06 * hl(sat(t / 14)));
   if (q) {
-    D.pohyb('p15_devon_ocas' + v, q, t, 3.6);
+    if (!D.tel) D.pohyb('p15_devon_ocas', q, t, 3.6);
     D.pohyb('p15_devon_hlava' + v, q, t, 2.9);
   } else
     D.vrstva('dev0', 0.08, (x) =>

@@ -5,6 +5,7 @@ import { TAU, rng, hl, sat, mix } from './bunka_kresba.js';
 import { hreben, akacie, trava, kresli } from './cesta_krajina.js';
 import { kambrium } from './cesta_kambrium.js';
 import { ryba } from './cesta_devon.js';
+import { ptaci } from './cesta_ptaci.js';
 
 export const ZVIRATA = {
   /* savana pozdě odpoledne: rodina jde trávou, nit prochází ženou uprostřed */
@@ -210,118 +211,7 @@ export const ZVIRATA = {
     D.vineta(0.55);
     D.zastavka('mezi Vánoci a Silvestrem', 'Malý savec mezi obry', t);
   },
-  /* zahrada ráno: kos na plotě a jeho stín na zdi, který dorůstá v tyranosaura */
-  ptaci(D, t) {
-    const { W, H } = D;
-    D.vrstva('pta0', 0.25, (x, w, h, m) => {
-      const gr = x.createLinearGradient(0, 0, w, h * 0.9);
-      gr.addColorStop(0, '#f6dfae');
-      gr.addColorStop(0.5, '#e7bd86');
-      gr.addColorStop(1, '#a86f58');
-      x.fillStyle = gr;
-      x.fillRect(-m, -40, w + 2 * m, h + 80);
-      /* omítka: jemná zrna a pár vlasových prasklin */
-      const r = rng(6);
-      for (let i = 0; i < 5200; i++) {
-        x.fillStyle = r() < 0.5 ? 'rgba(255,246,220,0.16)' : 'rgba(110,66,40,0.10)';
-        const s = 0.6 + r() * 2.2;
-        x.fillRect(-m + r() * (w + 2 * m), r() * h, s * 2, s);
-      }
-      x.strokeStyle = 'rgba(120,70,46,0.22)';
-      for (let k = 0; k < 4; k++) {
-        let a = r() * w,
-          b = h * 0.1;
-        x.lineWidth = 0.9;
-        x.beginPath();
-        x.moveTo(a, b);
-        for (let i = 0; i < 26; i++) x.lineTo((a += (r() - 0.5) * 18), (b += r() * h * 0.03));
-        x.stroke();
-      }
-    });
-    /* stín větve s listy */
-    D.vrstva('pta1', 0.32, (x, w, h) => {
-      const r = rng(19);
-      x.fillStyle = 'rgba(112,66,52,0.20)';
-      for (let i = 0; i < 80; i++) {
-        const u = r(),
-          a = w * (0.66 + u * 0.42),
-          b = h * (0.06 + 0.3 * u + r() * 0.13);
-        x.beginPath();
-        x.ellipse(a, b, 16 + r() * 26, 7 + r() * 8, r() * 3, 0, TAU);
-        x.fill();
-      }
-    });
-    const u = hl(sat((t - 1.9) / 1.7)),
-      cx = W * (D.tel ? 0.46 : 0.42) + D.px(0.35),
-      dol = D.B - H * 0.035,
-      vk = Math.min(H * 0.27, W * 0.42),
-      vt = Math.min((D.B - D.T) * 0.92, W * (D.tel ? 0.255 : 0.215)) * (1 + 0.012 * Math.sin(t * 1.7)),
-      sil = (a) => ({ b1: '#7b4a44', b2: '#6a3d3c', mek: 5, a: a * 0.72 });
-    if (u < 1) D.sil('kos', cx + W * 0.03, dol, mix(vk * 1.35, vt, u), { ...sil(1 - u), sx: 1 + 0.6 * u });
-    if (u > 0) D.sil('trex', cx, dol, mix(vk * 1.35, vt, u), { ...sil(u), zrc: true, sx: 1 - 0.35 * (1 - u) });
-    /* plot a kos */
-    D.vrstva('pta2', 0.9, (x, w, h, m) => {
-      const r = rng(8),
-        y = dol;
-      for (let a = -m; a < w + m; a += 64) {
-        const v = 6 + r() * 12,
-          gr = x.createLinearGradient(a, 0, a + 56, 0);
-        gr.addColorStop(0, '#6b4632');
-        gr.addColorStop(0.12, '#4a2f24');
-        gr.addColorStop(1, '#281a17');
-        x.fillStyle = gr;
-        x.beginPath();
-        x.moveTo(a, h + 40);
-        x.lineTo(a, y + v);
-        x.lineTo(a + 28, y - 10 + v);
-        x.lineTo(a + 56, y + v);
-        x.lineTo(a + 56, h + 40);
-        x.fill();
-      }
-      x.fillStyle = '#38231c';
-      x.fillRect(-m, y + 40, w + 2 * m, 18);
-      x.fillStyle = 'rgba(255,214,160,0.35)';
-      x.fillRect(-m, y + 40, w + 2 * m, 2);
-    });
-    const kx = W * (D.tel ? 0.72 : 0.755) + D.px(0.95),
-      ky = dol + 3,
-      rot = 0.05 * Math.sin(t * 0.9) + (Math.sin(t * 2.3) > 0.94 ? 0.07 : 0),
-      wk = D.sirka('kos', vk);
-    D.sil('kos', kx, ky, vk, { b1: '#262023', b2: '#0c0a0c', lem: ['#ffe2b0', 1.6, 2, 1.5], rot, zrc: true });
-    /* žlutý zobák a kroužek kolem oka: samec kosa */
-    const c = Math.cos(rot),
-      s = Math.sin(rot),
-      bod = (a, b) => [kx + a * wk * c - b * vk * s, ky + a * wk * s + b * vk * c],
-      [ox, oy] = bod(-0.355, -0.915);
-    D.g.fillStyle = '#f0a020';
-    D.g.beginPath();
-    D.g.moveTo(...bod(-0.408, -0.945));
-    D.g.lineTo(...bod(-0.5, -0.985));
-    D.g.lineTo(...bod(-0.405, -0.985));
-    D.g.fill();
-    D.K.kruh(ox, oy, vk * 0.023, '#f0a020');
-    D.K.kruh(ox, oy, vk * 0.015, '#080606');
-    D.K.kruh(ox - vk * 0.005, oy - vk * 0.006, vk * 0.005, '#fff');
-    D.smeti(5, 24, t, { barva: '255,240,200', a: 0.5, r0: 1, r1: 3, vx: 6, vy: -4 });
-    D.vineta(0.32);
-    const nx = D.tel ? 18 : Math.max(28, W * 0.042);
-    D.napis('DNES RÁNO, U NÁS NA ZAHRADĚ', nx, D.T + 20, D.tel ? 12 : 13.5, {
-      barva: '#fff3cf',
-      prost: 1.4,
-      a: sat((t - 0.3) / 0.8),
-      stin: 0.55,
-    });
-    D.titul(
-      'I kos je dinosaurus',
-      nx,
-      D.T + 20 + Math.round(Math.min(44, W * 0.05)),
-      Math.round(Math.max(25, Math.min(46, W * 0.027))),
-      {
-        a: sat((t - 0.6) / 1),
-        stin: 0.6,
-      }
-    );
-  },
+  ptaci,
   ryba,
   kambrium,
 };

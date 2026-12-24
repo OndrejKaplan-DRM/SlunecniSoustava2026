@@ -10,9 +10,9 @@ const KAZI = 2.7 /* „V moři vymřou“: voda se začne kazit */,
 export function krizePerm(D, t) {
   const { W, H, g } = D,
     v = D.tel ? '_v' : '',
-    zv = 1.04 + 0.05 * hl(sat(t / 12)),
+    zv = 1.0 + 0.045 * hl(sat(t / 12)),
     z = hl(sat((t - KAZI) / 2.6)),
-    q = D.deska('p15_perm_zive' + v, 0.3, 0.5, 0.5, zv);
+    q = D.deska('p15_perm_zive' + v, 0.3, 0.5, 0.3, zv);
   if (!q)
     D.vrstva('prm0', 0.08, (x) =>
       D.spad(x, [
@@ -21,7 +21,7 @@ export function krizePerm(D, t) {
         [1, '#030e18'],
       ])
     );
-  if (z > 0) D.deska('p15_perm_mrtve' + v, 0.3, 0.5, 0.5, zv, z);
+  if (z > 0) D.deska('p15_perm_mrtve' + v, 0.3, 0.5, 0.3, zv, z);
   D.paprsky(
     W * 0.45 + D.px(0.2),
     -20,
@@ -48,9 +48,9 @@ export function krizePerm(D, t) {
       D.svit(
         q.x(u),
         q.y(w),
-        Math.max(D.tel ? 44 : 60, h * H * 0.75),
-        '140,255,210',
-        (0.3 + 0.07 * Math.sin(t * 2.2 + i * 1.7)) * hl(sat((t - PET - 0.5 - i * 0.18) / 0.8))
+        Math.max(D.tel ? 44 : 60, h * H * 0.95),
+        '255,206,130',
+        (0.24 + 0.05 * Math.sin(t * 2.2 + i * 1.7)) * hl(sat((t - PET - 0.5 - i * 0.18) / 0.8))
       );
   const y0 = H * (D.tel ? 0.6 : 0.565),
     B = [];
@@ -60,11 +60,17 @@ export function krizePerm(D, t) {
   g.globalAlpha = 1;
   D.vineta(0.42);
   D.zastavka('25. prosince', 'Největší vymírání', t);
-  D.titul('vymřely asi 4 druhy z 5', W / 2, H * (D.tel ? 0.36 : 0.375), D.tel ? 23 : 36, {
-    zar: 'center',
-    a: sat((t - PET) / 0.7),
-    barva: '#ffe2d0',
-  });
+  D.titul(
+    'vymřely asi 4 druhy z 5',
+    W * (D.tel ? 0.5 : 0.355),
+    H * (D.tel ? 0.36 : 0.285),
+    D.tel ? 24 : Math.max(30, Math.min(48, W * 0.026)),
+    {
+      zar: 'center',
+      a: sat((t - PET) / 0.7),
+      barva: '#ffe2d0',
+    }
+  );
 }
 
 /* „Přežije i tvůj předek.“ */

@@ -49,6 +49,9 @@ Původ a licence každého obrazu jsou v `ILUSTRACE.md`, v aplikaci pod 📚 u k
 - **Kambrické moře:** modely zvířat z diorámatu „Cambrian“ (Dolores), trilobit je sken skutečné zkameněliny *Elrathia kingii*. Barvy nikdo nezná.
   Anomalocaris, Opabinia, Hallucigenia a rybky jsou v obraze zhruba v poměru skutečných velikostí; trilobit *Elrathia* žil v dnešním Utahu, ne v Kanadě,
   a rybky předků jsou podle nálezů z Čcheng-ťiangu (asi o 10 milionů let starších).
+- **Kos a tyranosaurus:** kos je přebarvený a upravený sken špačka (delší ocas, kratší zobák, žlutý kroužek kolem oka). Stín, který se protáhne
+  v tyranosaura, je obrazná zkratka: ptáci a tyranosauři mají společné předky mezi dravými dinosaury (teropody), tyranosaurus sám předkem
+  ptáků není. V proměně k sobě patří stejná místa na těle: zobák a čenich, hrdlo a hrdlo, ocas a ocas.
 - **Ryba s nohama:** tělo je upravený sken dnešního velemloka japonského (Darwinovo muzeum), protože celou Acanthostegu nikdo nenaskenoval
   k volnému užití. Přidané jsou osmiprsté přední nohy, ocas s ploutví a oči na temeni; barvu, kůži a řeku nikdo nezná. Skutečná Acanthostega měla asi
   60 cm a širší, plošší lebku. Stromy v obraze jsou dnešní kmeny a kořeny, devonský les tvořily jiné rostliny (Archaeopteris).
