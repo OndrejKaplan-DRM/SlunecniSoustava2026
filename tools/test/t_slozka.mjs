@@ -161,6 +161,23 @@ ok(
 );
 await page.evaluate(() => window.S200.vyprava.konec && window.S200.vyprava.konec());
 await page.waitForTimeout(1500);
+/* P17 (zatím bez hlasu): obrazy, rukopis a skutečné Slunce ve filtru H-alfa ze složky */
+await page.evaluate(() => window.S200.vyprava.spust('p17', 1, 1));
+await page.waitForFunction(() => window.S200.vyprava.stav().stav === 'hraje', null, { timeout: 60000 });
+await page.waitForTimeout(8000);
+await page.screenshot({ path: path.join(out, 'pribeh_p17.jpg'), type: 'jpeg', quality: 82 });
+const pe = await page.evaluate(() => ({ st: window.S200.vyprava.stav(), n: window.S200_SLOZKA.nacteno() }));
+ok(
+  pe.st.c === 'p17' && pe.n.some((f) => /^obr\/p17_/.test(f)),
+  `příběh P17 hraje ze složky (obrazů ${pe.n.filter((f) => /^obr\/p17_/.test(f)).length})`
+);
+await page.evaluate(() => {
+  window.S200.vyprava.konec && window.S200.vyprava.konec();
+  window.S200.S.filtrPredem(1);
+});
+await page.waitForTimeout(4000);
+const sl = await page.evaluate(() => window.S200_SLOZKA.nacteno().filter((f) => /slunce_(ha|prot)/.test(f)));
+ok(sl.length >= 2, `Slunce v H-alfa ze složky: ${sl.join(', ')}`);
 
 console.log('== hudba');
 const hudba = fs.readdirSync(path.join(dir, 'data/music'))[0].replace(/\.js$/, '');

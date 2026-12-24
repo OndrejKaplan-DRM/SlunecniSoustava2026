@@ -228,9 +228,12 @@ const prekryvy = () =>
           o.push('ovládání příběhu vyčnívá z obrazovky');
       } else if (q === '#vy-tit' && document.body.classList.contains('pb-ui')) {
         /* P01: rozhraní se vrátilo, aby se mohlo vypařit – titulky pak stojí nad spodní lištou */
-        const d = document.querySelector('#dock').getBoundingClientRect();
-        /* lišta se při vypařování vlní o pár bodů, rámeček titulků má nahoře a dole prázdný okraj */
-        if (d.height > 2 && r.bottom > d.top + 9) o.push('titulky leží přes spodní lištu');
+        const dk = document.querySelector('#dock'),
+          d = dk.getBoundingClientRect(),
+          /* lišta se při vypařování zvedá a vlní (animace), proto se měří jen v klidu; rámeček titulků má prázdný okraj */
+          taje = [dk, dk.parentElement].some((e) => getComputedStyle(e).animationName !== 'none');
+        if (!taje && d.height > 2 && r.bottom > d.top + 9)
+          o.push(`titulky leží přes spodní lištu (${Math.round(r.bottom)} × ${Math.round(d.top)})`);
       } else if (q === '#vy-tit' && jede) {
         continue; /* právě sjíždějí od lišty do pruhu (lišta se zrovna schovala), nebo zpátky */
       } else if (
