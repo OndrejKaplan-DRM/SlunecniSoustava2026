@@ -29,7 +29,7 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
 - [ ] **Kostra P12 „Barva, kterou nemá nikdo“** (`docs/pribehy/P12_kostra.md`, 24. 12.): návrh dalšího dílu, na který odkazuje konec P17. Čeká na schválení
       a čtyři písmena (doporučuji a, a, a, a).
 - [ ] **Repo Atelier** pro ChatGPT a Gemini: Ondřej ho založí podle `NAVOD_ONDREJ.md` (24. 12. 00:12 „Jasně, založím repo podle návodu“)
-      a napíše „repo je“; pak ho naplním z `tools/archiv/atelier_2026-12-23.zip`. Před tím projít úkoly 001–004: plakáty, slza i krajina už od té doby
+      a napíše „repo je“; pak ho naplním z `tools/archiv/atelier.zip`. Před tím projít úkoly 001–004: plakáty, slza i krajina už od té doby
       vznikly v Blenderu, a `vstupy/002/ruce_soska.jpg` nahradit rukama ze skenu. Úkoly 101–105 (čeština příběhů pro Gemini) platí, přidat P17.
 - [ ] Sloučení do `main` a web jen s výslovným „ano“.
 ### Hotovo
