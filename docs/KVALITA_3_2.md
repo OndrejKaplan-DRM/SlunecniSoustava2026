@@ -463,3 +463,11 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
      zpoza kmene tvůj předek a zvedne hlavu do svítání.
 385. P15: nad údolím měl letět pteranodon, ten ale 66 milionů let nazpátek dávno nežil → v údolí jsou jen T. rex a Triceratops, oba z posledních
      milionů let křídy a oba z téhož kraje.
+386. **P15: ryba s nohama byla obrys mezi čárkami rostlin → živé zvíře v zarostlé devonské řece.** Tělo podle skutečného skenu velemloka,
+     na přední noze osm prstů jako u Acanthostegy; pohybuje ocasem a dýchá hrdlem. Popisek „noha s osmi prsty“ přijde, když zazní „prsty“.
+387. **P15: největší vymírání byly přeškrtnuté siluety → jedno mořské dno, které před očima odumře.** Živé a mrtvé dno je z téže kamery,
+     takže je vidět, co přesně zmizelo; kdo přežil, zůstane svítit.
+388. P15: k větě „Přežije i tvůj předek“ chyběl vlastní obraz → nora v rudém světle a v ní předek savců se srstí a okem, které je vidět.
+389. **P15: kos byl plochá černá silueta na plotě z obdélníků → ranní zeď se stínem listí a kos s každým pírkem.** Jeho stín se na slovo
+     „dinosaurus“ protáhne v tyranosaura: ze zobáku je čenich, z ocasu ocas. Kos občas mrkne.
+390. P14 na telefonu: popisek autorů snímku Kasiopeji ležel pod tabulkou původu → je pod ní.

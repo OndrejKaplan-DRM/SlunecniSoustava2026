@@ -159,10 +159,10 @@ export default {
           o: 'Zastávka 2: úsek 25.–30. prosince; malý savec v trávě mezi nohama dinosaura (ilustrace).',
         }),
         R('Jedna větev dinosaurů žije dodnes. Jsou to ptáci. I kos na zahradě je dinosaurus.', 'rod:ptaci', {
-          o: 'Od niti odbočí tenká větvička dinosaurů a končí kosem.',
+          o: 'Ranní zeď a na větvi kos. Jeho stín se na slovo „dinosaurus“ protáhne v tyranosaura (obrazná zkratka: jsou to příbuzní, ne předek a potomek).',
         }),
         R('Dvacátého prvního prosince: ryba s nohama. Nohy s prsty vznikly ještě ve vodě, ne na souši.', 'rod:ryba', {
-          o: 'Zastávka 3: ve vodě mezi rostlinami tvor s ploutvemi, ze kterých jsou nohy s prsty.',
+          o: 'Zastávka 3: v zarostlé řece leží na kmeni tvor podle Acanthostegy, na přední noze má osm prstů; hýbe ocasem a dýchá hrdlem.',
         }),
         R('Nejstarší známé stopy čtyřnohých zvířat jsou z Polska. Jsou staré asi tři sta devadesát pět milionů let.', 'rod:stopy', {
           o: 'Otisky stop v bahně (ilustrace podle nálezu ze Zachełmie).',

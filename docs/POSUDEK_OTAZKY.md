@@ -57,6 +57,9 @@ Věty jsou namluvené. Opravit jde každou zvlášť, napište prosím i drobnos
 | „Šestého září už na ní jsou oceány.“ | Usuzuje se ze zirkonů z Jack Hills (4,40 miliardy let). |
 | „Ta buňka vlastně nikdy neumřela.“ | Pointa příběhu. Dá se za ní stát? |
 | Obraz: „17. prosince: kambrium“ a zvířata burgesských břidlic | Začátek kambria je 538,8 milionu let, zvířata v obraze mají asi 508 (18. prosince); předkové obratlovců jsou z Čcheng-ťiangu (518). Vadí to? |
+| Obraz: „21. prosince: ryba s nohama“ | Tělo podle skenu dnešního velemloka, osm prstů na přední noze podle Coatese a Clackové (1990), ocas s ploutví. Je to přijatelná Acanthostega? |
+| Obraz: totéž mořské dno na konci permu živé a po vymření | Zvířata jsou z modelu ordovického moře; skupiny (lilijice, čtyřčetní koráli, ramenonožci, hlavonožci s rovnou schránkou) žily i v permu. Vadí jejich starší tvar? |
+| Obraz: stín kosa se protáhne v tyranosaura | Obrazná zkratka pro „i kos je dinosaurus“. Nesvádí k omylu, že ptáci jsou potomci tyranosaura? |
 | Obraz: po dopadu planetky stojí na spáleništi kostra T. rexe nad Triceratopsem | Obrazná zkratka ze skenu Smithsonian. Sedí pták a drobný savec jako zástupci těch, kdo přežili? |
 
 ## 5. Kulička na Václaváku

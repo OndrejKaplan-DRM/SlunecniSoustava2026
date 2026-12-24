@@ -125,6 +125,9 @@ Když je kamera uvnitř (`S.nitro.uvnitr()`), engine nekreslí scénu ani popisk
 | `render/pribehy/slza_*.js` | P14: okno, slza a voda, rok vesmíru, pec, hvězda, mračno, koloběh, odpověď (`slza_scena.js`) |
 | `render/pribehy/cesta_*.js`, `kuze_scena.js`, `pocatek_scena.js`, `strom_zivota.js`, `jaro_scena.js` | P15: cesta po niti (`bunka_cesta.js`), mikroskop, mladá Země, strom života, jaro (`bunka_scena.js`) |
 | `render/pribehy/cesta_kambrium.js` | P15, kambrické moře: dno vykreslené v Cycles, zvířata jako pásy snímků pohybu, síť světla z vln, hejno rybek (`tools/ilustrace/kambrium.py`) |
+| `render/pribehy/cesta_devon.js` | P15, ryba s nohama: jeden obraz z Cycles a v něm dva pohyblivé výřezy (ocas, hrdlo) přes `D.pohyb`; výřezy balí `tools/ilustrace/zabal_pas.py` (`tools/ilustrace/devon.py`) |
+| `render/pribehy/cesta_perm.js` | P15, největší vymírání: totéž dno živé a mrtvé z téže kamery, přeživší svítí (`data/perm.json`), a nora s předkem savců (`tools/ilustrace/perm.py`, `nora.py`) |
+| `render/pribehy/cesta_ptaci.js` | P15, kos a tyranosaurus: zeď, průhledný kos a mezi nimi stín v 16 krocích proměny, násobený do zdi (`data/kos.json`, `tools/ilustrace/kos.py`) |
 | `render/pribehy/cesta_dopad.js` | P15, dopad planetky: vrstvy ze stejné kamery (nebe klidné a hořící, kostra, kmen, žár, pták, savec se 16 polohami hlavy), místa výřezů `data/dopad.json` (`tools/ilustrace/konec_kridy.py`) |
 | `render/pribehy/slza_pole.js` | P14, miska se 40 000 kuličkami: nasypal je výpočet `tools/ilustrace/misky/nasyp.c`, vykreslil `miska.py`; modré kuličky na skutečných místech |
 | `render/pribehy/srazka_pas.js` | velká srážka v P15 a P02: ostré obrázky těles po dráze ze simulace, potom pás 45 snímků `obr/p15_srazka.webp`, čas od dotyku (`data/srazka.json`; výpočet a vykreslení `tools/ilustrace/srazka/`) |

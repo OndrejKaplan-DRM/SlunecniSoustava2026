@@ -293,7 +293,8 @@ class Scena:
         Q[:, 1], Q[:, 2] = y0 + y * np.cos(a) - z * np.sin(a), z0 + y * np.sin(a) + z * np.cos(a)
         return Q
 
-    def savec(self, uhel=0):
+    def savec(self, uhel=0, kde=None, otoc=-24, delka=0.20):
+        """kde = (x, y, směr obrazu doprava), otoc = natočení od profilu doprava ve stupních"""
         from mathutils import Matrix
 
         o = self.polyhaven('street_rat')
@@ -308,9 +309,9 @@ class Scena:
         v[:, 1] -= t * 0.42 * (v[:, 1].max() - 0.036)
         o.data.vertices.foreach_set('co', v.astype(np.float32).ravel())
         v0 = v.copy()
-        x, y, uh = self.misto(1.72, 0.235 if not self.vysku else 0.36)
+        x, y, uh = kde or self.misto(1.72, 0.235 if not self.vysku else 0.36)
         z = self.dolu([self.km], x, y)
-        M = Matrix.Translation((x, y, z - 0.004)) @ Matrix.Rotation(uh + math.radians(90 - 24), 4, 'Z') @ Matrix.Scale(0.20 / 0.077, 4)
+        M = Matrix.Translation((x, y, z - 0.004)) @ Matrix.Rotation(uh + math.radians(90 + otoc), 4, 'Z') @ Matrix.Scale(delka / 0.077, 4)
         srst = self.srst(o, M, uhel)
         o.data.vertices.foreach_set('co', self.hlava(v, uhel).astype(np.float32).ravel())
         o.data.transform(M)

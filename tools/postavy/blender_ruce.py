@@ -172,12 +172,13 @@ def kamera(p, cil, f_mm, clona=None, ostri=None):
 
 
 def rendruj(out, W, H, vz, pozadi=(0, 0, 0), sila=0.0, pruhledne=True, expozice=0.0, look=None, neutralni=False):
-    w = bpy.data.worlds.new('w')
-    sc.world = w
-    w.use_nodes = True
-    bg = w.node_tree.nodes['Background']
-    bg.inputs[0].default_value = (*pozadi, 1)
-    bg.inputs[1].default_value = sila
+    if pozadi is not None:  # None = scéna už má vlastní svět (mlha v lese)
+        w = bpy.data.worlds.new('w')
+        sc.world = w
+        w.use_nodes = True
+        bg = w.node_tree.nodes['Background']
+        bg.inputs[0].default_value = (*pozadi, 1)
+        bg.inputs[1].default_value = sila
     r = sc.render
     r.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
