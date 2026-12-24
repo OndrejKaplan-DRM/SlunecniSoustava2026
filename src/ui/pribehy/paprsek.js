@@ -2,13 +2,18 @@
 // a Merkuru míjela jako obruče; t = kolik vteřin letí světlo ze Země, h = kam se dívá (0 zpátky na Zemi, 1 dopředu na Slunce).
 // Otočka mezi oběma směry je plynulá: těleso, kolem kterého kamera počítá polohu, se vymění, až když je druhé uprostřed obrazu.
 import { P, shape, SUN, EARTH } from '../../core/sim.js';
+import { createVrstvaPaprsku } from '../../render/pribehy/paprsek_vrstva.js';
 
 const C_KM = 299792.458;
 const hladce = (u) => u * u * u * (u * (6 * u - 15) + 10);
 const sat = (u) => Math.max(0, Math.min(1, u));
 
 export function createPaprsek(S, H, V) {
-  const cam = { t: 0, h: 0 };
+  const cam = { t: 0, h: 0 },
+    vr = createVrstvaPaprsku(S);
+  let drahy = 0 /* dráhy aplikace, které let vypnul */,
+    mluvi = '',
+    doma = false;
   /* doba letu světla z povrchu Slunce k Zemi v daný den */
   const AU_T = () =>
     (Math.hypot(P[EARTH * 3] - P[SUN * 3], P[EARTH * 3 + 1] - P[SUN * 3 + 1], P[EARTH * 3 + 2] - P[SUN * 3 + 2]) -
@@ -22,7 +27,7 @@ export function createPaprsek(S, H, V) {
       [y, p] = S.smerKeSlunci(EARTH),
       doSl = Math.max(0, K - t) * C_KM,
       /* výška nad paprskem: u obou těles skoro nic, uprostřed cesty desítky milionů kilometrů */
-      L = Math.min(0.15 * t * Math.min(1, t / 90) * C_KM, 0.05 * (doSl + Rs)),
+      L = Math.min(0.28 * t * Math.min(1, t / 60) * C_KM, 0.2 * (doSl + Rs)),
       a1 = Math.asin(L / (Re + t * C_KM)),
       a2 = Math.asin(L / (Rs + doSl)),
       uSlunce = h > 0.999 || (t > K / 2 && h > 0);
@@ -48,6 +53,8 @@ export function createPaprsek(S, H, V) {
   /* o.h = [odkud, kam] pohled, o.ot = kdy se otáčí (podíl letu), o.v = [[ms, t], …] body cesty, které mají sedět s hlasem */
   function letet(a, b, za, o, rychle, konec) {
     cam.t = a;
+    mluvi = o.obruce && rychle ? 'dráha Merkuru' : o.mesic ? 'dráha Měsíce' : '';
+    doma = o.h[1] < o.h[0];
     S.naklon(0, true);
     if (rychle) {
       na(b, o.h[1]);
@@ -109,13 +116,26 @@ export function createPaprsek(S, H, V) {
       /* popisek obruče drží s hlasem: [od, do] Venuše, od kdy Merkur */
       const c = now - L.t0,
         [v0, v1, m0] = L.obruce;
-      H.pocitadlo(c > m0 ? 'dráha Merkuru' : c > v0 && c < v1 ? 'dráha Venuše' : null, '');
+      mluvi = c > m0 ? 'dráha Merkuru' : c > v0 && c < v1 ? 'dráha Venuše' : '';
     }
     if (u >= 1) {
-      H.pocitadlo(null);
+      mluvi = '';
       V.let = null;
       if (L.konec) L.konec();
     }
   }
-  return { AU_T, cam, na, letet, krok };
+  /* každý snímek: let a vrstva s obručemi; dráhy aplikace se po dobu letu nekreslí */
+  function snimek(now) {
+    if (V.let) krok(now);
+    vr.krok(now, cam.t, cam.h, AU_T(), mluvi, doma);
+    if (vr.on && S.orbMode) [drahy, S.orbMode] = [S.orbMode, 0];
+    else if (!vr.on && drahy) [S.orbMode, drahy] = [drahy, 0];
+  }
+  function cisto() {
+    cam.t = cam.h = 0;
+    mluvi = '';
+    vr.zhasni();
+    if (drahy) [S.orbMode, drahy] = [drahy, 0];
+  }
+  return { AU_T, cam, na, letet, snimek, cisto };
 }

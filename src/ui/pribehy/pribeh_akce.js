@@ -151,7 +151,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
         return letet(cam.t > K * 0.9 ? cam.t : K, 0.045, ms(x, (V.veta || 5000) + 2600), o, rychle);
       }
       const a = Math.max(0.05, cam.t);
-      if (+k < 60) return letet(a, +k, za, { h: [cam.h, 0] }, rychle);
+      if (+k < 60) return letet(a, +k, za, { h: [cam.h, 0], mesic: true }, rychle);
       /* dál se dívá dopředu na Slunce; dráhu Venuše mine s koncem první věty, dráhu Merkuru na konci druhé */
       const v = V.info && V.info.v && V.info.v.length > 1 ? V.info.v[1] : za * 0.6,
         body = [
@@ -367,7 +367,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
     V.tp = now;
     H.dt = Math.min(dt, 100);
     if (V.on) {
-      if (V.let) PA.krok(now);
+      PA.snimek(now);
       if (V.sway && S.focus === SUN && !S.flying()) {
         const t = (now - V.sway.t0) / 1000;
         S.cam.yaw = V.sway.y + 0.1 * Math.sin(t * 0.21);
@@ -403,7 +403,7 @@ export function createPribehAkce(S, A, ui, povrch, ak) {
   }
   function cisto() {
     V.let = V.hra = V.poc = V.sway = V.vrs = null;
-    cam.t = cam.h = 0;
+    PA.cisto();
     S.naklon(0, true);
     H.cisto();
     T.ukaz(null, true);
