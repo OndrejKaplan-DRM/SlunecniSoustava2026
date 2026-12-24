@@ -198,7 +198,9 @@ const prekryvy = () =>
         })
         .map(([q, e]) => [q, e.getBoundingClientRect()]),
       o = [],
-      jede = ['#vy-tit', '#vy-pill'].some((q) => document.querySelector(q).getAnimations().length);
+      jede = ['#vy-tit', '#vy-pill'].some((q) => document.querySelector(q).getAnimations().length),
+      jedeUk =
+        !!document.querySelector('#at-mer .uk') && document.querySelector('#at-mer .uk').getAnimations().length > 0;
     for (let a = 0; a < V.length; a++)
       for (let b = a + 1; b < V.length; b++) {
         if (/watt/.test(V[a][0]) && /watt/.test(V[b][0])) continue; /* posuvník smí jet přes obrázky na ose */
@@ -206,6 +208,8 @@ const prekryvy = () =>
           continue; /* datum kurzoru × popisek značky v jiném řádku */
         if (jede && /vy-(tit|pill)$/.test(V[a][0]) && /vy-(tit|pill)$/.test(V[b][0]))
           continue; /* titulky a lišta si právě mění místo */
+        if (jedeUk && /at-mer/.test(V[a][0]) && /at-mer/.test(V[b][0]))
+          continue; /* ukazatel měřítka právě projíždí kolem popisků */
         const [r, s] = [V[a][1], V[b][1]],
           x = Math.min(r.right, s.right) - Math.max(r.left, s.left),
           y = Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top);
