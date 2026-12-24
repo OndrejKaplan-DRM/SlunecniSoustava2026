@@ -40,8 +40,10 @@ export function createElektronAkce(S, A, SL) {
   let filtr = false;
   const ilu = () => SL.H.ilu(Z.on, Z.on ? Z.stitek() : '');
   /* Slunce zpátky ve viditelném světle, jakmile se od něj odchází */
+  let drahy = 0; /* dráhy planet, než je schoval pohled na Slunce */
   const bezFiltru = () => {
     H.filtrPryc();
+    if (drahy) [S.orbMode, drahy] = [drahy, 0];
     if (!filtr) return;
     filtr = false;
     S.setSunMode(0);
@@ -87,7 +89,9 @@ export function createElektronAkce(S, A, SL) {
       Z.vypni(rychle);
       ilu();
       if (k === '0') return bezFiltru();
-      const alt = S.celeAlt(SUN, shape[SUN].rmax * 2.1);
+      /* celý kotouč i s protuberancemi mezi pruhy kina, bez čar drah za ním */
+      const alt = S.celeAlt(SUN, shape[SUN].rmax * 2.9);
+      if (S.orbMode) [drahy, S.orbMode] = [S.orbMode, 0];
       if (S.focus !== SUN) S.jump(SUN);
       S.autoRot = false;
       S.cam.alt = S.cam.altT = alt;

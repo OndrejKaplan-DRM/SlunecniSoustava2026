@@ -10,7 +10,8 @@ const OTAZKA = 'Co by bylo na snímku elektronu v atomu?',
 const CSS = `
 #el-tt { left: 6vw; bottom: calc(4.5vh - 12px); font-size: 14px; opacity: 0; } #el-tt.on { opacity: 0.72; }
 body.mob #el-tt { left: calc(6vw + 4px); bottom: calc(9vh + 96px); font-size: 13px; padding: 3px 11px 4px; border-radius: 11px; background: rgba(4, 8, 18, 0.5); } body.mob #el-tt.on { opacity: 0.9; animation: el-pryc 0.6s ease 7s forwards; } @keyframes el-pryc { to { opacity: 0; } }
-#el-ha { left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: calc(9vh + 34px); }
+/* nad místem, kam titulky uhnou, když je vidět ovládání */
+#el-ha { left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: calc(9vh + 74px); }
 #el-ha.on { pointer-events: auto; }
 #el-ha button { display: flex; align-items: center; gap: 12px; padding: 13px 26px 14px 20px; border-radius: 99px; border: 1px solid rgba(255, 190, 170, 0.65); background: rgba(60, 10, 8, 0.62); color: #fff3ec; font-size: clamp(16px, 1.3vw, 22px); font-weight: 650; transition: background 0.25s, transform 0.2s; }
 #el-ha button:hover, #el-ha button:focus-visible { background: rgba(150, 26, 16, 0.85); transform: translateY(-2px); outline: none; }

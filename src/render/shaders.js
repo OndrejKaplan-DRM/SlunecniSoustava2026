@@ -181,6 +181,7 @@ uniform vec4 uRez; uniform vec4 uZv; /* 3.1: uRez = (azimut výseče, půlúhel,
 uniform vec2 uNeu; /* 3.1 (P02): filtr neutrina – (šířka oblasti vzniku v poloměrech Slunce, podíl zachycených druhů) */
 precision highp sampler2DArray;
 uniform sampler2DArray tGran; uniform vec2 uGran; /* 3.2: zrna ze skutečného filmu – (načteno 0/1, snímek smyčky 0–16) */
+uniform sampler2D tHa; uniform float uHa; /* 3.2: povrch v čáře H-alfa ze skutečných snímků (GONG), podíl 0–1 */
 varying vec3 vO; varying vec3 vN; varying vec3 vP;
 ${NOISE}
 ${SUNLIB}
@@ -263,10 +264,15 @@ void main(){
     float fib = vn(o * vec3(70.0, 70.0, 24.0) + uTime * 0.2), fil = 1.0 - abs(2.0 * vn(o * vec3(7.0, 7.0, 19.0) + 11.0) - 1.0);
     float net = 1.0 - smoothstep(0.0, 0.5, cS.x), thr = vn(o * vec3(150.0, 150.0, 60.0) + 2.0);
     float v = 0.44 + (big - 0.5) * 0.20 + (fib - 0.5) * 0.26 + (mid - 0.5) * 0.14 + pow(vn(o * 85.0 + 7.0), 2.0) * 0.22 + net * wS * 0.10 + wM * (0.5 - cM.x) * 0.22 + (thr - 0.5) * 0.16 * (wM + wG) + wG * (0.5 - cG.x) * 0.12;
+    v *= 1.0 - 0.8 * smoothstep(0.93, 0.975, fil) * smoothstep(0.50, 0.64, vn(o * 3.1 + 5.0)) * (0.7 + 0.3 * vn(o * 90.0));  // tmavé filamenty
+    if (uHa > 0.001) {                                 // 3.2: skutečný povrch (filamenty, plage, fibrily); zblízka přidá jemnost šum
+      vec2 chv = vec2(vn(o * 52.0 + vec3(0.0, 0.0, uTime * 1.1)), vn(o * 52.0 + vec3(9.0, uTime * 1.1, 0.0))) - 0.5;
+      float s = texture2D(tHa, uv + chv * vec2(0.0010 / max(cos(lat), 0.2), 0.0020)).r - 0.502, bl = smoothstep(0.0013, 0.0003, px);
+      float vH = 0.50 + s * (s > 0.0 ? 1.45 : 2.30) + (big - 0.5) * 0.10 + ((fib - 0.5) * 0.12 + wM * (0.5 - cM.x) * 0.10 + wG * (0.5 - cG.x) * 0.10) * bl;
+      v = mix(v, vH, uHa); }
     vec2 qn = q / max(length(q), 1e-5); float sup = vn(vec3(qn * 11.0, length(q) * 22.0 + kb));  // fibrily kolem skvrn
     v = mix(v, 0.36 + 0.5 * sup, ar * 0.55 * (1.0 - sp.y));
-    v += ar * 0.20 * (0.5 + 0.7 * vn(o * 55.0 + 2.0)) + 0.5 * arcs * (1.0 - sp.y); // plage a oblouky mezi skvrnami
-    v *= 1.0 - 0.8 * smoothstep(0.93, 0.975, fil) * smoothstep(0.50, 0.64, vn(o * 3.1 + 5.0)) * (0.7 + 0.3 * vn(o * 90.0));  // tmavé filamenty
+    v += ar * 0.20 * (0.5 + 0.7 * vn(o * 55.0 + 2.0)) + 0.5 * arcs * (1.0 - sp.y) * (1.0 - 0.85 * uHa); // plage a oblouky mezi skvrnami
     v = mix(v, 0.16 + 0.2 * sp.z, sp.y * 0.8); v = mix(v, 0.05, sp.x);
     // 3.2: odstín podle skutečných snímků v čáře H-alfa (NSO, noao-5007): červená, jasná místa přes oranžovou do žluta
     col = mix(vec3(0.13, 0.004, 0.002), vec3(0.86, 0.040, 0.014), clamp(v * 1.25, 0.0, 1.0)) + vec3(1.0, 0.50, 0.12) * max(0.0, v - 0.70) * 1.7;
@@ -318,6 +324,7 @@ export const PROM_FS = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_fragment>
 uniform vec3 uCtr; uniform float uRad; uniform mat3 uRot; uniform float uTime; uniform float uMode; uniform float uI; uniform vec4 uFlare; uniform float uErupt; uniform vec4 uAR[24]; uniform vec4 uAB[24];
+uniform sampler2D tPr; uniform float uPr; /* 3.2: skutečné protuberance, 28 pohledů kolem Slunce nad sebou */
 varying vec3 vW;
 ${NOISE}
 float hk(float k){ return fract(sin(k * 12.9898 + 4.1) * 43758.5453); }
@@ -325,14 +332,21 @@ void main(){
   #include <logdepthbuf_fragment>
   vec3 d = normalize(vW); float tc = dot(uCtr, d); if (tc < 0.0) discard; vec3 qw = (d * tc - uCtr) / uRad; float b = length(qw); if (b < 0.985 || b > 1.78) discard;
   vec3 q0 = qw * uRot, dl = d * uRot; float I = 0.0, hot = 0.0, pxr = fwidth(b);
+  float sk = uMode < 1.5 || uMode > 2.5 ? uPr : 0.0;   // podíl skutečných snímků (v EUV zůstávají oblouky nad skvrnami)
+  if (sk > 0.001) {                                    // úhel od severu ve směru otáčení a výška nad okrajem → pás snímku pro tuhle délku pohledu
+    vec3 c = -normalize(uCtr) * uRot, ev = normalize(vec3(-c.y, c.x, 1e-6)), sv = cross(c, ev);
+    float hh = (b - 1.002) / 0.12, fi = atan(dot(q0, ev), dot(q0, sv)) * 0.15915494 + 0.0008 * hh * (vn(q0 * 34.0 + vec3(0.0, 0.0, uTime * 0.7)) - 0.5);
+    if (hh < 1.0) { float Lk = fract(atan(c.y, c.x) * 0.15915494 + 1.0) * 28.0, k0 = floor(Lk), y = 1.0 - clamp(hh, 0.02, 0.98), lod = log2(max(1.0, pxr * 560.0));
+      float a = mix(textureLod(tPr, vec2(fi, 1.0 - (k0 + y) / 28.0), lod).r, textureLod(tPr, vec2(fi, 1.0 - (mod(k0 + 1.0, 28.0) + y) / 28.0), lod).r, smoothstep(0.3, 0.7, Lk - k0));
+      I += pow(max(a - 0.05, 0.0), 0.72) * smoothstep(1.0, 0.8, hh) * smoothstep(-0.012, 0.0, hh) * 3.4 * sk; } }
   for (int s = 0; s < 5; s++) { float ls = (float(s) - 2.0) * 0.11; vec3 p = q0 + dl * ls; float r = length(p), h = r - 1.0; vec3 n = p / r; if (h < 0.0) continue;
     // spikule: nízký les výtrysků
     float spk = vn(n * 260.0 + vec3(0.0, 0.0, uTime * 3.0)); I += smoothstep(0.003 + 0.014 * spk * spk, 0.0, h) * 0.22;
     // klidové protuberance: závěsy z vláken
     float top = 0.03 + 0.10 * vn(n * 3.0 + 8.0) + 0.03 * vn(n * 38.0), cl = smoothstep(0.66, 0.80, vn(n * 6.0 + 3.0)) * smoothstep(top, top * 0.55, h);
-    if (cl > 0.0) { float wn = vn(n * 26.0 + vec3(0.0, h * 22.0, 0.0)), rd = 1.0 - abs(2.0 * vn(n * 74.0 + wn * 2.6 + vec3(0.0, 0.0, h * 30.0 - uTime * 0.5)) - 1.0), rj = 1.0 - abs(2.0 * vn(n * 31.0 + wn * 1.9 + vec3(h * 24.0, 0.0, 0.0)) - 1.0);
+    if (cl * (1.0 - sk) > 0.0) { cl *= 1.0 - sk; float wn = vn(n * 26.0 + vec3(0.0, h * 22.0, 0.0)), rd = 1.0 - abs(2.0 * vn(n * 74.0 + wn * 2.6 + vec3(0.0, 0.0, h * 30.0 - uTime * 0.5)) - 1.0), rj = 1.0 - abs(2.0 * vn(n * 31.0 + wn * 1.9 + vec3(h * 24.0, 0.0, 0.0)) - 1.0);
       I += cl * (0.05 + 1.25 * pow(rd, 5.0) + 0.9 * pow(rj, 7.0)) * smoothstep(0.0, 0.006, h) * 0.62; } /* 3.2: svislá vlákna a oblouky místo drobného šumu */
-    for (int k = 0; k < 24; k++) { vec4 g = uAR[k]; if (g.w < 15.0) continue; float c = dot(n, g.xyz); if (c < 0.955) continue; float fk = float(k) + uAB[k].y * 31.0, ang = acos(min(c, 1.0)), w = clamp(uAB[k].w * 1.6, 0.04, 0.18) * (0.8 + 0.4 * hk(fk + 1.0)), H = (0.03 + 0.14 * clamp(sqrt(g.w / 600.0), 0.0, 1.0)) * (0.6 + 0.6 * hk(fk + 2.0));
+    if (sk < 0.5) for (int k = 0; k < 24; k++) { vec4 g = uAR[k]; if (g.w < 15.0) continue; float c = dot(n, g.xyz); if (c < 0.955) continue; float fk = float(k) + uAB[k].y * 31.0, ang = acos(min(c, 1.0)), w = clamp(uAB[k].w * 1.6, 0.04, 0.18) * (0.8 + 0.4 * hk(fk + 1.0)), H = (0.03 + 0.14 * clamp(sqrt(g.w / 600.0), 0.0, 1.0)) * (0.6 + 0.6 * hk(fk + 2.0));
       float x = ang / w; if (x < 1.0) { float sh = sqrt(1.0 - x * x), th = max(0.0022 + 0.002 * hk(fk + 3.0), pxr * 0.8), wob = 0.010 * (vn(n * 40.0 + fk) - 0.5);
         for (int m = 0; m < 3; m++) { float hm = H * (1.0 - 0.3 * float(m)) * sh + wob; float e = (h - hm) / th; I += exp(-e * e) * (0.62 - 0.12 * float(m)) * (0.3 + 0.9 * vn(n * 120.0 + fk)); }
         hot += exp(-h * 45.0) * (1.0 - x) * 0.07; }

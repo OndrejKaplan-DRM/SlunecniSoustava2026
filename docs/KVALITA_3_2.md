@@ -377,3 +377,7 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 313. Protuberance u okraje Slunce vypadaly jako kožíšek → vlákna a oblouky.
 314. Erupce byla bílý kotouč → jasné stužky.
 315. Karta mlhoviny v Orionu: 1 350 světelných let → 1 270 podle družice Gaia.
+316. Pruhy spektra zakrývaly spektroskop → skládají se odspodu a každý další je nadzvedne.
+317. Při každém klepnutí do obrazu vyskočila lišta ovládání a titulky se přesunuly přes přístroje → při hraní zůstává obraz čistý, ovládání
+     vrátí ruka u dolního okraje (všechny příběhy).
+318. Lišta ovládání a titulky se při schovávání na okamžik překryly → nejdřív zmizí lišta, potom sjedou titulky.
