@@ -156,7 +156,7 @@ const SCENY = {
       D.svit(ex, ey, er * 1.5, '255,130,60', 0.22);
       planeta(D, 'p15_lava', ex, ey, er, 1, t * 0.02);
       D.g.globalAlpha = 1;
-      planeta(D, 'p15_mesic', tx, ty, 0.121 * v * mix(0.72, 1, p), 1, t * 0.12);
+      planeta(D, 'p15_theia', tx, ty, 0.121 * v * mix(0.72, 1, p), 1, t * 0.05);
       D.svit(tx, ty, 0.2 * v, '255,170,110', 0.22 * p);
     }
     if (t >= TB) {
@@ -286,14 +286,13 @@ const SCENY = {
 export function createPocatek(K) {
   const D = dio(K),
     st = { faze: 'zeme' };
-  prednacti('p15_ocean', 'p15_mesic', 'p15_lava', 'p15_zhava', 'p15_srazka', 'p15_zirkon');
+  prednacti('p15_ocean', 'p15_mesic', 'p15_theia', 'p15_lava', 'p15_zhava', 'p15_srazka', 'p15_zirkon');
   return {
     faze: (f) => void (st.faze = f),
     stav: () => ({ faze: st.faze }),
     draw(t, f, tf) {
       D.kam = 0;
       (SCENY[f] || SCENY.zeme)(D, tf);
-      D.zrno(0.035);
     },
   };
 }

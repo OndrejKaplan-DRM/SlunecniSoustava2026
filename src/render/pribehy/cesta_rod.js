@@ -41,6 +41,82 @@ function rodokmen(D) {
   return { bod, cil, x0, mid };
 }
 
+/* štafeta: předkové stojí na niti za sebou a dívají se k prstu; světlo doběhne od první buňky až k němu, každého cestou
+   rozsvítí a nikde se nezastaví. Šířky v bodech okna 1280 (na telefonu menší), mezery stejné. */
+const RADA = [
+  ['luca', 46],
+  ['jadro', 58],
+  ['pikaia', 92],
+  ['acantho', 124],
+  ['thrinax', 112],
+  ['savec', 94],
+  ['zena', 62],
+];
+function stafeta(D, t, n, L, fx, fy) {
+  if (!isFinite(L)) return;
+  const m = D.tel ? D.W / 640 : D.W / 1280,
+    celkem = RADA.reduce((q, [, w]) => q + w * m, 0),
+    zac = D.tel ? 24 : 30 * m,
+    mez = Math.max(6, (L * (D.tel ? 0.9 : 0.93) - zac - celkem) / RADA.length),
+    B0 = 4.3 /* kdy světlo vyběhne */,
+    CAS = 4.4,
+    beh = (t - B0) / CAS,
+    dalsi = beh > 1.35 ? ((beh - 1.35) % 1.6) / 1 : -1,
+    svetla = [beh, dalsi].filter((q) => q > 0 && q < 1).map((q) => q * L);
+  let l = zac;
+  RADA.forEach(([k, w0], i) => {
+    const w = w0 * m,
+      s = l + w / 2,
+      [x, y] = n.na(s),
+      [ax, ay] = n.na(Math.max(0, s - w * 0.3)),
+      [bx, by] = n.na(Math.min(L, s + w * 0.3)),
+      vpravo = bx >= ax,
+      rot = Math.atan2((by - ay) * (vpravo ? 1 : -1), Math.abs(bx - ax)) * 0.8,
+      a = hl(sat((t - 1.1 - i * 0.34) / 0.7)),
+      prosel = sat((beh * L - s) / (40 * m) + 0.5),
+      zablesk = Math.max(0, ...svetla.map((q) => Math.exp(-(((q - s) / (62 * m)) ** 2)))),
+      j = sat((k === 'zena' ? 0.85 : 0.62) * prosel + zablesk);
+    l += w + mez;
+    if (a <= 0) return;
+    D.svit(x, y - w * 0.12, w * (0.9 + 0.5 * zablesk), '120,240,196', (0.16 + 0.42 * j) * a);
+    const vzhled = [
+      [{ b1: '#2f8579', b2: '#0d3b3f', lem: ['#c8ffe6', 0.6, 2, 1.3] }, a],
+      [{ b1: '#eafff5', b2: '#86e0bf' }, a * j],
+    ];
+    if (k === 'luca' || k === 'jadro') {
+      bunkicka(D, x, y, w * 0.5, k === 'luca' ? ['170,255,214', '60,150,120', ''] : undefined, a);
+      D.svit(x, y, w * 0.62, '214,255,236', 0.75 * a * j);
+    } else if (k === 'zena') {
+      const v = w * 2.45;
+      D.loutka('zena', x, y + 4 * m, v, t, { b: '#2f8579', zrc: !vpravo, a, plna: 1 });
+      D.loutka('zena', x, y + 4 * m, v, t, { b: '#d9fff0', zrc: !vpravo, a: a * j, plna: 1 });
+    } else
+      for (const [o, kr] of vzhled) {
+        if (kr <= 0.01) continue;
+        const v = w / D.sirka(k, 1),
+          ryba = k === 'pikaia' || k === 'acantho',
+          kyv = ryba ? 0.045 * Math.sin(t * (k === 'pikaia' ? 5 : 2.2)) : 0;
+        D.sil(k, x, y + (ryba ? v * 0.5 : 3 * m), v, {
+          ...o,
+          a: kr,
+          zrc: !vpravo,
+          rot: rot + kyv,
+        });
+      }
+  });
+  for (const q of svetla) {
+    const [x, y] = n.na(q);
+    D.svit(x, y, 58 * m, '190,255,226', 0.85);
+    D.svit(x, y, 17 * m, '255,255,255', 1);
+  }
+  /* doběhlo: prst se rozzáří */
+  const dobeh = beh - 1;
+  if (dobeh > 0) {
+    D.svit(fx, fy, 170 * m * (D.tel ? 1.5 : 1), '206,255,232', 0.85 * Math.exp(-dobeh * 3.2) + 0.12);
+    D.svit(fx, fy, 60 * m * (D.tel ? 1.5 : 1), '255,255,246', 0.9 * Math.exp(-dobeh * 2.2) + 0.25);
+  }
+}
+
 export const ROD = {
   /* každá buňka vzniká z buňky: dělení za dělením, kamera sleduje jednu z dceřiných buněk */
   retez(D, t) {
@@ -203,9 +279,16 @@ export const ROD = {
     /* rozpínající se žár */
     const u = 1 - Math.exp(-t * 0.9),
       R = m * (0.1 + 1.5 * u);
-    D.svit(cx, cy, R, `255,${mix(236, 120, chl) | 0},${mix(214, 60, chl) | 0}`, 1 - 0.78 * sat((t - 0.6) / 5));
+    const zhasni = 1 - 0.8 * sat((t - 9) / 1.8); /* žár pohasne, když se obal hvězdy rozletí */
+    D.svit(
+      cx,
+      cy,
+      R,
+      `255,${mix(236, 120, chl) | 0},${mix(214, 60, chl) | 0}`,
+      (1 - 0.78 * sat((t - 0.6) / 5)) * zhasni
+    );
     D.svit(cx, cy, R * 0.45, '255,250,240', 1 - sat(t / 2.6));
-    D.svit(cx, cy, m * (0.3 + 2.4 * u), '255,150,90', 0.34 * (1 - 0.7 * sat((t - 3) / 4)));
+    D.svit(cx, cy, m * (0.3 + 2.4 * u), '255,150,90', 0.34 * (1 - 0.7 * sat((t - 3) / 4)) * zhasni);
     if (t < 1.1) {
       g.fillStyle = `rgba(255,250,240,${(1 - t / 1.1) ** 2})`;
       g.fillRect(0, 0, W, H);
@@ -262,19 +345,8 @@ export const ROD = {
         X = x * W,
         Y = D.T + y * (D.B - D.T);
       if (a <= 0) return;
-      D.svit(X, Y, 62 * v * D.s, b, 0.8 * a);
-      D.svit(X, Y, 18 * v * D.s, '255,255,255', a);
-      /* paprsky jako na fotografii */
-      g.globalAlpha = 0.5 * a;
-      g.strokeStyle = `rgb(${b})`;
-      g.lineWidth = 1.1;
-      g.beginPath();
-      g.moveTo(X - 40 * v * D.s, Y);
-      g.lineTo(X + 40 * v * D.s, Y);
-      g.moveTo(X, Y - 40 * v * D.s);
-      g.lineTo(X, Y + 40 * v * D.s);
-      g.stroke();
-      g.globalAlpha = 1;
+      D.svit(X, Y, 80 * v * D.s, b, 0.42 * a);
+      D.hvezda(X, Y, 215 * v * D.s * (0.97 + 0.03 * Math.sin(t * 2.1 + i * 2)), b, a);
     });
     const w = t - 9.3;
     if (w > 0) {
@@ -286,24 +358,46 @@ export const ROD = {
           ['kyslík', '130,200,255'],
           ['železo', '255,150,110'],
         ];
-      D.svit(X, Y, m * 0.42 * q + 30, '255,236,214', Math.exp(-w * 1.5));
-      const r2 = rng(6);
-      for (let i = 0; i < 150; i++) {
-        const f = r2() * TAU,
-          d = m * 0.36 * q * (0.55 + 0.5 * r2());
-        D.svit(
-          X + Math.cos(f) * d * 1.25,
-          Y + Math.sin(f) * d,
-          (8 + r2() * 13) * D.s,
-          PRV[i % 3][1],
-          0.85 * Math.exp(-w * 0.1)
+      /* rozlétlý obal: skutečný zbytek hvězdy (Cassiopeia A, Webbův dalekohled) – jsou v něm právě tyhle prvky */
+      const im = obr('p14_casa'),
+        sir = Math.max((D.B - D.T) * 1.55, W * (D.tel ? 1.5 : 0)) * mix(0.3, 1, 1 - Math.exp(-w * 1.25));
+      if (im) {
+        /* okraj snímku rozplynout do ztracena, jinak by na mlze svítil obdélník */
+        const c = D.plat(
+          'casa_obal',
+          900,
+          1030,
+          (q) => {
+            q.drawImage(im, 0, 0, 900, 1030);
+            q.globalCompositeOperation = 'destination-in';
+            q.translate(414, 515);
+            q.scale(1, 1.12);
+            const gr = q.createRadialGradient(0, 0, 250, 0, 0, 452);
+            gr.addColorStop(0, '#000');
+            gr.addColorStop(0.45, 'rgba(0,0,0,0.75)');
+            gr.addColorStop(1, 'rgba(0,0,0,0)');
+            q.fillStyle = gr;
+            q.fillRect(-900, -1000, 1800, 2000);
+          },
+          1
         );
+        g.globalCompositeOperation = 'lighter';
+        g.globalAlpha = hl(sat(w / 0.9));
+        const vys = (sir * im.naturalHeight) / im.naturalWidth;
+        g.drawImage(c, X - sir * 0.46, Y - vys * 0.5, sir, vys);
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = 'source-over';
       }
+      D.svit(X, Y, m * 0.42 * q + 30, '255,236,214', Math.exp(-w * 1.5));
       PRV.forEach(([jm, b], i) => {
         const a = hl(sat((w - 0.5 - i * 0.3) / 0.6)),
           x = X + (i - 1) * Math.min(W * 0.3, 190);
         D.svit(x - 12, yl, 14, b, a);
         D.napis(jm, x, yl, vl, { a });
+      });
+      D.napis('Cassiopeia A: ESA/Webb, NASA, CSA, STScI', W - 24, D.T + (D.tel ? 40 : 66), D.tel ? 11 : 12, {
+        zar: 'right',
+        a: 0.75 * sat((w - 0.6) / 0.8),
       });
     }
     D.vineta(0.35);
@@ -401,17 +495,7 @@ export const ROD = {
       ),
       n = D.nit(B, -t, { do_: hl(sat((t - 0.2) / 2)), sila: 1.2 });
     D.svit(fx, fy, 40 + 9 * Math.sin(t * 4), '206,255,232', sat((t - 1.9) / 0.5));
-    if (n) {
-      const L = n.L / Math.max(0.001, hl(sat((t - 0.2) / 2)));
-      PREDKOVE.forEach((o, i) => {
-        const a = hl(sat((t - 4.4 - i * 0.5) / 0.7));
-        if (a <= 0 || !isFinite(L)) return;
-        const [x, y] = n.na(L * (0.06 + (i / PREDKOVE.length) * (uz ? 0.86 : 0.76))),
-          vv = Math.min(H * (uz ? 0.14 : 0.21), W * 0.26);
-        D.svit(x, y, vv * 0.6, '120,240,196', 0.3 * a);
-        predek(D, o.k, x, y - (uz ? 4 : 0), vv, t, a, true, true);
-      });
-    }
+    if (n) stafeta(D, t, n, n.L / Math.max(0.001, hl(sat((t - 0.2) / 2))), fx, fy);
     D.vineta(0.42);
     D.zastavka('dnes', 'Nit se nepřetrhla', t);
   },

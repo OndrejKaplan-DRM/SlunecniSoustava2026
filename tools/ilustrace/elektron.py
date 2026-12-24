@@ -419,6 +419,74 @@ def ramecek(y, x, z0, z1, t, m, hl=0.16):
         kvadr(c, r, m, 0.03)
 
 
+def tenke_sklo(jm, stred=(0.93, 0.97, 1.0), kraj=(0.42, 0.50, 0.58), hr=0.035):
+    """tenké sklo baňky: průhledné, na okraji tmavší a odráží podle úhlu (Fresnel); žádná mléčná blána"""
+    m = bpy.data.materials.new(jm)
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    out = next(x for x in n if x.type == 'OUTPUT_MATERIAL')
+    t, x = n.new('ShaderNodeBsdfTransparent'), n.new('ShaderNodeMixShader')
+    g = n.new('ShaderNodeBsdfAnisotropic')
+    g.inputs['Roughness'].default_value = hr
+    f, w, q, c = n.new('ShaderNodeFresnel'), n.new('ShaderNodeLayerWeight'), n.new('ShaderNodeMath'), n.new('ShaderNodeMix')
+    f.inputs['IOR'].default_value = 1.5
+    w.inputs['Blend'].default_value = 0.5
+    q.operation, q.inputs[1].default_value = 'POWER', 3.0
+    c.data_type = 'RGBA'
+    c.inputs['A'].default_value, c.inputs['B'].default_value = (*stred, 1), (*kraj, 1)
+    l.new(w.outputs['Facing'], q.inputs[0])
+    l.new(q.outputs[0], c.inputs['Factor'])
+    l.new(c.outputs['Result'], t.inputs['Color'])
+    l.new(f.outputs[0], x.inputs[0])
+    l.new(t.outputs[0], x.inputs[1])
+    l.new(g.outputs[0], x.inputs[2])
+    l.new(x.outputs[0], out.inputs['Surface'])
+    return m
+
+
+def hladky_profil(B_, n=72):
+    """profil soustruhu proložený hladkou křivkou (bez lomů, které na skle vypadají jako boule)"""
+    from scipy.interpolate import PchipInterpolator
+
+    P = np.array(B_, float)
+    s_ = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+    q = np.linspace(0, s_[-1], n)
+    return [(max(0.0, float(a)), float(b)) for a, b in zip(PchipInterpolator(s_, P[:, 0])(q), PchipInterpolator(s_, P[:, 1])(q))]
+
+
+def deska_s_dirami(x0, x1, z0, z1, y, tl, diry, m, zkos=0.006):
+    """plech s obdélníkovými otvory z jednoho kusu (skládaný z kvádrů má na spojích světlé čáry); diry = [(x0, x1, z0, z1), …]"""
+    X = sorted({x0, x1, *[a for d in diry for a in d[:2]]})
+    Z = sorted({z0, z1, *[a for d in diry for a in d[2:]]})
+    V = [(x, y - tl / 2, z) for z in Z for x in X]
+    F = []
+    for j in range(len(Z) - 1):
+        for i in range(len(X) - 1):
+            cx, cz = (X[i] + X[i + 1]) / 2, (Z[j] + Z[j + 1]) / 2
+            if not any(a < cx < b and c < cz < d for a, b, c, d in diry):
+                k = j * len(X) + i
+                F.append((k, k + 1, k + 1 + len(X), k + len(X)))
+    o = sit('plech', V, F, None, 0)
+    a = o.modifiers.new('t', 'SOLIDIFY')
+    a.thickness, a.offset = tl, -1
+    b = o.modifiers.new('b', 'BEVEL')
+    b.width, b.segments, b.limit_method, b.angle_limit = zkos, 2, 'ANGLE', 0.7
+    o.data.materials.append(m)
+    return o
+
+
+def zare(out, sila=0.55):
+    """záře kolem přepálených míst jako v objektivu: rozmazané jasy ve třech měřítkách"""
+    import cv2
+
+    A = cv2.imread(out, cv2.IMREAD_UNCHANGED).astype(np.float32) / 255
+    J = np.clip(A[..., :3] - 0.80, 0, 1) / 0.20
+    k = A.shape[1] / 1920
+    Z_ = sum(w * cv2.GaussianBlur(J, (0, 0), s_ * k) for s_, w in ((7, 0.9), (26, 0.75), (80, 0.6)))
+    A[..., :3] = 1 - (1 - A[..., :3]) * (1 - np.clip(Z_ * sila, 0, 0.95))
+    cv2.imwrite(out, (A * 255 + 0.5).astype(np.uint8))
+
+
 def pristroj(out, W=1920, vz=64, volby=()):
     """zdroj elektronů v popředí, deska se dvěma štěrbinami a za ní stínítko jako filmové plátno; volba stinitko = jen stínítko zepředu"""
     cisto()
@@ -428,7 +496,12 @@ def pristroj(out, W=1920, vz=64, volby=()):
     tmava = kov('tmava', (0.055, 0.055, 0.062), 0.40, 1, 0.1)
     plech = kov('plech', (0.30, 0.29, 0.29), 0.36, 1, 0.12)
     # deska stolu a dvě mosazné kolejnice
-    kvadr((0, 0.5, -0.16), (13, 17, 0.3), deska('dark_wood', 0.22, 0.55, 0.8, 0.4, rot=math.pi / 2), 0.04)
+    kvadr((0, 0.5, -0.16), (13 if zepredu else 34, 17, 0.3), deska('dark_wood', 0.22, 0.55, 0.8, 0.4, rot=math.pi / 2), 0.04)
+    if not zepredu:
+        # laboratoř v šeru: omítka a dřevěné obložení za stolem, dřív stál stůl v prázdnu
+        kvadr((0, 9.6, 6), (60, 0.6, 26), deska('plaster_grey_04', 0.12, 0.62, 0.9, 0.95), 0.01)
+        kvadr((0, 9.22, 0.62), (60, 0.16, 1.5), deska('dark_wood', 0.3, 0.75, 0.9, 0.42), 0.02)
+        kvadr((0, 9.14, 1.42), (60, 0.30, 0.12), deska('dark_wood', 0.3, 0.75, 0.9, 0.36), 0.03)
     for x in (-0.75, 0.75):
         valec(0.045, 11.4, (x, -5.6, 0.10), mosaz, osa=(0, 1, 0))
     # stínítko: skleněná deska s vrstvou, která po dopadu zasvítí
@@ -439,28 +512,27 @@ def pristroj(out, W=1920, vz=64, volby=()):
         valec(0.07, S['z0'], (x, S['y'], 0), mosaz)
         valec(0.34, 0.10, (x, S['y'], 0), tmava, zkos=0.03)
     if not zepredu:
-        # deska se štěrbinami: tři díly, mezi nimi dvě úzké mezery
+        # deska se dvěma štěrbinami, které nejdou přes celou výšku
         z0, z1, q, s_ = 0.85, 2.55, 1.75, 0.035
-        for a, b in ((-q, -STERB - s_), (-STERB + s_, STERB - s_), (STERB + s_, q)):
-            kvadr(((a + b) / 2, 0, (z0 + z1) / 2), (b - a, 0.07, z1 - z0), plech, 0.004)
-        for zz in (z0 + 0.22, z1 - 0.22):  # štěrbiny nejsou přes celou výšku
-            kvadr((0, 0, zz), (1.2, 0.072, 0.44), plech, 0.004)
+        deska_s_dirami(-q, q, z0, z1, 0, 0.07, [(k - s_, k + s_, z0 + 0.44, z1 - 0.44) for k in (-STERB, STERB)], plech)
         ramecek(0, q, z0, z1, 0.10, mosaz, 0.14)
         for x in (-1.2, 1.2):
             valec(0.055, z0, (x, 0, 0), mosaz)
             valec(0.27, 0.10, (x, 0, 0), tmava, zkos=0.03)
         # zdroj: skleněná baňka se žhavým vláknem a mosazná hlaveň s otvorem
         yz, zz = -3.5, 1.72
-        prof = [(0.0, 0.0), (0.26, 0.02), (0.30, 0.10), (0.30, 0.22), (0.42, 0.42), (0.55, 0.75), (0.55, 1.05), (0.42, 1.38), (0.27, 1.58), (0.24, 1.72)]
-        pruhledny_stin(soustruh(prof, sklenena('sklo', (0.55, 0.66, 0.85), (0.80, 0.90, 1.0), 0.02, 3.2, 0.10), (0, yz - 1.62, zz), (0, 1, 0), 64))
+        prof = [(0.0, 0.0), (0.26, 0.02), (0.30, 0.10), (0.32, 0.24), (0.43, 0.46), (0.54, 0.76), (0.55, 1.00), (0.45, 1.32), (0.31, 1.54), (0.25, 1.64), (0.24, 1.72)]
+        pruhledny_stin(soustruh(hladky_profil(prof), tenke_sklo('sklo'), (0, yz - 1.62, zz), (0, 1, 0), 128))
         valec(0.33, 0.30, (0, yz - 1.80, zz), mosaz, osa=(0, 1, 0))
         valec(0.30, 0.95, (0, yz + 0.02, zz), mosaz, osa=(0, 1, 0), vnitrni=0.10, uhly=(0, 359.99))
         valec(0.36, 0.10, (0, yz + 0.05, zz), mosaz, osa=(0, 1, 0), vnitrni=0.10, uhly=(0, 359.99))
         valec(0.36, 0.10, (0, yz + 0.84, zz), mosaz, osa=(0, 1, 0), vnitrni=0.10, uhly=(0, 359.99))
-        zh = lesk('vlakno', (1.0, 0.34, 0.08), 0.5, em=42)
-        drat([(0.10 * math.cos(k * 0.9), yz - 0.95 + k * 0.022, zz + 0.10 * math.sin(k * 0.9)) for k in range(26)], 0.013, zh)
-        for x in (-0.12, 0.12):
-            drat([(x, yz - 1.6, zz), (x, yz - 1.3, zz), (x * 0.8, yz - 1.0, zz)], 0.014, mosaz)
+        # žhavé vlákno: tenká spirála napříč mezi dvěma přívody, jako v žárovce
+        zh, yv, n = lesk('vlakno', (1.0, 0.50, 0.16), 0.5, em=30), yz - 0.86, 150
+        soubezne = [(-0.23 + 0.46 * k / n, yv + 0.050 * math.cos(k / n * 2 * math.pi * 12), zz + 0.050 * math.sin(k / n * 2 * math.pi * 12)) for k in range(n + 1)]
+        drat(soubezne, 0.0105, zh)
+        for x in (-0.23, 0.23):
+            drat([(x * 0.55, yz - 1.6, zz), (x * 0.6, yz - 1.35, zz), (x, yz - 1.12, zz), (x, yv, zz)], 0.013, mosaz)
         for yy in (yz - 1.45, yz + 0.45):
             valec(0.055, zz - 0.28, (0, yy, 0), mosaz)
             valec(0.24, 0.10, (0, yy, 0), tmava, zkos=0.03)
@@ -475,7 +547,9 @@ def pristroj(out, W=1920, vz=64, volby=()):
     else:
         kamera((-2.7, -11.3, 5.5), (0.10, 0.9, 1.42), 30.5)  # celé stínítko i zdroj mezi pruhy kina
     zapis(out, W, H, zdroj=(0, -2.6, 1.72))
-    rendruj(out, W, H, vz, pozadi=(0.02, 0.03, 0.06), sila=0.35, pruhledne=False, expozice=0.35, look='AgX - Medium High Contrast')
+    rendruj(out, W, H, vz, pozadi=(0.02, 0.03, 0.06), sila=0.35, pruhledne=False, expozice=0.35 if zepredu else 0.62, look='AgX - Medium High Contrast')
+    if not zepredu:
+        zare(out)
 
 
 # ---------- Balmerův stůl ----------

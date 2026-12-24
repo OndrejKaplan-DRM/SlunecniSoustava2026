@@ -1,6 +1,7 @@
 // Soustava 200 – celoobrazové ilustrace příběhu P15 Buňka, která nikdy neumřela (3.2): mikroskop na kůži (kuze_scena.js,
 // F-ZEM-03), cesta po niti rodokmenu (bunka_cesta.js, F-ZEM-01), mladá Země a Měsíc (pocatek_scena.js, F-ZEM-02) strom
-// života (strom_zivota.js, F-SER-08), jarní okno a brzdění Země (jaro_scena.js, F-ZEM-04). Plátno a střídání scén drží sprava_scen.js; všechno je ilustrace (štítek slza_hud.js).
+// života (strom_zivota.js, F-SER-08), jarní okno a brzdění Země (jaro_scena.js, F-ZEM-04). Plátno a střídání scén drží sprava_scen.js; všechno je ilustrace (štítek slza_hud.js),
+// jen zbytek hvězdy v prologu a zkamenělý korál jsou skutečné snímky.
 import { createSprava } from './sprava_scen.js';
 import { createKuze } from './kuze_scena.js';
 import { createCesta } from './bunka_cesta.js';
@@ -14,7 +15,7 @@ export const createBunkaScena = () =>
     REZ: { kuze: createKuze, rod: createCesta, pocatek: createPocatek, strom: createStrom, jaro: createJaro },
     predpona: 'p15_',
     obrazy:
-      'jaro mesicek bricho kuze mitoza dlan zhava lava stopy prst koule voda breh1 breh2 breh3 bunka mito archeon bakterie breh0 sinice luca ocean mesic zirkon srazka podled jaro_m pol nehty koral'.split(
+      'jaro mesicek bricho kuze mitoza dlan :p14_casa zhava lava stopy prst koule voda breh1 breh2 breh3 bunka mito archeon bakterie breh0 sinice luca ocean mesic theia zirkon srazka podled jaro_m pol nehty koral'.split(
         ' '
       ),
   });

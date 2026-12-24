@@ -54,8 +54,9 @@ const vstup = `
 import { kit } from './src/render/pribehy/bunka_kresba.js';
 import { createStinohra } from './src/ui/pribehy/stinohra.js';
 import { obrStav } from './src/render/pribehy/obrazky.js';
+import { posyp } from './src/render/pribehy/zrno.js';
 ${chci.map((k) => `import { ${SCENY[k][1]} as T_${k} } from './src/render/pribehy/${SCENY[k][0]}';`).join('\n')}
-window.Q = { kit, obrStav, createStinohra, S: { ${chci.map((k) => `${k}: T_${k}`).join(', ')} } };
+window.Q = { kit, obrStav, posyp, createStinohra, S: { ${chci.map((k) => `${k}: T_${k}`).join(', ')} } };
 `;
 const r = await build({
   stdin: { contents: vstup, resolveDir: process.cwd() },
@@ -94,6 +95,7 @@ for (const [jm, sc, faze, okno = '1280x720'] of JSON.parse(kj)) {
   await p.setViewportSize({ width: w, height: h });
   await p.goto(`http://localhost:${srv.address().port}/`);
   await p.waitForFunction(() => window.Q);
+  await p.evaluate((x) => (window.BEZ_ZRNA = x), !!process.env.BEZ_ZRNA);
   await p.evaluate(() =>
     Promise.all(
       ['650 20px "S200 Titul"', '420 20px "S200 Titul"', 'italic 420 20px "S200 Titul"', '20px "S200 Rukopis"'].map(
@@ -148,6 +150,7 @@ for (const [jm, sc, faze, okno = '1280x720'] of JSON.parse(kj)) {
               s.kresli(g, performance.now(), w * 0.3, h * 0.68, Math.min(w, h) * 0.32))
             : s.draw((performance.now() - t0) / 1000, f, (performance.now() - tf) / 1000);
           g.restore();
+          if (!window.BEZ_ZRNA) Q.posyp(g);
         };
         for (const [x, dt] of faze) {
           if (x.startsWith('klik:')) {
@@ -182,7 +185,9 @@ for (const [jm, sc, faze, okno = '1280x720'] of JSON.parse(kj)) {
     },
     [sc, faze, w, h, !!process.env.MS]
   );
-  await p.screenshot({ path: `${out}/${jm}.jpg`, type: 'jpeg', quality: 90 });
+  await p.screenshot(
+    process.env.PNG ? { path: `${out}/${jm}.png` } : { path: `${out}/${jm}.jpg`, type: 'jpeg', quality: 90 }
+  );
   const cena = process.env.MS ? await p.evaluate(() => window.CENA) : null;
   console.log(
     jm,

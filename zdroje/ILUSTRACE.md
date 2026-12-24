@@ -30,6 +30,9 @@ u každé kapitoly.
 | Sněhové vločky: Wilson Bentley, 1902 | volné dílo | https://commons.wikimedia.org/wiki/File:SnowflakesWilsonBentley.jpg |
 | Snímky galaxií a mlhovin ze scén „Objekty na obloze“ (ESO, ESA/Hubble) | CC BY 4.0 | https://www.eso.org/public/images/ |
 | Devonský korál Heliophyllum halli YPM IP 009158, foto Susan H. Butts, Yale Peabody Museum | CC0 | http://collections.peabody.yale.edu/search/Record/YPM-IP-009158 |
+| Oblačnost Země: Solar System Scope (INOVE) podle snímků NASA, upraveno | CC BY 4.0 | https://www.solarsystemscope.com/textures/ |
+| Popraskaný led: ledová kůra Europy, USGS, Voyager – Galileo SSI Global Mosaic | volné dílo | https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m |
+| Povrch Merkuru: USGS, MESSENGER MDIS Basemap | volné dílo | https://planetarymaps.usgs.gov/mosaic/Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_665m.tif |
 | Země: NASA Blue Marble Next Generation, R. Stöckli, NASA Earth Observatory | volné dílo | https://earthobservatory.nasa.gov/features/BlueMarble |
 | Měsíc: CGI Moon Kit, NASA Scientific Visualization Studio (LROC WAC, LOLA) | volné dílo | https://svs.gsfc.nasa.gov/4720 |
 | Noční světla: Black Marble 2016, NASA Earth Observatory (M. Román, NASA GSFC; Suomi NPP VIIRS) | volné dílo | https://earthobservatory.nasa.gov/features/NightLights |
@@ -83,6 +86,7 @@ u každé kapitoly.
 | Měsíc na denní obloze | `p15_mesicek` | p15.prst, p15.domov | Měsíc: CGI Moon Kit, NASA Scientific Visualization Studio (LROC WAC, LOLA) | `tools/ilustrace/foto.py mesicek` |
 | prsty s nehty | `p15_nehty` | p15.domov | 3D sken „Hand Nadia“, 3dscanservice, Sketchfab | `tools/postavy/ruce_sken.py nehty` |
 | dlaň s buňkou na bříšku prstu | `p15_dlan` | p15.virchow, p15.zpet, p15.vpred | 3D sken „Hand Nadia“, 3dscanservice, Sketchfab | `tools/postavy/ruce_sken.py dlan` |
+| mladá a zamrzlá Země, mladý Měsíc a Theia, spočítané ze skutečných map | `p15_ocean` `p15_voda` `p15_koule` `p15_mesic` `p15_theia` | p15.zpet, p15.vpred, p15.koren, p02.zeme, p02.snimek | Oblačnost Země: Solar System Scope (INOVE) podle snímků NASA, upraveno; Popraskaný led: ledová kůra Europy, USGS, Voyager – Galileo SSI Global Mosaic; Měsíc: CGI Moon Kit, NASA Scientific Visualization Studio (LROC WAC, LOLA); Povrch Merkuru: USGS, MESSENGER MDIS Basemap | `tools/ilustrace/planety.py` |
 | Země od severního pólu | `p15_pol` | p15.domov | Země: NASA Blue Marble Next Generation, R. Stöckli, NASA Earth Observatory | `tools/ilustrace/foto.py pol` |
 | korál s denními přírůstky | `p15_koral` | p15.domov | Devonský korál Heliophyllum halli YPM IP 009158, foto Susan H. Butts, Yale Peabody Museum | `tools/ilustrace/foto.py koral` |
 | siluety živočichů a rostlin (src/data/siluety.json) | – | p15.zpet, p15.vpred, p15.strom | Siluety živočichů a rostlin: PhyloPic, autoři jmenovitě v zdroje/ILUSTRACE.md | `tools/ilustrace/siluety.py` |
@@ -115,10 +119,10 @@ Modely v Blenderu (bpy, Cycles) nebo kresba na plátně. Jsou to ilustrace podle
 | hmotná hvězda v řezu | `p14_hvezda` | p14.hvezda | vlastní model a kresba | `tools/ilustrace/slza.py hvezda` |
 | zrna prachu v ledu | `p14_zrna` `p14_zrna0` | p14.otisk | vlastní model a kresba | `tools/ilustrace/slza.py zrna` |
 | kůže prstu a dělení buňky | `p15_kuze` `p15_bricho` `p15_mitoza` | p15.prst, p15.virchow, p15.pointa | vlastní model a kresba | `tools/ilustrace/kuze.py, zivot_breh.py bricho, zivot_bunky.py mitoza` |
-| rybka z kambria, nejstarší stopy, sněhová Země | `p15_prst` `p15_stopy` `p15_koule` `p15_podled` | p15.zpet, p15.vpred | vlastní model a kresba | `tools/ilustrace/zivot.py, zivot_breh.py, podled.py` |
+| rybka z kambria, nejstarší stopy, sněhová Země | `p15_prst` `p15_stopy` `p15_podled` | p15.zpet, p15.vpred | vlastní model a kresba | `tools/ilustrace/zivot.py, zivot_breh.py, podled.py` |
 | buňky předků | `p15_bunka` `p15_archeon` `p15_bakterie` `p15_mito` `p15_sinice` `p15_luca` | p15.zpet, p15.koren, p15.strom | vlastní model a kresba | `tools/ilustrace/zivot_bunky.py` |
-| mořské dno a mělčina se stromatolity | `p15_voda` `p15_breh0` `p15_breh1` `p15_breh2` `p15_breh3` | p15.zpet | vlastní model a kresba | `tools/ilustrace/zivot_breh.py` |
-| mladá Země, srážka a vznik Měsíce | `p15_lava` `p15_ocean` `p15_srazka` `p15_zhava` `p15_zirkon` `p15_mesic` | p15.koren, p02.zeme, p02.snimek | vlastní model a kresba | `tools/ilustrace/zivot.py` |
+| mořské dno a mělčina se stromatolity | `p15_breh0` `p15_breh1` `p15_breh2` `p15_breh3` | p15.zpet | vlastní model a kresba | `tools/ilustrace/zivot_breh.py` |
+| mladá Země, srážka a vznik Měsíce | `p15_lava` `p15_srazka` `p15_zhava` `p15_zirkon` | p15.koren, p02.zeme, p02.snimek | vlastní model a kresba | `tools/ilustrace/zivot.py` |
 | buňky kůže a bakterie | `p16_bunky` `p16_bakterie` | p16.rady, p16.prazdno | vlastní model a kresba | `tools/ilustrace/mikro.py bunky, predmety.py bakterie` |
 | Thomsonův atom a laboratoř se zlatou fólií | `p16_thomson` `p16_lab` | p16.folie | vlastní model a kresba | `tools/ilustrace/predmety.py` |
 | granát a hedvábný papír | `p16_granat` `p16_papir0` `p16_papir1` | p16.folie | vlastní model a kresba | `tools/ilustrace/citat.py` |

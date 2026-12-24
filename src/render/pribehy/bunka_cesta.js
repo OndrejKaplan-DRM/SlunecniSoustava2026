@@ -33,6 +33,7 @@ export function createCesta(K) {
       st.data = {};
     },
     stav: () => ({ faze: st.faze, je: !!OBRAZY[st.faze] }),
+    stitek: (f, tf) => (f === 'prolog' && tf > 10.2 ? 'skutečný snímek' : 'ilustrace'),
     volna: () => !!(OBRAZY[st.faze] && OBRAZY[st.faze].klik),
     klik: (e) => !!(OBRAZY[st.faze] && OBRAZY[st.faze].klik && OBRAZY[st.faze].klik(D, st.data, e)),
     cisto() {
@@ -46,7 +47,6 @@ export function createCesta(K) {
         e = hl(u);
       D.kam = foto && u < 1 ? st.smer * (1 - e) * 0.085 : 0;
       if (o) (o.f || o)(D, tf, st.data);
-      D.zrno(0.035);
       if (foto && u < 1) {
         const g = K.g,
           a = 1 - hl(sat(u * 1.35));

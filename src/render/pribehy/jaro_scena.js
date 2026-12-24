@@ -7,7 +7,8 @@ import { dio } from './dio.js';
 import { obr } from './obrazky.js';
 import { TAU, rng, hl, sat, mix } from './bunka_kresba.js';
 
-const MESIC = { x: 0.8, y: 0.235 } /* místo Měsíce v obraze p15_jaro */,
+const MESIC = { x: 0.52, y: 0.285 } /* místo Měsíce v obraze p15_jaro: v mezeře mezi smrky, kam jde oko */,
+  MESIC_TEL = { x: 0.8, y: 0.235 } /* úzký výřez telefonu ukazuje pravou část obrazu */,
   DALKA = 397749 /* km */,
   R_ZEME = 6371,
   R_MES = 1737.4;
@@ -17,10 +18,11 @@ const NEHET = { x: 548 / 1300, y: 142 / 1179, osa: [-0.0945, -0.9955], mm: 11.09
 export function createJaro(K) {
   const D = dio(K);
   const st = { uhel: 0, posl: 0 };
-  const mesic = (x, y, r, a = 1) => {
+  const mis = () => (D.tel ? MESIC_TEL : MESIC);
+  const mesic = (x, y, r, a = 1, jak = 'lighter') => {
     const im = obr('p15_mesicek');
     if (!im || a <= 0) return;
-    D.g.globalCompositeOperation = 'lighter';
+    D.g.globalCompositeOperation = jak;
     D.g.globalAlpha = a;
     D.g.drawImage(im, x - r, y - r, 2 * r, 2 * r);
     D.g.globalAlpha = 1;
@@ -29,7 +31,27 @@ export function createJaro(K) {
   function okno(t, tf, prijezd, a = 1, zv = 1) {
     const q = D.deska('p15_jaro', 0.22, D.tel ? 0.71 : 0.52, 0.51, (1.05 + prijezd) * zv, a);
     if (!q) return null;
-    mesic(q.x(MESIC.x), q.y(MESIC.y), q.m * 0.0128, a * 0.95);
+    /* nízké ranní slunce od východu (vlevo): teplé světlo přes louku, chladný stín vpravo a opar nad lesem */
+    const g = D.g,
+      gr = g.createLinearGradient(0, D.H * 0.75, D.W, D.H * 0.35);
+    gr.addColorStop(0, 'rgba(255,160,84,0.7)');
+    gr.addColorStop(0.45, 'rgba(255,196,140,0.34)');
+    gr.addColorStop(1, 'rgba(86,112,168,0.42)');
+    g.globalAlpha = a;
+    g.globalCompositeOperation = 'soft-light';
+    g.fillStyle = gr;
+    g.fillRect(0, 0, D.W, D.H);
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    D.svit(-D.W * 0.06, D.H * 0.6, D.W * (D.tel ? 0.95 : 0.6), '255,196,128', 0.42 * a);
+    D.mlha(q.y(0.735), D.H * 0.14, '255,236,208', 0.34 * a, t * 5, 0.22, 1.5);
+    mesic(
+      q.x(mis().x),
+      q.y(mis().y),
+      q.m * (D.tel ? 0.0128 : 0.0142),
+      a * 0.72,
+      'screen'
+    ); /* za dne je Měsíc bledý a skvrny jsou na něm vidět */
     /* vlaštovky */
     for (const [f0, v, y0, k] of [
       [0.0, 0.052, 0.3, 1],
@@ -82,7 +104,7 @@ export function createJaro(K) {
     hvezdy();
     if (u < 1) {
       const q = okno(t, tf, 0, 1 - u, 1 + 2.4 * u);
-      if (q) st.m = [q.x(MESIC.x), q.y(MESIC.y)];
+      if (q) st.m = [q.x(mis().x), q.y(mis().y)];
     }
     /* Země a Měsíc ve skutečném poměru velikostí i vzdálenosti */
     const L = D.tel ? (D.B - D.T) * 0.8 : D.W * 0.8,

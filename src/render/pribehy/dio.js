@@ -174,6 +174,46 @@ export function dio(K) {
       g.globalCompositeOperation = 'source-over';
       g.globalAlpha = 1;
     },
+    /* hvězda jako na snímku Webbova dalekohledu: jádro, měkká záře a šest paprsků, které slábnou do ztracena (r = dosah) */
+    hvezda(x, y, r, barva = '200,216,255', a = 1) {
+      if (a <= 0.004 || r <= 0) return;
+      const c = plat('hvezda|' + barva, 256, 256, 1, (q) => {
+        const im = q.createImageData(256, 256),
+          B_ = barva.split(',').map(Number),
+          OSY = [
+            [Math.PI / 6, 1],
+            [Math.PI / 2, 1],
+            [(5 * Math.PI) / 6, 1],
+            [0, 0.42],
+          ].map(([f, s]) => [Math.cos(f), Math.sin(f), s]);
+        for (let j = 0, i = 0; j < 256; j++)
+          for (let k = 0; k < 256; k++, i += 4) {
+            const u = (k - 127.5) / 127.5,
+              w = (j - 127.5) / 127.5,
+              r2 = u * u + w * w,
+              okraj = sat(1 - Math.sqrt(r2)),
+              jadro = 1.7 * Math.exp(-r2 / 0.0011),
+              zare = (0.34 / (1 + r2 / 0.0022)) * okraj + 0.05 * okraj ** 3;
+            let p = 0;
+            for (const [cu, cw, s] of OSY) {
+              const d = Math.abs(u * cw - w * cu),
+                l = Math.abs(u * cu + w * cw);
+              p += s * Math.exp(-((d / (0.0095 - 0.004 * l)) ** 2)) * Math.exp(-l / 0.21) * okraj;
+            }
+            const b = sat(jadro + 0.55 * p),
+              t = zare + 0.75 * p,
+              m = [0, 1, 2].map((n) => 255 * b + B_[n] * t),
+              v = Math.max(...m, 1);
+            im.data.set([...m.map((n) => (255 * n) / v), Math.min(255, v)], i);
+          }
+        q.putImageData(im, 0, 0);
+      });
+      g.globalAlpha = Math.min(1, a);
+      g.globalCompositeOperation = 'lighter';
+      g.drawImage(c, x - r, y - r, r * 2, r * 2);
+      g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 1;
+    },
     /* plátno siluety: v = výška, b1/b2 barva nahoře a dole, lem = [barva, dx, dy, síla] obrysové světlo z jedné strany */
     silPlat(jm, v, o = {}) {
       const w = (SIL[jm].w * v) / 1000,
@@ -541,18 +581,6 @@ export function dio(K) {
       });
       g.globalAlpha = a;
       g.drawImage(c, 0, 0, R.W, R.H);
-      g.globalAlpha = 1;
-    },
-    /* jemné zrno proti pruhům v tmavých přechodech */
-    zrno(a = 0.05) {
-      const c = plat('zrno', 256, 256, 1, (q) => {
-        const im = q.createImageData(256, 256),
-          r = rng(5);
-        for (let i = 0; i < im.data.length; i += 4) im.data.set([...Array(3).fill(r() < 0.5 ? 0 : 255), r() * 255], i);
-        q.putImageData(im, 0, 0);
-      });
-      g.globalAlpha = a;
-      for (let y = 0; y < R.H; y += 256) for (let x = 0; x < R.W; x += 256) g.drawImage(c, x, y);
       g.globalAlpha = 1;
     },
   };

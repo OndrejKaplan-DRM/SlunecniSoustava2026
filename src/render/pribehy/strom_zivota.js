@@ -229,7 +229,8 @@ export function createStrom(K) {
           );
       };
     krouzek(D, JM[jm][1], x, y, r, a, o);
-    const vp = x >= cx,
+    /* sinice stojí dole hned vedle nápisu „bakterie“: její popisek patří na druhou stranu kroužku */
+    const vp = x >= cx && !(jm === 'sinice' && x < cx + R * 0.6),
       vl = D.tel ? 14 : 18;
     D.napis(JM[jm][0], D.tel ? x : x + (vp ? r + 9 : -r - 9), D.tel ? y + (y > K.H / 2 ? r + 12 : -r - 12) : y, vl, {
       zar: D.tel ? 'center' : vp ? 'left' : 'right',
@@ -339,7 +340,6 @@ export function createStrom(K) {
         }
       }
       D.vineta(0.35);
-      D.zrno(0.035);
       if (f === '1' && tf > 3) {
         const [x, y] = [cx, cy - R - 14];
         D.napis('dnešek', x, y, D.tel ? 12 : 14, {

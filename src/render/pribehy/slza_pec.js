@@ -332,7 +332,15 @@ export function createPec(K) {
         g.fill();
       }
     }
-    D.popis('všechno se vzdaluje od všeho', D.W / 2, D.B + 4, D.tel ? 15 : 19, sat((tf - 2.4) / 0.6) * a);
+    /* popisek stojí nad měřenou dvojicí a jede s ní (dřív ji napevno zakrýval) */
+    if (p && q)
+      D.popis(
+        'všechno se vzdaluje od všeho',
+        (p[0] + q[0]) / 2,
+        Math.min(D.B + 2, Math.min(p[1], q[1]) - (D.tel ? 30 : 38)),
+        D.tel ? 15 : 19,
+        sat((tf - 2.4) / 0.6) * a
+      );
   }
   /* podíl hmotnosti jako prstenec z 1 200 světel: tři čtvrtiny vodík, čtvrtina helium */
   const PRST = Array.from({ length: 1200 }, (_, i) => ({

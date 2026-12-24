@@ -5,6 +5,7 @@
 import { kit, dobeh } from './bunka_kresba.js';
 import { uklidDio } from './dio.js';
 import { prednactiPostupne, uvolni } from './obrazky.js';
+import { posyp } from './zrno.js';
 
 /* id = id plátna, REZ = { jméno: továrna scény }, obrazy = jména bez předpony v pořadí, v jakém přijdou na řadu (s dvojtečkou
    na začátku celé jméno), uklid = co ještě pustit z paměti na konci příběhu (panorama) */
@@ -109,6 +110,7 @@ export function createSprava({ id, REZ, predpona, obrazy = [], uklid }) {
       g.globalAlpha = 1;
       c.s.draw((now - c.t0) / 1000, c.faze, (now - c.tf0) / 1000);
       g.restore();
+      posyp(g);
       if (a < 1) {
         g.globalAlpha = 1 - a;
         g.fillStyle = '#02060d';
@@ -137,6 +139,7 @@ export function createSprava({ id, REZ, predpona, obrazy = [], uklid }) {
     if (uklid) uklid();
     uklidDio();
     uvolni(predpona);
+    for (const j of obrazy) if (j[0] === ':') uvolni(j.slice(1)); /* půjčené z jiného příběhu */
     nacteno = false;
   };
   return Z;

@@ -60,7 +60,7 @@ export function createKolobeh(K) {
   function kruh(t, krok, a) {
     const g = D.g,
       R = D.tel ? 40 : Math.min(74, D.H * 0.085),
-      x = D.tel ? D.W - 64 : D.W * 0.105,
+      x = D.tel ? D.W - 64 : Math.max(28, D.W * 0.042) + 56 + R /* levý popisek „mraky“ lícuje s nadpisem zastávky */,
       y = D.tel ? D.T + 142 : D.B - R - 86,
       P = ['moře', 'mraky', 'sníh a déšť', 'potoky a řeky'],
       uhel = (i) => -Math.PI / 2 + Math.PI + (i * TAU) / 4;
