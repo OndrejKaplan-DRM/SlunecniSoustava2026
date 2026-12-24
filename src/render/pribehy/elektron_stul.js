@@ -263,7 +263,11 @@ export function createStul(K) {
   function pruhy(f, t, tf, now) {
     const m = mista(D, 3),
       a0 = hl(sat((now - (st.r[0] || now)) / 700)),
-      konec = m[2];
+      konec = m[2],
+      na = (i) => (st.r[i] ? hl(sat((now - st.r[i]) / 900)) : 0),
+      dolu = (2 - na(1) - na(2)) * (m[1].y - m[0].y);
+    /* pruhy se skládají odspodu a každý další je nadzvedne, takže na začátku nezakrývají přístroj */
+    for (const p of m) p.y += dolu;
     /* měkký podklad, ať jsou pruhy a nápisy čitelné na desce stolu */
     const q = g.createLinearGradient(0, m[0].y - 60, 0, D.H * 0.91);
     q.addColorStop(0, 'rgba(3,3,8,0)');
@@ -285,7 +289,11 @@ export function createStul(K) {
       else cary(g, i === 1 ? VODIK : MLHOVINA, p.x, p.y, p.w, p.h, 1, (k) => hl(sat((u - 0.15 - k * 0.16) / 0.5)));
       if (i === 2) {
         const b = hl(sat((u - 1.6) / 0.6));
-        D.napis('kyslík', kde(498.4, p.x, p.w), p.y - 14, p.vel - 1, { a: b, zar: 'center', barva: '#b9ffd0' });
+        D.napis('kyslík', kde(D.tel ? 500.7 : 498.4, p.x, p.w), p.y - 14, p.vel - 1, {
+          a: b,
+          zar: D.tel ? 'left' : 'center',
+          barva: '#b9ffd0',
+        });
       }
     });
     stupnice(D, konec.x, konec.y + konec.h + 6, konec.w, st.r[2] ? hl(sat((now - st.r[2]) / 900)) : 0, 11);

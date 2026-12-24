@@ -25,6 +25,14 @@ const CEKA = {
   'hledacek:hledej': 8000,
   'hledacek:dolu': 4000,
   'druhy:': 3000,
+  'tip:elektron': 9000,
+  'spektro:hra': 5000,
+  'balmer:hra': 10000,
+  'pad:hra': 5000,
+  'sterbiny:hra': 9000,
+  'struna:hra': 8000,
+  'zeptej:hra': 5000,
+  'zeptej:deset': 10000,
 }; /* odhad, jak dlouho posluchač tipuje, hledá nebo přepíná */
 /* díl s polem `bloky` je hotový; s polem `scenar` je to scénář ke schválení (akce jsou návrh) */
 const kapitoly = (p) => p.bloky || p.scenar;

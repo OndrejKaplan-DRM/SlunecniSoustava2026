@@ -2,6 +2,7 @@
 // sekundy místo minuty. node tools/test/scena2d.mjs <složka> '<JSON kroků>'
 // krok = [jméno, scéna, [[fáze, po kolika s další], …], "ŠÍŘKAxVÝŠKA"?]; jména scén jsou v tabulce SCENY níž.
 // Příklad: ["zlato","namesti",[["zlato",4]]]; fáze „klik:x,y“ klepne do scény (podíl šířky a výšky okna).
+// MS=1 změří i cenu snímku: medián z 24 kreslení za sebou i s rastrem na procesoru (bez jiné zátěže; T460 má přes 16 ms trhat).
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import { build } from 'esbuild';
 import http from 'http';
@@ -101,7 +102,7 @@ for (const [jm, sc, faze, okno = '1280x720'] of JSON.parse(kj)) {
     )
   );
   const chybi = await p.evaluate(
-    async ([sc, faze, w, h]) => {
+    async ([sc, faze, w, h, ms]) => {
       const c = document.querySelector('#c'),
         g = c.getContext('2d'),
         spi = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -163,15 +164,31 @@ for (const [jm, sc, faze, okno = '1280x720'] of JSON.parse(kj)) {
           await spi(120); /* dekódování právě načtených obrázků */
           kresli();
         }
+        if (ms) {
+          const d = [];
+          for (let i = 0; i < 24; i++) {
+            cas(1000 / 60);
+            const a = PN();
+            kresli();
+            g.getImageData(0, 0, 1, 1); /* donutí plátno opravdu vykreslit */
+            d.push(PN() - a);
+          }
+          window.CENA = d.sort((a, b) => a - b)[12];
+        }
       }
       return Q.obrStav()
         .filter((o) => !o.ok)
         .map((o) => o.jm);
     },
-    [sc, faze, w, h]
+    [sc, faze, w, h, !!process.env.MS]
   );
   await p.screenshot({ path: `${out}/${jm}.jpg`, type: 'jpeg', quality: 90 });
-  console.log(jm, chybi.length ? 'CHYBÍ OBRÁZKY ' + chybi.join(' ') : 'ok');
+  const cena = process.env.MS ? await p.evaluate(() => window.CENA) : null;
+  console.log(
+    jm,
+    chybi.length ? 'CHYBÍ OBRÁZKY ' + chybi.join(' ') : 'ok',
+    cena ? `${okno} ${faze.at(-1)[0]}: ${cena.toFixed(1)} ms na snímek` : ''
+  );
 }
 console.log(er.length ? er.join('\n') : 'konzole čistá');
 await b.close();
