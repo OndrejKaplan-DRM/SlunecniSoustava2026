@@ -24,8 +24,13 @@ Stav k 23. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 dopln�
     Małopolska), modely a povrchy Poly Haven (brass_candleholders, wooden_table_02, round_spectacles, pocket_watch, dark_wood,
     plaster_grey_04).
   - **Volně přístupná vědecká data:** spektrum Slunce z Kitt Peaku (Wallace, Hinkle, Livingston a Davis 2011, National Solar Observatory).
-- **Povrch Slunce zblízka** (`dist/maps/granule_*.webp`): skutečná granulace z filmu DKIST (10. 12. 2019, 705 nm), složená na dlaždici
+- **Povrch Slunce zblízka** (`dist/nitro/granule_*.webp`): skutečná granulace z filmu DKIST (10. 12. 2019, 705 nm), složená na dlaždici
   nástrojem `tools/slunce/granulace.py`. **Chvění Slunce ve „Zvonu“:** kulové funkce pěti druhů kmitů, počítané ve shaderu.
+- **Slunce ve filtru H-alfa** (`dist/maps/slunce_ha*.webp`, `slunce_prot.webp`): mapa celého povrchu a protuberance složené z 28 denních
+  snímků sítě GONG, 3.–30. 8. 2024 (`tools/slunce/filtry.py`). Data GONG: Integrated Synoptic Program, National Solar Observatory, provozuje
+  AURA podle dohody s NSF, s přispěním NOAA. Jádra skvrn jsou z mapy odebraná, aplikace má vlastní (stejné ve všech filtrech).
+- **Slunce ve filtru 304 Å** (`dist/maps/slunce_uv*.webp`): totéž z denních snímků sondy SDO, přístroj AIA. Courtesy of NASA/SDO and the AIA,
+  EVE, and HMI science teams.
 - **Brnknutí na strunu** (P17, `src/audio/struna.js`): výpočet v prohlížeči podle K. Karpluse a A. Stronga (1983), Computer Music
   Journal 7(2), 43–55. Žádná cizí nahrávka.
 - **Písmo titulků** Fraunces (`dist/fonts/fraunces-*.woff2`): SIL Open Font License 1.1, © The Fraunces Project Authors.

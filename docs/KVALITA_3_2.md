@@ -373,11 +373,16 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 309. Co by bylo na fotce elektronu: snímek za snímkem, na každém tečka jinde.
 310. Protuberance: skutečný snímek z 20. 6. 1989 a Země ve stejném měřítku.
 311. Duha Slunce ze skutečných dat, s podpisy vodíku, sodíku, hořčíku, železa a vápníku.
-312. Filtr H-alfa v aplikaci byl oranžový → červený jako skutečné snímky v téhle čáře.
-313. Protuberance u okraje Slunce vypadaly jako kožíšek → vlákna a oblouky.
+312. Slunce ve filtru H-alfa byla kresba ze šumu (klikyháky místo vláken, skupiny skvrn jako brouci) → skutečný povrch složený z 28 denních
+     snímků sítě GONG, srpen 2024.
+313. Protuberance u okraje vypadaly jako kožíšek → skutečné protuberance z týchž snímků, pro každý směr pohledu jiné.
 314. Erupce byla bílý kotouč → jasné stužky.
 315. Karta mlhoviny v Orionu: 1 350 světelných let → 1 270 podle družice Gaia.
 316. Pruhy spektra zakrývaly spektroskop → skládají se odspodu a každý další je nadzvedne.
 317. Při každém klepnutí do obrazu vyskočila lišta ovládání a titulky se přesunuly přes přístroje → při hraní zůstává obraz čistý, ovládání
      vrátí ruka u dolního okraje (všechny příběhy).
 318. Lišta ovládání a titulky se při schovávání na okamžik překryly → nejdřív zmizí lišta, potom sjedou titulky.
+319. Slunce v ultrafialovém filtru (304 Å) byl kostičkovaný šum se žlutými brouky → skutečné snímky sondy SDO i s magnetickými smyčkami nad okrajem.
+320. Záře kolem Slunce zakrývala ve filtrech okraj → slabší, vyniknou protuberance.
+321. Nápis přes rám stínítka u dvou štěrbin → stínítko stojí níž.
+322. „Světlo Vegy“ bylo psané přes popsaný papír → pruh má tmavý podklad.

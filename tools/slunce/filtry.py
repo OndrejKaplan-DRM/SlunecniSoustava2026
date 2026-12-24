@@ -1,20 +1,29 @@
-"""Celý povrch Slunce v čáře H-alfa a protuberance u okraje: mapy z denních snímků sítě GONG (NSO/NISP) za jednu otočku.
-python3 -I tools/slunce/halfa.py stahni /tmp/ha            # 28 dní po 7 snímcích (80 MB, 2048 × 2048)
-python3 -I tools/slunce/halfa.py mapa /tmp/ha vystup.png   # 4096 × 2048, střed = Carringtonova délka 0°, východ mapy vpravo;
-#                                                    vedle ní slunce_ha.webp, slunce_ha_m.webp a slunce_prot.webp
-Postup: z každého dne nejostřejší snímek, z něj jen pás kolem středového poledníku (tam je pohled kolmý), natočení a sklon Slunce
-podle J. Meeuse (Astronomical Algorithms, kap. 29), různá rychlost otáčení podle šířky (Snodgrass a Ulrich 1990), vyrovnaný jas.
-Data: GONG H-alpha, NISP/NSO/AURA/NSF s přispěním NOAA."""
+"""Celé Slunce ve dvou filtrech z denních snímků jedné otočky (3.–30. srpna 2024): mapa povrchu a protuberance u okraje.
+H-alfa (656,3 nm) z pozemské sítě GONG (NSO/NISP), 304 Å (ultrafialové, helium) ze sondy SDO, přístroj AIA (NASA).
+python3 tools/slunce/filtry.py stahni /tmp/slunce                # GONG 28 dní po 7 snímcích (80 MB), SDO jeden denně (45 MB)
+python3 -I tools/slunce/filtry.py mapa /tmp/slunce dist/maps     # slunce_ha.webp, slunce_ha_m.webp, slunce_prot.webp
+python3 -I tools/slunce/filtry.py mapa304 /tmp/slunce dist/maps  # slunce_uv.webp, slunce_uv_m.webp, slunce_uvok.webp
+Mapy: 4096 × 2048, střed = Carringtonova délka 0°, východ (směr otáčení) vpravo. Postup: z každého dne nejlepší snímek, z něj jen pás
+kolem středového poledníku (tam je pohled kolmý), natočení a sklon Slunce podle J. Meeuse (Astronomical Algorithms, kap. 29), různá
+rychlost otáčení podle šířky (Snodgrass a Ulrich 1990), vyrovnaný jas.
+Data: GONG H-alpha, NISP/NSO/AURA/NSF s přispěním NOAA; SDO/AIA, NASA/SDO a vědecké týmy AIA, EVE a HMI (volné dílo)."""
 import sys, os, re, glob, subprocess, datetime as dt, concurrent.futures as cf
 import numpy as np, cv2
 
 ZAC, DNI, ADR = dt.date(2024, 8, 3), 28, 'https://gong2.nso.edu/HA/hag/'
+SDO = 'https://sdo.gsfc.nasa.gov/assets/img/browse/'
 RAD = np.pi / 180
 STR, POL = 1024.0, 900.0  # střed a poloměr kotouče ve snímcích GONG (sever nahoře, východ Slunce vlevo)
 
 
 def stahni(D):
     os.makedirs(D, exist_ok=True)
+
+    def den304(d):
+        u = f'{SDO}{d:%Y/%m/%d}/'
+        h = subprocess.run(['curl', '-s', '-m', '60', u], capture_output=True, text=True).stdout
+        f = sorted(set(re.findall(r'href="(\d{8}_\d{6}_4096_0304\.jpg)"', h)))
+        return [(u + x, x) for x in [min(f, key=lambda x: abs(int(x[9:11]) * 60 + int(x[11:13]) - 720))]] if f else []
 
     def den(d):
         s = d.strftime('%Y%m%d'); u = f'{ADR}{s[:6]}/{s}/'
@@ -26,7 +35,8 @@ def stahni(D):
         p = f'{D}/{a[1]}'
         if not os.path.exists(p) or os.path.getsize(p) < 20000: subprocess.run(['curl', '-s', '-m', '90', '-o', p, a[0]])
     with cf.ThreadPoolExecutor(8) as ex:
-        L = [y for x in ex.map(den, [ZAC + dt.timedelta(i) for i in range(DNI)]) for y in x]
+        dny = [ZAC + dt.timedelta(i) for i in range(DNI)]
+        L = [y for f in (den, den304) for x in ex.map(f, dny) for y in x]
         list(ex.map(st, L))
     print(len(L), 'snímků')
 
@@ -44,8 +54,7 @@ def slunce(jd):
 
 
 def cas(f):
-    s = os.path.basename(f)[:14]
-    d = dt.datetime.strptime(s, '%Y%m%d%H%M%S')
+    d = dt.datetime.strptime(re.sub(r'\D', '', os.path.basename(f)[:15])[:14], '%Y%m%d%H%M%S')
     return 2451545.0 + (d - dt.datetime(2000, 1, 1, 12)).total_seconds() / 86400
 
 
@@ -83,6 +92,46 @@ def nacti(f):
     return (a - poz) * m
 
 
+def slozit(snimky, H, W, stred=(STR, POL)):
+    """pásy kolem středových poledníků → mapa; snimky = [(soubor, funkce vracející vyrovnaný obraz)]"""
+    B = (90 - (np.arange(H) + 0.5) * 180 / H).astype(np.float32)
+    rnd = np.random.default_rng(3)  # zvlněná hranice pásů, aby nebyly vidět rovné švy
+    n1 = np.interp(np.arange(H), np.linspace(0, H, 60), rnd.normal(size=60)) * 1.6 + np.interp(np.arange(H), np.linspace(0, H, 260), rnd.normal(size=260)) * 0.5
+    S = np.zeros((H, W), np.float32); Q = np.full((H, W), 1e-9, np.float32)
+    D0 = 215.03  # vzdálenost Země v poloměrech Slunce
+    for x, nac in snimky:
+        b = nac()
+        B0, L0 = slunce(cas(x)); print(os.path.basename(x), f'B0 {B0:.2f} L0 {L0:.2f}')
+        c0, pol = stred if isinstance(stred[1], float) else (stred[0], stred[1](x))
+        lam = (np.arange(W) + 0.5) * 360 / W - 180
+        d = (lam - L0 + 540) % 360 - 180
+        sl = np.where(np.abs(d) < 19)[0]
+        dd, BB = np.meshgrid(d[sl], B)
+        w0 = 14.713 - 2.396 * np.sin(BB * RAD) ** 2 - 1.787 * np.sin(BB * RAD) ** 4  # Snodgrass a Ulrich 1990, stupně za den
+        l = dd * (1 + (w0 - 14.1844) / 13.1988) * RAD; bb = BB * RAD; b0 = B0 * RAD
+        X = np.cos(bb) * np.sin(l); Y = np.sin(bb) * np.cos(b0) - np.cos(bb) * np.cos(l) * np.sin(b0); Z = np.sin(bb) * np.sin(b0) + np.cos(bb) * np.cos(l) * np.cos(b0)
+        k = np.sqrt(D0 * D0 - 1) / (D0 - Z) * pol
+        v = cv2.remap(b, (c0 + X * k).astype(np.float32), (c0 - Y * k).astype(np.float32), cv2.INTER_CUBIC)
+        w = np.exp(-((dd + n1[:, None]) ** 2) / (2 * 2.1 ** 2)) * np.clip((Z - 0.19) / 0.08, 0, 1)
+        S[:, sl] += (v * w).astype(np.float32); Q[:, sl] += w.astype(np.float32)
+    M = S / Q
+    # póly odvrácené od Země: zrcadlo sousedních šířek
+    ok = np.where(Q.min(1) > 1e-7)[0]; j0, j1 = ok.min() + 6, ok.max() - 6
+    print(f'skutečná data od šířky {B[j1]:.1f}° do {B[j0]:.1f}°')
+    def zrcadlo(z):  # kus od okraje se zrcadlo pootočí, aby nebyla vidět souměrnost
+        u = np.clip(np.arange(len(z)) / 14, 0, 1)[:, None]; u = u * u * (3 - 2 * u)
+        return (z * (1 - u) + np.roll(z, int(W * 0.37), 1) * u) / np.sqrt((1 - u) ** 2 + u ** 2)
+    n = H - 1 - j1; pr = np.median(M)
+    M[:j0] = pr + zrcadlo(M[j0:2 * j0] - pr)[::-1]; M[j1 + 1:] = pr + zrcadlo(M[j1 - 1:j1 - 1 - n:-1] - pr)
+    # u samého pólu slabší kresba (jinak by se sbíhala do hvězdy)
+    return pr + (M - pr) * (0.45 + 0.55 * np.clip((90 - np.abs(B)) / 9, 0, 1))[:, None]
+
+
+def uloz(e, ven, jm, q=70):
+    for j, w, k in ((jm, 4096, q), (jm + '_m', 2048, q + 2)):  # telefon a úsporná třída menší
+        cv2.imwrite(f'{ven}/{j}.webp', cv2.resize(e, (w, w // 2), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, k])
+
+
 PRST, RAD_V, VYS, SL = 28, 54, 0.12, 4096  # kolik pohledů kolem Slunce, řádků na výšku 0,12 R, sloupců kolem okraje
 
 
@@ -111,7 +160,7 @@ def prstence(vyb, ven):
 
 def mapa(D, ven, W=4096):
     H = W // 2
-    f = sorted(glob.glob(D + '/*h.jpg')); dny = {}
+    os.makedirs(ven, exist_ok=True); f = sorted(glob.glob(D + '/*h.jpg')); dny = {}
     for x in f:
         # Z = složenina s nerovným pozadím, ta se nehodí; Big Bear (B) má nejrovnoměrnější kresbu, proto přednost;
         # z jednoho místa rozhoduje kontrast (bez mraků a oparu)
@@ -119,36 +168,9 @@ def mapa(D, ven, W=4096):
         if n: n = ((1 if x[-6] == 'B' else 0) + n[1] / 30, n[1])
         if n: dny.setdefault(os.path.basename(x)[:8], []).append((n[0], x, n[1]))
     vyb = [max(v) for _, v in sorted(dny.items())]
-    prstence(vyb, os.path.dirname(ven) + '/slunce_prot.webp')
+    prstence(vyb, ven + '/slunce_prot.webp')
+    M = slozit([(x, lambda x=x, s=s: nacti(x) * (9.0 / max(s, 1))) for _, x, s in vyb], H, W)
     B = (90 - (np.arange(H) + 0.5) * 180 / H).astype(np.float32)
-    rnd = np.random.default_rng(3)
-    n1 = np.interp(np.arange(H), np.linspace(0, H, 60), rnd.normal(size=60)) * 1.6 + np.interp(np.arange(H), np.linspace(0, H, 260), rnd.normal(size=260)) * 0.5
-    S = np.zeros((H, W), np.float32); Q = np.full((H, W), 1e-9, np.float32)
-    D0 = 215.03  # vzdálenost Země v poloměrech Slunce
-    for o, x, s in vyb:
-        b = nacti(x) * (9.0 / max(s, 1))
-        B0, L0 = slunce(cas(x)); print(os.path.basename(x), f'B0 {B0:.2f} L0 {L0:.2f} ostrost {o:.2f} kontrast {s:.2f}')
-        lam = (np.arange(W) + 0.5) * 360 / W - 180
-        d = (lam - L0 + 540) % 360 - 180
-        sl = np.where(np.abs(d) < 19)[0]
-        dd, BB = np.meshgrid(d[sl], B)
-        w0 = 14.713 - 2.396 * np.sin(BB * RAD) ** 2 - 1.787 * np.sin(BB * RAD) ** 4  # Snodgrass a Ulrich 1990, stupně za den
-        l = dd * (1 + (w0 - 14.1844) / 13.1988) * RAD; bb = BB * RAD; b0 = B0 * RAD
-        X = np.cos(bb) * np.sin(l); Y = np.sin(bb) * np.cos(b0) - np.cos(bb) * np.cos(l) * np.sin(b0); Z = np.sin(bb) * np.sin(b0) + np.cos(bb) * np.cos(l) * np.cos(b0)
-        k = np.sqrt(D0 * D0 - 1) / (D0 - Z) * POL
-        v = cv2.remap(b, (STR + X * k).astype(np.float32), (STR - Y * k).astype(np.float32), cv2.INTER_CUBIC)
-        w = np.exp(-((dd + n1[:, None]) ** 2) / (2 * 2.1 ** 2)) * np.clip((Z - 0.19) / 0.08, 0, 1)
-        S[:, sl] += (v * w).astype(np.float32); Q[:, sl] += w.astype(np.float32)
-    M = S / Q
-    # póly odvrácené od Země: zrcadlo sousedních šířek, u samého pólu slabší kresba (jinak by se sbíhala do hvězdy)
-    ok = np.where(Q.min(1) > 1e-7)[0]; j0, j1 = ok.min() + 6, ok.max() - 6
-    print(f'skutečná data od šířky {B[j1]:.1f}° do {B[j0]:.1f}°')
-    def zrcadlo(z):  # kus od okraje se zrcadlo pootočí, aby nebyla vidět souměrnost
-        u = np.clip(np.arange(len(z)) / 14, 0, 1)[:, None]; u = u * u * (3 - 2 * u)
-        return (z * (1 - u) + np.roll(z, int(W * 0.37), 1) * u) / np.sqrt((1 - u) ** 2 + u ** 2)
-    n = H - 1 - j1
-    M[:j0] = zrcadlo(M[j0:2 * j0])[::-1]; M[j1 + 1:] = zrcadlo(M[j1 - 1:j1 - 1 - n:-1])
-    M *= (0.45 + 0.55 * np.clip((90 - np.abs(B)) / 9, 0, 1))[:, None]
     # jádra skvrn ven: polohy skvrn má aplikace vlastní (stejné ve všech filtrech), plage a filamenty zůstávají
     tm = (cv2.GaussianBlur(M, (0, 0), 1.2) < -115).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(tm); sk = np.zeros(M.shape, np.uint8)
@@ -163,12 +185,49 @@ def mapa(D, ven, W=4096):
     zr = np.roll(e, 300, 1).astype(np.float32); zr -= cv2.GaussianBlur(zr, (0, 0), 6)  # zrno klidného povrchu do vyplněných míst
     e = np.where(sk > 0, np.clip(e8 + np.clip(zr, -30, 30) * 0.8, 0, 255), e8).astype(np.uint8)
     print('jader skvrn', int(cv2.connectedComponents(sk)[0]) - 1)
-    cv2.imwrite(ven, e)
-    for j, w, q in (('slunce_ha', 4096, 70), ('slunce_ha_m', 2048, 72)):  # telefon a úsporná třída menší
-        cv2.imwrite(os.path.dirname(ven) + f'/{j}.webp', cv2.resize(e, (w, w // 2), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, q])
+    uloz(e, ven, 'slunce_ha')
+
+
+# ---------- SDO/AIA 304 Å ----------
+def polomer304(f):
+    """poloměr Slunce ve snímcích AIA (0,6″ na bod) podle vzdálenosti Země (Meeus, kap. 25)"""
+    T = (cas(f) - 2451545.0) / 36525; M = (357.52911 + 35999.05029 * T) * RAD; e = 0.016708634 - 0.000042037 * T
+    ny = M + (1.914602 * np.sin(M) + 0.019993 * np.sin(2 * M)) * RAD
+    return float(959.63 / (1.000001018 * (1 - e * e) / (1 + e * np.cos(ny))) / 0.6)
+
+
+def sedy(f):
+    a = cv2.imread(f, 1).astype(np.float32).mean(2)  # barevná stupnice AIA roste ve všech složkách
+    k = a[3880:, :2600]; t = cv2.dilate((k > 120).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0  # bílý nápis s časem dole
+    k[t] = np.median(k[~t])
+    return a
+
+
+def mapa304(D, ven, W=4096):
+    H = W // 2; f = sorted(glob.glob(D + '/*_0304.jpg')); C, jas = 2047.5, []
+
+    def nac(x):
+        a = sedy(x); R0 = polomer304(x)
+        yy, xx = np.ogrid[0:4096, 0:4096]; r = np.sqrt((xx - C) ** 2 + (yy - C) ** 2) / R0
+        k = np.minimum((r[::4, ::4] * 200).astype(int), 210).ravel(); v = a[::4, ::4].ravel()
+        p = np.array([np.median(v[k == i]) for i in range(198)], np.float32); p[:3] = p[3]
+        p = cv2.GaussianBlur(p[None], (0, 0), 2.0)[0]
+        jas.append(float(p[5:80].mean()))
+        return a / np.maximum(np.interp(r, (np.arange(198) + 0.5) / 200, p).astype(np.float32), 4)
+    M = slozit([(x, lambda x=x: nac(x)) for x in f], H, W, (C, polomer304))
+    print(f'klidný kotouč {np.mean(jas):.1f} z 255')
+    M = np.maximum(M, 0); uloz(np.clip((M / (M + 1.2) - 0.2) / 0.6 * 255, 0, 255).astype(np.uint8), ven, 'slunce_uv', 74)  # 1 = klidný povrch
+    # okraj a protuberance do výšky 0,24 poloměru
+    fi = (np.arange(3072) + 0.5) / 3072 * 2 * np.pi; T = []
+    L = np.array([slunce(cas(x))[1] for x in f])
+    for k in range(PRST):
+        x = f[int(np.argmin(np.abs((L - k * 360 / PRST + 540) % 360 - 180)))]
+        r = polomer304(x) * (1.0 + (np.arange(72) + 0.5) / 72 * 0.24)
+        T.append(cv2.remap(sedy(x), (C + np.outer(r, np.sin(fi))).astype(np.float32), (C - np.outer(r, np.cos(fi))).astype(np.float32), cv2.INTER_AREA)[::-1])
+    A = np.clip(np.concatenate(T, 0) - 3, 0, 255).astype(np.uint8)
+    cv2.imwrite(ven + '/slunce_uvok.webp', A, [cv2.IMWRITE_WEBP_QUALITY, 74]); print('okraj', A.shape)
 
 
 if __name__ == '__main__':
     b, l = slunce(2448908.50068); assert abs(b - 5.99) < 0.02 and abs(l - 238.63) < 0.05, (b, l)  # Meeus, příklad 29.a
-    if sys.argv[1] == 'stahni': stahni(sys.argv[2])
-    else: mapa(sys.argv[2], sys.argv[3])
+    {'stahni': stahni, 'mapa': mapa, 'mapa304': mapa304}[sys.argv[1]](*sys.argv[2:])

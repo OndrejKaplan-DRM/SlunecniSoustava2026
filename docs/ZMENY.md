@@ -49,7 +49,8 @@ Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amat�
   s kašnou a lavičkami. Stromy vrhají stíny a zblízka jsou skutečné, na podzim barevné podle fenologických měření.
 - Šestý příběh **P17 Elektron není kulička** jde pustit, zatím s tichými titulky (hlas čeká na souhlas): Orion v lednovém okně, spektroskop
   na nočním stole, Balmerův papír, elektron jako planeta, dvě štěrbiny s 10 000 elektrony, struna na kytaře, zeptej se atomu.
-- Filtr H-alfa ukazuje Slunce červené jako skutečné snímky v téhle čáře (dřív oranžové), protuberance mají vlákna, erupce stužky.
+- Slunce ve filtrech H-alfa a 304 Å jsou skutečné snímky z jedné otočky v srpnu 2024 (síť GONG a sonda SDO): vlákna, světlé oblasti, protuberance
+  a magnetické smyčky nad okrajem, pro každý směr pohledu jiné. Dřív kresba ze šumu.
 - Mlhovina v Orionu je na kartě daleko 1 270 světelných let (družice Gaia), dřív 1 350.
 - Soupis všech změn „dřív → teď“: `docs/KVALITA_3_2.md`; původ obrazů `zdroje/ILUSTRACE.md`.
 

@@ -628,6 +628,9 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
   Za cenu, že štěrbiny nejsou v měřítku. Mezi deskou a stínítkem se nekreslí nic: tam pokus nic neměří.
 - **P17, struna a atom:** vlna v atomu je u(r) = r·R(r) kulových stavů 1s, 2s, 3s: na jednom konci pevná v jádře, tolik oblouků, kolikátá je hladina.
   Nekreslí se vlna obtočená po kružnici kolem jádra (stará kvantová teorie, vrací představu dráhy).
+- **Slunce ve filtrech = skutečné snímky, ne šum:** H-alfa ze sítě GONG, 304 Å ze sondy SDO, jedna otočka 3.–30. 8. 2024 (maximum cyklu, hodně
+  protuberancí). Aplikace proto ukazuje povrch z roku 2024 při každém datu; říká to text u filtru. Jádra skvrn jsou z mapy H-alfa odebraná, protože
+  skvrny má aplikace vlastní podle dne a musí být ve všech filtrech na stejném místě.
 - **Protuberance je skutečný snímek (noao-5007), ne shader;** měřítko Země z kružnice proložené okrajem Slunce. Filtr H-alfa v celé aplikaci
   je podle stejných snímků červený, protože 656 nm je červená.
 - **Duha Slunce jsou data, ne kresba:** atlas z Kitt Peaku (Wallace a kol. 2011) nařezaný na 44 řádků po 7 nm.

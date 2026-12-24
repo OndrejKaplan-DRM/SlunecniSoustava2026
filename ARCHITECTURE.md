@@ -124,6 +124,7 @@ Když je kamera uvnitř (`S.nitro.uvnitr()`), engine nekreslí scénu ani popisk
 | `render/pribehy/cesta_*.js`, `kuze_scena.js`, `pocatek_scena.js`, `strom_zivota.js`, `jaro_scena.js` | P15: cesta po niti (`bunka_cesta.js`), mikroskop, mladá Země, strom života, jaro (`bunka_scena.js`) |
 | `render/pribehy/atom_*.js`, `oblak.js` | P16: okno, řády, laboratoř, náměstí, cukr a dotek, závěr nad Sluneční soustavou, elektronový oblak (`atom_scena.js`) |
 | `render/pribehy/elektron_*.js`, `spektrum.js` | P17 (`elektron_scena.js`): okno s Orionem, noční stůl se spektroskopem, Balmerův stůl (rukopis v perspektivě listu), pád elektronu, dvě štěrbiny, struna, zeptej se atomu, přechod mezi hladinami, protuberance, duha Slunce; `spektrum.js` = barva vlnové délky a pruhy čar, `elektron_hladiny.js` = žebřík hladin, `oblak.js` = oblaky hladin 1 až 3 |
+| `render/slunce_filtry.js` | Slunce ve filtrech H-alfa a 304 Å ze skutečných snímků (3.2): mapa povrchu a 28 pásů okraje, načítá se až s filtrem; data `tools/slunce/filtry.py` |
 | `audio/struna.js` | brnknutí na strunu (Karplus–Strong) jako čistá funkce; `A.struna(f)` |
 | `ui/pribehy/hra.js` | čekání, než si posluchač něco vyzkouší sám (`cekej(ms, po ťuknutí, bez zásahu, ms po prvním ťuknutí)`) |
 | `ui/pribehy/` | akce dílů (`pribeh_*.js`), přístroje (`*_hud.js`), otázka posluchači (`tip.js`), stínohra (`stinohra*.js`) |

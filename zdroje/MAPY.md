@@ -150,3 +150,16 @@ mezi dlaždicí a zvětšenou L1 ve výřezu s nejvíc kresbou (Merkur 25, Venu�
 - Uran, Neptun – globální mapa neexistuje. Měsíce Uranu – Voyager 2, 1440 px, jen jižní polokoule.
 - Solar System Scope (CC BY 4.0) – 8k textury **povrchů** s „vymyšleným terénem“ v mezerách a přisycenými barvami: méně poctivé a ne ostřejší než primární zdroje výše. (Oblačnost Země z téhož zdroje se od 3.2 používá, viz výše.)
 - Mraky Země ve vyšším rozlišení – archiv NASA NEO (`neo.gsfc.nasa.gov/archive/bluemarble/`) byl přesunut, soubory nejsou dostupné. (Noční světla viz výše – Black Marble 2016.)
+
+## Slunce ve filtrech (3.2, 24. 12. 2026)
+| Soubor | Co | Zdroj | Podmínky |
+|---|---|---|---|
+| `slunce_ha.webp` (4096 × 2048), `slunce_ha_m.webp` (2048) | povrch v čáře H-alfa, 656,3 nm | https://gong2.nso.edu/HA/hag/ – 28 dní po 7 snímcích, vybraný nejčistší | GONG, NISP/NSO/AURA/NSF s přispěním NOAA, volné užití s uvedením zdroje |
+| `slunce_prot.webp` (28 pásů 4096 × 54) | protuberance 0,002–0,122 poloměru nad okrajem, pohled každých 12,86° délky | stejné snímky | stejné |
+| `slunce_uv.webp`, `slunce_uv_m.webp` | povrch v 304 Å (helium, asi 50 000 °C) | https://sdo.gsfc.nasa.gov/assets/img/browse/ – jeden snímek denně kolem 12:00 UT | NASA/SDO a týmy AIA, EVE a HMI, volné dílo |
+| `slunce_uvok.webp` (28 pásů 3072 × 72) | okraj a smyčky do 0,24 poloměru | stejné snímky | stejné |
+
+Postup: z každého dne pás kolem středového poledníku (pohled je tam kolmý), sklon a natočení Slunce podle J. Meeuse (Astronomical
+Algorithms, kap. 29; kontrola na příkladu 29.a), otáčení podle šířky podle Snodgrasse a Ulricha (1990). Od 71° jižní šířky k pólu nejsou
+data (pól byl v srpnu odvrácený od Země), je tam zrcadlo sousedních šířek. Hotové Carringtonovy mapy H-alfa vydává NSO od února 2026
+(https://nispdata.nso.edu/ftp/oHA/hai/), mají ale jen 720 × 360 bodů.

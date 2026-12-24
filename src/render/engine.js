@@ -33,7 +33,7 @@ import { createBelts } from './belts.js';
 import { createL2 } from './l2.js';
 import { createNitro } from './nitro.js';
 import { createGranulace } from './granulace.js';
-import { createHalfa } from './halfa.js';
+import { createFiltry } from './slunce_filtry.js';
 import { createKrajina } from './krajina.js';
 import { STAR_N, STAR_POS, STAR_MAG, STAR_TK, CON_LINES, CON_IDS, STAR_NAMES } from '../data/stardata.js';
 import { CON_CZ, STAR_CZ } from '../data/connames.js';
@@ -513,7 +513,7 @@ export function createEngine(canvas, overlay) {
   }
   // ---------- tělesa ----------
   const gran = createGranulace(); /* 3.2: zrna Slunce, načtou se až u něj */
-  const halfa = createHalfa(() => wake()); /* 3.2: skutečné snímky v čáře H-alfa, načtou se až s filtrem */
+  const filtry = createFiltry(() => wake()); /* 3.2: skutečné snímky v H-alfa a 304 Å, načtou se až s filtrem */
   const GEO = [
     new THREE.SphereGeometry(1, 32, 16),
     new THREE.SphereGeometry(1, 96, 48),
@@ -752,7 +752,7 @@ export function createEngine(canvas, overlay) {
       uZv: { value: new THREE.Vector4(0, 0, 0, 0) } /* 3.1: chvění Slunce jako zvon */,
       uNeu: { value: new THREE.Vector2(0.1, 1) } /* 3.1 (P02): filtr neutrina */,
       tGran: { value: isSun ? gran.tex : null } /* 3.2: zrna ze skutečného filmu (render/granulace.js) */,
-      tHa: { value: isSun ? halfa.ha : null } /* 3.2: mapa H-alfa (render/halfa.js) */,
+      tHa: { value: isSun ? filtry.sada(0).tp : null } /* 3.2: povrch ve filtru (render/slunce_filtry.js) */,
       uHa: { value: 0 },
       uGran: { value: new THREE.Vector2(0, 0) },
     };
@@ -1030,8 +1030,9 @@ export function createEngine(canvas, overlay) {
         uAB: U.uAB,
         uI: { value: 0 },
         uErupt: { value: 0 },
-        tPr: { value: halfa.pr },
+        tPr: { value: filtry.sada(0).to },
         uPr: { value: 0 },
+        uPas: { value: new THREE.Vector3(0.12, 1.002, 4096) },
       },
       vertexShader: SH.PROM_VS,
       fragmentShader: SH.PROM_FS,
@@ -1052,11 +1053,12 @@ export function createEngine(canvas, overlay) {
   };
   S.setSunMode = (m) => {
     S.sunMode = m;
-    if (m === 1 || m === 3) S.halfaPredem();
+    S.filtrPredem(m);
     wake();
   };
-  /* mapa H-alfa předem (příběh P17 ji potřebuje hned po stisku filtru) */
-  S.halfaPredem = () => halfa.nacti(S.granMaly);
+  /* skutečné snímky pro filtr předem (příběh P17 je potřebuje hned po stisku tlačítka) */
+  S.filtrPredem = (m) => filtry.nacti(m, S.granMaly);
+  S.filtrStav = (m) => (({ stav, podil }) => ({ stav, podil }))(filtry.sada(m)); /* zkoušky */
   function needTex(i) {
     const r = R[i];
     if (r.tex !== 0) return;
@@ -2187,8 +2189,9 @@ export function createEngine(canvas, overlay) {
           U.uTime.value = (now * 0.00002) % 100;
           if (pr > 220 && gran.stav === 'nic') gran.nacti(S.granMaly);
           U.uGran.value.set(gran.ok, (now * 0.00064) % 16);
-          if (halfa.krok(dt)) wake();
-          [U.tHa.value, U.uHa.value] = [halfa.ha, halfa.oha];
+          if (filtry.krok(dt)) wake();
+          const fi = filtry.sada(S.sunMode);
+          [U.tHa.value, U.uHa.value] = [fi.tp, fi.podil];
           U.uMode.value = S.sunMode;
           U.uCor.value = S.sunMode === 3 ? sstep(5, 16, pr) : 0; /* z dálky zůstává Slunce vidět jako hvězda */
           U.uQ.value = S.quality;
@@ -2202,7 +2205,8 @@ export function createEngine(canvas, overlay) {
             lu.uI.value =
               (S.sunMode === 0 || S.sunMode === 4 ? 0.0 : 1.0) * Math.min(1, pr / (S.sunMode === 3 ? 50 : 120));
             lu.uErupt.value = flare.t >= 0 ? flare.t : 0;
-            [lu.tPr.value, lu.uPr.value] = [halfa.pr, halfa.opr];
+            [lu.tPr.value, lu.uPr.value] = [fi.to, fi.podil];
+            lu.uPas.value.fromArray(fi.pas);
             loops.visible = lu.uI.value > 0.01 && pr > 30;
           }
           flare.next -= dt;
@@ -2243,12 +2247,13 @@ export function createEngine(canvas, overlay) {
           core = Math.max(b.R, (2.6 * dist) / F);
           g.uS.value = core * 16;
           I =
-            (S.sunMode === 2 ? 0.8 : S.sunMode === 1 ? 0.13 : S.sunMode === 4 ? 0.12 : 0.3) *
+            (S.sunMode === 2 ? 0.2 : S.sunMode === 1 ? 0.13 : S.sunMode === 4 ? 0.12 : 0.3) *
             (0.08 + 0.92 * Math.min(1, Math.max(0, dist / b.R - 1) / 7));
           /* 3.0: v bílém světle a při zatmění bílá záře (skutečná barva Slunce z vesmíru), ve filtrech barva filtru */
           if (S.sunMode === 4) g.uC.value.set(0.62, 0.82, 1);
           else if (S.sunMode === 1) g.uC.value.set(1, 0.24, 0.1);
-          else if (S.sunMode === 2 || !S.sunWhite) g.uC.value.set(1, 0.74, 0.42);
+          else if (S.sunMode === 2) g.uC.value.set(1, 0.42, 0.14);
+          else if (!S.sunWhite) g.uC.value.set(1, 0.74, 0.42);
           else g.uC.value.set(1, 0.93, 0.84);
           if (g.uDiskD) g.uDiskD.value = S.sunWhite ? 0.9 : 0.25; /* žluté: záře přes kotouč skoro jako ve 2.6 */
           const kc = r.U.uCor.value;

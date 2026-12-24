@@ -5,6 +5,8 @@ import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/i
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
+import { createRequire } from 'module';
+const sharp = createRequire(path.resolve('package.json'))('sharp');
 const MIME = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -133,6 +135,36 @@ await ak('bila:1');
 await cekej(1500);
 await snim('02_slunce_bile');
 await ak('bila:0');
+/* 3.2: filtry H-alfa a 304 Å ze skutečných snímků: načtou se, obraz má barvu filtru a kresbu, po návratu je Slunce zase žluté */
+for (const [m, jm] of [
+  [1, 'halfa'],
+  [2, 'uv'],
+]) {
+  await page.evaluate((m) => window.S200.S.setSunMode(m), m);
+  await page.waitForFunction((m) => window.S200.S.filtrStav(m).podil >= 1, m, { timeout: 60000 }).catch(() => 0);
+  const st = await page.evaluate((m) => window.S200.S.filtrStav(m), m);
+  ok(st.stav === 'hotovo' && st.podil === 1, `filtr ${jm}: skutečné snímky načtené (${st.stav}, ${st.podil})`);
+  await cekej(1200);
+  await snim('02_slunce_' + jm);
+  const [sx, sy, pr] = await page.evaluate(() => {
+    const r = window.S200.S.R[window.S200.S.focus];
+    return [r.sx, r.sy, r.pr];
+  });
+  const px = Math.round(pr * 0.6),
+    { data: d } = await sharp(path.join(out, '02_slunce_' + jm + '.jpg'))
+      .extract({ left: Math.round(sx) - px, top: Math.round(sy) - px, width: 2 * px, height: 2 * px })
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+  const b = { R: 0, G: 0, B: 0, s: 0 },
+    n = d.length / 3;
+  for (let i = 0; i < d.length; i += 3)
+    ((b.R += d[i] / n), (b.G += d[i + 1] / n), (b.B += d[i + 2] / n), (b.s += (d[i] * d[i]) / n));
+  b.s = Math.sqrt(b.s - b.R * b.R);
+  ok(b.R > 90 && b.R > 2 * b.G && b.R > 4 * b.B, `filtr ${jm}: červený kotouč (${[b.R, b.G, b.B].map(Math.round)})`);
+  ok(b.s > 5, `filtr ${jm}: na kotouči je kresba (odchylka jasu ${b.s.toFixed(1)})`);
+}
+await page.evaluate(() => window.S200.S.setSunMode(0));
 
 // 2. Velká rudá skvrna: let k Jupiteru a natočení nad skvrnu (v poledne)
 await ak('let:jupiter,r=4|nad:jupiter,-21.4,-89.3,r=2.6,den');

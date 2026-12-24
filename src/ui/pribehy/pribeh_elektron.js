@@ -77,7 +77,8 @@ export function createElektronAkce(S, A, SL) {
     sterbiny: obraz('sterbiny'),
     struna: obraz('struna'),
     zeptej: (x, rychle) => scena(x.a[0] === 'atom' ? 'okno' : 'zeptej', x.a[0], rychle),
-    skok32: obraz('skok'),
+    /* o chvíli později přijde filtr H-alfa: skutečné snímky Slunce se stáhnou už teď */
+    skok32: (x, rychle) => (S.filtrPredem(1), scena('skok', x.a[0], rychle)),
     /* Slunce z aplikace: nejdřív viditelné světlo, potom filtr, který propustí jen 656 nm; protuberance je skutečný snímek */
     halfa(x, rychle) {
       const k = x.a[0];

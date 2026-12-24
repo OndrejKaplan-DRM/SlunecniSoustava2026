@@ -173,6 +173,9 @@ void main(){
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   #include <logdepthbuf_vertex>
 }`;
+/* barvy snímků SDO v 304 Å (stupnice AIA převedená na lineární jas); vstup = násobek jasu klidného Slunce */
+const UVBARVA = /* glsl */ `
+vec3 uvBarva(float j){ float v = 0.42 * pow(max(j, 0.0), 0.66); return pow(clamp(vec3(v * 1.45, (v - 0.40) * 1.75, (v - 0.74) * 3.4), 0.0, 1.0), vec3(2.2)); }`;
 export const SUN_FS = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_fragment>
@@ -181,7 +184,7 @@ uniform vec4 uRez; uniform vec4 uZv; /* 3.1: uRez = (azimut výseče, půlúhel,
 uniform vec2 uNeu; /* 3.1 (P02): filtr neutrina – (šířka oblasti vzniku v poloměrech Slunce, podíl zachycených druhů) */
 precision highp sampler2DArray;
 uniform sampler2DArray tGran; uniform vec2 uGran; /* 3.2: zrna ze skutečného filmu – (načteno 0/1, snímek smyčky 0–16) */
-uniform sampler2D tHa; uniform float uHa; /* 3.2: povrch v čáře H-alfa ze skutečných snímků (GONG), podíl 0–1 */
+uniform sampler2D tHa; uniform float uHa; /* 3.2: povrch ve filtru H-alfa nebo 304 Å ze skutečných snímků (GONG, SDO), podíl 0–1 */
 varying vec3 vO; varying vec3 vN; varying vec3 vP;
 ${NOISE}
 ${SUNLIB}
@@ -197,6 +200,10 @@ float zrna(vec3 o){
   if (w.y > 0.01) s += w.y * zrnaS(b, bx, by, o.y > 0.0 ? 0.13 : 0.61);
   if (w.z > 0.01) s += w.z * zrnaS(c, cx, cy, o.z > 0.0 ? 0.71 : 0.29);
   return s; }
+/* povrch ve filtru s lehkým chvěním, ať skutečný snímek žije */
+float povrch(vec2 uv, vec3 o, float lat){ vec2 c = vec2(vn(o * 52.0 + vec3(0.0, 0.0, uTime * 1.1)), vn(o * 52.0 + vec3(9.0, uTime * 1.1, 0.0))) - 0.5;
+  return texture2D(tHa, uv + c * vec2(0.0010 / max(cos(lat), 0.2), 0.0020)).r; }
+${UVBARVA}
 vec3 ramp(float v){ v = clamp(v, 0.0, 1.3); return v < 0.5 ? mix(vec3(0.22, 0.045, 0.004), vec3(0.90, 0.36, 0.035), v * 2.0) : mix(vec3(0.90, 0.36, 0.035), vec3(1.0, 0.80, 0.34), min(1.0, (v - 0.5) * 2.0)) * (1.0 + max(0.0, v - 1.0)); }
 void main(){
   #include <logdepthbuf_fragment>
@@ -266,8 +273,7 @@ void main(){
     float v = 0.44 + (big - 0.5) * 0.20 + (fib - 0.5) * 0.26 + (mid - 0.5) * 0.14 + pow(vn(o * 85.0 + 7.0), 2.0) * 0.22 + net * wS * 0.10 + wM * (0.5 - cM.x) * 0.22 + (thr - 0.5) * 0.16 * (wM + wG) + wG * (0.5 - cG.x) * 0.12;
     v *= 1.0 - 0.8 * smoothstep(0.93, 0.975, fil) * smoothstep(0.50, 0.64, vn(o * 3.1 + 5.0)) * (0.7 + 0.3 * vn(o * 90.0));  // tmavé filamenty
     if (uHa > 0.001) {                                 // 3.2: skutečný povrch (filamenty, plage, fibrily); zblízka přidá jemnost šum
-      vec2 chv = vec2(vn(o * 52.0 + vec3(0.0, 0.0, uTime * 1.1)), vn(o * 52.0 + vec3(9.0, uTime * 1.1, 0.0))) - 0.5;
-      float s = texture2D(tHa, uv + chv * vec2(0.0010 / max(cos(lat), 0.2), 0.0020)).r - 0.502, bl = smoothstep(0.0013, 0.0003, px);
+      float s = povrch(uv, o, lat) - 0.502, bl = smoothstep(0.0013, 0.0003, px);
       float vH = 0.50 + s * (s > 0.0 ? 1.45 : 2.30) + (big - 0.5) * 0.10 + ((fib - 0.5) * 0.12 + wM * (0.5 - cM.x) * 0.10 + wG * (0.5 - cG.x) * 0.10) * bl;
       v = mix(v, vH, uHa); }
     vec2 qn = q / max(length(q), 1e-5); float sup = vn(vec3(qn * 11.0, length(q) * 22.0 + kb));  // fibrily kolem skvrn
@@ -278,6 +284,7 @@ void main(){
     col = mix(vec3(0.13, 0.004, 0.002), vec3(0.86, 0.040, 0.014), clamp(v * 1.25, 0.0, 1.0)) + vec3(1.0, 0.50, 0.12) * max(0.0, v - 0.70) * 1.7;
     col *= 0.50 + 0.50 * pow(mu, 0.45); col += vec3(1.0, 0.10, 0.03) * pow(1.0 - mu, 5.0) * 0.45;
   } else {                                             // EUV 304 Å: přechodová vrstva, jasné aktivní oblasti
+    vec3 euv = vec3(0.0);
     vec3 tex = uHasMap > 0.5 ? texture2D(tMap, uv).rgb : vec3(0.3); float lum = dot(tex, vec3(0.4, 0.45, 0.15));
     float hole = smoothstep(0.52, 0.72, vn(o * 1.7 + 9.0)) * smoothstep(0.35, 0.85, abs(o.z) + 0.25 * vn(o * 4.0));
     float sp1 = pow(vn(o * 26.0 + uTime * 0.3), 2.0), sp2 = pow(vn(o * 85.0 + 7.0), 2.0), sp3 = pow(vn(o * 300.0 + 3.0), 2.0);
@@ -285,8 +292,13 @@ void main(){
     v *= 1.0 - 0.55 * hole;                            // koronální díry
     float core = smoothstep(2.0, 0.0, bestS) * step(1.0, G.w);
     v += ar * (0.16 + 0.5 * pow(vn(o * 38.0 + kb), 2.0)) + 1.1 * arcs * (0.5 + 0.5 * vn(o * 90.0 + uTime)) + core * 0.30 + pow(lum, 3.0) * 1.2;
+    if (uHa > 0.001) {                                 // 3.2: skutečný povrch v 304 Å (SDO/AIA); 1 = jas klidného kotouče
+      float t = 0.2 + 0.6 * povrch(uv, o, lat), jas = 1.2 * t / max(1.0 - t, 0.05);
+      jas *= 1.0 + ar * 0.55 * vn(o * 38.0 + kb) * (1.0 - sp.y);
+      euv = uvBarva(jas * (1.0 + 0.9 * pow(1.0 - mu, 3.0))); }
     col = v < 0.55 ? mix(vec3(0.16, 0.012, 0.0), vec3(0.93, 0.25, 0.02), v / 0.55) : mix(vec3(0.93, 0.25, 0.02), vec3(1.0, 0.80, 0.30), clamp((v - 0.55) / 0.5, 0.0, 1.0));
     col += vec3(1.0, 0.9, 0.6) * max(0.0, v - 1.05) * 0.9; col *= 0.78 + 0.5 * pow(1.0 - mu, 2.0);
+    col = mix(col, euv, uHa);
   }
   /* erupce: 3.2 jasné stužky podél siločar místo bílého kotouče (jako na snímcích erupcí v čáře H-alfa) */
   float fw = uFlare.w * exp(-(1.0 - dot(o, uFlare.xyz)) * 900.0);
@@ -324,7 +336,8 @@ export const PROM_FS = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_fragment>
 uniform vec3 uCtr; uniform float uRad; uniform mat3 uRot; uniform float uTime; uniform float uMode; uniform float uI; uniform vec4 uFlare; uniform float uErupt; uniform vec4 uAR[24]; uniform vec4 uAB[24];
-uniform sampler2D tPr; uniform float uPr; /* 3.2: skutečné protuberance, 28 pohledů kolem Slunce nad sebou */
+uniform sampler2D tPr; uniform float uPr; uniform vec3 uPas; /* 3.2: skutečné protuberance, 28 pohledů kolem Slunce nad sebou; uPas = výška pásu, spodní řádek, sloupců */
+${UVBARVA}
 varying vec3 vW;
 ${NOISE}
 float hk(float k){ return fract(sin(k * 12.9898 + 4.1) * 43758.5453); }
@@ -332,16 +345,17 @@ void main(){
   #include <logdepthbuf_fragment>
   vec3 d = normalize(vW); float tc = dot(uCtr, d); if (tc < 0.0) discard; vec3 qw = (d * tc - uCtr) / uRad; float b = length(qw); if (b < 0.985 || b > 1.78) discard;
   vec3 q0 = qw * uRot, dl = d * uRot; float I = 0.0, hot = 0.0, pxr = fwidth(b);
-  float sk = uMode < 1.5 || uMode > 2.5 ? uPr : 0.0;   // podíl skutečných snímků (v EUV zůstávají oblouky nad skvrnami)
+  bool uvf = uMode > 1.5 && uMode < 2.5; float sk = uPr; vec3 euv = vec3(0.0);   // sk = podíl skutečných snímků
   if (sk > 0.001) {                                    // úhel od severu ve směru otáčení a výška nad okrajem → pás snímku pro tuhle délku pohledu
     vec3 c = -normalize(uCtr) * uRot, ev = normalize(vec3(-c.y, c.x, 1e-6)), sv = cross(c, ev);
-    float hh = (b - 1.002) / 0.12, fi = atan(dot(q0, ev), dot(q0, sv)) * 0.15915494 + 0.0008 * hh * (vn(q0 * 34.0 + vec3(0.0, 0.0, uTime * 0.7)) - 0.5);
-    if (hh < 1.0) { float Lk = fract(atan(c.y, c.x) * 0.15915494 + 1.0) * 28.0, k0 = floor(Lk), y = 1.0 - clamp(hh, 0.02, 0.98), lod = log2(max(1.0, pxr * 560.0));
+    float hh = (b - uPas.y) / uPas.x, fi = atan(dot(q0, ev), dot(q0, sv)) * 0.15915494 + 0.0008 * hh * (vn(q0 * 34.0 + vec3(0.0, 0.0, uTime * 0.7)) - 0.5);
+    if (hh < 1.0) { float Lk = fract(atan(c.y, c.x) * 0.15915494 + 1.0) * 28.0, k0 = floor(Lk), y = 1.0 - clamp(hh, 0.02, 0.98), lod = log2(max(1.0, pxr * uPas.z * 0.14));
       float a = mix(textureLod(tPr, vec2(fi, 1.0 - (k0 + y) / 28.0), lod).r, textureLod(tPr, vec2(fi, 1.0 - (mod(k0 + 1.0, 28.0) + y) / 28.0), lod).r, smoothstep(0.3, 0.7, Lk - k0));
-      I += pow(max(a - 0.05, 0.0), 0.72) * smoothstep(1.0, 0.8, hh) * smoothstep(-0.012, 0.0, hh) * 3.4 * sk; } }
+      float kr = smoothstep(1.0, 0.8, hh) * smoothstep(-0.012, 0.0, hh) * sk;
+      if (uvf) euv = uvBarva(max(a - 0.03, 0.0) * 3.66) * kr * smoothstep(1.0, 0.15, hh); else I += pow(max(a - 0.05, 0.0), 0.72) * 3.4 * kr; } }
   for (int s = 0; s < 5; s++) { float ls = (float(s) - 2.0) * 0.11; vec3 p = q0 + dl * ls; float r = length(p), h = r - 1.0; vec3 n = p / r; if (h < 0.0) continue;
     // spikule: nízký les výtrysků
-    float spk = vn(n * 260.0 + vec3(0.0, 0.0, uTime * 3.0)); I += smoothstep(0.003 + 0.014 * spk * spk, 0.0, h) * 0.22;
+    float spk = vn(n * 260.0 + vec3(0.0, 0.0, uTime * 3.0)); I += smoothstep(0.003 + 0.014 * spk * spk, 0.0, h) * 0.22 * (uvf ? 1.0 - sk : 1.0);
     // klidové protuberance: závěsy z vláken
     float top = 0.03 + 0.10 * vn(n * 3.0 + 8.0) + 0.03 * vn(n * 38.0), cl = smoothstep(0.66, 0.80, vn(n * 6.0 + 3.0)) * smoothstep(top, top * 0.55, h);
     if (cl * (1.0 - sk) > 0.0) { cl *= 1.0 - sk; float wn = vn(n * 26.0 + vec3(0.0, h * 22.0, 0.0)), rd = 1.0 - abs(2.0 * vn(n * 74.0 + wn * 2.6 + vec3(0.0, 0.0, h * 30.0 - uTime * 0.5)) - 1.0), rj = 1.0 - abs(2.0 * vn(n * 31.0 + wn * 1.9 + vec3(h * 24.0, 0.0, 0.0)) - 1.0);
@@ -357,10 +371,10 @@ void main(){
         I += smoothstep(hm, 0.0, h) * (1.0 - uErupt) * 0.35 * vn(vec3(n.xy * 45.0, h * 12.0 - uTime * 6.0)); }
       hot += uFlare.w * exp(-af * af * 180.0) * exp(-h * 14.0) * 1.5; }
   }
-  I = I * 0.34 + hot; if (I * uI < 0.004) discard;
+  I = I * 0.34 + hot; if (I * uI < 0.004 && euv.r < 0.002) discard;
   vec3 ca = uMode < 1.5 ? vec3(1.0, 0.055, 0.02) : vec3(1.0, 0.50, 0.12), cb = uMode < 1.5 ? vec3(1.0, 0.42, 0.14) : vec3(1.0, 0.90, 0.60);
   if (uMode > 2.5) { ca = vec3(1.0, 0.14, 0.26); cb = vec3(1.0, 0.62, 0.66); }   // při zatmění: růžová (H-alfa + další čáry vodíku)
-  gl_FragColor = vec4(mix(ca, cb, clamp(I - 0.55, 0.0, 1.0)) * min(I, 1.5) * uI * (uMode > 2.5 ? 0.8 : 1.0), 1.0);
+  gl_FragColor = vec4(mix(ca, cb, clamp(I - 0.55, 0.0, 1.0)) * min(I, 1.5) * uI * (uMode > 2.5 ? 0.8 : 1.0) + euv * uI, 1.0);
   #include <colorspace_fragment>
 }`;
 // záře: čtverec natočený ke kameře; uS = poloměr v km

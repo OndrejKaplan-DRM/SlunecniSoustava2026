@@ -612,8 +612,8 @@ export function createUI(S, A) {
     const seen = G.seen[b.id],
       SUNF = [
         'Bílé světlo: fotosféra. Zblízka je vidět granulace – vršky stoupajícího horkého plynu, každé zrno velké asi jako Česko až Francie. Skvrny mají tmavé jádro (umbru) a vláknitý lem (penumbru).',
-        'H-alfa (656 nm): chromosféra – tmavá vlákna (filamenty), světlé plochy kolem skvrn a protuberance nad okrajem.',
-        'EUV 304 Å: vrstva nad chromosférou, asi 50 000 °C. Září aktivní oblasti, oblouky plazmatu podél magnetického pole a protuberance nad okrajem. Barva je dohodnutá – tohle světlo oko nevidí.',
+        'H-alfa (656 nm): chromosféra – tmavá vlákna (filamenty), světlé plochy kolem skvrn a protuberance nad okrajem. Skutečné snímky sítě GONG z jedné otočky v srpnu 2024.',
+        'EUV 304 Å: vrstva nad chromosférou, asi 50 000 °C. Září aktivní oblasti, oblouky plazmatu podél magnetického pole a protuberance nad okrajem. Barva je dohodnutá – tohle světlo oko nevidí. Skutečné snímky sondy SDO z jedné otočky v srpnu 2024.',
         'Koronograf: kotouč je zakrytý, jako když Slunce při úplném zatmění schová Měsíc. Vynikne korona – řídký plyn horký přes milion stupňů, který magnetické pole češe do paprsků. Růžové výběžky na okraji jsou protuberance. Tvar korony je ilustrace.',
         K()
           ? 'Neutrina: tak by Slunce viděl detektor neutrin. Svítí jen jeho střed – tam se spojují atomová jádra a neutrina vznikají. Je to ilustrace: opravdový snímek z neutrin je mnohem rozmazanější.'
