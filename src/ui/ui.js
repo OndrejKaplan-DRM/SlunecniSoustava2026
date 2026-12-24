@@ -1,10 +1,10 @@
 // Soustava 200 – ovládání, panely, deník astronoma (hra).
-import { B, N, P, idx, par, kids, root, SUN, EARTH, MOON, AU, period, semi, shape } from '../core/sim.js';
+import { B, N, P, idx, par, kids, root, SUN, EARTH, MOON, AU, period, semi, shape, objem } from '../core/sim.js';
 import { factsOf } from '../data/facts.js';
 import { slozeniOf } from '../data/slozeni.js';
 import { PRSTENCE } from '../data/prstence.js';
 import { drawBall, ballSize, loadMap } from '../render/ball.js';
-import { pairView } from './porovnani.js';
+import { pairView, kolik } from './porovnani.js';
 import { dlazdice } from './karta_deti.js';
 import { velkyJako, velikostVeta } from '../data/velikosti.js';
 import { solarDay, obliquity } from '../core/misto.js';
@@ -1785,7 +1785,7 @@ export function createUI(S, A) {
           xs
             .map(
               (i) =>
-                `<button class="st ${G.seen[B[i].id] ? 'on' : ''}" data-i="${i}" title="${G.seen[B[i].id] || !K() ? B[i].cs : '???'}"><b>${ico(i, 40)}</b><span>${G.seen[B[i].id] || !K() ? B[i].cs : '?'}</span></button>`
+                `<button class="st ${G.seen[B[i].id] ? 'on' : ''}" data-i="${i}" title="${G.seen[B[i].id] || !K() ? B[i].cs : '???'}"><b>${ico(i, 40, 44)}</b><span>${G.seen[B[i].id] || !K() ? B[i].cs : '?'}</span></button>`
             )
             .join('') +
           '</div>'
@@ -1883,7 +1883,7 @@ export function createUI(S, A) {
           return `<div class="${j === i ? 'me' : ''}"><b>${dia >= 3 ? `<canvas data-b="${j}" data-d="${dia}"></canvas>` : '<i class="dot"></i>'}</b><span>${B[j].cs}</span><small>${fmtDist(B[j].R * 2).replace(/ \(.*/, '')}${dia < 3 ? ' · menší než tečka' : ''}</small></div>`;
         })
         .join('') +
-      `</div><p>${i === EARTH ? 'Do Slunce by se vedle sebe vešlo 109 Zemí.' : r >= 1 ? `${b.cs} má průměr <b>${sig(r)}×</b> větší než Země${r > 2 ? ` a vešlo by se do něj asi <b>${nf(Math.round(r * r * r))}</b> Zemí` : ''}.` : `Země má průměr <b>${sig(1 / r)}×</b> větší. Do Země by se ${b.cs} vešlo asi <b>${nf(Math.round(1 / (r * r * r)))}×</b>.`} Kotouče jsou ve skutečném poměru${set.some((j) => B[j].id === 'saturn') ? ' (u Saturnu se počítá koule, prstence jsou navíc)' : ''}.</p>`;
+      `</div><p>${i === EARTH ? 'Do Slunce by se vedle sebe vešlo 109 Zemí.' : r >= 1 ? `${b.cs} má průměr <b>${sig(r)}×</b> větší než Země${r > 2 ? ` a vešlo by se do něj asi <b>${kolik(objem(i) / objem(EARTH))}</b> Zemí` : ''}.` : `Země má průměr <b>${sig(1 / r)}×</b> větší. Dovnitř Země by se vešlo asi <b>${kolik(objem(EARTH) / objem(i))}</b> takových těles.`} Kotouče jsou ve skutečném poměru${set.some((j) => B[j].id === 'saturn') ? ' (u Saturnu se počítá koule, prstence jsou navíc)' : ''}.</p>`;
     $('#cmp-in')
       .querySelectorAll('canvas')
       .forEach((cv) => {

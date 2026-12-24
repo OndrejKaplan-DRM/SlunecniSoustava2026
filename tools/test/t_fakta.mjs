@@ -1,7 +1,7 @@
 // Kontrola shody dat, textů a výpočtů (verze 1.2). Hlídá chyby, které našlo nezávislé review:
 // hustota obrů, rozměry měsíců Pluta, výstřednost v textu × v dráze, průlet Apophisu 2029.
 // Spuštění: npm run test:fakta
-import { B, idx, par, period, SUN, MOON, local, EARTH, AU, updateAll, P, basis } from '../../src/core/sim.js';
+import { B, idx, par, period, SUN, MOON, local, EARTH, AU, updateAll, P, basis, objem } from '../../src/core/sim.js';
 import { factsOf } from '../../src/data/facts.js';
 import { zajimavosti, skok, DETI } from '../../src/data/zajimavosti.js';
 import { slozeniOf } from '../../src/data/slozeni.js';
@@ -337,6 +337,18 @@ for (const x of B) if (ids.has(x.id) || !ids.add(x.id) || !x.cs || !(x.R > 0)) o
     z[2] > 1.7 * z[1] && z[0] < 0.9 * z[1],
     `modrá hodina: nadhlavník R:G:B ${(z[0] / z[1]).toFixed(2)} : 1 : ${(z[2] / z[1]).toFixed(2)}`
   );
+}
+/* objemy proti NASA Planetary Fact Sheet (kolikrát víc než Země); samotný poloměr³ dělal u Saturnu 844 */
+for (const [id, v] of [
+  ['jupiter', 1321.3],
+  ['saturn', 763.59],
+  ['uranus', 63.08],
+  ['neptune', 57.74],
+  ['mars', 0.151],
+  ['moon', 0.0203],
+]) {
+  const x = objem(idx.get(id)) / objem(EARTH);
+  ok(Math.abs(x / v - 1) < 0.01, `objem ${id}: ${x.toPrecision(4)}× Země (NASA ${v})`);
 }
 console.log(bad ? `\n${bad} chyb` : `\nbez chyb (${B.length} těles)`);
 process.exit(bad ? 1 : 0);

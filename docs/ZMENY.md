@@ -26,7 +26,7 @@ je `iterace-24`. Soubor na vyzkoušení: `node tools/build/build_offline.mjs <v�
 Do verze 1.8a na sebe větve navazují v řadě. Verze 1.8b, 1.8m a 1.9 vznikly souběžně ve třech sešnách z `iterace-19`;
 `iterace-22` je slučuje a přidává pohled z povrchu, takže obsahuje vše předchozí.
 
-## 3.2 – zkušební: iterace kvality (23. 12. 2026)
+## 3.2 – zkušební: iterace kvality (23. a 24. 12. 2026)
 Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amatérismy, chytlavější obrazy, intuitivnější animace a texty.
 - Všech pět namluvených příběhů má obrazy přes celou obrazovku: skutečná panoramata, snímky, skeny rukou a vlastní modely místo
   krajiny z enginu, kartiček a schémat. Namluvený text se neměnil.
@@ -51,7 +51,9 @@ Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amat�
   na nočním stole, Balmerův papír, elektron jako planeta, dvě štěrbiny s 10 000 elektrony, struna na kytaře, zeptej se atomu.
 - Slunce ve filtrech H-alfa a 304 Å jsou skutečné snímky z jedné otočky v srpnu 2024 (síť GONG a sonda SDO): vlákna, světlé oblasti, protuberance
   a magnetické smyčky nad okrajem, pro každý směr pohledu jiné. Dřív kresba ze šumu.
-- Mlhovina v Orionu je na kartě daleko 1 270 světelných let (družice Gaia), dřív 1 350.
+- Mlhovina v Orionu je na kartě daleko 1 270 světelných let (družice Gaia), dřív 1 350; podle téže družice i šest kulových hvězdokup.
+- Slza stará 13,8 miliardy let: nová kapka, ve které se láme zbytek hvězdy (plakát a konec kapitoly o hvězdách). Plakáty stojí v plných řadách
+  a úvod vypadá dobře i v okně přes půl obrazovky.
 - Soupis všech změn „dřív → teď“: `docs/KVALITA_3_2.md`; původ obrazů `zdroje/ILUSTRACE.md`.
 
 ## 2.5 až 3.1 – zkušební (5.–22. 12. 2026)

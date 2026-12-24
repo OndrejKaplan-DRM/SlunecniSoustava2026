@@ -676,8 +676,14 @@ export function createExtras(S, A, api) {
     mx.arc(px, py, 4.2, 0, 6.2832);
     mx.fill();
     mx.stroke();
-    const nm = B[S.focus].cs,
-      f = S.focus === SUN ? '' : (au >= 10 ? au.toFixed(1) : au.toFixed(2)).replace('.', ',') + ' AU';
+    /* daleko od tělesa (pohled na celou soustavu) není značka u něj: jméno by lhalo */
+    const F = S.focus * 3,
+      dal = Math.hypot(C[0] - P[F], C[1] - P[F + 1], C[2] - P[F + 2]) / AU,
+      nm = dal > 0.3 && r > 12 ? 'tady jsi' : B[S.focus].cs,
+      f =
+        S.focus === SUN && nm !== 'tady jsi'
+          ? ''
+          : (au >= 10 ? au.toFixed(1) : au.toFixed(2)).replace('.', ',') + ' AU';
     mx.font = '600 10.5px "S200 Ikony", system-ui, sans-serif';
     mx.textBaseline = 'middle';
     const tw = Math.max(mx.measureText(nm).width, mx.measureText(f).width),

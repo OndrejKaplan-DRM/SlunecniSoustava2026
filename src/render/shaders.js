@@ -101,11 +101,20 @@ void main(){
     float mg = max(0.0, 0.5 * (alb.r + alb.b) - alb.g) * (1.0 - aux0.g);
     alb = vec3(alb.r - 0.1 * mg, alb.g + 0.55 * mg, max(alb.b - 1.15 * mg, 0.4 * alb.b));
     alb *= 1.0 - 0.42 * clS;
-    /* odlesk Slunce na vlnách: široká slabá skvrna podle sklonů vln a užší jádro, mrak ji zakryje */
-    vec3 H = normalize(L + V); float nh = max(dot(N, H), 0.0), sp = (pow(nh, 34.0) * 0.11 + pow(nh, 190.0) * 0.13) * aux0.g * (1.0 - cl) * (1.0 - 0.6 * clS);
+    /* odlesk Slunce na vlnách (Cox a Munk 1954): rozptyl sklonů hladiny roste s větrem, σ² = 0,003 + 0,00512·v. Vítr se místo od místa mění,
+       proto odlesk není hladká koule: klidná voda uprostřed září, na okraji je naopak tmavá. Pruhy ve směru pasátů; mrak odlesk zakryje. */
+    vec3 H = normalize(L + V); float nh = max(dot(N, H), 0.0), sp = 0.0;
+    if (nh > 0.9 && aux0.g > 0.0) {
+      vec3 q = o * vec3(11.0, 11.0, 30.0) + uSeed; float fq = length(fwidth(q)), vi = 0.0, vs = 0.0, va = 1.0, vf = 1.0;
+      q += 0.6 * vec3(vn(q * 0.8) - 0.5, vn(q * 0.8 + 7.3) - 0.5, vn(q * 0.8 + 3.1) - 0.5); /* zákruty proudů */
+      for (int k = 0; k < 7; k++) { float w = va * smoothstep(1.1, 0.5, fq * vf); if (w <= 0.0) break; vi += w * vn(q * vf + float(k) * 5.7); vs += w; va *= 0.78; vf *= 2.4; }
+      vi = vs > 0.0 ? 0.5 + (vi / vs - 0.5) * sqrt(vs) : 0.5;
+      float s2 = 0.003 + 0.00512 * mix(0.6, 11.0, smoothstep(0.16, 0.8, vi)), t2 = (1.0 - nh * nh) / (nh * nh);
+      sp = 0.0082 / s2 * exp(-t2 / s2) / max(mu, 0.25) * aux0.g * (1.0 - cl) * (1.0 - 0.6 * clS) * smoothstep(0.9, 0.93, nh);
+    }
     alb = mix(alb, vec3(1.0, 1.015, 1.03) * (1.02 + clamp((c0 - c1) * 0.6, -0.26, 0.14)), cl * 0.96);
     alb = mix(alb, vec3(0.35, 0.55, 1.0), pow(1.0 - mu, 2.5) * 0.55);
-    add += vec3(1.0, 0.92, 0.8) * sp * sh * step(0.0, mu0);
+    add += mix(vec3(1.0, 0.72, 0.46), mix(vec3(0.84, 0.92, 1.0), vec3(1.0, 0.96, 0.89), smoothstep(0.06, 0.32, sp)), smoothstep(0.05, 0.5, mu0)) * sp * sh * step(0.0, mu0);
     float city = uLights > 0.0 ? texture2D(tLights, uv).r : aux0.b; /* noční světla: zblízka 8192 px (Black Marble), jinak z pomocné mapy */
     add += vec3(1.0, 0.72, 0.38) * city * city * smoothstep(0.08, -0.14, mu0) * (1.0 - cl * 0.7) * 0.9 * uCity;
     alb *= mix(vec3(1.0, 0.55, 0.35), vec3(1.0), smoothstep(-0.02, 0.28, mu0));

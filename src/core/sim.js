@@ -554,5 +554,7 @@ export const shape = B.map((b) => {
   const rmax = Math.max(...a) * (1 + s.lump * 0.85);
   return { a, lump: s.lump, neck: s.neck, seed: s.seed, rmax: b.R * rmax, irregular: s.lump > 0 || s.neck > 0 };
 });
+/* objem tělesa v km³ i se zploštěním (z rovníkového poloměru samotného vyjde Saturn o desetinu větší, 844 Zemí místo 764) */
+export const objem = (i) => (4 / 3) * Math.PI * B[i].R ** 3 * shape[i].a[0] * shape[i].a[1] * shape[i].a[2];
 export const jdNow = () => Date.now() / 86400000 + 2440587.5;
 export { conicPos, DEG, J2000 };

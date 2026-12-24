@@ -2,12 +2,25 @@
 // Dosavadní porovnání „sousedé“ (ui.js, drawCmp) ukazuje jen tělesa podobné velikosti – Slunce vedle Země tam z Země dělá
 // tečku menší než bod. Tady stojí dvě tělesa těsně vedle sebe a posuvník mění měřítko: na jednom konci je celé větší těleso
 // (menší je tečka s popiskem), na druhém je menší těleso velké a z většího zbývá jen oblouk okraje. Poměr je vždy skutečný.
-import { B } from '../core/sim.js';
+import { B, objem } from '../core/sim.js';
 import { drawBall, ballSize, loadMap } from '../render/ball.js';
 
 const SPR = 240; /* průměr předkresleného kotouče v bodech; při větším zvětšení se roztahuje a okraj se ořízne dráhou */
 const nf = (v, d = 0) => v.toLocaleString('cs-CZ', { maximumFractionDigits: d, minimumFractionDigits: 0 });
 const sig = (v) => (v >= 100 ? nf(Math.round(v)) : v >= 10 ? nf(v, 1) : nf(v, 2));
+/* „asi kolikrát“ na dvě platné číslice a slovy: 1 299 410 → 1,3 milionu, 1 321 → 1 300, 49,3 → 49 */
+const RADY = [
+  [1e15, 'biliarda', 'biliardy', 'biliard', 'biliardy'],
+  [1e12, 'bilion', 'biliony', 'bilionů', 'bilionu'],
+  [1e9, 'miliarda', 'miliardy', 'miliard', 'miliardy'],
+  [1e6, 'milion', 'miliony', 'milionů', 'milionu'],
+];
+export const kolik = (v) => {
+  const m = RADY.find(([k]) => v >= 0.9995 * k);
+  if (!m) return nf(+v.toPrecision(2), 1);
+  const x = +(v / m[0]).toPrecision(2);
+  return `${nf(x, 1)} ${Number.isInteger(x) ? (x === 1 ? m[1] : x < 5 ? m[2] : m[3]) : m[4]}`;
+};
 function sprite(j, redraw) {
   const b = B[j],
     cv = document.createElement('canvas'),
@@ -179,12 +192,12 @@ export function pairView(el, i, j, opts = {}) {
     state = { big: bb.id, small: bs.id, ratio, ds: 0, db: 0, z: 0 };
   SPRS[big] = sprite(big, () => draw());
   SPRS[sm] = sprite(sm, () => draw());
-  const vol = ratio * ratio * ratio,
+  const vol = objem(big) / objem(sm),
     kid = !!opts.kid;
   txt.innerHTML =
     `${bb.cs} má průměr <b>${sig(ratio)}×</b> větší než ${bs.cs}` +
     (ratio > 1.3
-      ? ` a ${kid ? 'vešlo by se do něj' : 'objemem by se do něj vešlo'} asi <b>${vol >= 1e6 ? sig(vol / 1e6) + ' milionu' : nf(Math.round(vol))}</b>× ${bs.cs}.`
+      ? ` a ${kid ? 'dovnitř by se vešlo' : 'objemem by se dovnitř vešlo'} asi <b>${kolik(vol)}</b> takových těles, jako je ${bs.cs}.`
       : '.') +
     ` Obě tělesa jsou ve stejném měřítku; posuvníkem ho měníš${ratio > 30 ? ' – vedle celého většího tělesa je menší jen tečka v kroužku' : ''}.`;
   const setZ = (v, fromUser) => {

@@ -634,3 +634,9 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
 - **Protuberance je skutečný snímek (noao-5007), ne shader;** měřítko Země z kružnice proložené okrajem Slunce. Filtr H-alfa v celé aplikaci
   je podle stejných snímků červený, protože 656 nm je červená.
 - **Duha Slunce jsou data, ne kresba:** atlas z Kitt Peaku (Wallace a kol. 2011) nařezaný na 44 řádků po 7 nm.
+- **Slza v P14 láme zbytek hvězdy (24. 12.):** plakát i konec kapitoly „hvězda“ ukazovaly slzu se zimní krajinou v poloprůhledném šedém tvaru.
+  Nový obraz `p14_slza_casa` je táž kapka (stejný obrys i kamera) před snímkem Cassiopeia A: obraz vzhůru nohama je skutečný lom, ne montáž.
+- **Plakáty stojí vždy v plné řadě:** v Průvodci se počet sloupců volí podle počtu příběhů (5 → 4 sloupce, 6 → 3), na úvodu jsou všechny vedle sebe
+  (`--n`). Okno počítače užší než 1 000 bodů a vyšší než 0,8 šířky (půl obrazovky) má třídu `uz` a úvod jako tablet, bez zmenšení.
+- **Vzdálenosti kulových hvězdokup podle katalogu z družice Gaia** (Baumgardt a Vasiliev 2021), kde se od údaje ESO nebo ESA lišily o víc než pár procent;
+  starší údaj zůstává na kartě uvedený.

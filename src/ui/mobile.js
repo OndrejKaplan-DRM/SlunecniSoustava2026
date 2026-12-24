@@ -84,10 +84,11 @@ export function createMobile(S, A, ui) {
     {
       /* 1.6: položka říká, co platí TEĎ a kdo to určil; klik přepne na další možnost */
       const ted = M.mob ? 'telefon' : M.tab ? 'tablet' : M.big ? 'velká obrazovka' : 'počítač';
-      $('#b-view').textContent = `🖥 Rozložení: ${ted} (${f === 'auto' ? 'auto' : 'ručně'}) · změnit`;
+      $('#b-view').textContent = `🖥 Rozložení: ${ted} (${f === 'auto' ? 'auto' : 'ručně'})`;
       $('#b-view').title =
         'Ukazuje rozložení, které právě platí. Kliknutím přepneš na další: automaticky → telefon → tablet → počítač → velká obrazovka.';
     }
+    vejit();
     dock();
     if (!M.mob && !M.tab) {
       card.classList.remove('gone', 'open');
@@ -102,7 +103,20 @@ export function createMobile(S, A, ui) {
   }
   const dock = () =>
     B.style.setProperty('--dk', Math.round(innerHeight - $('#dockwrap').getBoundingClientRect().top - 5) + 'px');
-  if (window.ResizeObserver) new ResizeObserver(dock).observe($('#dockwrap'));
+  /* lišta těles se raději celá zmenší, než aby se tělesa překrývala a poslední mizela za okrajem (vedle deníku, v užším okně) */
+  const vejit = () => {
+    const d = $('#dock');
+    d.style.zoom = '';
+    if (M.mob) return;
+    const z = parseFloat(getComputedStyle(d).zoom) || 1,
+      k = $('#dockwrap').clientWidth / (d.scrollWidth * z + 2);
+    if (k < 1) d.style.zoom = (z * Math.max(0.7, k)).toFixed(3);
+  };
+  if (window.ResizeObserver)
+    new ResizeObserver(() => {
+      vejit();
+      dock();
+    }).observe($('#dockwrap'));
   // karta: na telefonu jen hlavička a první věta; po 8 s se vytratí, ⓘ ji vrátí
   const hide = (user) => {
     card.classList.add('gone');

@@ -1,4 +1,4 @@
-# Iterace kvality 3.2 – co se změnilo (23. 12. 2026)
+# Iterace kvality 3.2 – co se změnilo (23. a 24. 12. 2026)
 
 Ondřejovo zadání: _„podívej na chyby a amaterismy, které máme … opravu cca 150 drobných detailů … udělej chytlavější grafiky,
 intuitivnější animace, textace“_. Každý řádek je jedna změna: dřív → teď. Namluvený text příběhů se neměnil. Obrazy a jejich
@@ -393,3 +393,12 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 327. Slza na plakátu vypadala jako šedý papírový kužel → vykreslená kapka, ve které se vzhůru nohama láme zbytek hvězdy Cassiopeia A. Stejná uzavírá větu „a nebylo by čím plakat“ v příběhu.
 328. V rohu plakátu s buňkou prosvítalo datum ze scény → pryč.
 329. Vzdálenosti šesti kulových hvězdokup (M 4, M 22, M 54, NGC 2808, NGC 6397, Terzan 5) podle družice Gaia místo starších odhadů.
+330. Odlesk Slunce na moři byla šedá rozmazaná koule → odlesk podle sklonů vln (Cox a Munk 1954): klidná voda září, vítr dělá tmavé pruhy, u okraje Země oslní.
+331. Lišta těles se vedle deníku zmáčkla: Saturn ležel přes Jupiter a Uran, „Všechna“ zmizela za okrajem → celá lišta se zmenší a nic nechybí.
+332. Pod textem nápovědy a nabídky prosvítala tělesa z dolní lišty → okna jsou neprůhledná.
+333. Atlas: prstence zakrývaly jméno Saturnu → ikona sedí uprostřed dlaždice. Zpod atlasu nevykukuje malá mapa.
+334. Do Jupiteru se vešlo „1 405“ a do Saturnu „844“ Zemí → 1 300 a 760; objem počítá se zploštěním (NASA 1 321 a 764), hlídá to zkouška.
+335. „Asi 1 299 410 Zemí“ → „asi 1,3 milionu Zemí“.
+336. „Do Země by se Měsíc vešlo asi 49×“ → „Dovnitř Země by se vešlo asi 49 takových těles.“
+337. Malá mapa v pohledu na celou soustavu psala ke značce na okraji „Slunce“ → „tady jsi“ a vzdálenost.
+338. Položka „Rozložení“ se v nabídce lámala na dva řádky → jeden.
