@@ -1,24 +1,22 @@
-// Soustava 200 – pohled zevnitř Slunce (3.1, F-SLU-04). Kamera visí v plynu v hloubce r (1 = povrch, 0 = střed). Ve vařící
-// vrstvě stojí kolem ní v několika vzdálenostech válcové „závěsy“ se spočítaným prouděním (nitro_proud.js): horký plyn
-// stoupá, chladnější klesá, mezi nimi je vidět dál. Dole je zářící dno, nahoře temný povrch zespodu; pod 0,713 R klid, jen
-// jiskření, a nad hlavou bouřlivý „strop“; u středu světlo ze všech stran. Obraz se kreslí v menším rozlišení a zvětší
-// hladkým filtrem. Tvary a rychlosti jsou ilustrace, hranice vrstev a přístroje jsou z Modelu S.
-// Slepá ulička: objem krokovaný po paprsku (měkká mlha beze tvarů) a plochy sloupů ze šumu (vypadaly jako skály).
+// Soustava 200 – pohled zevnitř Slunce (3.1, F-SLU-04; 3.2 vroucí vrstva ve 3D). Kamera visí v plynu v hloubce r (1 = povrch,
+// 0 = střed). Ve vařící vrstvě prochází paprsek spočítaným 3D prouděním (nitro_proud.js createVaric, tools/data/konvekce/): horký
+// plyn svítí a stoupá, chladnější stíní a klesá, mezi nimi je vidět dál. Dole je zářící dno, nahoře temný povrch zespodu;
+// pod 0,713 R klid, jen jiskření, a nad hlavou bouřlivý „strop“; u středu světlo ze všech stran. Obraz se kreslí v menším
+// rozlišení a zvětší hladkým filtrem. Tvary a rychlosti jsou ilustrace, hranice vrstev a přístroje jsou z Modelu S.
+// Slepé uličky: objem ze šumu (měkká mlha beze tvarů), plochy sloupů ze šumu (skály), válcové závěsy s 2D prouděním (žížaly).
 import * as THREE from 'three';
 import { R_KONV } from './nitro_rez.js';
-import { SMYCKA } from './nitro_proud.js';
 
 const QVS = /* glsl */ `varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-const ZAVESU = 4;
 const OBJEM_FS = /* glsl */ `
 precision highp sampler3D;
-uniform sampler3D tN; uniform sampler3D tKo; uniform mat3 uM; uniform vec2 uTan; uniform float uR; uniform float uZ; uniform float uT; uniform float uTk; uniform float uCas;
+uniform sampler3D tN; uniform mat3 uM; uniform vec2 uTan; uniform float uR; uniform float uZ; uniform float uT; uniform float uTk; uniform sampler3D tV; uniform vec2 uPos; uniform int uKr; uniform float uDt;
 varying vec2 vUv;
 float hsh(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 const float RK = ${R_KONV};
-/* vzdálenosti závěsů v násobcích výšky vrstvy, od nejvzdálenějšího */
-float vzd(int k){ return k == 0 ? 2.9 : k == 1 ? 1.85 : k == 2 ? 1.12 : 0.66; }
-vec3 hork(float s, float y){ vec3 c = mix(vec3(0.42, 0.050, 0.0035), vec3(1.15, 0.27, 0.024), smoothstep(0.04, 0.24, s)); c = mix(c, vec3(3.3, 1.75, 0.50), smoothstep(0.20, 0.62, s)); return c * (1.25 - 0.45 * y); }
+float V(vec3 p){ return textureLod(tV, vec3(p.xy * 0.25, clamp(p.z, 0.0, 1.0) * 0.984 + 0.008), 0.0).r - 0.502; }
+/* pohyb bez dalších dat: vzorek se posouvá po proudu ve dvou fázích, které se střídají – horký plyn stoupá, chladný klesá */
+float VT(vec3 p){ float a = fract(uTk * 0.10), b = fract(uTk * 0.10 + 0.5), r = textureLod(tV, vec3(p.xy * 0.25, clamp(p.z, 0.0, 1.0) * 0.984 + 0.008), 3.0).r - 0.502; vec3 v = vec3(0.0, 0.0, clamp(r * 3.2, -1.0, 1.0) * 0.34); return mix(V(p - v * (a - 0.5)), V(p - v * (b - 0.5)), abs(a * 2.0 - 1.0)); }
 void main(){
   vec3 d = normalize(uM * vec3((vUv * 2.0 - 1.0) * uTan, -1.0));
   float vc = (uR - RK) / (1.0 - RK), nad = smoothstep(-0.006, 0.006, vc), u0 = clamp(uR / RK, 0.0, 1.0), jad = 1.0 - smoothstep(0.02, 0.36, uR), hl = clamp(1.0 - vc, 0.0, 1.0);
@@ -30,23 +28,22 @@ void main(){
   if (vc > -0.02) { col = vari;
     /* dno a povrch zespodu */
     if (d.z < 0.0) { float t = max(vc, 0.02) / -d.z; vec2 p = d.xy * t; float n = texture(tN, vec3(p * 0.42, uTk * 0.020)).g, m = texture(tN, vec3(p * 1.15 + 0.3, uTk * 0.045)).g;
-      float b = 1.0 - smoothstep(0.30, 0.74, n * 0.62 + m * 0.38); col = mix(col, mix(vec3(0.34, 0.040, 0.0028), vec3(2.9, 1.20, 0.22), b * b * b), exp(-0.38 * t)); }
+      float b = 1.0 - smoothstep(0.30, 0.74, n * 0.62 + m * 0.38); col = mix(col, mix(vec3(0.24, 0.022, 0.0012), vec3(3.0, 1.02, 0.12), b * b * b), exp(-0.38 * t)); }
     else { float t = max(1.0 - vc, 0.01) / max(d.z, 1e-3); vec2 p = d.xy * t; float n = texture(tN, vec3(p * 1.5, uTk * 0.03)).g, m = texture(tN, vec3(p * 4.1, uTk * 0.05)).g;
       col = mix(col, mix(vec3(0.010, 0.0009, 0.0001), vec3(0.36, 0.062, 0.0055), smoothstep(0.40, 0.66, n * 0.6 + m * 0.4)), exp(-0.50 * t)); }
-    for (int i = 0; i < ${ZAVESU}; i++) { float fi = float(i), ro = vzd(i), a0 = 2.1 * fi + 0.7, ca = cos(a0), sa = sin(a0); vec2 q = vec2(ca * d.x + sa * d.y, ca * d.y - sa * d.x);
-      float ph = atan(q.y, q.x), t = ro / lr, y = vc + t * d.z, x = ph * ro / ${SMYCKA.delka.toFixed(1)} + 0.173 * fi;
-      float ok = smoothstep(3.14159, 2.55, abs(ph)) * smoothstep(-0.005, 0.03, y) * smoothstep(1.005, 0.97, y);           // šev válce je v mezeře
-      if (i > 1) ok *= smoothstep(-0.25, 0.35, cos(ph * (i == 2 ? 2.0 : 3.0) + fi * 1.7) + (i == 2 ? 0.35 : 0.0));         // blízké závěsy jen místy
-      float js = texture(tN, vec3(x * 7.0, y * 2.3 - uTk * 0.05, fi * 0.19)).g - 0.46;
-      vec3 w = vec3(x, clamp(y, 0.0, 1.0) * 0.994 + 0.003, uCas + 0.37 * fi); float T = textureLod(tKo, w, 0.0).r, G = textureLod(tKo, w, 3.6).r;
-      float s = (T - 0.5) * 2.0; if (i > 0) s *= smoothstep(0.0, 0.085, y + 0.03 * js) * smoothstep(1.0, 0.94, y); s += js * 0.55 * smoothstep(0.02, 0.35, abs(s)); float g = max(0.0, (G - 0.5) * 2.0);
-      float h = smoothstep(0.045, 0.20, s), c = smoothstep(-0.05, -0.24, s);
-      vec3 ch = hork(s, y), cc = mix(vec3(0.060, 0.0075, 0.0006), vec3(0.012, 0.0010, 0.0002), smoothstep(-0.10, -0.5, s)) + dolu * 0.10 * (1.0 - y);
-      float f = exp(-0.30 * t);
-      if (i == 0) { float q = (T - 0.5) * 1.85 + 0.36 + js * 0.10; vec3 z = mix(vec3(0.020, 0.0016, 0.0002), vec3(0.30, 0.040, 0.0030), smoothstep(-0.20, 0.26, q)); z = mix(z, vec3(0.80, 0.150, 0.011), smoothstep(0.22, 0.55, q)); z = mix(z, vec3(3.2, 1.50, 0.34), smoothstep(0.48, 0.95, q));
-        col = mix(col, mix(vari, z, 0.35 + 0.65 * f), 0.94 * smoothstep(-0.005, 0.03, y) * smoothstep(1.005, 0.97, y)); continue; }                // nejdál stojí celá stěna proudění
-      col += (hork(0.22, y) * g * 0.75 * f) * ok;
-      col = mix(col, mix(vari, ch, f), h * 0.95 * ok); col = mix(col, mix(vari, cc, f), c * 0.90 * ok); }
+    /* vroucí plyn: paprsek jde spočítaným prouděním (3D), horké proudy svítí, chladné stíní, mezi nimi je opar */
+    float tB = d.z < 0.0 ? max(vc, 0.02) / max(-d.z, 1e-3) : max(1.0 - vc, 0.01) / max(d.z, 1e-3), t = 0.03 + 0.035 * hsh(gl_FragCoord.xy + fract(uT) * 17.0), pr = 1.0; vec3 C = vec3(0.0);
+    vec3 opar = mix(vec3(0.030, 0.0028, 0.0002), vec3(0.34, 0.044, 0.0024), pow(k, 1.7));
+    for (int i = 0; i < 64; i++) { if (i >= uKr || t > tB || pr < 0.02) break; float dt = max(0.022, uDt * t); vec3 p = vec3(uPos + d.xy * t, vc + d.z * t);
+      float q = VT(p), aq = abs(q); if (aq > 0.03 && t < 2.4) q += (texture(tN, p * 1.9).r - 0.5) * 0.30 * smoothstep(0.03, 0.2, aq) * smoothstep(2.4, 0.8, t);
+      float ho = smoothstep(0.15, 0.40, q), ch = smoothstep(0.13, 0.38, -q), s = 0.20 + 6.5 * ho + 6.0 * ch, f = exp(-0.42 * t);
+      /* horký proud: červený okraj, oranžové tělo, žluté jádro; strana odvrácená od jádra je tmavší */
+      vec3 hc = mix(mix(vec3(0.42, 0.030, 0.0015), vec3(1.35, 0.24, 0.012), smoothstep(0.14, 0.30, q)), vec3(4.6, 1.95, 0.30), smoothstep(0.28, 0.48, q));
+      if (ho > 0.02) hc *= (0.55 + 0.9 * smoothstep(-0.10, 0.16, V(p + d * 0.05) - q)) * (1.30 - 0.55 * p.z);
+      vec3 cc = mix(vec3(0.050, 0.0060, 0.0005), vec3(0.008, 0.0007, 0.0001), smoothstep(0.08, 0.34, -q));
+      if (ch > 0.02) cc += vec3(0.55, 0.10, 0.008) * smoothstep(0.0, 0.22, V(p - vec3(0.0, 0.0, 0.05)) - q) * pow(1.0 - clamp(p.z, 0.0, 1.0), 1.3);   // zespodu na chladný proud dopadá světlo dna
+      vec3 E = mix(opar, (hc * 6.5 * ho + cc * 6.0 * ch + opar * 0.20) / s, f); float al = 1.0 - exp(-s * dt); C += pr * al * E; pr *= 1.0 - al; t += dt; }
+    col = C + pr * col;
   } else col = klid;
   if (vc < 0.0) { /* klidná zóna: strop z bouře nad hlavou mizí v záři, čím hlouběji jsme */
     col = klid; if (d.z > 0.0) { float t = -vc / max(d.z, 1e-3); vec2 p = d.xy * t; float n = texture(tN, vec3(p * 0.50, uTk * 0.016)).g, m = texture(tN, vec3(p * 1.5 + 0.4, uTk * 0.040)).g, b = n * 0.64 + m * 0.36;
@@ -76,7 +73,8 @@ vec4 bik(vec2 uv){ /* hladké zvětšení: kubický B-spline čtyřmi dotazy */
 void main(){
   vec3 c = bik(vUv).rgb; vec2 q = vUv - 0.5; float v = 1.0 - dot(q, q) * 0.55;
   c *= uExp * v; float lu = dot(c, vec3(0.3, 0.55, 0.15)); c = max(vec3(0.0), mix(vec3(lu), c, 1.06)); c = 1.0 - exp(-c); c = mix(c, uTmaC, uTma); c = mix(c, vec3(1.0, 0.965, 0.88), uBl);
-  c = pow(max(c, 0.0), vec3(1.0 / 2.2)) + (hsh(gl_FragCoord.xy + fract(uT) * 91.0) - 0.5) / 160.0;
+  c = pow(max(c, 0.0), vec3(1.0 / 2.2)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.5 * (1.0 - uTma));   // víc rozdílu mezi žárem a stínem
+  c += (hsh(gl_FragCoord.xy + fract(uT) * 91.0) - 0.5) / 160.0;
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -164,14 +162,16 @@ function* sumGen(n = 64) {
   return D;
 }
 
-export function createObjem(renderer, tKo) {
+export function createObjem(renderer, tV) {
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
     tri = new THREE.BufferGeometry();
   tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   const U = {
       tN: { value: null },
-      tKo: { value: null },
-      uCas: { value: 0 },
+      tV: { value: tV },
+      uPos: { value: new THREE.Vector2(1.1, 0.7) },
+      uKr: { value: 44 },
+      uDt: { value: 0.05 },
       uM: { value: new THREE.Matrix3() },
       uTan: { value: new THREE.Vector2(1, 1) },
       uR: { value: 1 },
@@ -204,7 +204,6 @@ export function createObjem(renderer, tKo) {
     s.add(m);
     return s;
   };
-  U.tKo.value = tKo;
   const s1 = scena(OBJEM_FS, U),
     s2 = scena(SLOZ_FS, V);
   let rt = null,
@@ -252,6 +251,8 @@ export function createObjem(renderer, tKo) {
       V.tA.value = rt.texture;
       V.uPx.value.set(1 / w, 1 / h);
     }
+    U.uKr.value = kval >= 2 ? 54 : kval === 1 ? 42 : 30;
+    U.uDt.value = kval >= 2 ? 0.038 : kval === 1 ? 0.052 : 0.08;
     const ac = renderer.autoClear;
     renderer.setRenderTarget(rt);
     renderer.render(s1, cam);

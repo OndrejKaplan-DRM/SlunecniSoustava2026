@@ -70,3 +70,64 @@ export function createProud(onZmena) {
   };
   return P;
 }
+
+/* 3D vroucí vrstva pro pohled zevnitř (tools/data/konvekce/konvekce3d.c, 4 × 4 × 1 výšky, vodorovně periodická): 64 vrstev
+   256 × 256 v jednom obrázku 8 × 8 dlaždic; 128 = střední teplota, víc = horký stoupající plyn, míň = chladný klesající */
+export function createVaric(onZmena) {
+  const n = 256,
+    v = 64,
+    tex = new THREE.Data3DTexture(new Uint8Array(8).fill(128), 2, 2, 2);
+  const nastav = () => {
+    tex.format = THREE.RedFormat;
+    tex.type = THREE.UnsignedByteType;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.wrapR = THREE.ClampToEdgeWrapping;
+    tex.magFilter = tex.minFilter = THREE.LinearFilter;
+    tex.unpackAlignment = 1;
+    tex.needsUpdate = true;
+  };
+  nastav();
+  const O = { tex, stav: 'nic' };
+  O.nacti = () => {
+    if (O.slib) return O.slib;
+    O.stav = 'nacita';
+    O.slib = fetch(AS('nitro/varic.webp'))
+      .then((r) => {
+        if (!r.ok) throw new Error('varic ' + r.status);
+        return r.blob();
+      })
+      .then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }))
+      .then((bm) => {
+        const c = document.createElement('canvas'),
+          D = new Uint8Array(n * n * v);
+        c.width = n * 8;
+        c.height = n;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        for (let r = 0; r < 8; r++) {
+          g.drawImage(bm, 0, -r * n);
+          const d = g.getImageData(0, 0, n * 8, n).data;
+          for (let s = 0; s < 8; s++)
+            for (let y = 0; y < n; y++) {
+              let j = ((r * 8 + s) * n + y) * n,
+                i = (y * n * 8 + s * n) * 4;
+              for (let x = 0; x < n; x++, i += 4) D[j++] = d[i];
+            }
+        }
+        if (bm.close) bm.close();
+        c.width = c.height = 1;
+        tex.dispose();
+        tex.image = { data: D, width: n, height: n, depth: v };
+        nastav();
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        O.stav = 'hotovo';
+        if (onZmena) onZmena();
+      })
+      .catch((e) => {
+        O.stav = 'chyba'; /* bez dat zůstane hladký plyn */
+        O.chyba = String(e);
+      });
+    return O.slib;
+  };
+  return O;
+}

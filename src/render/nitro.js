@@ -4,7 +4,7 @@
 // Ovládají ho příběhy (ui/pribehy/pribeh_akce.js) a panel „Nitro Slunce“ (ui/nitro.js); bez nich nestojí nic (nic se nevytváří).
 import * as THREE from 'three';
 import { createRez } from './nitro_rez.js';
-import { createProud } from './nitro_proud.js';
+import { createProud, createVaric } from './nitro_proud.js';
 import { createObjem } from './nitro_objem.js';
 import { createNit } from './nitro_nit.js';
 import { createSklenice } from './sklenice.js';
@@ -18,7 +18,8 @@ export function createNitro(S, renderer) {
   const N = {};
   /* ---- řez a zvon na kotouči ---- */
   let rez = null,
-    proud = null;
+    proud = null,
+    varic = null;
   const P = () => proud || ((proud = createProud(() => S.wake())), proud.nacti(), proud);
   const R = { o: 0, nuz: 0, t0: 0, smer: 0, a0: 0, u0: 0 },
     Z = { s: 0, cil: 0, t: 0 },
@@ -131,8 +132,11 @@ export function createNitro(S, renderer) {
   /* příprava dopředu po kouscích (šum pro pohled zevnitř, rozběh konvekce); příběh ji volá během prvních scén */
   N.priprav = (ms = 0) => {
     P();
-    if (!objem) objem = createObjem(renderer, proud.tex);
-    return (objem.pripraveno || (ms > 0 && objem.krokPripravy(ms))) && proud.stav !== 'nacita';
+    if (!varic) ((varic = createVaric(() => S.wake())), varic.nacti());
+    if (!objem) objem = createObjem(renderer, varic.tex);
+    return (
+      (objem.pripraveno || (ms > 0 && objem.krokPripravy(ms))) && proud.stav !== 'nacita' && varic.stav !== 'nacita'
+    );
   };
   N.proud = () => proud;
   /* zahřátí po krocích (jeden krok na zavolání, vrací true, až je hotovo): textura proudění na grafiku, šum a překlad shaderů
@@ -140,6 +144,7 @@ export function createNitro(S, renderer) {
   const KR = [
     () => N.priprav(8),
     () => (renderer.initTexture(proud.tex), true),
+    () => (renderer.initTexture(varic.tex), true),
     () => (!rez && (rez = createRez(proud.tex)), true),
     () => (renderer.compile(rez.group, HS.k || kamera, HS.s), true),
     () => (objem.zahrej(), true),
@@ -276,8 +281,7 @@ export function createNitro(S, renderer) {
     o.U.uZ.value = I.z;
     o.U.uT.value = t % 64;
     o.U.uTk.value = I.tk;
-    proud.bez(dt * 0.8);
-    o.U.uCas.value = proud.cas;
+    o.U.uPos.value.set(1.1 + 0.021 * I.tk, 0.7 + 0.013 * I.tk);
     o.V.uT.value = t % 64;
     o.V.uBl.value = clamp(I.bl);
     o.V.uTma.value = I.tma;
