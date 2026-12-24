@@ -199,8 +199,9 @@ export function createPanorama(p) {
     gl.vertexAttribPointer(q.a, 2, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
-  /* vykreslí pohled o velikosti W × H bodů CSS; vrací plátno, nebo null, dokud není krajina načtená */
-  P.kresli = (W, H, t, k = 1) => {
+  /* vykreslí pohled o velikosti W × H bodů CSS; vrací plátno, nebo null, dokud není krajina načtená;
+     vyrez = [x0, y0, x1, y1] počítá jen tuhle část (okno ve zdi), zbytek plátna neplatí */
+  P.kresli = (W, H, t, k = 1, vyrez = null) => {
     P.W = W;
     P.H = H;
     P.F = H / 2 / Math.tan(kam.fov / 2);
@@ -212,6 +213,16 @@ export function createPanorama(p) {
     const [w, h] = [Math.round(W * k), Math.round(H * k)];
     if (cv.width !== w || cv.height !== h) ((cv.width = w), (cv.height = h));
     gl.viewport(0, 0, w, h);
+    if (vyrez) {
+      const [x0, y0, x1, y1] = vyrez;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(
+        Math.floor(x0 * k),
+        Math.floor(h - y1 * k),
+        Math.ceil((x1 - x0) * k) + 1,
+        Math.ceil((y1 - y0) * k) + 1
+      );
+    } else gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     spolecne(nebe);

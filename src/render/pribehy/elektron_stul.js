@@ -126,14 +126,13 @@ export function createStul(K) {
       ve = el - Math.atan((D.H / 2 - cy) / F) / DEG;
     p.kam.el = ve * DEG;
     p.kam.az = (az - Math.atan((cx - D.W / 2) / F) / DEG / Math.cos(ve * DEG)) * DEG;
-    const im = p.kresli(D.W, D.H, t, k);
+    /* jen sklo okna: na slabé grafice čtvrtina práce proti celé obrazovce */
+    const v = [Math.max(0, p0[0] - 2), Math.max(0, p0[1] - 2), Math.min(D.W, p1[0] + 2), Math.min(D.H, p1[1] + 2)],
+      im = p.kresli(D.W, D.H, t, k, v);
     if (!im) return;
-    g.save();
-    g.beginPath();
-    g.rect(p0[0] - 2, p0[1] - 2, p1[0] - p0[0] + 4, p1[1] - p0[1] + 4);
-    g.clip();
-    g.drawImage(im, 0, 0, D.W, D.H);
-    g.restore();
+    const [x, y, w, h] = [v[0], v[1], v[2] - v[0], v[3] - v[1]],
+      m = im.width / D.W;
+    g.drawImage(im, x * m, y * m, w * m, h * m, x, y, w, h);
     return p.bod(...p.kde(...M42));
   }
   /* tah prstem nebo myší natáčí přístroj; klepnutí ho otočí samo */
