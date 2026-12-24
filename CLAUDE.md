@@ -51,6 +51,10 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   (`oblaka.js`, `tools/ilustrace/oblaka/`), soumrak Země (`psi.json`, `npm run obloha`), karty úkazů podle dnešního modelu; šestý
   příběh P17 „Elektron není kulička“ (namluvený 24. 12., 85 replik, 2 257 kreditů); Slunce ve filtrech H-alfa a 304 Å ze skutečných snímků. Města podle repa `Barrandov` (jen číst, pracuje na něm jiná sešna): `mobiliar.js`
   (auta, kašna, lavičky), `stromy3d.js` (stromy u chodce jako sítě), pokoj za sklem ve `fasady.js` – `docs/KRAJINA.md` 17.
+  Uzavřená 24. 12. večer (obrazy P15 včetně telefonu), balíček u Ondřeje.
+- `iterace-35` – verze 3.3 (rozdělaná, od 24. 12. 2026 20:10, z `iterace-34`): **dvanáct grafických principů** na planetách a při chůzi terénem. Nové
+  `src/render/obraz.js` (závěr obrazu), `povrchy.js` (látky ze skenů, měkké stíny), `tonovani.js` (tónová křivka na jediném místě, ACES); přepínače
+  `S.efekty` v tajném menu; srovnání `tools/test/efekty.mjs`. Hotové × nehotové a návrh vody (odraz, kaustiky): `docs/KRAJINA.md` 18 na té větvi.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 
 ## Spuštění
@@ -89,6 +93,7 @@ OKNA=povrch node tools/test/t_okna.mjs /tmp/ok nb1280,iphone   # 3.2: jen jedno 
 npm run obrazy                                          # 3.2: soupis obrazů → zdroje/ILUSTRACE.md
 GL=1 MS=1 node tools/test/scena2d.mjs /tmp/s '[…]'       # 3.2: totéž a cena snímku v ms (bez jiné zátěže)
 python3 tools/slunce/filtry.py stahni /tmp/slunce       # 3.2: snímky GONG a SDO, potom -I … mapa a mapa304 (dist/maps/slunce_*)
+node tools/test/efekty.mjs /tmp/ef '<místa JSON>' '<varianty JSON>'   # 3.3 (iterace-35): týž snímek s principy a bez nich; MERIT=1 i doba snímku
 node tools/test/t_struna_zvuk.mjs                       # 3.2: tóny struny P17 (110, 220, 330 Hz)
 GL=1 node tools/pribehy/plakaty.mjs p01                 # 3.2: plakát příběhu z jeho scény
 python3 -I tools/predlohy/hledej.py mammoth             # 3.2: volné 3D předlohy (CC0, CC BY) dřív než vlastní model
