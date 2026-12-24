@@ -29,12 +29,17 @@ Mapping. Tabulka stavu, průběh kreslení, pasti a návrh vody: `docs/KRAJINA.m
       světlo uvnitř ledu a sněhu.
 - [x] Stíny podle velikosti Slunce na obloze, druhá jemná mapa stínů; oprava posunu 1,2 m, kvůli kterému nízké kameny stín neměly.
 - [x] Vypínače principů v tajném menu; srovnávací nástroj `tools/test/efekty.mjs`.
+- [x] Část regrese 24. 12. 21:50–22:13: `t_krajina` 56, `t_24` 12, `t_mesic_den`, `t_mesta` 35, `t_23` 17 kontrol, ukázka 14/14 kapitol, složka z disku 26/26,
+      `test:pribehy` 8 669, `test:fakta` 201 těles – bez chyb; úsporná kvalita 0 prohlédnutá na Marsu a v Grónsku. Neběželo: `t_26`, `t_30b`, `t_trava`, `t_oblaka`,
+      `t_povrch`, `t_okna`, `test:vernost`, příběhy a telefon.
 ### Zbývá (v tomhle pořadí)
 - [ ] **Voda: odraz krajiny a kaustiky** (Planar Reflection, Water Caustics) – břeh, hladina, dno, zrcadlová kamera; pět kroků v `docs/KRAJINA.md` 18.
 - [ ] **Výkon na T460**: v sandboxu jde měřit jen poměr (tabulka v `docs/KRAJINA.md` 18: +27 až +35 % proti 3.2, nejdražší stíny). Ondřej má od 24. 12. večer
       zkušební překryv 3.3 přes složku 3.2 (`Soustava200_v3_3_zkouska_krajiny.zip`, 4 soubory); čeká se na jeho dojem a čísla ze skutečného stroje.
 - [ ] **Planety z oběžné dráhy:** reliéf Marsu z MOLA stejně jako má Měsíc (`tRel`, `tools/maps/moon_relief.py`), případně Merkur a Země.
 - [ ] Lávová jezera Io (vrstva `lava` je připravená) a jezera Titanu (zadání z 6. 12.), jakmile bude hotová hladina.
+- [ ] Drobné vady viděné na snímcích 3.3: oranžový kotouč Slunce prosvítá přes korunu stromu (les 49,05° s. š., 13,55° v. d., Slunce 7°, i ve 3.2); stěny malých
+      kráterů na Marsu mají kresbu protaženou svisle jako srst (Jezero, Slunce 14–22°, i ve 3.2).
 - [ ] Nové zkoušky: stín malého kamene, žádné tmavé pruhy zastínění, výpis cílů po odletu z povrchu (paměť).
 - [ ] Celá regrese, složka a zip 3.3, mřížky, tabulka principů pro Ondřeje.
 
