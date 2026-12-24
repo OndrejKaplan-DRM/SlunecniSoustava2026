@@ -237,11 +237,20 @@ function ptak(D, T, { K, kost }) {
     x = K.x((u0 + u1) / 2),
     v = (v1 - v0) * K.h,
     y = K.y(v1) - v * 0.24,
+    /* na telefonu shora zprava, aby nešla přes název zastávky */
     P = D.krivka(
       [
-        [x - v * (D.tel ? 3.4 : 4.6), D.T - 70],
-        [x - v * (D.tel ? 2.6 : 3.3), D.T + v * 0.3],
-        [x - v * 1.3, y - v * 0.55],
+        ...(D.tel
+          ? [
+              [W * 0.78, D.T - 70],
+              [W * 0.63, mix(D.T, y, 0.42)],
+              [x - v * 0.75, y - v * 0.75],
+            ]
+          : [
+              [x - v * 4.6, D.T - 70],
+              [x - v * 3.3, D.T + v * 0.3],
+              [x - v * 1.3, y - v * 0.55],
+            ]),
         [x, y],
         [x + v * 1.5, y - v * 0.35],
         [W + 40, y - v * 1.5],
