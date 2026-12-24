@@ -1,8 +1,9 @@
 """Konec křídy pro P15 „Třicátého prosince dopadne planetka“ (3.2): spálená zem a na ní skutečné kostry – Tyrannosaurus rex nad
 Triceratopsem. Kdo přežil, sedí na nich a před nimi: pták a malý savec. Každá vrstva je průhledný obrázek ze stejné kamery, aplikace je
 rozsvěcí na slova průvodkyně.
-python3 -I tools/ilustrace/konec_kridy.py zem|kostra|ptak|savec <výstup.png> [šířka] [vzorků] [vysku]
-python3 -I tools/ilustrace/konec_kridy.py nebe <složka>        klidné a hořící nebe se stejnými horami → dist/obr/p15_nebe*.webp
+python3 -I tools/ilustrace/konec_kridy.py zem|kostra|ptak|kmen|zar|vse <výstup.png> [šířka] [vzorků] [vysku]
+python3 -I tools/ilustrace/konec_kridy.py savec <složka> [šířka] [vzorků] [vysku]        16 poloh hlavy (zvedá ji po stupni) a místo v obraze
+python3 -I tools/ilustrace/konec_kridy.py nebe <složka> [vysku]        klidné a hořící nebe se stejnými horami, stejná kamera
 Podklady: kostry sken Smithsonian (Thomas Flynn, CC0), skorec vodní sken Virtual Museums of Małopolska (CC0), malý savec podle modelu
 Poly Haven street_rat (Sean Buckley, CC0), ohořelý kmen dead_tree_trunk a zem burned_ground_01 (Rob Tuytel, CC0), nebe kiara_1_dawn
 a the_sky_is_on_fire (Greg Zaal, CC0). Kamera je u země, z výšky malého savce. Jednotka = 1 m. Pták i savec jsou ilustrace: křídové druhy z tohoto místa v téhle podobě neznáme."""
@@ -161,7 +162,26 @@ class Scena:
                 e = self.bsdf(m)
                 if e:
                     e.inputs['Specular IOR Level'].default_value = 0.35
+                    t = e.inputs['Base Color'].links[0].from_node if e.inputs['Base Color'].links else None
+                    if t and t.type == 'TEX_IMAGE' and not t.image.get('hotovo'):
+                        self.doplnky(t.image)
         return self.k
+
+    @staticmethod
+    def doplnky(im):
+        """kusy, které na skutečné kostře chyběly, doplnili preparátoři bílou hmotou; v noci by svítily, dostanou barvu kosti"""
+        w, h = im.size
+        p = np.empty(w * h * 4, np.float32)
+        im.pixels.foreach_get(p)
+        p = p.reshape(h, w, 4)
+        L, S = p[..., :3].max(2), 1 - p[..., :3].min(2) / (p[..., :3].max(2) + 1e-6)
+        m = ((L > 0.42) & (S < 0.34)).astype(np.float32)
+        m = np.clip((cv2.GaussianBlur(m, (0, 0), 3.0) - 0.35) / 0.3, 0, 1)  # tenké bílé žilky v kosti zůstanou
+        m = np.clip(cv2.dilate(m, np.ones((5, 5), np.uint8)), 0, 1)[..., None]
+        p[..., :3] = p[..., :3] * (1 - m) + L[..., None] * np.array([0.40, 0.24, 0.13], np.float32) * m
+        im.pixels.foreach_set(p.ravel())
+        im.update()
+        im['hotovo'] = 1
 
     def kmen(self):
         """ohořelý kmen v popředí; v prasklinách ještě doutná"""
@@ -259,7 +279,19 @@ class Scena:
         self.p = O
         return O
 
-    def savec(self):
+    @staticmethod
+    def hlava(P, uhel):
+        """zvedne hlavu o uhel stupňů kolem krku; tělo zůstává, přechod je plynulý"""
+        y0, z0 = -0.0105, 0.0175
+        w = np.clip((-P[:, 1] - 0.0075) / 0.014, 0, 1)
+        w = w * w * (3 - 2 * w) * np.clip((P[:, 2] - 0.004) / 0.006, 0, 1)
+        a = -math.radians(uhel) * w
+        y, z = P[:, 1] - y0, P[:, 2] - z0
+        Q = P.copy()
+        Q[:, 1], Q[:, 2] = y0 + y * np.cos(a) - z * np.sin(a), z0 + y * np.sin(a) + z * np.cos(a)
+        return Q
+
+    def savec(self, uhel=0):
         from mathutils import Matrix
 
         o = self.polyhaven('street_rat')
@@ -277,7 +309,8 @@ class Scena:
         x, y, uh = self.misto(1.72, 0.235 if not self.vysku else 0.36)
         z = self.dolu([self.km], x, y)
         M = Matrix.Translation((x, y, z - 0.004)) @ Matrix.Rotation(uh + math.radians(90 - 24), 4, 'Z') @ Matrix.Scale(0.20 / 0.077, 4)
-        srst = self.srst(o, M)
+        srst = self.srst(o, M, uhel)
+        o.data.vertices.foreach_set('co', self.hlava(v, uhel).astype(np.float32).ravel())
         o.data.transform(M)
         for m in o.data.materials:
             e = self.bsdf(m)
@@ -301,7 +334,7 @@ class Scena:
         self.s = [o, srst]
         return [o, srst]
 
-    def srst(self, o, M, N=52000):
+    def srst(self, o, M, uhel=0, N=52000):
         """krátká srst z vlasových křivek: na hřbetě delší, na čenichu, uších a tlapkách skoro žádná"""
         bpy = self.bpy
         v = np.array([tuple(q.co) for q in o.data.vertices])
@@ -330,7 +363,7 @@ class Scena:
         s -= n * (s * n).sum(1, keepdims=True)
         s /= np.linalg.norm(s, axis=1, keepdims=True) + 1e-9
         B = [P + d[:, None] * (n * q1 + s * q2) for q1, q2 in ((-0.02, 0), (0.24, 0.26), (0.36, 0.62), (0.38, 1.0))]
-        Q = np.stack(B, 1).reshape(-1, 3)
+        Q = self.hlava(np.stack(B, 1).reshape(-1, 3), uhel)
         m = np.array(M)
         Q = Q @ m[:3, :3].T + m[:3, 3]
         h = bpy.data.hair_curves.new('srst')
@@ -397,7 +430,7 @@ class Scena:
             for o in self.L[3:]:
                 o.light_linking.receiver_collection = S
 
-    def kresli(self, out, W, vz, jen, vyrez=None):
+    def kresli(self, out, W, vz, jen, maska=(), vyrez=None):
         H = round(W * 16 / 9) if self.vysku else round(W * 9 / 16)
         r = self.B.sc.render
         r.use_border = r.use_crop_to_border = bool(vyrez)
@@ -405,33 +438,114 @@ class Scena:
             r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = vyrez[0], vyrez[2], 1 - vyrez[3], 1 - vyrez[1]
         for o in self.B.sc.objects:
             if o.type in ('MESH', 'CURVES') and o not in jen:
-                o.is_holdout = True
+                if o in maska:
+                    o.is_holdout = True
+                else:
+                    o.visible_camera = False
         self.B.rendruj(out, W, H, vz, (0.10, 0.16, 0.30), 0.10, expozice=0.35, look='AgX - Medium High Contrast')
 
 
-def nebe(ven):
-    raise SystemExit('zatím ručně')
+    def ramec(self, O, okraj=0.012):
+        """výřez obrazu, do kterého se předměty vejdou: u0, v0, u1, v1"""
+        from bpy_extras.object_utils import world_to_camera_view
+        from mathutils import Vector
+
+        self.bpy.context.view_layer.update()
+        q = []
+        for o in O:
+            if o.type == 'MESH':
+                q += [world_to_camera_view(self.B.sc, self.B.sc.camera, v.co) for v in list(o.data.vertices)[::3]]
+        u, v = np.array([p.x for p in q]), 1 - np.array([p.y for p in q])
+        return [float(max(0, u.min() - okraj)), float(max(0, v.min() - okraj * 1.6)), float(min(1, u.max() + okraj)), float(min(1, v.max() + okraj * 1.6))]
+
+
+def nebe(ven, vysku):
+    """panoramata promítnutá stejnou kamerou; hory z klidného nebe zůstanou i před hořícím"""
+    os.makedirs(ven, exist_ok=True)
+    W, H = (1080, 1920) if vysku else (1920, 1080)
+    f = (38 / 36 * H) if vysku else (33.5 / 36 * W)
+    kam, cil = ((*KAMERY[True], 0.45), (-0.75, -0.2, 1.80)) if vysku else ((*KAMERY[False], 0.45), (0.75, 0.75, 1.76))
+    skl = math.atan2(cil[2] - kam[2], math.hypot(cil[0] - kam[0], cil[1] - kam[1]))
+    x, y = np.meshgrid((np.arange(W) + 0.5 - W / 2) / f, -(np.arange(H) + 0.5 - H / 2) / f)
+    # osa kamery zvednutá o skl
+    vp, nah = math.cos(skl) - y * math.sin(skl), math.sin(skl) + y * math.cos(skl)
+    az, el = np.arctan2(x, vp), np.arctan2(nah, np.hypot(x, vp))
+
+    def pano(jm, stred):
+        a = cv2.imread(f'{TEX}/{jm}.jpg', 1)
+        h, w = a.shape[:2]
+        u = np.mod(stred + az / (2 * math.pi), 1) * w
+        v = (0.5 - el / math.pi) * h
+        a = np.concatenate([a, a[:, :8]], 1)
+        return cv2.remap(a, u.astype(np.float32), v.astype(np.float32), cv2.INTER_CUBIC).astype(np.float32) / 255
+
+    klid, ohen = pano('kiara_1_dawn', 0.605), pano('the_sky_is_on_fire', 0.645)
+    # hřeben hor: v každém sloupci první místo odshora, kde obraz prudce ztmavne a tmavý zůstane
+    L = cv2.GaussianBlur(klid.max(2), (0, 0), 1.2)
+    obz = int(np.interp(0, -el[:, W // 2], np.arange(H)))
+    tma = L < 0.56
+    hreben = np.array([next((r for r in range(int(H * 0.2), obz) if tma[r : r + 26, c].all()), obz) for c in range(W)], np.float32)
+    hreben = cv2.GaussianBlur(cv2.medianBlur(hreben[None], 5), (0, 0), 1.0)[0]
+    zem = np.clip(np.arange(H)[:, None] - hreben[None] + 0.5, 0, 1).astype(np.float32)[..., None]
+    pod = np.clip((np.arange(H)[:, None] - hreben[None]) / (H * 0.12), 0, 1).astype(np.float32)[..., None]
+    klid = np.clip(klid * 0.86, 0, 1) ** 1.12
+    klid = klid * (1 - zem) + klid * zem * (0.85 - 0.45 * pod)
+    # hořící nebe: jas skutečné fotky, barvy žáru; hory před ním jsou tmavé s teplým oparem na hřebeni
+    g = cv2.GaussianBlur(ohen @ np.array([0.15, 0.45, 0.40], np.float32), (0, 0), 0.8)
+    lo, hi = np.percentile(g[: obz - 4], (2, 98.5))
+    g = np.clip((g - lo) / (hi - lo), 0, 1) ** 1.25
+    b = np.array([[6, 4, 14], [12, 16, 84], [22, 66, 206], [52, 142, 250], [104, 200, 255]], np.float32) / 255
+    g = np.clip(g + 0.16 * np.clip(1 - np.abs(np.arange(H)[:, None] - obz) / (H * 0.30), 0, 1) ** 2, 0, 1)
+    ohen = np.stack([np.interp(g, (0, 0.30, 0.58, 0.82, 1), b[:, k]) for k in range(3)], -1).astype(np.float32)
+    hory = np.array([10, 14, 40], np.float32) / 255 * (1.5 - 1.2 * pod)
+    ohen = ohen * (1 - zem) + hory * zem
+    for jm, a in (('klid', klid), ('ohen', ohen)):
+        cv2.imwrite(f'{ven}/{jm}.png', (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8))
+    print('obzor v', float(np.interp(0, -el[:, W // 2], (np.arange(H) + 0.5) / H)))
 
 
 if __name__ == '__main__':
     a = sys.argv
     vy = 'vysku' in a
     a = [x for x in a if x != 'vysku']
-    if len(a) < 3 or a[1] not in ('zem', 'kostra', 'ptak', 'savec', 'nebe', 'vse'):
+    if len(a) < 3 or a[1] not in ('zem', 'kostra', 'ptak', 'savec', 'kmen', 'zar', 'nebe', 'vse'):
         sys.exit(__doc__)
     if a[1] == 'nebe':
-        nebe(a[2])
+        nebe(a[2], vy)
+        sys.exit()
+    W, vz = int(a[3]) if len(a) > 3 else 1920, int(a[4]) if len(a) > 4 else 64
+    vyr = [float(q) for q in os.environ['VYREZ'].split(',')] if os.environ.get('VYREZ') else None  # jen část obrazu na zkoušku
+    import json
+
+    if a[1] == 'savec':
+        os.makedirs(a[2], exist_ok=True)
+        N = int(os.environ.get('N', 16))
+        for i in range(N):
+            S = Scena(vy)
+            S.zem()
+            S.kmen()
+            O = S.savec(i * 15 / max(1, N - 1))
+            if not i:
+                vyr = S.ramec(O)
+                vyr[1] -= 0.03  # zvednutá hlava
+                json.dump({'vyrez': vyr, 'n': N}, open(f'{a[2]}/misto.json', 'w'))
+            S.odstin_zem()
+            S.kresli(f'{a[2]}/n{i:02d}.png', W, vz, O, [S.km], vyr)  # ocas visí za kmenem
         sys.exit()
     S = Scena(vy)
     S.zem()
-    jen = [S.z]
-    jen.append(S.kmen())
-    if a[1] != 'zem':
-        jen += S.kostry()
+    S.kmen()
+    S.k = [] if a[1] in ('zem', 'kmen', 'zar') else S.kostry()
+    jen, maska = dict(zem=([S.z], ()), kostra=([S.z, *S.k], ()), kmen=([S.km], ()), zar=([S.km], ()), ptak=([], S.k), vse=([S.z, S.km, *S.k], ()))[a[1]]
     if a[1] in ('ptak', 'vse'):
-        jen = S.ptak() if a[1] == 'ptak' else jen + S.ptak()
-    if a[1] in ('savec', 'vse'):
-        jen = S.savec() if a[1] == 'savec' else jen + S.savec()
+        jen = jen + S.ptak()
+    if a[1] == 'vse':
+        jen = jen + S.savec()
+    if a[1] in ('ptak', 'kmen', 'zar') and not vyr:  # uložit jen výřez a jeho místo v obraze
+        vyr = S.ramec(jen)
+        json.dump({'vyrez': vyr}, open(a[2].rsplit('.', 1)[0] + '.json', 'w'))
     S.odstin_zem()
-    vyr = [float(q) for q in os.environ['VYREZ'].split(',')] if os.environ.get('VYREZ') else None  # jen část obrazu na zkoušku
-    S.kresli(a[2], int(a[3]) if len(a) > 3 else 1920, int(a[4]) if len(a) > 4 else 64, jen, vyr)
+    if a[1] == 'zar':  # jen žhnoucí praskliny, aplikace je nechá dýchat
+        for o in [q for q in S.B.sc.objects if q.type == 'LIGHT']:
+            S.bpy.data.objects.remove(o, do_unlink=True)
+    S.kresli(a[2], W, vz, jen, maska, vyr)

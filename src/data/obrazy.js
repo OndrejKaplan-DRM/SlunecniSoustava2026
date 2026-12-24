@@ -65,6 +65,10 @@ export const PODKLADY = {
   kambrium_dio: { n: 'Dioráma „Cambrian“ (Anomalocaris, Opabinia, Hallucigenia, Emeraldella, Thaumaptilon), Dolores, Sketchfab', l: 'CC BY 4.0', u: 'https://sketchfab.com/3d-models/0942582df83c48a185021a2ef1c916cc' },
   trilobit: { n: '3D sken trilobita Elrathia kingii PRI 76837, Digital Atlas of Ancient Life (Paleontological Research Institution), Sketchfab', l: 'CC0', u: 'https://sketchfab.com/3d-models/8791df4f3b1b4ce8abe48fb19921e0d9' },
   ph_dno: { n: 'Povrch „Coral Mud 01“, Rob Tuytel, Poly Haven', l: 'CC0', u: 'https://polyhaven.com/a/coral_mud_01' },
+  trex: { n: '3D sken koster Tyrannosaurus rex a Triceratops, Smithsonian Institution (Digitization Program Office), na Sketchfab vložil Thomas Flynn', l: 'CC0', u: 'https://sketchfab.com/3d-models/e9fa58a7f25645db99b9519073c88b40' },
+  skorec: { n: '3D sken skorce vodního, Virtual Museums of Małopolska, Sketchfab', l: 'CC0', u: 'https://sketchfab.com/3d-models/6b36ba4fba994bb59efeddf09034920c' },
+  ph_dopad: { n: 'Modely a povrchy Poly Haven: Street Rat (Sean Buckley), Dead Tree Trunk a Burned Ground 01 (Rob Tuytel)', l: 'CC0', u: 'https://polyhaven.com/models' },
+  ph_nebe_dopad: { n: 'Panoramata nebe Kiara 1 Dawn a The Sky Is On Fire (Greg Zaal), Poly Haven', l: 'CC0', u: 'https://polyhaven.com/a/the_sky_is_on_fire' },
   planetostroj: { n: 'Model „orrery“, korolevalidia, Sketchfab', l: 'CC BY 4.0', u: 'https://sketchfab.com/3d-models/d0458d3a7d544596893891fc227d23d2' },
   ph_rekvizity: { n: 'Stůl, svícen, brýle, hodinky, dřevo a omítka: modely a povrchy Poly Haven', l: 'CC0', u: 'https://polyhaven.com/models' },
   wallace: {
@@ -131,6 +135,7 @@ export const OBRAZY = [
   },
   { s: 'p15_prst p15_stopy p15_podled', k: 'p15.zpet p15.vpred', co: 'rybka z kambria, nejstarší stopy, sněhová Země', z: '', jak: 'ilustrace/zivot.py, zivot_breh.py, podled.py' },
   { s: 'p15_kambrium p15_kambrium_v p15_anomal p15_opabinia p15_rybka', k: 'p15.zpet', co: 'kambrické moře se zvířaty z burgesských břidlic a hejnem prvních obratlovců', z: 'kambrium_dio trilobit ph_dno', jak: 'ilustrace/kambrium.py' },
+  { s: 'p15_nebe_klid p15_nebe_klid_v p15_nebe_ohen p15_nebe_ohen_v p15_kostra p15_kostra_v p15_kmen p15_kmen_v p15_zar p15_zar_v p15_ptak p15_ptak_v p15_tvor p15_tvor_v', k: 'p15.vpred', co: 'dopad planetky: údolí za svítání a pod hořícím nebem, kostra T. rexe nad Triceratopsem, pták a malý savec, kteří přežili', z: 'trex skorec ph_dopad ph_nebe_dopad', jak: 'ilustrace/konec_kridy.py' },
   { s: 'p15_bunka p15_archeon p15_bakterie p15_mito p15_sinice p15_luca', k: 'p15.zpet p15.koren p15.strom', co: 'buňky předků', z: '', jak: 'ilustrace/zivot_bunky.py' },
   { s: 'p15_breh0 p15_breh1 p15_breh2 p15_breh3', k: 'p15.zpet', co: 'mořské dno a mělčina se stromatolity', z: '', jak: 'ilustrace/zivot_breh.py' },
   { s: 'p15_lava p15_zhava p15_zirkon', k: 'p15.koren', co: 'mladá Země a krystal zirkonu', z: '', jak: 'ilustrace/zivot.py' },

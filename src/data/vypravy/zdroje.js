@@ -392,6 +392,18 @@ export const ZDROJE = {
     n: 'Renne a kol. (2013), Science 339, 684: dopad v Chicxulubu a vymírání na konci křídy před 66,04 milionu let',
     u: 'https://doi.org/10.1126/science.1230492',
   },
+  trex_nmnh: {
+    n: 'Smithsonian 3D: kostra T. rexe nalezená v Montaně (jediné zvíře); Triceratops pod ní je složený z více jedinců',
+    u: 'https://3d.si.edu/t-rex',
+  },
+  purgatorius2021: {
+    n: 'Wilson Mantilla a kol. (2021), Royal Society Open Science: Purgatorius, nejstarší známý příbuzný primátů, žil 105–139 tisíc let po dopadu – ve stejném kraji Montany, odkud je T. rex v obraze',
+    u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8074693',
+  },
+  burgess: {
+    n: 'Royal Ontario Museum, The Burgess Shale: Anomalocaris, Opabinia a další zvířata z obrazu kambrického moře (asi 505–508 milionů let)',
+    u: 'https://burgess-shale.rom.on.ca/',
+  },
   stanley2016: {
     n: 'Stanley (2016), PNAS 113, E6325: na konci permu vymřelo asi 81 % mořských druhů (ne 90–96 %, jak se dřív uvádělo)',
     u: 'https://doi.org/10.1073/pnas.1613094113',

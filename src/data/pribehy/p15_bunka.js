@@ -136,6 +136,7 @@ export default {
       z: [
         'hublin2017',
         'ics2024',
+        'burgess',
         'brusatte2015',
         'coates1990',
         'niedzwiedzki2010',
@@ -238,7 +239,7 @@ export default {
       od: 'kalendar:1|rod:kalendar|rod:luca',
       nazev: 'Nit se nepřetrhla',
       cil: 'Zvrat: nit zpátky k prstu přes tři místa, kde se mohla přetrhnout. Ani jednou se nepřetrhla.',
-      z: ['hoffman2017', 'stanley2016', 'ics2024', 'renne2013', 'brusatte2015'],
+      z: ['hoffman2017', 'stanley2016', 'ics2024', 'renne2013', 'trex_nmnh', 'purgatorius2021', 'brusatte2015'],
       fn: ['F-ZEM-01', 'F-SER-01'],
       r: [
         R('Teď půjdeme po niti zpátky k tvému prstu. A podíváme se, kudy prošla.', 'rod:vpred', {
@@ -254,9 +255,12 @@ export default {
         }),
         R('Přežije i tvůj předek.', null, { pauza: 900 }),
         R('Třicátého prosince dopadne planetka. Vymřou všichni dinosauři kromě ptáků.', 'rod:krize_dopad', {
-          o: 'Záblesk dopadu (bez zvuku); větvička ptáků svítí dál.',
+          o: 'Klidné svítání, planetka zapadne za hory, záblesk (bez zvuku). Nebe hoří, pak tma a v ní kostra T. rexe. Na ocase sedí pták, jeho větvička svítí dál.',
         }),
-        R('Tvůj předek, malý savec, přežije i tohle.', null, { pauza: 900 }),
+        R('Tvůj předek, malý savec, přežije i tohle.', 'rod:krize_savec', {
+          pauza: 900,
+          o: 'Zpoza ohořelého kmene vyleze malý savec a zvedne hlavu; za horami svítá.',
+        }),
         R('Nit se ani jednou nepřetrhla.', 'rod:prst', {
           pauza: 1600,
           o: 'Nit doběhne na konec pásu a vrátí se do obrazu k prstu.',

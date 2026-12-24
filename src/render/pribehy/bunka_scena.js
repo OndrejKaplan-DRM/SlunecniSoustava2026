@@ -18,9 +18,17 @@ export function createBunkaScena() {
     predpona: 'p15_',
     obrazy: [
       'kambrium' + v,
-      ...'jaro mesicek bricho kuze mitoza dlan :p14_casa zhava lava stopy anomal opabinia rybka prst koule voda breh1 breh2 breh3 bunka mito archeon bakterie breh0 sinice luca ocean mesic theia zirkon srazka podled jaro_m pol nehty koral'.split(
+      ...'jaro mesicek bricho kuze mitoza dlan :p14_casa zhava lava stopy anomal opabinia rybka prst koule voda breh1 breh2 breh3 bunka mito archeon bakterie breh0 sinice luca ocean mesic theia zirkon srazka podled'.split(
         ' '
       ),
+      'nebe_klid' + v,
+      'nebe_ohen' + v,
+      'kostra' + v,
+      'kmen' + v,
+      'zar' + v,
+      'ptak' + v,
+      'tvor' + v,
+      ...'jaro_m pol nehty koral'.split(' '),
     ],
   });
 }

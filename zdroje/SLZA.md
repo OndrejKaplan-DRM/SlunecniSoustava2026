@@ -37,7 +37,8 @@ Původ a licence každého obrazu jsou v `ILUSTRACE.md`, v aplikaci pod 📚 u k
   láme vzhůru nohama jako ve skutečné kapce.
 - **Uvnitř slzy:** molekuly vody se skutečným úhlem H–O–H 104,45° a van der Waalsovými poloměry, rozestupy jen pro oko; deuterium
   světle modře.
-- **Pole 6 400 vodíků a dvě misky:** teček je opravdu tolik, kolik říká popisek; 1 a 6 těžkých ze 40 000 je skutečný poměr (6,16).
+- **Pole 6 400 vodíků a miska se 40 000 kuličkami:** kuliček je opravdu tolik, kolik říká popisek (nasypal je výpočet `tools/ilustrace/misky/nasyp.c`);
+  1 a 6 modrých ze 40 000 je skutečný poměr (6,16).
 - **Rok vesmíru:** devět z dvanácti oken jsou skutečné snímky. Září (Země s prvním mořem), říjen (sinice) a listopad (buňka
   s jádrem) jsou vlastní obrazy z příběhu P15.
 - **Pec prvních minut:** 84 protonů a 12 neutronů (poměr 7 : 1 při vzniku deuteria); teplota a čas jsou spočítané, barvy žáru

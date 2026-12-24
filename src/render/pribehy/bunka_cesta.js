@@ -11,7 +11,9 @@ import { ZIVOT } from './cesta_zivot.js';
 import { KRIZE } from './cesta_krize.js';
 
 const OBRAZY = { ...ZVIRATA, ...ZEME, ...KRIZE, ...BUNKY, ...ROD, ...ZIVOT };
-const VPRED = new Set(['vpred', 'krize_led', 'krize_perm', 'krize_dopad', 'prst']);
+const VPRED = new Set(['vpred', 'krize_led', 'krize_perm', 'krize_dopad', 'krize_savec', 'prst']);
+/* tyhle zastávky pokračují v témže obrazu, bez přejezdu kamery */
+const NAVAZUJE = { krize_savec: 'krize_dopad' };
 const PREJEZD = 1100; /* ms */
 
 export function createCesta(K) {
@@ -20,7 +22,7 @@ export function createCesta(K) {
   let foto = null; /* zmrazený minulý obraz pro prolnutí */
   return {
     faze(f, rychle) {
-      if (st.faze && f !== st.faze && !rychle && K.W) {
+      if (st.faze && f !== st.faze && NAVAZUJE[f] !== st.faze && !rychle && K.W) {
         const c = K.g.canvas;
         foto = foto || document.createElement('canvas');
         foto.width = c.width;
@@ -33,7 +35,12 @@ export function createCesta(K) {
       st.data = {};
     },
     stav: () => ({ faze: st.faze, je: !!OBRAZY[st.faze] }),
-    stitek: (f, tf) => (f === 'prolog' && tf > 10.2 ? 'skutečný snímek' : 'ilustrace'),
+    stitek: (f, tf) =>
+      f === 'prolog' && tf > 10.2
+        ? 'skutečný snímek'
+        : f === 'krize_savec' || (f === 'krize_dopad' && tf > 3.8)
+          ? 'ilustrace · kostry: sken Smithsonian'
+          : 'ilustrace',
     volna: () => !!(OBRAZY[st.faze] && OBRAZY[st.faze].klik),
     klik: (e) => !!(OBRAZY[st.faze] && OBRAZY[st.faze].klik && OBRAZY[st.faze].klik(D, st.data, e)),
     cisto() {

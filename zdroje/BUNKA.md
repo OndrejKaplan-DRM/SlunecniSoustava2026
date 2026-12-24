@@ -1,4 +1,4 @@
-# Buňka, která nikdy neumřela (příběh P15): odkud jsou čísla a co je ilustrace (verze 3.1)
+# Buňka, která nikdy neumřela (příběh P15): odkud jsou čísla a co je ilustrace (verze 3.2)
 
 ## Data
 | Co | Pramen | Kde v aplikaci |
@@ -13,6 +13,7 @@
 | Ptáci jsou dinosauři | Brusatte, O’Connor a Jarvis 2015, Current Biology 25, R888 | zastávka Ptáci, kos na stromě |
 | Nohy s prsty vznikly ještě ve vodě (prsty i žábry) | Coates a Clack 1990, 1991, Nature | zastávka Ryba s nohama (21. 12.) |
 | Stopy čtyřnožců ze Zachełmie (Polsko) asi 395 milionů let | Niedźwiedzki a kol. 2010, Nature 463, 43 | značka „nohy s prsty“, zastávka Stopy |
+| Zvířata v kambrickém moři: Anomalocaris canadensis (s klepety a ocasem asi půl metru), Opabinia (do 7 cm), Hallucigenia (asi 1,5 cm), Emeraldella, trilobiti, houby; asi 505–508 milionů let, na kalendáři 18. 12., den po začátku kambria | Royal Ontario Museum, The Burgess Shale (ověřeno 24. 12. 2026) | obraz `p15_kambrium` |
 | Nejstarší obratlovci bez čelistí z Čcheng-ťiangu asi 518 milionů let, 2,5–2,8 cm | Shu a kol. 1999, Nature 402, 42 | zastávka Rybka |
 | Sněhová koule: led až k rovníku (717–659 a do 635 milionů let) | Hoffman a kol. 2017, Science Advances 3, e1600983 | úsek „sněhová koule“, zastávky Led a Krize – led |
 | Mezi 2 a 1 miliardou let den asi 19 hodin | Mitchell a Kirscher 2023, Nature Geoscience 16, 567 | úsek „nuda“, hodiny dne 19 h |
@@ -27,6 +28,8 @@
 | Měsíc ze srážky s tělesem velikosti Marsu, den hned potom asi 5 hodin | Canup a Asphaug 2001, Nature 412, 708 | srážka, blízký Měsíc, hodiny dne 5 → 24 h |
 | Na konci permu vymřelo asi 81 % mořských druhů | Stanley 2016, PNAS 113, E6325 | zastávka Krize – vymírání (Vánoce) |
 | Dopad v Chicxulubu 66,04 milionu let (30. 12.) | Renne a kol. 2013, Science 339, 684 | značka „dopad“, zastávka Krize – dopad |
+| Kostra T. rexe v obraze dopadu: jediné zvíře, nalezené v Montaně; Triceratops pod ní je složený z více jedinců | Smithsonian 3D, 3d.si.edu/t-rex (ověřeno 24. 12. 2026) | obraz `p15_kostra` |
+| Purgatorius, nejstarší známý příbuzný primátů: 105–139 tisíc let po dopadu, severovýchodní Montana, stejný kraj jako T. rex | Wilson Mantilla a kol. 2021, Royal Society Open Science, PMC8074693 (ověřeno 24. 12. 2026) | malý savec v obraze dopadu; proč zrovna tahle kostra |
 | Strom života z genomů: bakterie, archea, eukaryota | Hug a kol. 2016, Nature Microbiology 1, 16048 | strom života |
 | Měsíc se vzdaluje asi 3,8 cm za rok (laser od odražečů Apolla) | NASA Science: Earth’s Moon – Facts | kapitola Domov, „necelé čtyři centimetry“ |
 | Nehty na rukou rostou asi 3,47 mm za měsíc | Yaemsiri a kol. 2010, J. Eur. Acad. Dermatol. Venereol. 24, 420 | kapitola Domov (srovnání s Měsícem) |
@@ -42,6 +45,12 @@ Původ a licence každého obrazu jsou v `ILUSTRACE.md`, v aplikaci pod 📚 u k
   tvar a počet buněk jen pro oko. Dělení buňky je zrychlené z asi 311 hodin na 6 sekund. Cesta buňky nahoru je schéma.
 - **Nit buněk:** světlá nit z dnešní buňky do minulosti je obraz pro nepřerušenou řadu dělení, ne skutečný rodokmen buňky.
 - **Zvířata a rostliny:** siluety PhyloPic podle druhů, velikosti nejsou v měřítku; krajiny a světlo vlastní.
+- **Kambrické moře:** modely zvířat z diorámatu „Cambrian“ (Dolores), trilobit je sken skutečné zkameněliny *Elrathia kingii*. Barvy nikdo nezná.
+  Anomalocaris, Opabinia, Hallucigenia a rybky jsou v obraze zhruba v poměru skutečných velikostí; trilobit *Elrathia* žil v dnešním Utahu, ne v Kanadě,
+  a rybky předků jsou podle nálezů z Čcheng-ťiangu (asi o 10 milionů let starších).
+- **Dopad planetky:** kostry jsou skutečný sken, postavený obraz ale ne: kostry nezůstaly stát na spáleništi. Nebe jsou fotografie dnešních
+  svítání, hořící nebe je přebarvené. Pták (sken skorce vodního) a savec jsou zástupci: jak přesně vypadali ti, kdo přežili, nevíme. Savec má
+  velikost a stavbu drobného hmyzožravce; hlodavci tehdy nežili.
 - **Vlastní život pozpátku:** postavy ze světelných zrnek, zrnko není jedna buňka.
 - **Mladá Země, chladnoucí kůra, srážka, blízký Měsíc:** vykreslené obrazy podle Canupové a Asphauga (2001); velikost Měsíce nad
   obzorem je zvětšená pro působivost, skutečná vzdálenost po vzniku nebyla určena přesně.

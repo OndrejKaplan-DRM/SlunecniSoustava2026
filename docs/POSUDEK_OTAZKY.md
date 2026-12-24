@@ -56,6 +56,8 @@ Věty jsou namluvené. Opravit jde každou zvlášť, napište prosím i drobnos
 | „Dlouhá miliarda let, kdy má den asi devatenáct hodin.“ | Mitchell a Kirscher (2023), jeden z výkladů dat. |
 | „Šestého září už na ní jsou oceány.“ | Usuzuje se ze zirkonů z Jack Hills (4,40 miliardy let). |
 | „Ta buňka vlastně nikdy neumřela.“ | Pointa příběhu. Dá se za ní stát? |
+| Obraz: „17. prosince: kambrium“ a zvířata burgesských břidlic | Začátek kambria je 538,8 milionu let, zvířata v obraze mají asi 508 (18. prosince); předkové obratlovců jsou z Čcheng-ťiangu (518). Vadí to? |
+| Obraz: po dopadu planetky stojí na spáleništi kostra T. rexe nad Triceratopsem | Obrazná zkratka ze skenu Smithsonian. Sedí pták a drobný savec jako zástupci těch, kdo přežili? |
 
 ## 5. Kulička na Václaváku
 | Věta v příběhu | Proč se ptáme |
