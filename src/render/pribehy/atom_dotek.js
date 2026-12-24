@@ -9,6 +9,7 @@ import { TAU, rng, hl, sat, mix, dobeh } from './bunka_kresba.js';
 import { obr, prednacti, kryj } from './obrazky.js';
 import D from '../../data/ilustrace.json';
 import LIDE from '../../data/lide_svet.json';
+import { pulsar } from './atom_pulsar.js';
 
 /* konvexní obal bodů (Andrewův algoritmus) */
 function konvex(b) {
@@ -140,23 +141,27 @@ export function createCukr(K) {
       const co = Math.cos(0.62),
         si = Math.sin(0.62),
         q = (x, y, z) => P(x * co - y * si, x * si + y * co, z),
-        [ax, ay] = q(-0.63, -0.7, -0.02),
-        [bx, by] = q(0.63, -0.7, -0.02);
+        /* svislá hrana vpravo: dolní hranu by na počítači zakryl pruh kina */
+        [ax, ay] = q(0.66, -0.66, 0),
+        [bx, by] = q(0.66, -0.66, 1.26),
+        o = Math.max(12, K.m() * 0.022);
       g.globalAlpha = b;
       g.strokeStyle = 'rgba(255, 243, 216, 0.95)';
       g.lineWidth = 1.6;
       g.beginPath();
-      g.moveTo(ax, ay + 10);
-      g.lineTo(bx, by + 10);
+      g.moveTo(ax + o, ay);
+      g.lineTo(bx + o, by);
       for (const [x, y] of [
         [ax, ay],
         [bx, by],
       ]) {
-        g.moveTo(x, y + 4);
-        g.lineTo(x, y + 16);
+        g.moveTo(x + o - 6, y);
+        g.lineTo(x + o + 6, y);
       }
       g.stroke();
-      K.titul('1,3 cm', (ax + bx) / 2, (ay + by) / 2 + 32, 20, '#ffe9bd', 'center');
+      /* na úzkém displeji se číslo vedle čáry nevejde: stojí nad jejím horním koncem */
+      if (vysku()) K.titul('1,3 cm', Math.min(bx + o, K.W - 40), by - 18, 19, '#ffe9bd', 'center');
+      else K.titul('1,3 cm', (ax + bx) / 2 + o + 14, (ay + by) / 2, 24, '#ffe9bd');
       const [tx, ty] = P(0, 0, 1.5);
       K.titul('celé lidstvo bez prázdna', tx, ty - (vysku() ? 34 : 20), vysku() ? 22 : 31, '#fff3d8', 'center');
       g.globalAlpha = 1;
@@ -216,13 +221,12 @@ export function createCukr(K) {
       g.globalAlpha = 1;
     }
   }
-  /* neutronová hvězda: žhavá koule, siločáry dipólu a dva svazky, které otáčením mávají jako maják */
+  /* neutronová hvězda (atom_pulsar.js) a popisek */
   function neutron(now, a) {
     const { y, h } = jev(),
       cx = K.W / 2,
       cy = y + h * 0.45,
-      R = Math.min(h, K.W) * 0.15,
-      t = now / 1000;
+      R = Math.min(h, K.W) * 0.135;
     g.globalAlpha = a;
     g.fillStyle = '#02040b';
     g.fillRect(0, 0, K.W, K.H);
@@ -231,77 +235,17 @@ export function createCukr(K) {
     g.beginPath();
     g.rect(0, y, K.W, h);
     g.clip();
-    g.translate(cx, cy);
-    g.rotate(-0.38);
-    g.globalCompositeOperation = 'lighter';
-    /* osa pole je skloněná k ose otáčení: v obraze se kývá */
-    const fz = t * 1.7,
-      nakl = 0.52 * Math.sin(fz),
-      hl2 = 0.35 + 0.65 * Math.pow(Math.abs(Math.cos(fz)), 3);
-    g.rotate(nakl);
-    for (const s of [-1, 1]) {
-      const L = Math.max(K.W, h) * 0.8,
-        gr = g.createLinearGradient(0, 0, 0, -s * L);
-      gr.addColorStop(0, `rgba(150, 196, 255, ${0.75 * hl2})`);
-      gr.addColorStop(0.25, `rgba(110, 160, 255, ${0.28 * hl2})`);
-      gr.addColorStop(1, 'rgba(90, 140, 255, 0)');
-      g.globalAlpha = a;
-      g.fillStyle = gr;
-      g.beginPath();
-      g.moveTo(-R * 0.1, -s * R * 0.8);
-      g.lineTo(-L * 0.1, -s * L);
-      g.lineTo(L * 0.1, -s * L);
-      g.lineTo(R * 0.1, -s * R * 0.8);
-      g.closePath();
-      g.fill();
-    }
-    g.lineWidth = 1.1;
-    for (let k = 0; k < 7; k++) {
-      const q = 1.5 + k * 0.62;
-      for (const s of [-1, 1]) {
-        g.globalAlpha = a * (0.5 - k * 0.055) * (0.8 + 0.2 * Math.sin(t * 2 - k));
-        g.strokeStyle = '#7fb0ff';
-        g.beginPath();
-        let prvni = true;
-        for (let i = 0; i <= 60; i++) {
-          /* siločára dipólu: r = L·sin²θ */
-          const th = (i / 60) * Math.PI,
-            rr = R * q * Math.sin(th) ** 2;
-          if (rr < R * 0.98) continue;
-          const X = s * rr * Math.sin(th),
-            Y = -rr * Math.cos(th);
-          prvni ? g.moveTo(X, Y) : g.lineTo(X, Y);
-          prvni = false;
-        }
-        g.stroke();
-      }
-    }
-    g.globalAlpha = a;
-    K.zar(0, 0, R * 3.4, 'rgba(120, 170, 255, 0.55)', a);
-    K.zar(0, 0, R * 1.7, 'rgba(190, 216, 255, 0.95)', a);
-    g.globalCompositeOperation = 'source-over';
-    const gr = g.createRadialGradient(-R * 0.25, -R * 0.3, R * 0.05, 0, 0, R);
-    gr.addColorStop(0, '#ffffff');
-    gr.addColorStop(0.55, '#d8e6ff');
-    gr.addColorStop(0.9, '#8fb6ff');
-    gr.addColorStop(1, '#5b86e8');
-    g.globalAlpha = a;
-    K.kruh(0, 0, R, gr);
-    g.globalAlpha = a;
-    for (const s of [-1, 1]) K.zar(0, -s * R * 0.82, R * 0.5, 'rgba(255, 255, 255, 1)', a * hl2);
+    pulsar(K, cx, cy, R, Math.max(K.W, h) * 0.78, now, a);
     g.restore();
     g.globalAlpha = a;
-    K.stitek('neutronová hvězda', cx + R * 0.72, cy + R * 0.66, cx + R * (vysku() ? 1.1 : 2.1), cy + R * 1.75, a, 16);
-    g.globalAlpha = a;
-    K.text(
-      'hmota hustá jako jádra atomů',
-      cx + R * (vysku() ? 1.1 : 2.1) + 10,
-      cy + R * 1.75 + 24,
-      13.5,
-      '#dfe8ff',
-      'left',
-      500
-    );
+    if (vysku()) {
+      K.titul('neutronová hvězda', cx, cy + R * 3.1, 21, '#f2f6ff', 'center');
+      K.text('hmota hustá jako jádra atomů', cx, cy + R * 3.1 + 25, 14, '#dfe8ff', 'center', 500);
+    } else {
+      K.stitek('neutronová hvězda', cx + R * 0.72, cy + R * 0.66, cx + R * 2.3, cy + R * 1.9, a, 16);
+      g.globalAlpha = a;
+      K.text('hmota hustá jako jádra atomů', cx + R * 2.3 + 10, cy + R * 1.9 + 24, 13.5, '#dfe8ff', 'left', 500);
+    }
     g.globalAlpha = 1;
   }
   return {

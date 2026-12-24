@@ -65,13 +65,15 @@ export function createNamesti(K) {
           ? hl(sat((now - (f === 'bok' ? st.tf0 - 5000 : st.tf0)) / 2600))
           : hl(sat((t - 2.2) / 3)) * 0.5,
       zv = 1.05 - 0.05 * hl(sat(t / 9)),
-      P = snimek('p16_mesto', zv);
+      /* osa náměstí má být celá vidět, od Můstku dole až k muzeu; u oblaku se pohled vrátí doprostřed */
+      fy = vysku() ? 0.5 : mix(0.615, 0.5, f === 'mrak' ? hl(sat((now - st.tf0) / 2600)) : f === 'bok' ? 1 : 0),
+      P = snimek('p16_mesto', zv, 0.5, fy);
     if (!P || !d) return;
     /* město pohasne, aby byl oblak vidět; jeho světlo dopadá na domy (samostatně vykreslený snímek, přičte se) */
     const { y: yj, h: hj } = jev();
     g.fillStyle = `rgba(3, 6, 20, ${(0.82 * mrak).toFixed(3)})`;
     g.fillRect(0, yj, K.W, hj);
-    snimek('p16_mesto_m', zv, 0.5, 0.5, mrak * 0.1, true);
+    snimek('p16_mesto_m', zv, 0.5, fy, mrak * 0.1, true);
     if (vysku()) {
       /* na výšku je nad městem kus noci: záře města u obzoru se nahoru vytrácí do tmy */
       const o = g.createLinearGradient(0, yj, 0, yj + hj * 0.17);
@@ -265,8 +267,15 @@ export function createNamesti(K) {
     g.lineTo(x1, y + 5);
     g.moveTo(x0, y);
     g.lineTo(x1, y);
+    /* tmavá mlha pod mírou: rozmazaná světla ulice jsou skoro bílá a číslo by na nich zaniklo */
+    g.save();
+    g.translate((x0 + x1) / 2, y - 14);
+    g.scale(1, 0.5);
+    K.zar(0, 0, Math.max(70, (x1 - x0) * 0.62), 'rgba(4, 8, 18, 0.85)', a);
+    g.restore();
+    g.globalAlpha = a;
     g.stroke();
-    K.titul(t, (x0 + x1) / 2, y - 18, vysku() ? 19 : 23, '#ffe9bd', 'center');
+    K.titul(t, (x0 + x1) / 2, y - 18, vysku() ? 19 : 25, '#ffefcc', 'center');
     g.globalAlpha = 1;
   }
   /* popisek s tenkou čárkou: dx, dy = kam čárka vede */
