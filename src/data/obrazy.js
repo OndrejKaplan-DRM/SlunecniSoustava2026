@@ -143,7 +143,7 @@ export const OBRAZY = [
   },
   { s: 'p15_prst p15_stopy p15_podled', k: 'p15.zpet p15.vpred', co: 'rybka z kambria, nejstarší stopy, sněhová Země', z: '', jak: 'ilustrace/zivot.py, zivot_breh.py, podled.py' },
   { s: 'p15_kambrium p15_kambrium_v p15_anomal p15_opabinia p15_rybka', k: 'p15.zpet', co: 'kambrické moře se zvířaty z burgesských břidlic a hejnem prvních obratlovců', z: 'kambrium_dio trilobit ph_dno', jak: 'ilustrace/kambrium.py' },
-  { s: 'p15_devon p15_devon_v p15_devon_ocas p15_devon_hlava p15_devon_hlava_v', k: 'p15.zpet', co: 'ryba s nohama podle Acanthostegy v zarostlé řece; ocas a hrdlo se hýbou', z: 'velemlok ph_devon', jak: 'ilustrace/devon.py, zabal_pas.py' },
+  { s: 'p15_devon p15_devon_v p15_devon_ocas p15_devon_hlava', k: 'p15.zpet', co: 'ryba s nohama podle Acanthostegy v zarostlé řece; ocas a hrdlo se hýbou', z: 'velemlok ph_devon', jak: 'ilustrace/devon.py, zabal_pas.py' },
   { s: 'p15_zed p15_kos p15_stin_kosa', k: 'p15.zpet', co: 'ranní zeď, kos na větvi a jeho stín, který se promění v tyranosaura', z: 'spacek ph_zahrada phylopic', jak: 'ilustrace/kos.py' },
   { s: 'p15_perm_zive p15_perm_zive_v p15_perm_mrtve p15_perm_mrtve_v', k: 'p15.vpred', co: 'totéž mořské dno na konci permu živé a po vymření', z: 'ordovik_dio ph_dno', jak: 'ilustrace/perm.py' },
   { s: 'p15_les p15_les_v p15_kmen_les p15_savec_les', k: 'p15.zpet', co: 'jurský les v ranní mlze s brachiosaury a na kmeni malý savec, který k nim zvedne hlavu', z: 'brachio ph_les', jak: 'ilustrace/obri.py' },
