@@ -471,3 +471,4 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 389. **P15: kos byl plochá černá silueta na plotě z obdélníků → ranní zeď se stínem listí a kos s každým pírkem.** Jeho stín se na slovo
      „dinosaurus“ protáhne v tyranosaura: ze zobáku je čenich, z ocasu ocas. Kos občas mrkne.
 390. P14 na telefonu: popisek autorů snímku Kasiopeji ležel pod tabulkou původu → je pod ní.
+391. P15 „Malý savec mezi obry“: místo siluety v trávě jurský les v ranní mlze se třemi brachiosaury a vepředu na kmeni srstnatý savec, který k nim zvedne hlavu; vlastní podoba na výšku. Dno permského moře, nora i les mají obraz i pro telefon.

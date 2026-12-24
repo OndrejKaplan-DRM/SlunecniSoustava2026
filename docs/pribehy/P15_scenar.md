@@ -65,7 +65,7 @@
 | Čas | Hlas | Obraz | Akce |
 |---|---|---|---|
 | 2:20 | Třicátého prvního prosince, asi jedenáct minut před půlnocí: lidé jako ty. | Zastávka 1: značka 31. 12. 23:49 a jednoduchá silueta člověka. | `rod:lide` |
-| 2:26 | Mezi Vánoci a Silvestrem jsou druhohory, doba dinosaurů. Tvůj předek je většinu té doby malý savec. | Zastávka 2: úsek 25.–30. prosince; malý savec v trávě mezi nohama dinosaura (ilustrace). | `rod:savec` |
+| 2:26 | Mezi Vánoci a Silvestrem jsou druhohory, doba dinosaurů. Tvůj předek je většinu té doby malý savec. | Zastávka 2: jurský les v ranní mlze, v něm brachiosauři. Vepředu na mechem porostlém kmeni malý savec zvedne hlavu k obrům a na slova „tvůj předek“ jím projde nit (ilustrace). | `rod:savec` |
 | 2:35 | Jedna větev dinosaurů žije dodnes. Jsou to ptáci. I kos na zahradě je dinosaurus. | Ranní zeď a na větvi kos. Jeho stín se na slovo „dinosaurus“ protáhne v tyranosaura (obrazná zkratka: jsou to příbuzní, ne předek a potomek). | `rod:ptaci` |
 | 2:42 | Dvacátého prvního prosince: ryba s nohama. Nohy s prsty vznikly ještě ve vodě, ne na souši. | Zastávka 3: v zarostlé řece leží na kmeni tvor podle Acanthostegy, na přední noze má osm prstů; hýbe ocasem a dýchá hrdlem. | `rod:ryba` |
 | 2:50 | Nejstarší známé stopy čtyřnohých zvířat jsou z Polska. Jsou staré asi tři sta devadesát pět milionů let. | Otisky stop v bahně (ilustrace podle nálezu ze Zachełmie). | `rod:stopy` |

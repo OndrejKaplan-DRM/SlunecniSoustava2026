@@ -19,8 +19,7 @@ export function createBunkaScena() {
     obrazy: [
       'kambrium' + v,
       'devon' + v,
-      ...(v ? [] : ['devon_ocas']) /* na výšku je ocas za okrajem */,
-      'devon_hlava' + v,
+      ...(v ? [] : ['devon_ocas', 'devon_hlava']) /* na výšku ryba stojí */,
       ...'jaro mesicek bricho kuze mitoza dlan :p14_casa zhava lava stopy anomal opabinia rybka prst koule voda breh1 breh2 breh3 bunka mito archeon bakterie breh0 sinice luca ocean mesic theia zirkon srazka podled'.split(
         ' '
       ),

@@ -63,7 +63,7 @@ export function krizePerm(D, t) {
   D.titul(
     'vymřely asi 4 druhy z 5',
     W * (D.tel ? 0.5 : 0.355),
-    H * (D.tel ? 0.36 : 0.285),
+    H * (D.tel ? 0.292 : 0.285),
     D.tel ? 24 : Math.max(30, Math.min(48, W * 0.026)),
     {
       zar: 'center',

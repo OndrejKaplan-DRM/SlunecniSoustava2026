@@ -2,14 +2,12 @@
 
 Aktualizuje se na konci každého kroku a před koncem sešny. Starší historie verzí: `docs/ZMENY.md`. Důvody rozhodnutí: `DECISIONS.md`.
 
-## ROZDĚLÁNO 24. 12. 2026 (pokračuje od 17:04 po obnovení limitu)
-Větev `iterace-34`. Balíček u Ondřeje (24. 12. 12:12) změny z odpoledne ještě **neobsahuje**.
-- Hotové obrazy viděné v náhledu scény: P17 planetostroj, P14 miska se 40 000 kuličkami, P15 kambrické moře, P15 dopad planetky (počítač).
-- Zbývá: vrstvy dopadu pro telefon (`konec_kridy.py … vysku` → `p15_*_v`, místa do `src/data/dopad.json`), ostřejší savec (2880 bodů),
-  příběhy P14, P15, P17 s hlasem i na telefonu, `tut`, složka, `t_slozka`, zip (přírůstek proti složce z 23. 12.), mřížka dřív → teď, poslat Ondřejovi.
-- Podklady k obrazu dopadu, když zmizí z /tmp: `hledej.py stahni e9fa58a7f25645db99b9519073c88b40 6b36ba4fba994bb59efeddf09034920c`; z api.polyhaven.com
-  `dead_tree_trunk`, `street_rat` (gltf 2k → `/tmp/ph/<jméno>/`), `burned_ground_01` (2k jpg → `/tmp/hl/tr/bg_diff|disp|nor|rough.jpg`), nebe `kiara_1_dawn`
-  a `the_sky_is_on_fire` (Tonemapped JPG → `/tmp/hl/tr/`). Pomocné skripty sešny: `tools/archiv/sesna_2026-12-24/`.
+## STAV K PŘEDÁNÍ 24. 12. 2026 večer (Ondřej 20:50: „aktualizuj si paměť ve svém repu, dodělej si rozdělaný úkol a poté se přesuneme do čerstvé sešny“)
+**Kde pokračovat: větev `iterace-35` = verze 3.3, dvanáct grafických principů** (zadání 24. 12. 20:10). Co je hotové, co ne a návrh vody: `docs/KRAJINA.md` 18
+a oddíl „Iterace 35“ v `TODO.md` téže větve. Větev 3.2 (`iterace-34`) je uzavřená: všechny obrazy příběhů hotové, balíček poslaný.
+- 3.2 u Ondřeje: aktualizace přes složku z 23. 12. `SlunecniSoustava200_v3_2` (zip z večera 24. 12.; obsahuje i všechno z poledního balíčku s P17).
+- Otevřené dotazy na Ondřeje (nic z toho práci nezastavuje): dojem z 3.2 na zařízeních; písmena ke kostře P12; „repo je“ pro Atelier; ACES, nebo dřívější tón
+  (srovnávací snímky 3.3); volitelné přemluvení dvou vět (P14 deuterium, P15 „A žádná buňka v té niti nezemřela dřív, než se rozdělila.“) – nový klíč = kredity.
 
 ## Cesta k vydání do škol a školek (Ondřej, 29. 11. 2026)
 Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak v polovině práce“. Před vydáním:
@@ -23,7 +21,7 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 Zadání (Ondřej): 0:41 iterace kvality, asi 150 drobných oprav, „uhrančivé, odzbrojující“; 2:15 ruce a mamut podle skutečných předloh
 a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné repo. Přehled všech změn: `docs/KVALITA_3_2.md`.
 ### Čeká na Ondřeje
-- [ ] **Vyzkoušet 3.2** (složka a zip z 23. 12. + aktualizace s P17 z 24. 12. ráno): hlavně P17 a P16, potom P15, P14, P02, P01. Zvuk ani skutečné
+- [ ] **Vyzkoušet 3.2** (složka z 23. 12. + večerní aktualizace z 24. 12.): hlavně P17 a P16, potom P15, P14, P02, P01. Zvuk ani skutečné
       zařízení v sandboxu ověřit nejde: plynulost obrazů na T460, telefon a tablet, brnknutí na strunu.
 - [x] **Kostra A2 „Elektron není kulička“** schválena 24. 12. 00:15 („Schvaluji kostru A2“), volby podle doporučení a, a, a, a.
 - [x] **Scénář P17 (A2)** `docs/pribehy/P17_scenar.md` schválen 24. 12. 01:17 („Schvaluji P17“): 85 replik, 8:13, 5 080 znaků.
@@ -61,6 +59,8 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
 - [x] **Prohlídka všech šesti příběhů v tempu skutečného hlasu (24. 12. odpoledne):** velká srážka ze simulace (P15, P02), vroucí nitro Slunce ze 3D
       proudění a let ke Slunci s dráhami planet (P01), neutronová hvězda a granát na slova citátu (P16), nové obrazy mladé Země, Měsíce a cizí
       planety (P15); kontrola textů kreslených do obrazu ve zkoušce `t_pribeh`. Soupis `docs/KVALITA_3_2.md` 353–375.
+- [x] **P15 Buňka, která nikdy neumřela (24. 12. odpoledne a večer):** osm zastávek dostalo filmové obrazy z Blenderu místo siluet – kambrické moře, ryba s nohama,
+      permské moře živé a mrtvé, nora s předkem savců, malý savec mezi brachiosaury, kos a jeho stín, dopad planetky; všechny i pro telefon.
 ### Zbývá
 - [ ] Vada v repu Barrandov (jen nahlásit Ondřejovi, nezapisovat tam): hrubá úroveň aut (`auta2.bin`, 3. úroveň) má na dveřích černý klín.
 - [x] Vzdálenosti na kartách: M 42 a šest kulových hvězdokup opraveno 24. 12. podle družice Gaia. Otevřené hvězdokupy (M 7, NGC 3532) zbývají: katalog VizieR z prostředí nešel stáhnout.

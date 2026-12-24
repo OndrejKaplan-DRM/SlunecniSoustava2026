@@ -10,7 +10,7 @@ export function savec(D, t) {
   const { W, H } = D,
     v = D.tel ? '_v' : '',
     zv = 1.0 + 0.035 * hl(sat(t / 12)),
-    q = D.deska('p15_les' + v, 0.15, 0.5, 0.45, zv);
+    q = D.deska('p15_les' + v, 0.15, 0.5, D.tel ? 0.45 : 0, zv);
   if (!q)
     D.vrstva('sav0', 0.08, (x) =>
       D.spad(x, [
@@ -20,10 +20,10 @@ export function savec(D, t) {
       ])
     );
   /* slunce je v obraze vlevo za obrem */
-  const sx = q ? q.x(D.tel ? 0.3 : 0.235) : W * 0.24,
-    sy = q ? q.y(D.tel ? 0.36 : 0.32) : H * 0.3;
-  D.paprsky(sx, sy, 13, H * 0.95, '255,238,190', 0.2, t, 0.9, W * 0.24);
-  D.svit(sx, sy, H * 0.42, '255,240,205', 0.2 + 0.03 * Math.sin(t * 0.8));
+  const sx = q ? q.x(D.tel ? 0.3 : 0.29) : W * 0.28,
+    sy = q ? q.y(D.tel ? 0.36 : 0.42) : H * 0.4;
+  D.paprsky(sx, -H * 0.12, 11, H * 1.05, '255,238,190', 0.1, t, 0.8, W * 0.3);
+  D.svit(sx, sy, H * 0.42, '255,240,205', 0.12 + 0.03 * Math.sin(t * 0.8));
   /* pásy mlhy, které se líně převalují nad podrostem */
   for (let i = 0; i < 5; i++) {
     const u = (((i * 0.27 + t * (0.008 + 0.003 * i)) % 1.3) + 1.3) % 1.3;
@@ -47,9 +47,9 @@ export function savec(D, t) {
         [W * 1.04, p.y(0.56)],
         [p.x(0.86), p.y(0.575)],
         s,
-        [p.x(0.66), p.y(0.625)],
-        [p.x(0.58), p.y(0.7)],
-        [p.x(0.42), p.y(0.7)],
+        [p.x(0.672), p.y(0.668)],
+        [p.x(0.6), p.y(0.722)],
+        [p.x(0.42), p.y(0.735)],
         [-W * 0.04, p.y(D.tel ? 0.62 : 0.6)],
       ]),
       t,
