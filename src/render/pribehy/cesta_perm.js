@@ -59,16 +59,18 @@ export function krizePerm(D, t) {
   D.nit(B, -t, { do_: hl(sat((t - 0.3) / 2)), sila: 1.05 });
   g.globalAlpha = 1;
   D.vineta(0.42);
-  D.zastavka('25. prosince', 'Největší vymírání', t);
+  const dal = D.zastavka('25. prosince', 'Největší vymírání', t),
+    vel = D.tel ? 24 : Math.max(28, Math.min(44, W * 0.0245));
+  /* na počítači hned pod názvem zastávky, na telefonu uprostřed volné vody */
   D.titul(
     'vymřely asi 4 druhy z 5',
-    W * (D.tel ? 0.5 : 0.355),
-    H * (D.tel ? 0.292 : 0.285),
-    D.tel ? 24 : Math.max(30, Math.min(48, W * 0.026)),
+    D.tel ? W * 0.5 : Math.max(28, W * 0.042) - 1,
+    D.tel ? H * 0.292 : dal + vel * 0.85,
+    vel,
     {
-      zar: 'center',
+      zar: D.tel ? 'center' : 'left',
       a: sat((t - PET) / 0.7),
-      barva: '#ffe2d0',
+      barva: '#ffd9b8',
     }
   );
 }
