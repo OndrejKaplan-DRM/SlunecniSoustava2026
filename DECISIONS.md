@@ -637,6 +637,18 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
 - **Slza v P14 láme zbytek hvězdy (24. 12.):** plakát i konec kapitoly „hvězda“ ukazovaly slzu se zimní krajinou v poloprůhledném šedém tvaru.
   Nový obraz `p14_slza_casa` je táž kapka (stejný obrys i kamera) před snímkem Cassiopeia A: obraz vzhůru nohama je skutečný lom, ne montáž.
 - **Plakáty stojí vždy v plné řadě:** v Průvodci se počet sloupců volí podle počtu příběhů (5 → 4 sloupce, 6 → 3), na úvodu jsou všechny vedle sebe
-  (`--n`). Okno počítače užší než 1 000 bodů a vyšší než 0,8 šířky (půl obrazovky) má třídu `uz` a úvod jako tablet, bez zmenšení.
+  (`--n`). Okno počítače užší než 1 000 bodů a vysoké aspoň 620 (půl obrazovky) má třídu `uz` a úvod jako tablet, bez zmenšení.
 - **Vzdálenosti kulových hvězdokup podle katalogu z družice Gaia** (Baumgardt a Vasiliev 2021), kde se od údaje ESO nebo ESA lišily o víc než pár procent;
   starší údaj zůstává na kartě uvedený.
+- **Pohyb ve scénách příběhů řídí čas, ne podíl na snímek (24. 12.).** Doháněcí pohyb `x += (cíl − x) · 0,045` je na počítači plynulý, ale při 3 snímcích
+  za sekundu desetkrát pomalejší: přiblížení k mlhovině (P17) nedoběhlo a posluchač se díval do prázdného kruhu. Všude je `dobeh()`
+  (podíl podle uplynulého času) a směr kamery se počítá z přiblížení, takže cíl nikdy neopustí záběr. Hlídá `test:pribehy`. Neověřeno, že to
+  Ondřej na T460 viděl; na pomalém stroji by to viděl jistě.
+- **Titulky s ukázaným ovládáním stojí těsně nad ním** (54 bodů od kraje, telefon 60), ne přes ně ani o řádek výš přes kresbu. Kdo pohne myší, vidí obojí.
+- **Odlesk Slunce na moři podle měření sklonů vlnek** (Cox a Munk 1954): vítr je proužkovaný šum, klidná voda uprostřed září a na okraji
+  tmavne. Dřív hladká šedá skvrna. Zavrženo: skutečné pole větru (data pro každé datum) a síť vln (z oběžné dráhy není vidět).
+- **Lišta dole se vejde vždy** (`vejit()` v `mobile.js`): když se tlačítka nevejdou, celá lišta se zmenší nejvýš na 0,7. Zavrženo: druhý řádek
+  (bere výšku) a schovávání tlačítek (Ondřej ztracené prvky hlídá).
+- **Stroj času je časová osa** seřazená podle data s čárou „dnes“, ne seznam podle témat: otázka u něj zní „kdy“.
+- **Objemy těles se zploštěním** (`objem()` v `sim.js`): z rovníkového poloměru vyšlo do Saturnu 844 Zemí místo 764. Velká čísla se píší
+  slovy („1,3 milionu“), zaokrouhlení na dvě až tři platné číslice.

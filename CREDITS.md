@@ -31,6 +31,9 @@ Stav k 24. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 dopln�
   AURA podle dohody s NSF, s přispěním NOAA. Jádra skvrn jsou z mapy odebraná, aplikace má vlastní (stejné ve všech filtrech).
 - **Slunce ve filtru 304 Å** (`dist/maps/slunce_uv*.webp`): totéž z denních snímků sondy SDO, přístroj AIA. Courtesy of NASA/SDO and the AIA,
   EVE, and HMI science teams.
+- **Vzdálenosti kulových hvězdokup** (M 4, M 22, M 54, NGC 2808, NGC 6397, Terzan 5): H. Baumgardt a E. Vasiliev (2021), MNRAS 505, 5957
+  (družice Gaia a Hubbleův dalekohled); tabulka https://people.smp.uq.edu.au/HolgerBaumgardt/globular/. Jen čísla.
+- **Kolikrát se do tělesa vejde Země:** objemy se zploštěním, zkoušené proti NASA NSSDCA Planetary Fact Sheet. Jen čísla.
 - **Brnknutí na strunu** (P17, `src/audio/struna.js`): výpočet v prohlížeči podle K. Karpluse a A. Stronga (1983), Computer Music
   Journal 7(2), 43–55. Žádná cizí nahrávka.
 - **Písmo titulků** Fraunces (`dist/fonts/fraunces-*.woff2`): SIL Open Font License 1.1, © The Fraunces Project Authors.
@@ -158,7 +161,7 @@ nebo tajné menu); snímky a záznam relace ukládá jen do počítače uživate
 |---|---|---|
 | Sluneční konstanta 1 361 W/m², úhlový průměr Slunce 1 919″ ve vzdálenosti 1 AU, „Solar irradiance“ planet (Merkur 9 082,7 … Pluto 0,873 W/m², kontrola výpočtu 1 361 / d²) | NASA NSSDCA Earth, Sun a Planetary Fact Sheets (nssdc.gsfc.nasa.gov/planetary/factsheet/, staženo 29. 11. 2026) | údaje |
 | Moře: vlnky, Fresnelův odraz, zlatá a stříbrná cesta (mikroploškový odraz Cook–Torrance, GGX + Smith) | vlastní kód podle oceánu Oliverovy Planetky 8 (`src/world/ocean.js`, projekt téhož autora, se svolením) | MIT (tento repozitář) |
-| Rozptyl sklonů vlnek podle rychlosti větru σ² ≈ 0,003 + 0,00512·v | Cox, C., Munk, W. (1954), J. Opt. Soc. Am. 44, 838 – vzorec z paměti a z komentáře v Planetce 8, neověřeno ve zdroji | vzorec |
+| Rozptyl sklonů vlnek podle rychlosti větru σ² ≈ 0,003 + 0,00512·v | Cox, C., Munk, W. (1954), J. Opt. Soc. Am. 44, 838 (https://doi.org/10.1364/JOSA.44.000838); ověřeno 24. 12. 2026: abstrakt uvádí (tan 16°)² při 14 m/s, složky napříč a po větru 0,003 + 0,00192·v a 0,00316·v opisuje zpráva Guinn, Plass a Kattawar (https://apps.dtic.mil/sti/tr/pdf/ADA056850.pdf). Od 3.2 se stejným vzorcem kreslí odlesk Slunce na moři při pohledu z vesmíru | vzorec |
 | Oslnění v oku úměrné 1/θ² (rozptyl v oku a v objektivu) | Vos, J. J. (1984) a CIE – tvar závislosti z paměti, neověřeno; síla a velikost jádra nastavené podle vzhledu | tvar závislosti |
 
 ## Verze 2.3: chůze, zajímavosti po přistání, prstence, oblaka obrů v pohybu

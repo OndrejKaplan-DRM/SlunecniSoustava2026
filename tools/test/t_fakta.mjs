@@ -14,6 +14,7 @@ import UKAZY from '../../src/data/udalosti.json';
 import { skyDir, psiKlic, PSI } from '../../src/render/atmo.js';
 import { ATM } from '../../src/data/krajiny.js';
 import OBLOHA from '../krajina/obloha/reference.json';
+import OBJEKTY from '../../src/data/obloha.json';
 import { readFileSync, readdirSync } from 'node:fs';
 let bad = 0;
 const ok = (c, m) => (c ? console.log('  ok  ', m) : (bad++, console.log('  CHYBA', m)));
@@ -349,6 +350,18 @@ for (const [id, v] of [
 ]) {
   const x = objem(idx.get(id)) / objem(EARTH);
   ok(Math.abs(x / v - 1) < 0.01, `objem ${id}: ${x.toPrecision(4)}× Země (NASA ${v})`);
+}
+/* soupis zdrojů objektů na obloze drží krok s daty (24. 12. v něm chybělo sedm změněných vzdáleností) */
+{
+  const md = readFileSync('zdroje/OBLOHA.md', 'utf8').split('\n'),
+    chybi = OBJEKTY.objekty.filter((o) => {
+      const r = md.find((l) => l.startsWith(`- **${o.cs}** (`)) || '';
+      return !o.src.every((x) => r.includes(x.u) && r.includes(x.t));
+    });
+  ok(
+    !chybi.length,
+    `zdroje/OBLOHA.md má prameny všech ${OBJEKTY.objekty.length} objektů ${chybi.map((o) => o.cs).join(', ')}`
+  );
 }
 console.log(bad ? `\n${bad} chyb` : `\nbez chyb (${B.length} těles)`);
 process.exit(bad ? 1 : 0);

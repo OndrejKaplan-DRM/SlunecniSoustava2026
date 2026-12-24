@@ -151,6 +151,11 @@ se dá dál sestavovat. Příběh na telefonu `MOB=1 OKNO=390x844 RYCHLE=1 t_pri
   místech. Konstantní přechody mezi vrcholy a body (`vBud`, `vBu2`) musí být `flat`, jinak náhoda ve fasádě zrní.
 - Scéna příběhu (3.2) = továrna, která vrací objekt: co je pod `return { … }`, musí být `function`. `const` se tam nikdy nepřiřadí a esbuild
   mlčí. Čekání na posluchače (`ui/pribehy/hra.js`) končí opožděně: konec jedné hry nesmí ukončit další (porovnává se, která čeká).
+- Pohyb ve scéně příběhu nikdy podílem na snímek (`x += (cíl - x) * 0.04`): při 3 snímcích/s nedoběhne. Použít `dobeh()` z
+  `bunka_kresba.js` (`d.krok(t)`, `d.podil(0.045)`); každý kreslený obraz patří i do `obrazy` scény. Obojí hlídá `test:pribehy`.
+- Skript pro Blender musí nastavit `scene.render.engine = 'CYCLES'`, jinak kreslí tiše EEVEE a sklo je černé (`tools/ilustrace/slza.py`).
+- Nenakreslené `<canvas>` má 300 bodů a schované okno nulovou šířku: okno nejdřív ukázat, potom měřit a kreslit (Srovnání).
+- `zdroje/OBLOHA.md` se tvoří z dat objektů; po ruční změně `obloha.json` ho srovnat (hlídá `test:fakta`).
 - Při hře ve scéně (`body.pb-hra`) se ovládání příběhu neukazuje, vrátí ho až ruka u dolního okraje; zkouška kliká do horní části obrazu.
 - Slunce (3.2): `S.setSunMode(1|2)` stahuje mapy; v příběhu je předem objednat `S.filtrPredem(m)`. Mapa H-alfa nemá jádra skvrn, ta kreslí shader.
 - Povrch (3.2): barvy oblohy ladit podle změřeného poměru barev na snímku (`docs/KRAJINA.md` 14), ne od oka; mezi barvami prachu na

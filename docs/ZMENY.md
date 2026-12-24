@@ -52,6 +52,10 @@ Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amat�
 - Slunce ve filtrech H-alfa a 304 Å jsou skutečné snímky z jedné otočky v srpnu 2024 (síť GONG a sonda SDO): vlákna, světlé oblasti, protuberance
   a magnetické smyčky nad okrajem, pro každý směr pohledu jiné. Dřív kresba ze šumu.
 - Mlhovina v Orionu je na kartě daleko 1 270 světelných let (družice Gaia), dřív 1 350; podle téže družice i šest kulových hvězdokup.
+- Moře se pod Sluncem třpytí podle měření vlnek (Cox a Munk 1954): zlatý střed, stříbrné proužky klidné vody, u terminátoru oranžový.
+- Stroj času je časová osa s čárou „dnes“; srovnání těles se vejde do okna a objemy jsou správně (Saturn 764 Zemí, ne 844).
+- Dolní lišta, nabídka a album se vejdou do každého okna; pohyby v příbězích jsou stejně rychlé i na pomalém počítači a titulky nestojí
+  přes ovládání.
 - Slza stará 13,8 miliardy let: nová kapka, ve které se láme zbytek hvězdy (plakát a konec kapitoly o hvězdách). Plakáty stojí v plných řadách
   a úvod vypadá dobře i v okně přes půl obrazovky.
 - Soupis všech změn „dřív → teď“: `docs/KVALITA_3_2.md`; původ obrazů `zdroje/ILUSTRACE.md`.
