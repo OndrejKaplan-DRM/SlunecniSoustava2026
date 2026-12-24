@@ -54,6 +54,9 @@ const ZNAKY = [
   [/\bRutherford/g, 'Radrford'] /* Rutherforda → Radrforda */,
   [/\bGeiger/g, 'Gajgr'] /* Geigerovi → Gajgrovi, Geigerův → Gajgrův */,
   [/\bManchester\b/g, 'Mančestr'],
+  /* 3.2: P17 Elektron není kulička (24. 12. 2026): otec a syn Thomsonovi */
+  [/\bJoseph John\b/g, 'Džouzef Džon'],
+  [/\bGeorge\b/g, 'Džordž'],
   [/\s{2,}/g, ' '],
   [/\s+([,.!?;:])/g, '$1'],
   [/,\s*,/g, ','],

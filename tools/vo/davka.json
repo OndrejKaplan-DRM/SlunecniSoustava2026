@@ -1,8 +1,8 @@
 {
-  "pribeh": "p16",
-  "schvaleno": "Ondřej Kaplan 22. 12. 2026 ve 21:52: „Ano, schvaluji, pokracuj dal a namlouvej“ – odpověď na otázku „Schvaluješ scénář P16 Kulička na Václaváku v souboru P16_scenar.md ve větvi iterace-33 …? Na namluvení v ElevenLabs (asi 2 459 kreditů) se zeptám zvlášť“; src/data/pribehy/p16_kulicka.js; výslovnost Gajgr, Radrford, Tomson, Džej Džej a Mančestr v src/core/rec.js",
-  "repliky": 74,
-  "znaku": 4461,
-  "otisk": "af83de2d12996062",
+  "pribeh": "p17",
+  "schvaleno": "Ondřej Kaplan 24. 12. 2026 v 9:42: „Mám nechat P17 namluvit hlasem Katy v ElevenLabs asi za 2 250 kreditů? Stačí napsat „namluv“. --> Namluv“; text schválil 24. 12. v 1:17 („Schvaluji P17“), jedna oprava po schválení (světlo padajícího elektronu) mu byla napsaná před souhlasem s hlasem; src/data/pribehy/p17_elektron.js; výslovnost Džouzef Džon Tomson a Džordž v src/core/rec.js",
+  "repliky": 85,
+  "znaku": 5119,
+  "otisk": "03c5580ad2368a0a",
   "limitKreditu": 3000
 }
