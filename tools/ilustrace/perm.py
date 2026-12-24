@@ -130,8 +130,6 @@ class Perm(K.More):
     def koral(self, x, y, smer, hue, polyp, m=1.0, sem=0):
         """trs čtyřčetních korálů; živým vykukují z kalichů chapadla, mrtvým zbyly prázdné kalichy"""
         O = self.postav(['drums_0'], x, y, smer, (1, 1, 1), jm='korál', m=m, pad=0.10, hue=hue, sytost=1.15, jas=1.5, prosv=0.2)
-        if self.mrtve:
-            return
         from scipy.sparse import coo_matrix
         from scipy.sparse.csgraph import connected_components
 
@@ -147,11 +145,22 @@ class Perm(K.More):
         W = V @ T[:3, :3].T + T[:3, 3]
         r = np.random.default_rng(40 + sem)
         VV, FF, k0 = [], [], 0
-        kal = []
+        kal, vicka = [], np.zeros(len(V), bool)
         for j in range(je.max() + 1):
             P = W[je == j]
             if len(P) == 64 and np.ptp(P[:, 2]) < 4:  # víčko kalichu
+                vicka |= je == j
                 kal.append((P.mean(0) + (0, 0, 0.3 * np.ptp(P[:, 2])), 0.25 * float(np.ptp(P[:, 0]) + np.ptp(P[:, 1]))))
+        if self.mrtve:  # po polypech zbyly prázdné kalichy
+            import bmesh
+
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bm.verts.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.where(vicka)[0]], context='VERTS')
+            bm.to_mesh(o.data)
+            bm.free()
+            return
         for c, R in kal:
             for prst, (n, r0, l, ven) in enumerate(((22, 0.80, 0.95, 0.9), (14, 0.48, 0.75, 0.35), (7, 0.2, 0.5, 0.1))):
                 for i in range(n):
@@ -285,7 +294,7 @@ class Perm(K.More):
 
     def zivot(self):
         k = 0.72 if self.vysku else 1
-        self.koral(31 * k, 14, 0.5, 0.5, (0.72, 0.50, 0.26), 1.0, 0)
+        self.koral(31 * k, 14, 0.5, 0.5, (0.86, 0.46, 0.24), 1.0, 0)
         self.koral(-46 * k, 36, 2.4, 0.20, (0.80, 0.62, 0.30), 1.0, 1)
         self.koral(4, 94, 1.1, 0.36, (0.70, 0.40, 0.30), 1.2, 2)
         L = ((-35, 9, 0.3, (1.3, 0.80, 0.42), False, 0.84, 1), (-47, 20, 1.9, (1.25, 0.55, 0.40), False, 0.8, 0), (-22, 36, 3.0, (1.3, 1.0, 0.5), False, 0.86, 2), (49, 32, 4.0, (1.3, 0.62, 0.40), False, 0.95, 1), (58, 20, 5.1, (1.3, 0.95, 0.45), False, 0.8, 3), (15, 50, 2.2, (1.35, 0.85, 0.45), True, 0.95, 2), (-60, 74, 0.8, (1.2, 0.60, 0.40), False, 1.1, 1), (72, 84, 2.9, (1.3, 0.90, 0.45), False, 1.1, 0), (-8, 74, 1.2, (1.25, 0.55, 0.40), False, 1.0, 3))
@@ -315,7 +324,7 @@ class Perm(K.More):
         super().svetla()
         for o in self.B.sc.objects:
             if o.type == 'LIGHT':
-                o.data.energy, o.data.color = (15.0, (1.0, 0.62, 0.40)) if self.mrtve else (27.0, (0.82, 1.0, 0.92))
+                o.data.energy, o.data.color = (15.0, (1.0, 0.62, 0.40)) if self.mrtve else (37.0, (0.86, 1.0, 0.90))
 
     def uloz_mista(self, f):
         """kde v obraze stojí ti, kdo přežili, a kolik druhů tu je"""
@@ -343,6 +352,8 @@ if __name__ == '__main__':
     mr = a[1] == 'mrtve'
     if mr:
         VODA, K.MLHA = MRTVA, 125.0
+    else:
+        K.MLHA = 195.0
     S = Perm(vy, mr)
     S.kamera()
     S.svetla()

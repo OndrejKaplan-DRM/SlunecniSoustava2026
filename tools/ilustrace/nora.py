@@ -225,6 +225,13 @@ class Nora(KK.Scena):
         s('AREA', (cx + 0.10, VYCHOD + 0.55, cz + 0.50), (-0.03, 0.25, 0.10), 95, (1.0, 0.44, 0.20), 0.42)
         s('AREA', (cx - 0.35, VYCHOD + 0.5, cz + 0.15), (0.0, 0.3, 0.08), 34, (1.0, 0.36, 0.16), 0.4)
         s('AREA', (0.10, -0.55, 0.20), (0.0, 0.3, 0.06), 4.2, (0.46, 0.68, 1.0), 0.22)
+        # odraz od stěny nory jen na zvíře: srst je tmavá a bez něj by zbyla jen silueta
+        sb = self.bpy.data.collections.new('jen_zvire')
+        for o in self.c:
+            sb.objects.link(o)
+        for p, cil, e, b, v in (((0.20, -0.02, 0.20), (0.0, 0.27, 0.07), 8.5, (0.72, 0.84, 1.0), 0.14), ((-0.10, -0.10, 0.26), (-0.04, 0.24, 0.06), 3.2, (1.0, 0.62, 0.42), 0.12)):
+            o = s('AREA', p, cil, e, b, v)
+            o.light_linking.receiver_collection = sb
         kx, kz = osa(-0.62)
         self.B.kamera((kx + 0.015, -0.62, kz + 0.13), (0.0, 0.42, osa(0.42)[1] + 0.075), 41, 2.8, 0.92)
         self.B.rendruj(out, W, W, vz, (0.10, 0.05, 0.04), 0.05, pruhledne=False, expozice=0.35, look='AgX - Medium High Contrast')

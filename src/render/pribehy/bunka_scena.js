@@ -18,9 +18,15 @@ export function createBunkaScena() {
     predpona: 'p15_',
     obrazy: [
       'kambrium' + v,
+      'devon' + v,
+      'devon_ocas' + v,
+      'devon_hlava' + v,
       ...'jaro mesicek bricho kuze mitoza dlan :p14_casa zhava lava stopy anomal opabinia rybka prst koule voda breh1 breh2 breh3 bunka mito archeon bakterie breh0 sinice luca ocean mesic theia zirkon srazka podled'.split(
         ' '
       ),
+      'perm_zive' + v,
+      'perm_mrtve' + v,
+      'nora',
       'nebe_klid' + v,
       'nebe_ohen' + v,
       'kostra' + v,
