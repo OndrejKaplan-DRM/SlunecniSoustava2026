@@ -5,6 +5,8 @@
 import * as THREE from 'three';
 import { AS } from '../core/asset.js';
 import { ATLAS, DRUHY } from '../data/stromy.js';
+import { FA, LAMPY } from './fasady.js';
+import { maSit } from './stromy3d.js';
 
 const TAU = Math.PI * 2;
 let TEX = null;
@@ -367,10 +369,13 @@ export function buildStromy(o, ter, fbm, wake) {
     /* 3.1: úsporná verze = tatáž krajina: všechny stromy do 260 m a čtvrtina vzdálených (dřív prvních 2 600 ze stejné řady –
        po snížení kvality pak u pozorovatele stály jiné stromy než předtím) */
     NPL = Math.round(7000 * Math.max(0.04, sk.h)),
-    NMAX = o.lite ? Math.ceil(NPL * 0.6) : NPL,
+    /* 3.2: stromořadí v ulicích a na náměstí – pevná místa navíc k volně rostoucím stromům */
+    al = (o.aleje || []).slice(0, o.lite ? 300 : 1200),
+    NMAX = (o.lite ? Math.ceil(NPL * 0.6) : NPL) + al.length,
     geo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0),
     aStr = new Float32Array(NMAX * 4);
   const mat = new THREE.MeshLambertMaterial({ map: T.a, normalMap: T.n, alphaTest: 0.36, side: THREE.FrontSide });
+  mat.alphaToCoverage = true;
   mat.defines = { STROM: 1 }; /* 3.1: protisvětlo v koruně (krajina.js, patch) */
   mat.userData.strom = { podzim: podzim ? 1 : 0, snih: o.snih || 0 };
   const im = new THREE.InstancedMesh(geo, mat, NMAX),
@@ -382,16 +387,21 @@ export function buildStromy(o, ter, fbm, wake) {
   let n = 0,
     np = 0,
     vyh = 0;
-  for (let k = 0; k < 60000 && np < NPL && n < NMAX; k++) {
+  /* stromořadí má jeden druh pro celé město a menší koruny */
+  const ma = (d) => mix.some((m) => m[0] === d),
+    /* v mírném pásu duby, v teplých krajích palmy (oba druhy mají i skutečnou síť), na severu břízy */
+    alD = ma('palma') || ma('tropicky') || ma('akacie') || (o.kg >= 4 && o.kg <= 6) ? 'palma' : ['dub', 'dub_z', 'briza', 'briza_z', 'briza_p'].find(ma) || null,
+    blizke = []; /* stromy, které mají u chodce skutečnou síť (stromy3d.js) */
+  for (let k = alD ? -al.length : 0; k < 60000 && np < NPL && n < NMAX; k++) {
     const u = hash(k, 1, seed + 77),
-      r = 60 * Math.pow(5000 / 60, u),
+      r = k < 0 ? 100 : 60 * Math.pow(5000 / 60, u),
       th = hash(k, 2, seed + 77) * TAU,
-      x = r * Math.sin(th),
-      z = -r * Math.cos(th);
-    if (ter.kindAt(x, z) !== 2) continue;
+      x = k < 0 ? al[-k - 1][0] : r * Math.sin(th),
+      z = k < 0 ? al[-k - 1][1] : -r * Math.cos(th);
+    if (k >= 0 && ter.kindAt(x, z) !== 2) continue;
     /* 3.0b: v zástavbě stromy jen řídce (zahrady, parky) */
     /* v zástavbě cílová hustota na m²: kandidátů je u pozorovatele víc (rozdělení po log r), proto pravděpodobnost ~ r² */
-    const hz = o.nechat ? o.nechat(x, z) : -1;
+    const hz = o.nechat && k >= 0 ? o.nechat(x, z) : -1;
     if (hz >= 0 && hash(k, 12, seed) >= (hz * 2 * Math.PI * Math.log(5000 / 60) * r * r) / 60000) {
       vyh++;
       continue;
@@ -399,7 +409,7 @@ export function buildStromy(o, ter, fbm, wake) {
     /* lesy v ostrůvcích, louky mezi nimi; keře a osamělé stromy i na loukách */
     const f = fbm(x / 900, z / 900, seed + 78, 4),
       solo = hash(k, 9, seed) < 0.04;
-    if (f < (pust || sk.h < 0.5 ? 0.3 : 0.12) && !solo) continue;
+    if (k >= 0 && f < (pust || sk.h < 0.5 ? 0.3 : 0.12) && !solo) continue;
     /* druh podle skladby */
     let w = hash(k, 3, seed + 79) * tot,
       d = mix[0][0];
@@ -410,12 +420,14 @@ export function buildStromy(o, ter, fbm, wake) {
       }
     }
     if (solo && d !== 'ker' && hash(k, 10, seed) < 0.5) d = 'ker';
+    if (k < 0) d = alD;
     const D = DRUHY[d];
     if (!D) continue;
-    np++;
-    if (o.lite && r > 260 && hash(k, 13, seed) > 0.25) continue;
-    const vr = D[1][Math.floor(hash(k, 4, seed) * D[1].length) % D[1].length],
-      H = D[0][0] + (D[0][1] - D[0][0]) * hash(k, 5, seed + 3),
+    if (k >= 0) np++;
+    if (k >= 0 && o.lite && r > 260 && hash(k, 13, seed) > 0.25) continue;
+    const vi = k < 0 && maSit(d, 0) ? 0 : k < 0 && maSit(d, 1) ? 1 : Math.floor(hash(k, 4, seed) * D[1].length) % D[1].length,
+      vr = D[1][vi],
+      H = k < 0 ? Math.min(8 + 2.6 * hash(k, 5, seed + 3), D[0][1]) : D[0][0] + (D[0][1] - D[0][0]) * hash(k, 5, seed + 3),
       S = vr[1] * H,
       gy = ter.gridY ? ter.gridY(x, z) : -1e9,
       y = (gy < -1e8 ? ter.yAt(x, z) : gy) + vr[2] * H - 0.15; /* výška viditelné mřížky, ne jemného reliéfu */
@@ -436,21 +448,55 @@ export function buildStromy(o, ter, fbm, wake) {
     /* 1 = listnáč (na podzim žloutne), 2 = keř v zimě (suché hnědé větvičky místo listí) */
     aStr[n * 4 + 2] = d === 'ker' && zima ? 2 : LISTNAC.has(d) ? 1 : 0;
     aStr[n * 4 + 3] = hash(k, 11, seed);
+    if (!o.lite && maSit(d, vi)) blizke.push([n, x, y - vr[2] * H, z, H, aStr[n * 4 + 1], aStr[n * 4 + 3], d]);
     n++;
   }
   im.count = n;
   geo.setAttribute('aStr', new THREE.InstancedBufferAttribute(aStr, 4));
-  im.castShadow = false;
-  im.receiveShadow = false;
+  im.castShadow = true;
+  mat.shadowSide = THREE.DoubleSide;
+  im.customDepthMaterial = stinMat(T.a);
+  im.receiveShadow = true;
   im.instanceMatrix.needsUpdate = true;
   if (im.instanceColor) im.instanceColor.needsUpdate = true;
   im.visible = T.ok === 2;
   if (!im.visible) T.cb.push(() => (im.visible = true));
+  im.userData.blizke = blizke;
   im.userData.stat = { n, kg: o.kg, mix: mix.map((m) => m[0]).join(','), podzim, zima, vyh };
   return n ? [im] : [];
 }
 
 /* úprava materiálu stromů – volá se PO patch() krajiny (obal jejího onBeforeCompile) */
+/* 3.2: stín stromu – obdélník s obrysem koruny natočený ke Slunci; koruna je zhruba kulatá, proto se do směru ke Slunci naklání
+   (při vysokém Slunci by svislý obdélník vrhal jen úzký proužek) */
+function stinMat(map) {
+  const m = new THREE.MeshDepthMaterial({ map, alphaTest: 0.36 });
+  m.customProgramCacheKey = () => 'stromStin';
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uAtl = { value: new THREE.Vector4(ATLAS.cols, ATLAS.rows, ATLAS.views, ATLAS.cell) };
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec4 aStr; uniform vec4 uAtl; flat varying float vStr; varying vec2 vQuv;')
+      .replace(
+        '#include <project_vertex>',
+        `vec3 L = normalize(vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z)), sO = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+  float sS = length(instanceMatrix[0].xyz), lh = max(length(L.xz), 1e-3), hc = 0.60 * sS;
+  vec3 R = vec3(L.z, 0.0, -L.x) / lh, Up = cross(L, R);
+  float vf = floor(fract((atan(L.x, L.z) - aStr.y) / 6.2831853) * uAtl.z + 0.5);
+  vStr = aStr.x + mod(vf, uAtl.z); vQuv = uv;
+  vec4 mvPosition = viewMatrix * vec4(sO + vec3(0.0, hc, 0.0) + R * (position.x * sS) + Up * ((position.y * sS - hc) * mix(lh, 1.0, 0.6)), 1.0);
+  gl_Position = projectionMatrix * mvPosition;`
+      );
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec4 uAtl; flat varying float vStr; varying vec2 vQuv;')
+      .replace(
+        '#include <map_fragment>',
+        `vec2 sQ = clamp(vQuv, vec2(0.004), vec2(0.996));
+  float sI = floor(vStr + 0.5), sR = floor((sI + 0.5) / uAtl.x);
+  diffuseColor.a *= texture2D(map, vec2((sI - uAtl.x * sR + sQ.x) / uAtl.x, 1.0 - (sR + 1.0 - sQ.y) / uAtl.y)).a;`
+      );
+  };
+  return m;
+}
 export function stromyPatch(mat) {
   const ob = mat.onBeforeCompile,
     key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
@@ -462,6 +508,8 @@ export function stromyPatch(mat) {
     sh.uniforms.uAtl = { value: new THREE.Vector4(ATLAS.cols, ATLAS.rows, ATLAS.views, ATLAS.cell) };
     sh.uniforms.uPodzim = { value: pod };
     sh.uniforms.uSnih = { value: sn };
+    sh.uniforms.uMe = FA.uMe;
+    sh.uniforms.uVec = FA.uVec;
     sh.vertexShader = sh.vertexShader
       .replace(
         '#include <common>',
@@ -488,7 +536,24 @@ export function stromyPatch(mat) {
         '#include <project_vertex>',
         'vec4 mvPosition = viewMatrix * vec4(sP, 1.0);\n  gl_Position = projectionMatrix * mvPosition;'
       )
-      .replace('vWp = (modelMatrix * wpK).xyz;', 'vWp = sP;');
+      /* 3.2: hloubka celého obdélníku podle kmene – obdélníky sousedních stromů se jinak protínají a v korunách je vidět svislý řez */
+      .replace(
+        '#include <logdepthbuf_vertex>',
+        `#include <logdepthbuf_vertex>
+  #ifdef USE_LOGARITHMIC_DEPTH_BUFFER
+  vFragDepth = 1.0 - (viewMatrix * vec4(sO.x, sP.y, sO.z, 1.0)).z;
+  #endif`
+      )
+      .replace('vWp = (modelMatrix * wpK).xyz;', 'vWp = sP;')
+      /* stín domu nebo jiného stromu se čte před korunou směrem ke Slunci: strom nestíní sám sebe (stínuje ho normála z atlasu) */
+      .replace(
+        '#include <shadowmap_vertex>',
+        `#include <shadowmap_vertex>
+  #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+  { vec3 kS = -normalize(vec3(directionalShadowMatrix[0][0].z, directionalShadowMatrix[0][1].z, directionalShadowMatrix[0][2].z));
+    vDirectionalShadowCoord[0] = directionalShadowMatrix[0] * vec4(vec3(sO.x, sP.y, sO.z) + kS * (0.55 * sS + 1.0), 1.0); }
+  #endif`
+      );
     const NFM = THREE.ShaderChunk.normal_fragment_maps.replaceAll(
       'texture2D( normalMap, vNormalMapUv )',
       'mix( texture2D( normalMap, sUvA ), texture2D( normalMap, sUvB ), vStr.z )'
@@ -496,7 +561,7 @@ export function stromyPatch(mat) {
     sh.fragmentShader = sh.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform vec4 uAtl; uniform float uPodzim, uSnih; flat varying vec4 vStr; varying vec2 vQuv; flat varying float vList;'
+        '#include <common>\nuniform vec4 uAtl, uMe; uniform float uPodzim, uSnih, uVec; flat varying vec4 vStr; varying vec2 vQuv; flat varying float vList;' + LAMPY
       )
       .replace(
         '#include <map_fragment>',
@@ -528,7 +593,14 @@ export function stromyPatch(mat) {
   }
   diffuseColor *= sT;`
       )
-      .replace('#include <normal_fragment_maps>', NFM);
+      .replace('#include <normal_fragment_maps>', NFM)
+      /* pouliční lampy osvětlí spodek korun */
+      .replace(
+        '#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\n  if (uVec > 0.2) totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.63, 0.32) * sqrt(lampy(vWp.xz)) * 0.7 * (1.0 - 0.75 * smoothstep(0.35, 0.9, vQuv.y));'
+      )
+      /* hrany listí vyhlazuje pokrytí vzorků (alphaToCoverage): barva se váží krytím, ať na okraji nesvítí */
+      .replace('#include <tonemapping_fragment>', '#ifdef ALPHA_TO_COVERAGE\n  gl_FragColor.rgb *= gl_FragColor.a;\n#endif\n#include <tonemapping_fragment>');
   };
   return mat;
 }

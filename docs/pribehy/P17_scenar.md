@@ -6,7 +6,7 @@
 
 **Otázka dílu:** Kde je elektron?  
 **Délka:** 8:13 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 85 · **znaků k namluvení:** 5080
-(asi 2794 kreditů)
+(asi 2240 kreditů při 0,44 na znak, změřeno na P16)
 
 **Co je ilustrace (řekne se nahlas nebo ukáže nápisem):** svíčka, trubice s vodíkem, Balmerův stůl, elektron na dráze kolem jádra, dvě štěrbiny, struna, skok mezi hladinami. **Spočítané:** polohy čar, pád elektronu do jádra, dopady elektronů za štěrbinami, tečky a oblak atomu (hustota stavu 1s). **Skutečné:** okno a Orion 8. 1. 2027 večer (JPL Horizons a katalog hvězd), snímek mlhoviny a Slunce v čáře H-alfa z aplikace. **Zrychleně / zpomaleně:** počítadlo deseti tisíc elektronů, pád elektronu.
 

@@ -4,7 +4,7 @@
 
 **Otázka dílu:** Dá se vyfotit Slunce o půlnoci?  
 **Délka:** 6:54 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 63 · **znaků k namluvení:** 4524
-(asi 2488 kreditů)
+(asi 1990 kreditů při 0,44 na znak, změřeno na P16)
 
 **Co je ilustrace (řekne se nahlas):** průhledná Země a barvy uvnitř ní, čára cesty neutrina, „neutrinový pohled“ na Slunce, barvy druhů neutrin. Krajina v okně je skutečné panorama (Poly Haven, přesvícené na noc), hvězdy nad ní jsou spočítané, Slunce je snímek sondy NASA/SDO. Snímek z teček je **spočítaný**: počet teček, jejich rozmazání a falešné tečky odpovídají měření Super-Kamiokande, polohy jednotlivých teček jsou náhodné.
 

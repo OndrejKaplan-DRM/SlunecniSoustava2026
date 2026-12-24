@@ -28,6 +28,8 @@ import {
 } from './prstence.js';
 import { buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi, snih, travaBarva } from './stromy.js';
 import { buildBudovy, nactiSvetla, zastavenost, mestoKruh, ZADNE } from './budovy.js';
+import { buildMobiliar, mobiliarPatch } from './mobiliar.js';
+import { createBlizke, strom3dPatch } from './stromy3d.js';
 import { pudaTex, silaPudy, PUDA_NORM } from './puda.js';
 import { nactiDuny, dunyJsou, ergV, duna } from './duny.js';
 import {
@@ -77,8 +79,8 @@ void main(){
     }
   }
   acc /= wS;
-  float a = acc.a;
-  vec3 c = a > 1e-4 ? acc.rgb / a : vec3(0.0);
+  vec3 c = acc.a > 1e-4 ? acc.rgb / acc.a : vec3(0.0);
+  float a = min(1.0, acc.a / 0.86); /* 3.2: okraje listí s pokrytím vzorků nesmí nad domy prosvítat */
   oC = vec4(enc(c) * a, a);
 }`;
 const SKY_FS = `precision highp float;
@@ -441,6 +443,8 @@ export function createKrajina(S, renderer) {
     stromStat = null,
     budStat = null,
     budNaraz = null,
+    mobiliar = null,
+    blizke = null,
     /* obrys domů nad obzorem po půl stupni (z místa očí) */
     budObzor = null,
     hbx = 1e9,
@@ -1130,6 +1134,8 @@ export function createKrajina(S, renderer) {
     hProf = null;
     job = null;
     nearR = null;
+    mobiliar = null;
+    blizke = null;
     trava.nova(null);
     if (!terScene) return;
     terScene.remove(mraky.mesh);
@@ -1316,6 +1322,7 @@ export function createKrajina(S, renderer) {
     o.urb = b.id === 'earth' ? Math.max(0, zastavenost(q.lat, q.lon)) : 0;
     const bud = b.id === 'earth' ? buildBudovy(o, ter) : ZADNE;
     o.nechat = bud.nechat;
+    o.aleje = bud.aleje;
     /* 3.2: ulice a silnice na zemi ve stejné síti, fasády z atlasu, chodec neprojde zdí */
     nastavUlice(bud);
     budNaraz = bud.zed;
@@ -1329,13 +1336,28 @@ export function createKrajina(S, renderer) {
     stromStat = trees[0] && trees[0].userData.stat;
     rockMeshes = rocks;
     budStat = bud.n ? { n: bud.n, bloky: bud.bloky, kusy: bud.kusy, urb: Math.round(o.urb * 100) / 100 } : null;
-    for (const m of [...rocks, ...trees, ...bud.meshes]) {
+    const pridat = (m) => {
       patch(m.material, m.material.userData.kamen ? 2 : false);
       if (m.material.userData.strom) stromyPatch(m.material);
       if (m.material.userData.budova) budovyPatch(m.material);
+      if (m.material.userData.mobiliar) mobiliarPatch(m.material);
+      if (m.material.userData.strom3d) strom3dPatch(m.material);
       m.frustumCulled = false;
       terScene.add(m);
-    }
+    };
+    /* 3.2: auta, lavičky, koše a kašna; podrobné sítě aut se doplní po načtení, pokud mezitím krajina nezmizela */
+    const kde = terScene,
+      pozdeji = (m) => {
+        if (terScene !== kde) return;
+        pridat(m);
+        renderer.shadowMap.needsUpdate = true;
+        if (S.wake) S.wake();
+      };
+    mobiliar = bud.veci && buildMobiliar(bud.veci, o.lite, pozdeji);
+    /* stromy u chodce jako skutečné sítě */
+    blizke = trees[0] && trees[0].userData.blizke ? createBlizke(trees[0], pozdeji) : null;
+    if (blizke) blizke.podle(...o.stan);
+    for (const m of [...rocks, ...trees, ...bud.meshes, ...(mobiliar ? mobiliar.meshes : [])]) pridat(m);
     sunL.shadow.camera.left = sunL.shadow.camera.bottom = T.maly ? -40 : -110;
     sunL.shadow.camera.right = sunL.shadow.camera.top = T.maly ? 40 : 110;
     sunL.shadow.camera.near = 1;
@@ -2331,7 +2353,7 @@ export function createKrajina(S, renderer) {
     V = v;
     if (!renderer.shadowMap.enabled) {
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap; /* r187: měkké PCF sloučeno do PCF */
       renderer.shadowMap.autoUpdate = false;
       renderer.shadowMap.needsUpdate = true;
     }
@@ -2440,7 +2462,7 @@ export function createKrajina(S, renderer) {
     prep,
     adjust,
     on: () => !!S.surf && !S.surf.quiet && S.krajinaOn !== false,
-    state: () => ({ ...stat, key, trava: trava.stat() }),
+    state: () => ({ ...stat, key, trava: trava.stat(), blizke: blizke && blizke.stav() }),
     mraky,
     /* zkoušky: stromy do r metrů od středu krajiny (úsporná verze musí mít blízko tytéž) */
     stromyDo: (r) => {
@@ -2503,6 +2525,8 @@ export function createKrajina(S, renderer) {
       const u = B[i].id === 'earth' ? zastavenost(lat, lon) : 0;
       return u > 0.3 ? 2 : u >= 0.04 ? 1 : 0;
     },
+    /* zkoušky (3.2): síť ulic (střed, poloměr, natočení, blok s náměstím) */
+    mesto: () => (lastO && lastO.mesto) || null,
     /* 3.2: náraz do domu: bod posunutý ven a normála zdi [x, z, nx, nz], nebo null */
     zed: (x, z, r) => (budNaraz ? budNaraz(x, z, r) : null),
     /* 2.4: je v bodě moře? (chodec do vody nevejde) */
@@ -2555,6 +2579,8 @@ export function createKrajina(S, renderer) {
       if (!ter) return;
       if (!job && Math.hypot(x - ter.cx, -z - ter.cy) > 35) recenter(x, z);
       nearUpdate(x, z);
+      if (mobiliar && mobiliar.podle(x, z)) renderer.shadowMap.needsUpdate = true;
+      if (blizke && blizke.podle(x, z)) renderer.shadowMap.needsUpdate = true;
     },
     /* zkoušky: přestavbu dokončit hned */
     finishRecenter: () => {

@@ -4,7 +4,7 @@
 
 **Otázka dílu:** Jak dlouho k tobě putovalo světlo, které ti právě dopadlo na tvář?  
 **Délka:** 8:19 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 69 · **znaků k namluvení:** 4755
-(asi 2615 kreditů)
+(asi 2090 kreditů při 0,44 na znak, změřeno na P16)
 
 ## Ráno u okna (0:00–0:48)
 **K čemu scéna je:** Otevřít otázku a dát posluchači do ruky tip a sklenici.  

@@ -4,7 +4,7 @@
 
 **Otázka dílu:** Jak stará je buňka v tvém prstu?  
 **Délka:** 8:51 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 82 · **znaků k namluvení:** 5623
-(asi 3093 kreditů)
+(asi 2470 kreditů při 0,44 na znak, změřeno na P16)
 
 **Co je ilustrace (řekne se nahlas nebo ukáže nápisem):** mikroskop na kůži, obrázky zastávek na niti, mladá Země, srážka a blízký Měsíc, strom života. **Spočítané:** kalendář vesmíru a data na něm (1 den = 37,77 milionu let). **Skutečné:** okno a Měsíc nad jihem 28. 5. 2027 ráno (JPL Horizons). Hluboký čas nejde efemeridami (model platí −1000 až 3000).
 

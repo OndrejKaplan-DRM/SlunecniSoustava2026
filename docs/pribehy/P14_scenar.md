@@ -4,7 +4,7 @@
 
 **Otázka dílu:** Jak stará je slza, která ti právě stekla po tváři?  
 **Délka:** 7:12 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 69 · **znaků k namluvení:** 4620
-(asi 2541 kreditů)
+(asi 2030 kreditů při 0,44 na znak, změřeno na P16)
 
 **Co je ilustrace (řekne se nahlas nebo ukáže nápisem):** kapka na skle, molekuly v mikroskopu, pec prvních minut, hvězda, která se rozletí, mračno s ledem, koloběh vody. **Spočítané:** kalendář vesmíru, teplota pece, poměry deuteria v miskách. **Odhad:** počítadlo atomů z cizích slz (předpoklady v 📚 kapitoly a v kostře).
 

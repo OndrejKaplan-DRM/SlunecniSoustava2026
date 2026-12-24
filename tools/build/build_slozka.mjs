@@ -29,7 +29,7 @@ const jmeno = 'SlunecniSoustava200_v' + ver.replace(/\./g, '_'),
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
-const MIME = { '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png' };
+const MIME = { '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png', '.bin': 'application/octet-stream' };
 /* tatáž data jako build_offline.mjs --hi (bez fotografií objektů – ty jsou soubory) */
 const obal = [];
 const ls = (d) => (fs.existsSync('dist/' + d) ? fs.readdirSync('dist/' + d) : []);
@@ -45,7 +45,7 @@ for (const f of ls('sky')) if (f.endsWith('.webp')) obal.push('sky/' + f);
 for (const f of ls('vo')) if (/\.(mp3|json)$/.test(f)) obal.push('vo/' + f);
 for (const f of ls('vypravy/foto')) if (f.endsWith('.webp')) obal.push('vypravy/foto/' + f);
 /* 3.0b: atlas stromů krajiny Země */
-for (const f of ls('krajina')) if (/\.(webp|png)$/.test(f)) obal.push('krajina/' + f);
+for (const f of ls('krajina')) if (/\.(webp|png|bin)$/.test(f)) obal.push('krajina/' + f);
 /* 3.1: proudění ve vařící vrstvě Slunce */
 for (const d of ['nitro', 'obr'])
   for (const f of ls(d)) if (f.endsWith('.webp')) obal.push(d + '/' + f); /* 3.2: obr = desky a siluety příběhů */

@@ -4,7 +4,7 @@
 
 **Otázka dílu:** Kolik prázdna je v tvé ruce?  
 **Délka:** 7:23 (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** 74 · **znaků k namluvení:** 4461
-(asi 2454 kreditů)
+(asi 1960 kreditů při 0,44 na znak, změřeno na P16)
 
 **Co je ilustrace (řekne se nahlas nebo ukáže nápisem):** dlaň na skle, obrázky řádů na měřítku, atom s oblakem elektronu, Rutherfordova laboratoř, plánek Václavského náměstí, kostka cukru, dotek zblízka. **Spočítané:** všechna čísla dílu (CISLA5). **Skutečné:** okno a Jupiter 15. 2. 2027 večer (JPL Horizons) a Sluneční soustava ve skutečném měřítku z aplikace. **Zrychleně:** počítadlo dvaceti tisíc částic alfa (nápis „zrychleně“).
 

@@ -138,12 +138,35 @@ export const sviti = (fs, co) =>
     .replace('uNight * 0.8)', 'uNight * 0.8 * (1.0 - smoothstep(0.02, 0.2, totalEmissiveRadiance.r)))')
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n  totalEmissiveRadiance += ${co};`);
 
+/* kaluže světla pouličních lamp (lampy stojí ve stejné síti, budovy.js); potřebuje uMe a uVec */
+export const LAMPY = `
+float lampy(vec2 p) {
+  if (uMe.z < 1.0) return 0.0;
+  vec2 d = p - uMe.xy; float cs = cos(uMe.w), sn = sin(uMe.w);
+  vec2 q = vec2(cs * d.x + sn * d.y, cs * d.y - sn * d.x), s = abs(35.0 - abs(mod(q + 35.0, 70.0) - 35.0)) - 6.0, t = abs(mod(q.yx, 35.0) - 17.5), e = s * s + t * t;
+  return (exp(-e.x / 46.0) + exp(-e.y / 46.0)) * smoothstep(0.25, 0.8, uVec);
+}`;
+/* záblesk Slunce (gGl) jen tam, kam Slunce opravdu svítí: podíl osvětlení proti stavu bez stínu */
+export const zablesk = (fs) =>
+  sviti(fs, 'gEm').replace(
+    '#include <lights_fragment_end>',
+    `#include <lights_fragment_end>
+  #if NUM_DIR_LIGHTS > 0
+  /* zeď odvrácená od Slunce: vyvýšené kraje oken a svody (normála z dlaždice) by přesto chytaly přímé světlo */
+  if (directionalLights[0].color.r > 1e-5) reflectedLight.directDiffuse *= smoothstep(-0.01, 0.07, dot(nonPerturbedNormal, directionalLights[0].direction));
+  if (gGl.r > 0.001) {
+    vec3 plne = diffuseColor.rgb * directionalLights[0].color * RECIPROCAL_PI * max(dot(normal, directionalLights[0].direction), 0.01);
+    totalEmissiveRadiance += gGl * clamp(dot(reflectedLight.directDiffuse, vec3(1.0)) / max(dot(plne, vec3(1.0)), 1e-6), 0.0, 1.0);
+  }
+  #endif`
+  );
 /* ulice na zemi: vozovka 10 m, obrubník, chodník z kostek, přechody, náměstí kolem pozorovatele, večer kaluže světla lamp */
 export const ULICE_PARS = `
 uniform highp sampler2DArray tFa, tFb;
 uniform float uVec;
 uniform vec4 uMe, uSi[6]; uniform vec2 uMn, uMf;
 vec3 gUe = vec3(0.0); vec2 gUn = vec2(0.0);
+${LAMPY}
 void ulice(vec2 p, inout vec3 c) {
   vec2 d = p - uMe.xy; float dc = length(d) / uMe.z;
   if (dc > 0.7 && dc < 1.4) { float th = atan(d.y, d.x); dc *= 1.0 + 0.14 * sin(2.0 * th + uMf.x) + 0.10 * sin(5.0 * th + uMf.y); }
@@ -170,8 +193,7 @@ void ulice(vec2 p, inout vec3 c) {
   u = mix(u, c * (0.72 + 0.5 * K.g), vPz.x * 0.3 + pr * (0.6 - 0.25 * voz));
   c = mix(c, u, okr);
   gUn = (vec2(nx, K.a) * 2.0 - 1.0) * dl * okr * blizko;
-  vec2 t = abs(mod(q.yx, 35.0) - 17.5), e2 = (s2 - 6.0) * (s2 - 6.0) + t * t;
-  gUe = c * vec3(1.0, 0.63, 0.32) * (exp(-e2.x / 46.0) + exp(-e2.y / 46.0)) * 1.5 * smoothstep(0.25, 0.8, uVec) * okr;
+  gUe = c * vec3(1.0, 0.63, 0.32) * lampy(p) * 1.5 * okr;
 }
 /* vesnická silnice: asfalt 5,4 m, krajnice ze štěrku, vyšlapaný okraj trávy */
 void silnice(vec2 p, inout vec3 c) {
@@ -204,8 +226,9 @@ const DUM_FPARS = `
 uniform highp sampler2DArray tFa, tFb;
 uniform float uVec;
 flat varying float vCast; flat varying vec4 vBud; flat varying vec2 vBu2; flat varying vec3 vLn; varying vec3 vLp;
-vec3 gEm = vec3(0.0); vec2 gNf = vec2(0.0);
+vec3 gEm = vec3(0.0), gGl = vec3(0.0); vec2 gNf = vec2(0.0);
 float hf(vec3 p) { p = fract(p * vec3(0.1031, 0.1130, 0.0973) + 0.17); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+float pruh(float x, float s) { float i = floor(x), f = fract(x); return mix(hf(vec3(i, s, 1.7)), hf(vec3(i + 1.0, s, 1.7)), f * f * (3.0 - 2.0 * f)); }
 vec3 omitka(float r, float styl) {
   float k = fract(r * 17.31);
   if (styl > 0.5 && styl < 1.5) return mix(mix(vec3(0.44, 0.31, 0.19), vec3(0.62, 0.50, 0.35), fract(r * 7.3)), vec3(0.34, 0.20, 0.12), step(0.78, k));
@@ -229,10 +252,50 @@ vec3 kostel(float r, float u, float v, float L, float H, float stit) {
   gEm = c * vec3(1.0, 0.70, 0.40) * 0.55 * (1.0 - o) * smoothstep(0.35, 0.95, uVec) * mix(1.0, 0.45, clamp(v / max(H, 1.0), 0.0, 1.0));
   return c;
 }
+/* Pokoj za sklem (postup z Ondřejova modelu Barrandova, src/domy.js, MIT): paprsek od skla dopadne na stěnu, strop, podlahu nebo
+   nábytek. q = metry od levého horního rohu okna, wh = rozměr okna, sl = sklon pohledu, sd = číslo okna. Vrací odrazivost za dne;
+   zar = kolik okno svítí, když se v pokoji svítí. Záclona, závěsy, žaluzie nebo nic – každé okno jinak. */
+vec3 pokoj(vec2 q, vec2 wh, vec2 sl, float sd, out vec3 zar) {
+  vec3 rd = vec3(-sl, -1.0), rp = vec3(q + vec2(0.7, wh.y < 1.8 ? 0.25 : 0.12), 0.0), inv = 1.0 / (rd + vec3(1e-5));
+  vec2 rw = vec2(wh.x + 1.4, 2.55);
+  float zz = 3.4 + fract(sd * 3.3) * 1.6;
+  vec3 tt = max((vec3(0.0, 0.0, -zz) - rp) * inv, (vec3(rw, 0.0) - rp) * inv);
+  float t = min(min(tt.x, tt.y), tt.z), zadni = step(tt.z, min(tt.x, tt.y));
+  vec3 hp = rp + rd * t, wc = mix(vec3(0.78, 0.74, 0.66), mix(vec3(0.55, 0.66, 0.62), vec3(0.80, 0.62, 0.50), fract(sd * 17.0)), fract(sd * 9.1) * 0.8);
+  vec3 ic = mix(tt.y < tt.x ? (rd.y > 0.0 ? vec3(0.30, 0.20, 0.12) : vec3(0.85)) : wc * 0.85, wc, zadni);
+  vec2 fq = hp.xy / rw;
+  float fu = zadni * step(0.52, fq.y) * step(0.12 + 0.3 * fract(sd * 23.0), fq.x) * step(fq.x, 0.55 + 0.4 * fract(sd * 29.0)),
+    ob = zadni * step(abs(fq.x - 0.3 - 0.4 * fract(sd * 71.0)), 0.09) * step(abs(fq.y - 0.3), 0.09);
+  ic = mix(ic, mix(vec3(0.16, 0.11, 0.08), vec3(0.25, 0.27, 0.32), fract(sd * 31.0)), fu * 0.85);
+  ic = mix(ic, vec3(0.35, 0.28, 0.20) * (0.6 + fract(sd * 37.0)), ob);
+  float fall = 1.0 / (1.0 + t * t * 0.10), cs = fract(sd * 43.1);
+  vec3 den = ic * 0.13 * fall;
+  zar = ic * (0.45 + 0.55 * fall);
+  vec2 cq = q - sl * 0.10;
+  float fold = 0.5 + 0.5 * sin(cq.x * 34.0 + sin(cq.x * 9.0) * 2.0);
+  if (cs < 0.40) { /* záclona */
+    float s = 0.50 + 0.14 * fold + 0.12 * smoothstep(0.2, 1.0, cq.y / wh.y);
+    den = mix(den, vec3(0.44, 0.435, 0.41) * (0.88 + 0.12 * fold), s); zar = mix(zar, vec3(0.62, 0.60, 0.55) * (0.88 + 0.12 * fold), s);
+  } else if (cs < 0.62) { /* závěsy po stranách */
+    float cw = wh.x * (0.16 + 0.2 * fract(sd * 51.0)), s = max(step(cq.x, cw), step(wh.x - cw, cq.x));
+    vec3 cc = mix(vec3(0.55, 0.22, 0.16), mix(vec3(0.30, 0.36, 0.46), vec3(0.70, 0.62, 0.44), fract(sd * 61.0)), fract(sd * 57.0)) * (0.72 + 0.28 * fold);
+    den = mix(den, cc * 0.55, s * 0.95); zar = mix(zar, cc * 0.5, s * 0.95);
+  } else if (cs < 0.78) { /* žaluzie, spuštěná různě nízko */
+    float by = wh.y * fract(sd * 67.0) * 1.1, s = step(cq.y, by) * mix(0.93, 0.75, smoothstep(0.35, 0.65, abs(fract(cq.y / 0.05) - 0.5) * 2.0));
+    den = mix(den, vec3(0.43, 0.425, 0.41), s); zar = mix(zar, vec3(0.42, 0.41, 0.38), s);
+  }
+  if (cs > 0.30 && cs < 0.86) { /* květiny na parapetu */
+    float kv = wh.y - 0.02 - cq.y, k = floor(cq.x * 2.5), n = 0.5 + 0.5 * sin(cq.x * 57.0 + sd * 50.0) * sin(cq.y * 49.0 + sd * 31.0),
+      s = step(kv, 0.12 + 0.16 * fract(sd * 31.0 + k * 0.61)) * step(0.36, n) * step(0.55, fract(sd * 83.0 + k * 0.37)) * step(0.0, kv);
+    den = mix(den, vec3(0.07, 0.13, 0.04), s); zar = mix(zar, vec3(0.05, 0.08, 0.03), s);
+  }
+  return den;
+}
 /* vrstvy: 0, 1 okno činžáku; 2 okno, 3 vchod a 4 obchod v přízemí; 5 římsa; 6 okno, 7 lodžie, 8 vchod a 9 přízemí paneláku;
    10, 11 okno a 12 dveře vesnice; 13 okno a 14 dveře hliněného domu; 15 sklo; 16 tašky; 17 kostky; 18 asfalt */
 vec3 dum() {
   float r = vBud.x, styl = vBu2.x;
+  vec3 Vw = normalize(cameraPosition - vWp), Nw = normalize(cross(dFdx(vWp), dFdy(vWp)));
   if (vCast > 2.5) { gEm = vec3(1.0, 0.70, 0.40) * 1.6 * smoothstep(0.25, 0.6, uVec); return vec3(0.5); } /* lampa */
   if (vCast > 1.5) return styl > 6.5 ? vec3(0.30, 0.27, 0.23) : styl > 5.5 && fract(r * 3.3) < 0.7 ? vec3(0.035, 0.04, 0.04) : vec3(0.15, 0.148, 0.145); /* podhled, sloup lampy a ústí komína, plochá střecha */
   if (vCast > 0.5) {
@@ -286,11 +349,54 @@ vec3 dum() {
     A.rgb *= 1.0 - 0.35 * max(smoothstep(1.485 - wp.x, 1.485 + wp.x, sp.x) / (1.0 + 30.0 * wp.x), smoothstep(1.385 - wp.y, 1.385 + wp.y, sp.y) / (1.0 + 30.0 * wp.y));
   }
   vec3 c = A.rgb * mix(vec3(1.0), omitka(r, styl) * 1.3, B.r) * mix(vec3(1.0), doplnek(r) * 1.4, B.b);
-  c *= (0.88 + 0.24 * texture2D(uDet, vec2(u, v * 0.6) * 0.045 + r * 3.0).r) * mix(0.8, 1.0, stit > 0.5 ? 1.0 : smoothstep(0.0, 1.4, v));
+  c *= 0.88 + 0.24 * texture2D(uDet, vec2(u, v * 0.6) * 0.045 + r * 3.0).r;
+  /* obdélník okna v dlaždici: vlevo, vpravo, shora, dolů */
+  vec4 ob = lay < -0.5 ? vec4(-1.0) : lay < 1.5 ? vec4(0.312, 0.690, 0.145, 0.730) : lay < 2.5 ? vec4(0.270, 0.730, 0.207, 0.703) : lay == 6.0 ? vec4(0.186, 0.816, 0.156, 0.690)
+    : lay == 10.0 ? vec4(0.316, 0.684, 0.220, 0.680) : lay == 11.0 ? vec4(0.250, 0.750, 0.234, 0.680) : lay == 13.0 ? vec4(0.375, 0.630, 0.266, 0.633) : vec4(-1.0);
+  float px = fwidth(u) + fwidth(v), sd = hf(vec3(iu * 3.7 + r * 211.0, il * 5.3 + vLn.z * 4.0, r * 77.0 + vLn.x * 6.0));
+  if (styl < 3.5 && il < 50.0) { /* stopy počasí (podle Barrandova): šmouhy, zatékání od římsy, špína pod rohy parapetů a u země */
+    float jem = 1.0 - smoothstep(0.05, 0.25, px), nad = stit > 0.5 ? 9.0 : H - rim - v,
+      s1 = smoothstep(0.50, 0.92, pruh(u * 2.3 + r * 7.0, 3.0) * 0.7 + pruh(u * 9.1 + r, 5.0) * 0.3),
+      s2 = smoothstep(0.48, 0.86, pruh(u * 4.7 + r * 11.0, 7.0) * 0.55 + pruh(u * 17.3 + r * 5.0, 9.0) * 0.45) * smoothstep(3.6, 0.0, nad) * step(0.0, nad);
+    float sp = 1.0 - (0.10 * s1 + 0.24 * s2) * mix(0.45, 1.0, jem) * B.r;
+    if (ob.x > 0.0 && jem > 0.01) {
+      float dy = (1.0 - fv - ob.w) * hh, e = min(fu - ob.x, ob.y - fu) * bw, g = exp(-abs(e) * 11.0) * (0.7 + 0.3 * sin(sd * 40.0)) * step(-0.3, e) + 0.55 * step(0.0, e) * smoothstep(0.58, 0.9, pruh(u * 13.0 + sd * 9.0, 11.0));
+      sp *= 1.0 - 0.27 * clamp(g, 0.0, 1.0) * smoothstep(0.95, 0.05, dy) * smoothstep(0.02, 0.07, dy) * jem;
+    }
+    c *= sp;
+    if (stit < 0.5) c *= mix(vec3(0.68, 0.66, 0.62), vec3(1.0), smoothstep(0.0, 0.5 + 1.3 * pruh(u * 0.9 + r * 3.0, 2.0), v));
+    if (!bok && stit < 0.5 && (cin > 0.5 || styl > 2.5)) { /* okapový svod u levého kraje domu */
+      float w = max(fwidth(u), 0.002), x = u - 0.17, k = clamp((0.055 - abs(x)) / w + 0.5, 0.0, 1.0) * min(1.0, 0.11 / w) * step(0.12, v) * step(v, H - rim * 0.95);
+      c *= 1.0 - 0.28 * smoothstep(0.16, 0.05, abs(x - 0.05)) * (1.0 - k) * jem;
+      c = mix(c, fract(r * 41.0) < 0.6 ? vec3(0.31, 0.32, 0.33) : vec3(0.20, 0.115, 0.075), k);
+      c *= 1.0 - 0.35 * k * step(abs(fract(v / 2.1) - 0.5), 0.018) * jem;
+      gNf = mix(gNf, vec2(clamp(x / 0.055, -1.0, 1.0) * 0.9 * (1.0 - smoothstep(0.012, 0.04, w)), 0.0), k); /* zdálky bez oblosti, jinak čárkovaná linka */
+    }
+  }
+  /* sklo: zblízka pokoj za ním, zdálky okno z dlaždice; vždy odraz oblohy a protějších domů a záblesk Slunce */
+  float skl = styl < 3.5 && lay > -0.5 ? smoothstep(0.035, 0.12, B.g) : 0.0, bl = 0.0;
+  vec3 zar = vec3(0.0);
+  if (skl > 0.002) {
+    float kolm = max(dot(Vw, Nw), 0.06), F = min(1.0, 1.9 * (0.045 + 0.955 * pow(1.0 - kolm, 5.0))), nk = (fract(sd * 13.0) - 0.5) * 0.026;
+    bl = ob.x < 0.0 ? 0.0 : 1.0 - smoothstep(0.06, 0.16, px);
+    if (bl > 0.0) {
+      vec3 den = pokoj(vec2((fu - ob.x) * bw, (1.0 - fv - ob.z) * hh), vec2((ob.y - ob.x) * bw, (ob.w - ob.z) * hh), vec2(dot(Vw, vec3(Nw.z, 0.0, -Nw.x)), -Vw.y) / kolm, sd, zar);
+      c = mix(c, den, skl * bl);
+    }
+    vec3 Ns = normalize(Nw + vec3(nk, nk * 0.6, -nk)), Rv = reflect(-Vw, Ns);
+    c *= 1.0 - F * skl;
+    #if NUM_HEMI_LIGHTS > 0
+    float obz = 0.08 + 0.20 * hf(vec3(floor((atan(Rv.z, Rv.x) + 3.2) * 7.0), r, 4.0));
+    gEm += mix(hemisphereLights[0].skyColor * 0.10, hemisphereLights[0].skyColor * RECIPROCAL_PI * mix(1.5, 0.8, clamp(Rv.y * 1.6, 0.0, 1.0)), smoothstep(obz - 0.01, obz + 0.01, Rv.y)) * F * skl;
+    #endif
+    #if NUM_DIR_LIGHTS > 0
+    vec3 Nv = normalize((viewMatrix * vec4(Ns, 0.0)).xyz), Vv = normalize((viewMatrix * vec4(Vw, 0.0)).xyz);
+    gGl = min(directionalLights[0].color * 9.0 * pow(max(dot(Nv, normalize(Vv + directionalLights[0].direction)), 0.0), 1100.0) * step(0.0, dot(Nv, directionalLights[0].direction)) * F, vec3(2.5)) * skl;
+    #endif
+  }
   #if NUM_HEMI_LIGHTS > 0
   if (styl > 3.5 && lay > -0.5) { /* skleněná věž odráží oblohu, každá tabule trochu jinak */
-    vec3 Vw = normalize(vWp - cameraPosition), Nw = normalize(cross(dFdx(vWp), dFdy(vWp)));
-    float h0 = hf(vec3(iu * 1.7 + r * 31.0, il * 2.3, vLn.z * 5.0 + vLn.x * 3.0)), Ry = reflect(Vw, Nw).y + (h0 - 0.5) * 0.10;
+    float h0 = hf(vec3(iu * 1.7 + r * 31.0, il * 2.3, vLn.z * 5.0 + vLn.x * 3.0)), Ry = reflect(-Vw, Nw).y + (h0 - 0.5) * 0.10;
     gEm = hemisphereLights[0].skyColor * RECIPROCAL_PI * mix(1.55, 0.75, clamp(Ry * 1.6, 0.0, 1.0)) * (0.30 + 0.70 * pow(1.0 - abs(dot(Vw, Nw)), 4.0)) * (0.86 + 0.28 * h0) * smoothstep(0.02, 0.12, B.g);
   }
   #endif
@@ -299,7 +405,7 @@ vec3 dum() {
     float h1 = hf(vec3(iu * 7.3 + r * 311.0, il * 3.7 + vLn.z * 5.0, r * 97.0 + vLn.x * 9.0)), h2 = fract(h1 * 37.7), h3 = fract(h1 * 91.3),
       on = step(h1, (lay == 4.0 ? 0.75 : lay == 3.0 || lay == 8.0 ? 0.8 : lay == 15.0 ? 0.45 : 0.34) * uVec); /* okna se rozsvěcují jedno po druhém */
     vec3 sv = h3 > 0.93 ? vec3(0.5, 0.7, 1.0) : mix(vec3(1.0, 0.55, 0.22), vec3(1.0, 0.74, 0.44), h2);
-    gEm += (sv * pow(B.g, 1.5) * 2.4 * on * (0.45 + 0.9 * h2) + (styl > 2.5 && styl < 3.5 ? 0.0 : 1.0) * (1.0 - stit) * c * vec3(1.0, 0.63, 0.32) * 0.35 * exp(-v * v / 42.0) * smoothstep(0.25, 0.8, uVec)) * smoothstep(0.0, 0.5, uVec);
+    gEm += (sv * mix(vec3(pow(B.g, 1.5) * 2.4), zar * 1.9 * skl, bl) * on * (0.45 + 0.9 * h2) + (styl > 2.5 && styl < 3.5 ? 0.0 : 1.0) * (1.0 - stit) * c * vec3(1.0, 0.63, 0.32) * 0.35 * exp(-v * v / 42.0) * smoothstep(0.25, 0.8, uVec)) * smoothstep(0.0, 0.5, uVec);
   }
   return c;
 }`;
@@ -308,7 +414,7 @@ vec3 dum() {
 export function budovyPatch(mat) {
   const ob = mat.onBeforeCompile,
     key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
-  mat.customProgramCacheKey = () => key + 'dum33';
+  mat.customProgramCacheKey = () => key + 'dum38';
   mat.onBeforeCompile = (sh, r) => {
     if (ob) ob(sh, r);
     sh.uniforms.tFa = FA.tFa;
@@ -332,9 +438,18 @@ export function budovyPatch(mat) {
         `#include <beginnormal_vertex>
   if (aBu2.x > 6.5 && aBu2.y > 0.001 && abs(normal.x) > 0.5) objectNormal = normalize(vec3(sign(normal.x), 0.5 * aBu2.y, 0.0));`
       );
-    sh.fragmentShader = sviti(sh.fragmentShader, 'gEm')
+    sh.fragmentShader = zablesk(sh.fragmentShader)
       .replace('void main() {', DUM_FPARS + '\nvoid main() {')
       .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = dum();')
+      /* zdi schované za sousedem (slepé boky, stěna do dvora) o vlásek dál: jejich hrana leží v rovině průčelí a mezi domy by
+         problikávala čárkovaná linka (hloubka se počítá na bod, ne na vzorek) */
+      .replace(
+        '#include <logdepthbuf_fragment>',
+        `#include <logdepthbuf_fragment>
+  #ifdef USE_LOGARITHMIC_DEPTH_BUFFER
+  if (vCast < 0.5 && vBu2.x < 5.5 && (vLn.z < -0.5 || (vLn.x > 0.5 && vBu2.y > 1.5) || (vLn.x < -0.5 && mod(vBu2.y, 2.0) > 0.5))) gl_FragDepth = log2(vFragDepth * 1.002) * logDepthBufFC * 0.5;
+  #endif`
+      )
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>

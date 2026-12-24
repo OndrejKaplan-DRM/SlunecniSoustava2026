@@ -57,7 +57,7 @@ for (const p of PRIBEHY.filter((x) => x && kapitoly(x))) {
 
 ${p.bloky ? '' : `**Stav:** ${p.navrh || 'scénář ke schválení'}. Sloupec Akce je návrh funkcí, aplikace je zatím nezná.\n\n`}**Otázka dílu:** ${p.otazka}  
 **Délka:** ${mmss(t)} (odhad z naměřené rychlosti hlasu, včetně tipování a hry) · **repliky:** ${kapitoly(p).reduce((x, b) => x + b.r.length, 0)} · **znaků k namluvení:** ${znaky}
-(asi ${Math.round(znaky * 0.55)} kreditů)
+(asi ${Math.round((znaky * 0.44) / 10) * 10} kreditů při 0,44 na znak, změřeno na P16)
 ${(p.poznamky || []).map((x) => '\n' + x + '\n').join('')}
 ${casti.join('\n')}`;
   fs.writeFileSync(path.join(koren, 'docs/pribehy', p.id.toUpperCase() + '_scenar.md'), md);

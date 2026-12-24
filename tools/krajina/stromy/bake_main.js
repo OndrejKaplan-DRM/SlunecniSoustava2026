@@ -337,4 +337,57 @@ window.pecJeden = async (k) => {
   /* výška koruny nad zemí v jednotkách stromu: dolní okraj rámečku je y0 − 0,01 h */
   return { id: d.id, var: s, hMin: d.h[0], hMax: d.h[1], w, h, H: t.H, y0: t.y0 - 0.01 * h, views };
 };
+/* 3.2: skutečná síť stromu pro stromy u chodce (blizke.mjs): trojúhelníky kmene a listí v souřadnicích rámečku impostoru,
+   normály listí zakulacené a zastínění uvnitř koruny stejně jako na fotkách atlasu, textury kůry a listů */
+window.sitJeden = async (id, s) => {
+  const d = DRUHY.find((q) => q.id === id),
+    t = await postav(d, s),
+    casti = [];
+  t.obj.updateMatrixWorld(true);
+  t.obj.traverse((m) => {
+    if (!m.isMesh || !m.material.uniforms || !m.geometry.attributes.position.count) return;
+    const g = m.geometry,
+      u = m.material.uniforms,
+      list = u.leaf.value > 0.5,
+      nm = new THREE.Matrix3().getNormalMatrix(m.matrixWorld),
+      P = [],
+      N = [],
+      U = [],
+      A = [],
+      v = new THREE.Vector3(),
+      n = new THREE.Vector3(),
+      q = new THREE.Vector3(),
+      w = new THREE.Vector2();
+    for (let j = 0; j < g.attributes.position.count; j++) {
+      v.fromBufferAttribute(g.attributes.position, j).applyMatrix4(m.matrixWorld);
+      n.fromBufferAttribute(g.attributes.normal, j).applyMatrix3(nm).normalize();
+      w.fromBufferAttribute(g.attributes.uv, j).applyMatrix3(u.uvTransform.value);
+      q.copy(v).sub(u.C.value).divide(u.Rc.value);
+      const r = q.length(),
+        k = Math.max(0, Math.min(1, (r - 0.25) / 0.7));
+      if (list) n.lerp(q.normalize().add(new THREE.Vector3(0, 0.15, 0)).normalize(), 0.72).normalize();
+      P.push(v.x, v.y - t.y0, v.z);
+      N.push(n.x, n.y, n.z);
+      U.push(w.x, w.y);
+      A.push(list ? 0.58 + 0.42 * k * k * (3 - 2 * k) : 0.85);
+    }
+    const im = u.map.value.image,
+      c = document.createElement('canvas');
+    c.width = im.width;
+    c.height = im.height;
+    c.getContext('2d').drawImage(im, 0, 0);
+    casti.push({
+      list,
+      P,
+      N,
+      U,
+      A,
+      I: g.index ? Array.from(g.index.array) : P.map((_, j) => j).slice(0, P.length / 3),
+      tint: u.tint.value.toArray(),
+      tex: c.toDataURL('image/png'),
+      wrap: [im.width, im.height],
+    });
+  });
+  return { H: t.H, rMax: t.rMax, casti };
+};
 window.__pripraveno = true;
