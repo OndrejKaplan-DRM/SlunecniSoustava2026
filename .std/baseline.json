@@ -1,6 +1,6 @@
 {
  "std_version": "1.3.0",
- "date": "2026-12-22T23:19",
+ "date": "2026-12-24T07:04",
  "stage": "S1",
  "eslint": false,
  "results": {
@@ -18,21 +18,21 @@
    }
   },
   "A3": {
-   "f": 0.894,
+   "f": 0.832,
    "values": {
     "max_file_mb": 5.4,
-    "tree_mb": 329.8
+    "tree_mb": 376.2
    }
   },
   "A4": {
-   "f": 0.933,
+   "f": 0.92,
    "values": {
     "depth_code": 3,
     "depth_data": 3,
-    "dir_width": 57,
+    "dir_width": 62,
     "asset_dir_width": 53,
     "root_entries": 16,
-    "files": 431,
+    "files": 587,
     "nonportable_names": 0
    }
   },
@@ -46,22 +46,22 @@
   "B1": {
    "f": 0.0,
    "values": {
-    "max_lines": 2835,
-    "files_over_soft": 18
+    "max_lines": 2918,
+    "files_over_soft": 19
    }
   },
   "B2": {
    "f": 0.0,
    "values": {
-    "max_fn_lines": 491,
-    "fns_over_soft": 64,
+    "max_fn_lines": 501,
+    "fns_over_soft": 93,
     "complex_per_kloc": null
    }
   },
   "B3": {
    "f": 1.0,
    "values": {
-    "map_coverage": 89
+    "map_coverage": 100
    }
   },
   "B4": {
@@ -87,8 +87,8 @@
   "C2": {
    "f": 0.0,
    "values": {
-    "shared_literals": 72,
-    "pi_literals": 51
+    "shared_literals": 147,
+    "pi_literals": 52
    }
   },
   "C3": {
@@ -116,7 +116,7 @@
    }
   },
   "D2": {
-   "f": null,
+   "f": 0.5,
    "values": {
     "cycle_growth_pct": null
    }
@@ -192,9 +192,9 @@
   "F4": {
    "f": 0.0,
    "values": {
-    "entry_mb": 2.6,
-    "dist_mb": 310.2,
-    "dist_files": 4023
+    "entry_mb": 3.2,
+    "dist_mb": 354.7,
+    "dist_files": 4298
    }
   },
   "F5": {
@@ -218,13 +218,13 @@
   "G3": {
    "f": 1.0,
    "values": {
-    "bugs_with_test_pct": 97
+    "bugs_with_test_pct": 95
    }
   },
   "G4": {
-   "f": 0.0,
+   "f": 1.0,
    "values": {
-    "boot_check": 0
+    "boot_check": 1
    }
   },
   "G5": {
@@ -246,9 +246,9 @@
    }
   },
   "H3": {
-   "f": 0.5,
+   "f": 1.0,
    "values": {
-    "version_changelog": 1
+    "version_changelog": 2
    }
   },
   "H4": {
@@ -282,9 +282,9 @@
    }
   },
   "I4": {
-   "f": 0.478,
+   "f": 0.511,
    "values": {
-    "unsafe_score": 5.7
+    "unsafe_score": 5.4
    }
   },
   "I5": {
@@ -308,13 +308,13 @@
   "J3": {
    "f": 1.0,
    "values": {
-    "decisions": 35
+    "decisions": 56
    }
   },
   "J4": {
    "f": 1.0,
    "values": {
-    "unsummarized": 5
+    "unsummarized": 0
    }
   },
   "J5": {

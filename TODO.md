@@ -46,8 +46,8 @@ a deník při události; 2:24 spolupráce s ChatGPT a Gemini přes společné re
       Věta o „celé duze“ při pádu elektronu opravena (viz poznámky ve scénáři), přibyly obrazy: snímky elektronu, „nic“ mezi hladinami, mapa.
 - [x] Slunce ve filtrech H-alfa a 304 Å ze skutečných snímků; moře pod Sluncem podle Coxe a Munka; Stroj času jako časová osa; lišta, nabídka
       a album v každém okně; správné objemy těles; slza s obrazem Cassiopeie A; archeon podle Imachi a kol. 2020.
-- [x] **Regrese 24. 12. (03:00–06:55):** pět příběhů celých na počítači, P16 a P17 i na telefonu (390 × 844), `t_cekam`, `t_dosah`, `t_nitro`, `t_24`, `t_26`,
-      `t_30b`, `t_displej`, `t_okna` (18 sestav × 2 rozhraní), `t_karty`, ukázka 10/10, složka z disku (25 kontrol včetně P17), `test:pribehy`
+- [x] **Regrese 24. 12. (03:00–07:04):** pět příběhů celých na počítači, P16 a P17 i na telefonu (390 × 844), `t_cekam`, `t_dosah`, `t_nitro`, `t_24`, `t_26`,
+      `t_30b`, `t_displej`, `t_okna` (18 sestav × 2 rozhraní), `t_karty`, `t_obloha` (počítač i telefon), `t_ukazy`, `t_vypravy`, `t_preload`, ukázka 10/10, složka z disku (25 kontrol včetně P17), `test:pribehy`
       8 459 kontrol, `test:fakta`. Dva plané poplachy zkoušky (pohyblivý ukazatel měřítka, vypařující se lišta) opravené v pravidlech.
 ### Zbývá
 - [ ] Vada v repu Barrandov (jen nahlásit Ondřejovi, nezapisovat tam): hrubá úroveň aut (`auta2.bin`, 3. úroveň) má na dveřích černý klín.
