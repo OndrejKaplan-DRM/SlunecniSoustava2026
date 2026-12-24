@@ -2,7 +2,7 @@
 // Slunce za den (Super-Kamiokande IV), jen v noci (51,7 % doby), směr každého rozmazaný Gaussem 20° (rozlišení asi 25°
 // u elektronu 10 MeV plus úhel rozptylu); falešné tečky (radioaktivita, kosmické záření) rovnoměrně, na dvě pravé jedna – odhad.
 // Kreslí se do skrytého plátna a přibývají; kde jich je víc, tam se měkká světla sčítají do žáru. K tomu papírová fotografie.
-import { TAU, rng } from './bunka_kresba.js';
+import { TAU, rng, ohlas } from './bunka_kresba.js';
 import { TITUL } from './dio.js';
 
 export const ZA_DEN = 65443 / 2970 /* SK-IV: neutrin ze Slunce za den */,
@@ -163,6 +163,7 @@ export function fotka(D, x, y, v, rot, obsah, popisek = '', a = 1) {
       g.translate(0, h / 2 - v * (R.length > 1 ? 0.152 - i * 0.075 : 0.118));
       g.scale(z, z);
       g.fillText(t, 0, 0);
+      ohlas(g, t, 0, 0, g.globalAlpha, 1);
       g.restore();
     });
     g.textAlign = 'left';

@@ -4,7 +4,7 @@
 // 548, ověřeno 24. 12. 2026 na zobodat.at), vzorec je jeho:
 // 3645,6 · m² / (m² − 2²). Pro m = 7 vyjde 3969,7, tedy 397 nm; tu čáru našli astronomové už dřív ve světle bílých hvězd.
 import { dio } from './dio.js';
-import { hl, sat, mix, rng } from './bunka_kresba.js';
+import { hl, sat, mix, rng, ohlas } from './bunka_kresba.js';
 import { obr, prednacti, kryj } from './obrazky.js';
 import { cara, duha, ram, mista, stupnice, tma, zar, kde, balmer, barvaVlny } from './spektrum.js';
 import I from '../../data/ilustrace.json';
@@ -49,6 +49,7 @@ export function pisar(g, P, pomer) {
     g.fillStyle = barva;
     g.globalAlpha = a * 0.93;
     g.fillText(txt, x0, 0);
+    if (kolik > 0.9) ohlas(g, txt, x0, 0, g.globalAlpha, 1);
     g.restore();
     return (w * k) / 100;
   };
@@ -448,6 +449,7 @@ export function createBalmer(K) {
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillText(String(3 + i), 0, q * 0.1);
+      ohlas(g, String(3 + i), 0, q * 0.1);
       g.restore();
     }
     if (f === 'hra' && !st.zkus.size) {

@@ -5,7 +5,7 @@
 import SIL from '../../data/siluety.json';
 import LOUTKY from '../../data/stinohra.json';
 import { obr, kryj } from './obrazky.js';
-import { TAU, rng, hl, sat, mix } from './bunka_kresba.js';
+import { TAU, rng, hl, sat, mix, ohlasR } from './bunka_kresba.js';
 
 export const TITUL = '"S200 Titul", "S200 Ikony", Georgia, serif';
 const RADKOVE = '"S200 Ikony", system-ui, sans-serif';
@@ -457,6 +457,7 @@ export function dio(K) {
       x0 = Math.max(10, Math.min(R.W - 10 - w, x0));
       g.globalAlpha = a;
       g.drawImage(c, x0 - p, y - h / 2 - p, w + 2 * p, h + 2 * p);
+      ohlasR(g, txt, x0, y - vel * 0.42, x0 + w, y + vel * 0.44, vel);
       g.globalAlpha = 1;
       return w;
     },

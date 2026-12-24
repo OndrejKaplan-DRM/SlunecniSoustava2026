@@ -1,5 +1,7 @@
 // Soustava 200 – hladiny vodíku jako žebřík (P17, 3.2): energie −13,6/n² ve skutečném poměru, první tři s číslem, vyšší jen tence.
 // M = { x0, x1, yd, yh } (konce čar, výška nejnižší hladiny a hranice, kde už atom elektron neudrží); a(n) = krytí 0–1.
+import { ohlas } from './bunka_kresba.js';
+
 export const MODRA = [150, 205, 255];
 export const vyska = (M, n) => M.yd - (1 - 1 / (n * n)) * (M.yd - M.yh);
 
@@ -28,6 +30,7 @@ export function kresliHladiny(D, g, M, a, osa = 1) {
     g.textBaseline = 'middle';
     g.fillStyle = `rgba(223,232,255,${0.85 * osa})`;
     g.fillText('energie', 0, 0);
+    ohlas(g, 'energie', 0, 0);
     g.restore();
   }
   for (let n = 9; n >= 1; n--) {

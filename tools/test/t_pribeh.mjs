@@ -7,6 +7,7 @@ import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/i
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
+import { vidneTexty, vady } from './texty.mjs';
 const out = process.argv[2] || '/tmp/pb',
   id = process.argv[3] || 'p01',
   KAP = process.env.KAP ? process.env.KAP.split(',').map(Number) : null;
@@ -319,6 +320,9 @@ for (const k of KAP || [0]) {
         await p.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 120000 });
         snimky.push(f);
       }
+      /* 3.2: texty psané do obrazu se nesmí křížit s jinými ani mizet pod oknem, pruhem kina nebo okrajem */
+      const tv = vady(await vidneTexty(p));
+      if (tv.length && (await st()).stav !== 'nic') ok(false, `replika ${kl}: texty ${tv.join('; ')}`);
       const x = await navic();
       /* příběh mohl mezitím skončit (pomalý snímek poslední věty) – pak je rozhraní aplikace zase vidět správně */
       if (x.length && (await st()).stav !== 'nic') ok(false, `replika ${kl}: navíc je vidět ${x.join(', ')}`);
@@ -395,6 +399,10 @@ for (const k of KAP || [0]) {
             if (li) await p.mouse.click(li[0], li[1]);
             else await p.mouse.click(W * (0.3 + 0.05 * i), H * 0.3);
             await p.waitForTimeout(500);
+            if (i === 5) {
+              const tv = vady(await vidneTexty(p));
+              if (tv.length) ok(false, `replika ${kl} při hře: texty ${tv.join('; ')}`);
+            }
             if (i === 5 && !process.env.BEZ)
               await p.screenshot({
                 path: `${out}/${String(s.bi).padStart(2, '0')}_${String(s.ri).padStart(2, '0')}b.jpg`,

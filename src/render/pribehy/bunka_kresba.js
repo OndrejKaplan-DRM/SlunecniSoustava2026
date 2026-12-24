@@ -15,6 +15,50 @@ export function dobeh() {
     podil: (v) => 1 - Math.pow(1 - v, dt * 30),
   };
 }
+/* Zkouška čitelnosti (3.2): když ji t_pribeh zapne (window.__texty = []), každý text psaný do obrazu nahlásí svůj obdélník
+   v bodech okna. Překryv popisků pak najde stroj, ne až oko na mřížce snímků. Bez zkoušky se nestane nic. */
+export function ohlasR(g, t, x0, y0, x1, y1, px, a = g.globalAlpha, vec = 0) {
+  const T = window.__texty,
+    r = T && a > 0.3 && g.canvas.getBoundingClientRect();
+  if (!r || !r.width) return;
+  const m = g.getTransform(),
+    k = r.width / g.canvas.width,
+    B = [
+      [x0, y0],
+      [x1, y0],
+      [x0, y1],
+      [x1, y1],
+    ].map(([x, y]) => [r.left + (m.a * x + m.c * y + m.e) * k, r.top + (m.b * x + m.d * y + m.f) * k]),
+    X = B.map((b) => b[0]),
+    Y = B.map((b) => b[1]);
+  T.push({
+    t: String(t),
+    x0: Math.min(...X),
+    y0: Math.min(...Y),
+    x1: Math.max(...X),
+    y1: Math.max(...Y),
+    px: px * Math.hypot(m.c, m.d) * k,
+    a,
+    k: document.timeline.currentTime /* číslo snímku */,
+    vec /* 1 = text patří věci v obraze (rukopis na listu, popiska fotografie), smí ho uříznout okraj */,
+  });
+}
+/* totéž pro text právě napsaný příkazem fillText(t, x, y) – rozměr podle nastaveného písma */
+export function ohlas(g, t, x, y, a, vec) {
+  if (!window.__texty) return;
+  const w = g.measureText(t);
+  ohlasR(
+    g,
+    t,
+    x - w.actualBoundingBoxLeft,
+    y - w.actualBoundingBoxAscent,
+    x + w.actualBoundingBoxRight,
+    y + w.actualBoundingBoxDescent,
+    parseFloat(/([\d.]+)px/.exec(g.font)[1]),
+    a,
+    vec
+  );
+}
 export const TAU = Math.PI * 2,
   rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647,
   hl = (u) => u * u * (3 - 2 * u),
@@ -82,6 +126,7 @@ export function kit(g, R) {
       g.fillStyle = barva;
       g.fillText(t, x, y);
       g.fillText(t, x, y);
+      ohlas(g, t, x, y);
       g.restore();
     },
     text(t, x, y, vel = 15, barva = '#f6efe0', zarovn = 'left', tucne = 500) {
@@ -92,6 +137,7 @@ export function kit(g, R) {
       g.fillText(t, x + 1, y + 1.5);
       g.fillStyle = barva;
       g.fillText(t, x, y);
+      ohlas(g, t, x, y);
     },
     /* popisek na tmavém podkladu (čitelný i na světlé kůži) */
     textPill(t, x, y, vel = 16, barva = '#fff8e8', zarovn = 'left', tucne = 600) {
@@ -108,6 +154,7 @@ export function kit(g, R) {
       g.textBaseline = 'middle';
       g.fillStyle = barva;
       g.fillText(t, x0, y + 0.5);
+      ohlas(g, t, x0, y + 0.5);
     },
     /* popisek s tenkou čárkou k místu v obrázku */
     stitek(t, x, y, tx, ty, a = 1, vel = 16) {

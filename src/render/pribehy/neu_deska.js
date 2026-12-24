@@ -5,7 +5,7 @@ import { dio, TITUL } from './dio.js';
 import { obr } from './obrazky.js';
 import { hotovySnimek } from './neu_okno.js';
 import ILU from '../../data/ilustrace.json';
-import { hl, sat, mix, rng, TAU } from './bunka_kresba.js';
+import { hl, sat, mix, rng, TAU, ohlas } from './bunka_kresba.js';
 
 export const DRUHY = ['112,184,255', '120,228,140', '255,170,80']; /* elektronové, mionové, tauonové */
 const POHLED = {
@@ -85,6 +85,7 @@ export function createDeska(K) {
     g.textAlign = zar;
     g.textBaseline = 'middle';
     g.fillText(txt, x, y);
+    ohlas(g, txt, x, y);
     g.textAlign = 'left';
     g.textBaseline = 'alphabetic';
   };
