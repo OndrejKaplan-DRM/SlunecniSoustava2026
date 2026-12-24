@@ -93,6 +93,16 @@ export function ptaci(D, t) {
   D.vineta(0.34);
   const nx = D.tel ? 18 : Math.max(28, W * 0.042),
     vel = Math.round(Math.max(25, Math.min(46, W * 0.027)));
+  /* krémové písmo na světlé omítce zaniká: měkký stín větví v levém horním rohu */
+  const rz = Math.max(300, W * 0.46),
+    zx = nx + rz * 0.22,
+    zy = D.T + 34,
+    zav = g.createRadialGradient(zx, zy, 0, zx, zy, rz);
+  zav.addColorStop(0, 'rgba(44,24,8,0.52)');
+  zav.addColorStop(0.45, 'rgba(44,24,8,0.28)');
+  zav.addColorStop(1, 'rgba(44,24,8,0)');
+  g.fillStyle = zav;
+  g.fillRect(0, 0, W, zy + rz);
   D.napis('DNES RÁNO, U NÁS NA ZAHRADĚ', nx, D.T + 20, D.tel ? 12 : 13.5, {
     barva: '#fff3cf',
     prost: 1.4,
