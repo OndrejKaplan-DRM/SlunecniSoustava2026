@@ -1903,7 +1903,7 @@ export function createKrajina(S, renderer) {
       nearL.position.copy(sunL.position);
       nearL.target.position.copy(sunL.target.position);
       PO.uSt.value.x = Math.atan(RS / Math.max(1, dS));
-      PO.uSt.value.y = EF.stiny && S.quality >= 1 && !uspora() ? 1 : 0;
+      PO.uSt.value.y = EF.stiny && S.quality >= 1 && !uspora() ? (S.quality >= 2 ? 1 : 0.6) : 0;
       PO.uEf.value.set(EF.normaly, EF.drsnost, EF.uvnitr, EF.okraj);
       const sk = [wx, wz, Math.round(sE[0] * 400), Math.round(sE[1] * 400), Math.round(sE[2] * 400)].join(',');
       if (sk !== shKey) {

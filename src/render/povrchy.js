@@ -26,7 +26,7 @@ const v4 = (a, b, c, d) => ({ value: new THREE.Vector4(a, b, c, d) });
 /* společné uniformy: uLa půda (vrstva, opakování na metr, síla reliéfu, dosah m), uLb její světlost a lesk (síla světlosti, F0,
    posun drsnosti, jiskření), uLk kámen (vrstva, opakování na metr, síla reliéfu, síla světlosti), uLl kámen (F0, posun drsnosti,
    prosvítání, 0), uSs rozptyl uvnitř půdy (síla), uEf přepínače (reliéf, drsnost, uvnitř, okraj), uSt stíny (tangenta úhlového
-   poloměru Slunce, měkké ano/ne, převrácená šířka blízké mapy, převrácená šířka daleké mapy) */
+   poloměru Slunce, měkkost: 0 ne, 0,6 úsporně, 1 plně, převrácená šířka blízké mapy, převrácená šířka daleké mapy) */
 export const PO = {
   tLat: { value: pole(rovna, 1) },
   uLa: v4(0, 0.5, 0, 30),
@@ -207,20 +207,37 @@ float stinMapy(sampler2DShadow m, vec4 co, float naM, float ph) {
   float dil = 1.15 / (naM * 2048.0);
   c.z -= dil * 0.5 * dz;
   if (uSt.y < 0.5) return texture(m, c);
+  /* běžná kvalita (uSt.y 0,6): 3 hledání překážky a 6 vzorků místo 6 a 10 – stíny jsou nejdražší z principů */
+  bool plne = uSt.y > 0.8;
   float D = 0.0, a = ph * 6.2831853, d = 0.3;
-  for (int i = 0; i < 6; i++) {
-    float r = max(uSt.x * d * 1.6, dil) * sqrt((float(i) + 0.5) / 6.0);
+  for (int i = 0; i < 3; i++) {
+    float r = max(uSt.x * d * 1.6, dil) * sqrt((float(i) + 0.5) / 3.0);
     a += 2.3999632;
     D = max(D, d * (1.0 - texture(m, vec3(c.xy + vec2(cos(a), sin(a)) * r * naM, c.z - d * dz))));
-    d *= 3.1;
+    d *= 9.61;
   }
-  float R = clamp(uSt.x * D * 1.75, dil * 0.55, 1.6), s = 0.0;
-  for (int i = 0; i < 10; i++) {
-    float r = sqrt((float(i) + 0.5) / 10.0) * R;
+  if (plne) {
+    d = 0.93;
+    for (int i = 0; i < 3; i++) {
+      float r = max(uSt.x * d * 1.6, dil) * sqrt((float(i) + 0.8) / 3.0);
+      a += 2.3999632;
+      D = max(D, d * (1.0 - texture(m, vec3(c.xy + vec2(cos(a), sin(a)) * r * naM, c.z - d * dz))));
+      d *= 9.61;
+    }
+  }
+  float R = clamp(uSt.x * D * 1.75, dil * 0.55, 1.6), s = 0.0, nf = plne ? 10.0 : 6.0;
+  for (int i = 0; i < 6; i++) {
+    float r = sqrt((float(i) + 0.5) / nf) * R;
     a += 2.3999632;
     s += texture(m, vec3(c.xy + vec2(cos(a), sin(a)) * r * naM, c.z - r * 0.4 * dz));
   }
-  return s * 0.1;
+  if (plne)
+    for (int i = 6; i < 10; i++) {
+      float r = sqrt((float(i) + 0.5) / nf) * R;
+      a += 2.3999632;
+      s += texture(m, vec3(c.xy + vec2(cos(a), sin(a)) * r * naM, c.z - r * 0.4 * dz));
+    }
+  return s / nf;
 }
 float stinSlunce() {
   float ph = ign2(gl_FragCoord.xy);
