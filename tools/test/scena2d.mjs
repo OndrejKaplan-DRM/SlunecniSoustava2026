@@ -1,6 +1,6 @@
 // Rychlá náhledovna 2D ilustrací příběhů (3.2): vykreslí scénu bez aplikace a bez WebGL, čas je řízený – jeden snímek za zlomek
 // sekundy místo minuty. node tools/test/scena2d.mjs <složka> '<JSON kroků>'
-// krok = [jméno, scéna, [[fáze, po kolika s další], …], "ŠÍŘKAxVÝŠKA"?]; scéna = rady | folie | namesti | cukr | dotek | ruka | stin | rod | kuze | pocatek | strom | okno | rok | pec | pole | hvezda | mracno | kolobeh | stari
+// krok = [jméno, scéna, [[fáze, po kolika s další], …], "ŠÍŘKAxVÝŠKA"?]; jména scén jsou v tabulce SCENY níž.
 // Příklad: ["zlato","namesti",[["zlato",4]]]; fáze „klik:x,y“ klepne do scény (podíl šířky a výšky okna).
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import { build } from 'esbuild';
@@ -9,37 +9,45 @@ import fs from 'fs';
 import path from 'path';
 const [out = '/tmp/scena2d', kj = '[]'] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
+/* jméno scény → [soubor v src/render/pribehy, továrna]; sestaví se jen ty, které kroky používají */
+const SCENY = {
+  rady: ['atom_mikro.js', 'createRady'],
+  folie: ['atom_folie.js', 'createFolie'],
+  namesti: ['atom_namesti.js', 'createNamesti'],
+  cukr: ['atom_dotek.js', 'createCukr'],
+  dotek: ['atom_dotek.js', 'createDotek'],
+  ruka: ['atom_ruka.js', 'createRuka'],
+  rod: ['bunka_cesta.js', 'createCesta'],
+  kuze: ['kuze_scena.js', 'createKuze'],
+  pocatek: ['pocatek_scena.js', 'createPocatek'],
+  strom: ['strom_zivota.js', 'createStrom'],
+  okno: ['slza_okno.js', 'createOkno'],
+  rok: ['slza_rok.js', 'createRok'],
+  pec: ['slza_pec.js', 'createPec'],
+  pole: ['slza_pole.js', 'createPole'],
+  hvezda: ['slza_hvezda.js', 'createHvezda'],
+  mracno: ['slza_mracno.js', 'createMracno'],
+  kolobeh: ['slza_kolobeh.js', 'createKolobeh'],
+  stari: ['slza_stari.js', 'createStari'],
+  noc: ['neu_okno.js', 'createOknoNoc'],
+  zemer: ['neu_zeme.js', 'createZemeRez'],
+  nadrz: ['neu_nadrz.js', 'createNadrz'],
+  snimek: ['neu_snimek.js', 'createSnimekScena'],
+  deska: ['neu_deska.js', 'createDeska'],
+  koule: ['neu_koule.js', 'createKoule'],
+  jaro: ['jaro_scena.js', 'createJaro'],
+  svit: ['svit_okno.js', 'createSvit'],
+  oknoa: ['atom_okno.js', 'createOknoAtom'],
+  zeptej: ['elektron_zeptej.js', 'createZeptej'],
+  pad: ['elektron_pad.js', 'createPad'],
+};
+const chci = [...new Set(JSON.parse(kj).map((k) => k[1]))].filter((k) => SCENY[k]);
 const vstup = `
 import { kit } from './src/render/pribehy/bunka_kresba.js';
-import { createRady } from './src/render/pribehy/atom_mikro.js';
-import { createFolie } from './src/render/pribehy/atom_folie.js';
-import { createNamesti } from './src/render/pribehy/atom_namesti.js';
-import { createCukr, createDotek } from './src/render/pribehy/atom_dotek.js';
-import { createRuka } from './src/render/pribehy/atom_ruka.js';
 import { createStinohra } from './src/ui/pribehy/stinohra.js';
 import { obrStav } from './src/render/pribehy/obrazky.js';
-import { createCesta } from './src/render/pribehy/bunka_cesta.js';
-import { createKuze } from './src/render/pribehy/kuze_scena.js';
-import { createPocatek } from './src/render/pribehy/pocatek_scena.js';
-import { createStrom } from './src/render/pribehy/strom_zivota.js';
-import { createOkno } from './src/render/pribehy/slza_okno.js';
-import { createRok } from './src/render/pribehy/slza_rok.js';
-import { createPec } from './src/render/pribehy/slza_pec.js';
-import { createPole } from './src/render/pribehy/slza_pole.js';
-import { createHvezda } from './src/render/pribehy/slza_hvezda.js';
-import { createMracno } from './src/render/pribehy/slza_mracno.js';
-import { createKolobeh } from './src/render/pribehy/slza_kolobeh.js';
-import { createStari } from './src/render/pribehy/slza_stari.js';
-import { createOknoNoc } from './src/render/pribehy/neu_okno.js';
-import { createZemeRez } from './src/render/pribehy/neu_zeme.js';
-import { createNadrz } from './src/render/pribehy/neu_nadrz.js';
-import { createSnimekScena } from './src/render/pribehy/neu_snimek.js';
-import { createDeska } from './src/render/pribehy/neu_deska.js';
-import { createKoule } from './src/render/pribehy/neu_koule.js';
-import { createJaro } from './src/render/pribehy/jaro_scena.js';
-import { createSvit } from './src/render/pribehy/svit_okno.js';
-import { createOknoAtom } from './src/render/pribehy/atom_okno.js';
-window.Q = { kit, obrStav, createStinohra, S: { rady: createRady, folie: createFolie, namesti: createNamesti, cukr: createCukr, dotek: createDotek, ruka: createRuka, rod: createCesta, kuze: createKuze, pocatek: createPocatek, strom: createStrom, okno: createOkno, rok: createRok, pec: createPec, pole: createPole, hvezda: createHvezda, mracno: createMracno, kolobeh: createKolobeh, stari: createStari, noc: createOknoNoc, zemer: createZemeRez, nadrz: createNadrz, snimek: createSnimekScena, deska: createDeska, koule: createKoule, jaro: createJaro, svit: createSvit, oknoa: createOknoAtom } };
+${chci.map((k) => `import { ${SCENY[k][1]} as T_${k} } from './src/render/pribehy/${SCENY[k][0]}';`).join('\n')}
+window.Q = { kit, obrStav, createStinohra, S: { ${chci.map((k) => `${k}: T_${k}`).join(', ')} } };
 `;
 const r = await build({
   stdin: { contents: vstup, resolveDir: process.cwd() },

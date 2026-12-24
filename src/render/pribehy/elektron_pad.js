@@ -1,0 +1,236 @@
+// Soustava 200 – P17 Elektron není kulička: planeta, která by spadla (F-ATO-10, 3.2). Stará představa: elektron obíhá jádro
+// jako planeta. Kroužící náboj ale vyzařuje a ztrácí energii; z Larmorova vzorce vyjde poloměr dráhy r(t) = r₀·(1 − t/T)^(1/3)
+// a doba pádu T = a₀³/(4·r_e²·c) = 15,6 ps (Olsen a McDonald, Princeton 2017; konstanty CODATA 2018). Úhlová rychlost roste
+// jako r^(−3/2), proto se vlny zkracují. Zpomaleno a zjednodušeno: skutečných oběhů by bylo přes sto tisíc a světlo by bylo
+// ultrafialové, barvy jsou posunuté do viditelného. Vlna: rotující náboj vysílá spirálu, bod vyslaný v čase t' je ve
+// vzdálenosti v·(t − t') ve směru, kterým tehdy elektron stál.
+import { dio } from './dio.js';
+import { TAU, hl, sat, mix } from './bunka_kresba.js';
+import { jadro } from './elektron_zeptej.js';
+import { barvaVlny, duha, ram, cary, mista, stupnice, VODIK } from './spektrum.js';
+
+const PS = 15.6 /* pikosekund trvá pád */,
+  T = 6.4 /* s: jak dlouho ho kreslíme */,
+  W0 = TAU * 0.52 /* úhlová rychlost na začátku */,
+  TL = 0.46 /* sklon dráhy: svislé zploštění */,
+  NATOC = -0.16;
+
+/* poloměr (podíl počátečního) a úhel v čase t sekund od začátku pádu */
+const polomer = (t) => Math.cbrt(sat(1 - t / T)),
+  uhel = (t) => 2 * W0 * T * (1 - Math.sqrt(sat(1 - t / T)));
+/* vlnová délka pro kreslení: od červené k fialové a dál (∝ 1/ω) */
+const delka = (t) => 690 * Math.sqrt(sat(1 - t / T));
+
+export function createPad(K) {
+  const D = dio(K),
+    g = K.g;
+  const st = { f: '', bezi: false, fi0: -2.55, tb: 0, svit: 0, pad: 0, tuk: null };
+  const geo = () => {
+    const T0 = D.H * 0.09,
+      B = D.H * 0.91;
+    return { x: D.W / 2, y: mix(T0, B, st.f === 'duha' ? 0.36 : 0.46), R: Math.min(D.W * (D.tel ? 0.4 : 0.3), (B - T0) * 0.46) };
+  };
+  const vRovine = (G, r, fi) => {
+    const x = r * Math.cos(fi),
+      y = r * Math.sin(fi) * TL,
+      c = Math.cos(NATOC),
+      s = Math.sin(NATOC);
+    return [G.x + x * c - y * s, G.y + x * s + y * c];
+  };
+  /* kde je elektron v čase now: { r, fi, t (s pádu, nebo −1) } */
+  function kde(now) {
+    if (st.pad) {
+      const t = (now - st.pad) / 1000;
+      return { r: polomer(t), fi: st.fiP + uhel(t), t };
+    }
+    return { r: 1, fi: st.bezi ? st.fi0 + ((now - st.tb) / 1000) * W0 : st.fi0, t: -1 };
+  }
+  const spust = (now) => {
+      if (st.bezi) return;
+      st.bezi = true;
+      st.tb = now;
+    },
+    zacniPad = (now) => {
+      st.fiP = kde(now).fi % TAU;
+      st.pad = now;
+    };
+  /* spirálová vlna: body vyslané v minulých sekundách */
+  function vlna(G, now, a) {
+    const od = st.pad ? (now - st.pad) / 1000 : 0,
+      v = G.R * 0.62 /* bodů za sekundu */,
+      dosah = Math.hypot(D.W, D.H) * 0.62,
+      N = 420,
+      dtMax = dosah / v;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    let skup = [];
+    const kresli = (l, al) => {
+      if (skup.length < 2) return;
+      const [r, gg, b] = l < 380 ? [150 + (380 - Math.max(200, l)) * 0.5, 120 + (380 - Math.max(200, l)) * 0.7, 255] : barvaVlny(Math.max(405, l));
+      for (const [w, k] of [
+        [7, 0.16],
+        [2.2, 0.62],
+      ]) {
+        g.lineWidth = w;
+        g.strokeStyle = `rgba(${r | 0},${gg | 0},${b | 0},${(al * k * a).toFixed(3)})`;
+        g.beginPath();
+        skup.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y));
+        g.stroke();
+      }
+    };
+    for (let i = 0; i <= N; i++) {
+      const s = (i / N) * dtMax /* kolik sekund zpátky */,
+        te = now - s * 1000;
+      if (te < st.svit) break;
+      const tp = od - s;
+      let r, fi, l;
+      if (st.pad && tp >= 0) {
+        if (tp > T * 0.999) continue;
+        ((r = polomer(tp)), (fi = st.fiP + uhel(tp)), (l = delka(tp)));
+      } else ((r = 1), (l = 690), (fi = st.pad ? st.fiP - (s - od) * W0 : kde(te).fi));
+      const p = vRovine(G, r * G.R + v * s, fi);
+      skup.push(p);
+      if (skup.length >= 9 || i === N) {
+        const d = (v * s) / dosah;
+        kresli(l, sat(1 - d) ** 1.2 * sat(d * 14 + 0.25));
+        skup = [p];
+      }
+    }
+    g.restore();
+  }
+  function draha(G, a) {
+    if (a <= 0) return;
+    g.save();
+    g.translate(G.x, G.y);
+    g.rotate(NATOC);
+    g.beginPath();
+    g.ellipse(0, 0, G.R, G.R * TL, 0, 0, TAU);
+    for (const [w, k] of [
+      [7, 0.07],
+      [1.5, 0.6],
+    ]) {
+      g.lineWidth = w;
+      g.strokeStyle = `rgba(196, 212, 255, ${k * a})`;
+      g.stroke();
+    }
+    g.restore();
+  }
+  function elektron(G, p, now, a) {
+    const [x, y] = vRovine(G, p.r * G.R, p.fi),
+      r = D.tel ? 7 : 9;
+    /* stopa: kde byl elektron v poslední třetině sekundy */
+    if (st.bezi || st.pad)
+      for (let i = 1; i < 14; i++) {
+        const q = kde(now - i * 24);
+        if (now - i * 24 < st.tb) break;
+        const [u, v] = vRovine(G, q.r * G.R, q.fi);
+        D.svit(u, v, r * (1.5 - i * 0.06), '110,160,255', 0.32 * a * (1 - i / 14));
+      }
+    D.svit(x, y, r * 4.4, '110,160,255', 0.5 * a);
+    K.koule(x, y, r, '#f4f8ff', '#3d6fe0', a);
+    return [x, y];
+  }
+  return {
+    volna: () => st.f === 'hra',
+    klik() {
+      spust(performance.now());
+      if (st.tuk) st.tuk(1);
+      return true;
+    },
+    naTap: (f) => (st.tuk = f),
+    dohraj: () => spust(performance.now()),
+    stav: () => ({ faze: st.f, bezi: st.bezi, pad: !!st.pad }),
+    stitek: (f) =>
+      ({ 1: 'stará představa', hra: 'stará představa', svit: 'ilustrace', konec: 'ilustrace' })[f] || 'ilustrace, zpomaleně a v posunutých barvách',
+    faze(f, rychle) {
+      const now = performance.now();
+      st.f = f;
+      if (f === '1' || f === 'hra') Object.assign(st, { bezi: false, svit: 0, pad: 0 });
+      else if (!st.bezi) spust(now - (rychle ? 9000 : 0));
+      if (f === 'svit') ((st.svit = now), (st.pad = 0));
+      if (f === 'spirala' || f === 'hodiny' || f === 'duha') {
+        if (!st.svit) st.svit = now - 4000;
+        zacniPad(rychle ? now - 9000 : now + (f === 'spirala' ? 900 : 300));
+      }
+    },
+    draw(t, f, tf) {
+      const G = geo(),
+        now = performance.now();
+      D.spad(g, [
+        [0, '#02040b'],
+        [0.5, '#060b1a'],
+        [1, '#02040b'],
+      ]);
+      const konec = f === 'konec' ? hl(sat((tf - 0.2) / 1.4)) : 0,
+        p = kde(st.pad && now < st.pad ? st.pad : now),
+        dopad = st.pad ? (now - st.pad) / 1000 - T : -1;
+      if (st.svit) vlna(G, now, 1 - konec);
+      draha(G, (st.pad && now > st.pad ? 0.36 : 1) * (1 - konec) * hl(sat(tf / (f === '1' ? 1.2 : 0.01))));
+      const vzadu = Math.sin(p.fi) < 0;
+      if (!vzadu) jadro(D, G.x, G.y, D.tel ? 8 : 10, 1, t);
+      if (dopad < 0) {
+        const [x, y] = elektron(G, p, now, 1 - konec);
+        if (f === '1') D.stitek('elektron', x - 7, y - 6, x - G.R * 0.18, y - G.R * 0.26, sat((tf - 1) / 0.7), D.tel ? 14 : 16);
+        if (f === 'hra' && !st.bezi) {
+          const a = sat((tf - 1) / 0.6) * (0.7 + 0.3 * Math.sin(t * 3.2));
+          g.globalAlpha = a;
+          g.strokeStyle = '#ffe2a6';
+          g.lineWidth = 1.6;
+          g.beginPath();
+          g.arc(x, y, 19 + 3 * Math.sin(t * 3.2), 0, TAU);
+          g.stroke();
+          g.globalAlpha = 1;
+          D.popis('klepni a postrč elektron', x + (D.tel ? 40 : 0), y + 46, D.tel ? 14 : 16, a);
+        }
+      }
+      if (vzadu) jadro(D, G.x, G.y, D.tel ? 8 : 10, 1, t);
+      if (f === '1') D.stitek('jádro', G.x + 12, G.y - 10, G.x + G.R * 0.3, G.y - G.R * 0.26, sat((tf - 1.5) / 0.7), D.tel ? 14 : 16);
+      /* dopad: záblesk a kruh, který doběhne do ztracena */
+      if (dopad >= 0 && dopad < 1.6 && f !== 'konec') {
+        const u = dopad / 1.6;
+        D.svit(G.x, G.y, G.R * (0.3 + 1.3 * u), '190,170,255', 0.95 * (1 - u) ** 2);
+        D.svit(G.x, G.y, G.R * 0.4, '255,255,255', (1 - sat(u * 3)) ** 2);
+      }
+      if (f === 'hodiny') hodiny(G, sat((now - st.pad) / 1000 / T), hl(sat(tf / 0.6)));
+      if (f === 'duha') pruhy(sat((now - st.pad) / 1000 / T), hl(sat(tf / 0.8)));
+      D.vineta(0.42);
+    },
+  };
+  /* kolik času uteklo doopravdy: prstenec a číslo v biliontinách sekundy */
+  function hodiny(G, u, a) {
+    const r = D.tel ? 40 : Math.min(66, D.H * 0.075),
+      x = D.tel ? D.W * 0.5 : D.W * 0.5 + G.R * 1.32 + r,
+      y = D.tel ? D.H * 0.735 : G.y,
+      n = Math.round(PS * u);
+    g.globalAlpha = a;
+    g.fillStyle = 'rgba(4, 8, 20, 0.62)';
+    g.beginPath();
+    g.arc(x, y, r + 9, 0, TAU);
+    g.fill();
+    g.lineWidth = 5;
+    g.strokeStyle = 'rgba(200, 214, 255, 0.18)';
+    g.beginPath();
+    g.arc(x, y, r, 0, TAU);
+    g.stroke();
+    g.strokeStyle = '#ffd98a';
+    g.lineCap = 'round';
+    g.beginPath();
+    g.arc(x, y, r, -TAU / 4, -TAU / 4 + TAU * u);
+    g.stroke();
+    g.globalAlpha = 1;
+    D.titul(String(n), x, y + 1, D.tel ? 34 : 50, { zar: 'center', a });
+    D.popis('biliontin sekundy', x, y + r + (D.tel ? 24 : 30), D.tel ? 14 : 17, a);
+  }
+  function pruhy(u, a) {
+    const [A, B] = mista(D, 2);
+    ram(g, A.x, A.y, A.w, A.h, a);
+    ram(g, B.x, B.y, B.w, B.h, a);
+    D.napis('elektron, který krouží a padá', A.x, A.y - 15, A.vel, { a });
+    D.napis('vodík doopravdy', B.x, B.y - 15, B.vel, { a });
+    duha(g, 'plna', A.x, A.y, A.w, A.h, () => 1, a, 1 - hl(sat(u * 1.15)), 1);
+    cary(g, VODIK, B.x, B.y, B.w, B.h, a);
+    stupnice(D, B.x, B.y + B.h + 6, B.w, a, 11);
+  }
+}
