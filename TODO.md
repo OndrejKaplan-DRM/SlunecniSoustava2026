@@ -2,29 +2,14 @@
 
 Aktualizuje se na konci každého kroku a před koncem sešny. Starší historie verzí: `docs/ZMENY.md`. Důvody rozhodnutí: `DECISIONS.md`.
 
-## ROZDĚLÁNO 24. 12. 2026 15:25 (přerušeno limitem) – odtud navázat
-Větev `iterace-34`. Balíček u Ondřeje (24. 12. 12:12) tyhle změny ještě **neobsahuje**.
-
-Hotové obrazy, viděné v náhledu scény (`scena2d`), ale **ještě neprošly celou zkouškou v aplikaci**:
-- P17 mosazný planetostroj (`elektron_pad.js`, `tools/ilustrace/planetostroj.py`), P14 miska se 40 000 kuličkami (`slza_pole.js`, `miska.py`,
-  `misky/nasyp.c`), P15 kambrické moře (`cesta_kambrium.js`, `kambrium.py`; hejno rybek `p15_rybka`), P14 popisek o deuteriu.
-- Opravy po průchodu na telefonu: P14 písmo 11,5 px a údaj o snímku vlevo vedle tabulky, P17 pás spektra o 22 px výš,
-  lišta ovládání nevyskočí hned po hře (`vyprava.js`, `hraDo`).
-
-Rozdělané: **P15 „Dopad planetky“** (`rod:krize_dopad`, dnes ploché siluety v `cesta_krize.js`):
-1. `tools/ilustrace/konec_kridy.py` kreslí vrstvy `zem|kostra|ptak|savec|vse` (+ `vysku`); vzhled ověřen náhledy, je výborný. Doladit světlo na savci
-   (poslední náhled `VYREZ=0.1,0.72,0.42,0.95 … vse … 2880 40`), přidat samostatnou vrstvu `kmen` (savec vyleze zpoza kmenu) a režim `nebe`.
-2. Podklady stáhnout znovu, když zmizí z /tmp: `hledej.py stahni e9fa58a7f25645db99b9519073c88b40 6b36ba4fba994bb59efeddf09034920c`; z api.polyhaven.com
-   `dead_tree_trunk`, `street_rat` (gltf 2k → `/tmp/ph/<jméno>/`), `burned_ground_01` (2k jpg → `/tmp/hl/tr/bg_diff|disp|nor|rough.jpg`), nebe `kiara_1_dawn`
-   a `the_sky_is_on_fire` (Tonemapped JPG → `/tmp/hl/tr/`).
-3. Děj na slova: „planetka“ 1,74 s, „vymřou všichni dinosauři“ 2,8 s, „kromě ptáků“ 4,5–4,9 s; druhá věta „malý savec“ 0,94 s, „přežije“ 2,14 s.
-   Klidné nebe s horami a malými siluetami → záblesk → hořící nebe (tatáž silueta hor) → tma, z ní kostra → pták na ocase → savec zpoza kmenu, nit přes něj.
-4. Do `obrazy.js` a `CREDITS.md` autory: Thomas Flynn / Smithsonian (CC0), Virtual Museums of Małopolska (CC0), Sean Buckley, Rob Tuytel, Greg Zaal (Poly Haven, CC0);
-   ke kambriu Dolores (CC BY 4.0), Digital Atlas of Ancient Life (CC0), Rob Tuytel – v `obrazy.js` už jsou, v `CREDITS.md` ještě ne; doplnit i `p15_rybka`.
-
-Potom: `docs/KVALITA_3_2.md` 376–383 jsou zapsané (doplnit dopad), počet změn v `README.md` (375), `docs/ZMENY.md`, `ARCHITECTURE.md`, `zdroje/SLZA.md` (tečky → kuličky),
-`zdroje/BUNKA.md` (kambrium), `npm run obrazy`, `test:pribehy`, `test:fakta`, příběhy P14, P15, P17 s hlasem i na telefonu, `tut`, složka a zip (přírůstek proti složce
-z 23. 12.), poslat Ondřejovi. Pomocné skripty sešny: `tools/archiv/sesna_2026-12-24/`.
+## ROZDĚLÁNO 24. 12. 2026 (pokračuje od 17:04 po obnovení limitu)
+Větev `iterace-34`. Balíček u Ondřeje (24. 12. 12:12) změny z odpoledne ještě **neobsahuje**.
+- Hotové obrazy viděné v náhledu scény: P17 planetostroj, P14 miska se 40 000 kuličkami, P15 kambrické moře, P15 dopad planetky (počítač).
+- Zbývá: vrstvy dopadu pro telefon (`konec_kridy.py … vysku` → `p15_*_v`, místa do `src/data/dopad.json`), ostřejší savec (2880 bodů),
+  příběhy P14, P15, P17 s hlasem i na telefonu, `tut`, složka, `t_slozka`, zip (přírůstek proti složce z 23. 12.), mřížka dřív → teď, poslat Ondřejovi.
+- Podklady k obrazu dopadu, když zmizí z /tmp: `hledej.py stahni e9fa58a7f25645db99b9519073c88b40 6b36ba4fba994bb59efeddf09034920c`; z api.polyhaven.com
+  `dead_tree_trunk`, `street_rat` (gltf 2k → `/tmp/ph/<jméno>/`), `burned_ground_01` (2k jpg → `/tmp/hl/tr/bg_diff|disp|nor|rough.jpg`), nebe `kiara_1_dawn`
+  a `the_sky_is_on_fire` (Tonemapped JPG → `/tmp/hl/tr/`). Pomocné skripty sešny: `tools/archiv/sesna_2026-12-24/`.
 
 ## Cesta k vydání do škol a školek (Ondřej, 29. 11. 2026)
 Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak v polovině práce“. Před vydáním:

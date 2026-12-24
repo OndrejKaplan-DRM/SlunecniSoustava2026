@@ -13,7 +13,7 @@
 | Ptáci jsou dinosauři | Brusatte, O’Connor a Jarvis 2015, Current Biology 25, R888 | zastávka Ptáci, kos na stromě |
 | Nohy s prsty vznikly ještě ve vodě (prsty i žábry) | Coates a Clack 1990, 1991, Nature | zastávka Ryba s nohama (21. 12.) |
 | Stopy čtyřnožců ze Zachełmie (Polsko) asi 395 milionů let | Niedźwiedzki a kol. 2010, Nature 463, 43 | značka „nohy s prsty“, zastávka Stopy |
-| Zvířata v kambrickém moři: Anomalocaris canadensis (s klepety a ocasem asi půl metru), Opabinia (do 7 cm), Hallucigenia (asi 1,5 cm), Emeraldella, trilobiti, houby; asi 505–508 milionů let, na kalendáři 18. 12., den po začátku kambria | Royal Ontario Museum, The Burgess Shale (ověřeno 24. 12. 2026) | obraz `p15_kambrium` |
+| Zvířata v kambrickém moři: Anomalocaris canadensis (tělo 34–38 cm bez klepet a ocasního vějíře), Opabinia (do 7 cm), Hallucigenia (0,5–5,5 cm), Emeraldella, trilobiti, houby; asi 505–508 milionů let, na kalendáři 18. 12., den po začátku kambria | Royal Ontario Museum, The Burgess Shale (ověřeno 24. 12. 2026) | obraz `p15_kambrium` |
 | Nejstarší obratlovci bez čelistí z Čcheng-ťiangu asi 518 milionů let, 2,5–2,8 cm | Shu a kol. 1999, Nature 402, 42 | zastávka Rybka |
 | Sněhová koule: led až k rovníku (717–659 a do 635 milionů let) | Hoffman a kol. 2017, Science Advances 3, e1600983 | úsek „sněhová koule“, zastávky Led a Krize – led |
 | Mezi 2 a 1 miliardou let den asi 19 hodin | Mitchell a Kirscher 2023, Nature Geoscience 16, 567 | úsek „nuda“, hodiny dne 19 h |
