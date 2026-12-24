@@ -386,3 +386,10 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 320. Záře kolem Slunce zakrývala ve filtrech okraj → slabší, vyniknou protuberance.
 321. Nápis přes rám stínítka u dvou štěrbin → stínítko stojí níž.
 322. „Světlo Vegy“ bylo psané přes popsaný papír → pruh má tmavý podklad.
+323. Šestý plakát v Průvodci stál sám v řadě přes půl okna → počet sloupců se řídí počtem příběhů, poslední řada je plná.
+324. Na úvodní obrazovce spadl šestý plakát do druhé řady přes Zemi → všechny plakáty stojí v jedné řadě.
+325. Aplikace v půlce obrazovky (dvě okna vedle sebe) měla zmenšený úvod uprostřed Země → velký název, zlaté tlačítko a řada plakátů jako na tabletu.
+326. Název na tabletu se lámal, „200“ zůstala na druhém řádku → jeden řádek.
+327. Slza na plakátu vypadala jako šedý papírový kužel → vykreslená kapka, ve které se vzhůru nohama láme zbytek hvězdy Cassiopeia A. Stejná uzavírá větu „a nebylo by čím plakat“ v příběhu.
+328. V rohu plakátu s buňkou prosvítalo datum ze scény → pryč.
+329. Vzdálenosti šesti kulových hvězdokup (M 4, M 22, M 54, NGC 2808, NGC 6397, Terzan 5) podle družice Gaia místo starších odhadů.

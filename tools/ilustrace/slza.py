@@ -1,6 +1,6 @@
 """Obrazy k příběhu P14 Slza stará 13,8 miliardy let (3.2), vlastní modely v Cycles.
 python3 tools/ilustrace/slza.py <scéna> <výstup.png> [šířka] [vzorků] [snímek okna]
-kapka (slza, která láme obraz zimního okna vzhůru nohama), kapky (rosa na skle), sklenice (voda na parapetu), voda (16 natočení molekuly vody), deuterium (8 natočení molekuly
+kapka (slza, která láme obraz zimního okna vzhůru nohama), kapka_casa (táž slza před zbytkem hvězdy), kapky (rosa na skle), sklenice (voda na parapetu), voda (16 natočení molekuly vody), deuterium (8 natočení molekuly
 s těžkým vodíkem), jadra (proton, neutron, deuterium, helium, lithium), hvezda (hmotná hvězda v řezu), zrna (prach v ledu)."""
 import math
 import os
@@ -61,14 +61,14 @@ def voda_material(jm='voda', ior=1.333, barva_=(1, 1, 1)):
     return m
 
 
-def rendruj_hdr(out, W, H, vz, expozice=0.0):
+def rendruj_hdr(out, W, H, vz, expozice=0.0, pohled=('AgX', 'AgX - Medium High Contrast')):
     """jako rendruj(), ale okolí zůstane z panoramatu a sklo je neprůhledné (obraz okolí je v lomu)"""
     sc = B.sc
+    sc.render.engine = 'CYCLES'
     sc.render.film_transparent = True
     sc.cycles.film_transparent_glass = False
     sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples = W, H, vz
-    sc.view_settings.view_transform = 'AgX'
-    sc.view_settings.look = 'AgX - Medium High Contrast'
+    sc.view_settings.view_transform, sc.view_settings.look = pohled
     sc.view_settings.exposure = expozice
     sc.cycles.transmission_bounces = sc.cycles.max_bounces = 14
     sc.cycles.caustics_refractive = sc.cycles.caustics_reflective = False
@@ -78,9 +78,7 @@ def rendruj_hdr(out, W, H, vz, expozice=0.0):
     bpy.ops.render.render(write_still=True)
 
 
-def kapka(out, W=900, vz=128):
-    """slza na skle: krajina za oknem je v ní převrácená; okolí průhledné"""
-    cisto()
+def slza_sit():
     n = 200
     T = np.linspace(0, math.pi, n)
     r = np.sin(T) * np.sin(T / 2) ** 1.55
@@ -90,9 +88,65 @@ def kapka(out, W=900, vz=128):
     V = [(q * math.cos(a), -q * math.sin(a) * 0.74, h) for q, h in zip(r, z) for a in np.linspace(0, 2 * math.pi, S, endpoint=False)]
     F = [(i * S + k, i * S + (k + 1) % S, (i + 1) * S + (k + 1) % S, (i + 1) * S + k) for i in range(n - 1) for k in range(S)]
     sit('slza', np.array(V), F, None, 0).data.materials.append(voda_material())
+
+
+def kapka(out, W=900, vz=128):
+    """slza na skle: krajina za oknem je v ní převrácená; okolí průhledné"""
+    cisto()
+    slza_sit()
     svet_hdr(44)
     kamera_((0, -9, 0.05), (0, 0, 0.02), 108)
     rendruj_hdr(out, W, int(W * 1.42), vz, -1.1)
+
+
+def kapka_casa(out, W=900, vz=160, dal=14, sila=180, uhel=150):
+    """táž slza před zbytkem po výbuchu hvězdy Cassiopeia A (snímek dalekohledu Webb, dist/obr/p14_casa.webp): láme ho vzhůru nohama.
+    Snímek je svítící deska za slzou, kamera ji nevidí; malé okno vlevo nahoře dělá odlesk hladiny."""
+    from PIL import Image
+
+    cisto()
+    slza_sit()
+    Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../dist/obr/p14_casa.webp')).convert('RGB').save('/tmp/casa.png')
+
+    def deska(jm, stred, rozmer, sila, obraz=None):
+        a, b = rozmer[0] / 2, rozmer[1] / 2
+        x, y, z = stred
+        o = sit(jm, np.array([(x - a, y, z - b), (x + a, y, z - b), (x + a, y, z + b), (x - a, y, z + b)]), [(0, 1, 2, 3)], None, 0)
+        me = o.data
+        uv = me.uv_layers.new(name='uv')
+        for i, q in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]):
+            uv.data[i].uv = q
+        m = bpy.data.materials.new(jm)
+        m.use_nodes = True
+        N, l = m.node_tree.nodes, m.node_tree.links
+        N.clear()
+        e, u = N.new('ShaderNodeEmission'), N.new('ShaderNodeOutputMaterial')
+        e.inputs['Strength'].default_value = sila
+        if obraz:
+            t = N.new('ShaderNodeTexImage')
+            t.image = bpy.data.images.load(obraz)
+            t.extension = 'CLIP'
+            l.new(t.outputs['Color'], e.inputs['Color'])
+        l.new(e.outputs[0], u.inputs['Surface'])
+        me.materials.append(m)
+        o.visible_camera = o.visible_diffuse = o.visible_shadow = False
+        return o
+
+    deska('casa', (0, dal, 0), (dal * uhel / 100, dal * uhel / 100 * 1.145), sila / 100, '/tmp/casa.png').visible_glossy = False
+    m = bpy.data.materials.new('odlesk')
+    m.use_nodes = True
+    N, l = m.node_tree.nodes, m.node_tree.links
+    N.clear()
+    e, u = N.new('ShaderNodeEmission'), N.new('ShaderNodeOutputMaterial')
+    e.inputs['Strength'].default_value = 24
+    l.new(e.outputs[0], u.inputs['Surface'])
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=(-5.5, -5.2, 5.2))
+    o = bpy.context.object
+    o.scale = (0.8, 0.8, 1.5)
+    o.data.materials.append(m)
+    o.visible_camera = o.visible_transmission = False
+    kamera_((0, -9, 0.05), (0, 0, 0.02), 108)
+    rendruj_hdr(out, W, int(W * 1.42), vz, 0.0, ('Standard', 'None'))
 
 
 def kapky(out, W=2000, vz=48):
@@ -421,6 +475,6 @@ def zrna(out, W=1290, vz=48, s_ledem=1):
     rendruj(out, W, W * 2 // 3, vz, pozadi=(0.05, 0.08, 0.14), sila=0.8, expozice=0.15, look=LOOK)
 
 
-SCENY = dict(hrdina=hrdina, kapka=kapka, kapky=kapky, sklenice=sklenice, voda=voda, deuterium=deuterium, jadra=jadra, hvezda=hvezda, zrna=zrna)
+SCENY = dict(hrdina=hrdina, kapka=kapka, kapka_casa=kapka_casa, kapky=kapky, sklenice=sklenice, voda=voda, deuterium=deuterium, jadra=jadra, hvezda=hvezda, zrna=zrna)
 if __name__ == '__main__':
     SCENY[sys.argv[1]](os.path.abspath(sys.argv[2]), *[int(x) if x.isdigit() else x for x in sys.argv[3:]])

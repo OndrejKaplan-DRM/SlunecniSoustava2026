@@ -67,6 +67,7 @@ u každé kapitoly.
 | hora Ikenojama v řezu s nádrží | `p02_hora` | p02.detektor | Výšky hory Ikenojama: AWS Terrain Tiles (Mapzen, SRTM a další) | `tools/ilustrace/nastenka.py hora` |
 | zimní krajina za oknem | `p14_zima` `p14_zima_m` `p14_obloha` | p14.pohreb, p14.domov | Panorama Stierberg Sunrise, Grzegorz Wronkowski, Poly Haven | `tools/ilustrace/foto.py zima` |
 | slza a rosa na skle | `p14_kapka` `p14_kapky` | p14.pohreb, p14.lupa, p14.odpoved, p14.domov | Panorama Stierberg Sunrise, Grzegorz Wronkowski, Poly Haven | `tools/ilustrace/slza.py kapka, kapky` |
+| slza, ve které se láme zbytek hvězdy | `p14_slza_casa` | p14.hvezda | Kasiopeja A: NASA, ESA, CSA, STScI, D. Milisavljevic (Purdue University), T. Temim (Princeton University), I. De Looze (University of Gent) | `tools/ilustrace/slza.py kapka_casa` |
 | sněhové vločky | `p14_vlocky` | p14.domov | Sněhové vločky: Wilson Bentley, 1902 | `tools/ilustrace/foto.py vlocky` |
 | kalendář vesmíru | `p14_rok` | p14.kalendar | Mapa reliktního záření: družice WMAP, 9 let měření, NASA/WMAP Science Team; Galaxie JADES-GS-z14-0: ALMA (ESO/NAOJ/NRAO)/S. Carniani a kol./S. Schouws a kol./JWST: NASA, ESA, CSA, STScI, B. Robertson, B. Johnson, S. Tacchella, P. Cargile; Snímky galaxií a mlhovin ze scén „Objekty na obloze“ (ESO, ESA/Hubble) | `tools/ilustrace/foto.py rok` |
 | pec prvních minut a jádra atomů | `p14_zar` `p14_jadra` | p14.pec | Mapa reliktního záření: družice WMAP, 9 let měření, NASA/WMAP Science Team | `tools/ilustrace/foto.py zar, slza.py jadra` |

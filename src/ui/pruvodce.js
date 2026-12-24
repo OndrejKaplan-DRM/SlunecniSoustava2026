@@ -17,9 +17,9 @@ const CSS = `
 #vy-vyber .sub { margin: 0 0 18px; font-size: 15px; line-height: 1.45; color: #b4bccd; max-width: 62em; }
 #vy-vyber button { cursor: pointer; }
 #vy-vyber .x { position: fixed; right: max(16px, calc((100vw - 1440px) / 2)); top: clamp(12px, 2.2vw, 34px); z-index: 3; width: 44px; height: 44px; border-radius: 50%; font-size: 21px; padding: 0; background: rgba(20, 28, 48, 0.86); }
-.pb-plak { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+.pb-plak { display: grid; grid-template-columns: repeat(var(--sl, 4), 1fr); gap: 14px; }
 .pbh { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0; padding: 0; overflow: hidden; text-align: left; border: none; border-radius: 18px; background: #0a0f1c; color: #fff8ea; cursor: pointer; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1); transition: box-shadow 0.35s; }
-.pbh.hl { grid-row: span 2; aspect-ratio: auto; background: #0a0f1c; border: none; }
+.pbh.hl { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; background: #0a0f1c; border: none; }
 .pbh img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s cubic-bezier(0.2, 0.6, 0.2, 1); }
 .pbh::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3, 5, 12, 0) 34%, rgba(3, 5, 12, 0.62) 68%, rgba(3, 5, 12, 0.9)); }
 /* velká dlaždice: závoj jen pod textem vlevo dole, Slunce uprostřed zůstane zářivé */
@@ -62,9 +62,9 @@ const CSS = `
 #vy-titul b { margin: 8px 0 0; font: 650 clamp(36px, 6vw, 92px)/1.04 "S200 Titul", Georgia, serif; max-width: 13em; text-wrap: balance; }
 #vy-titul .ot { margin-top: 16px; font-size: clamp(16px, 1.6vw, 25px); line-height: 1.35; max-width: 32em; opacity: 0.94; }
 body.mob:not(.land) #vy-titul .tx { bottom: 17vh; } body.mob:not(.land) #vy-titul b { font-size: 40px; }
-body.mob:not(.land) .pb-plak { grid-template-columns: 1fr; } body.mob:not(.land) #vy-vyber .pbh.hl { aspect-ratio: 5 / 4; grid-row: auto; }
-body.mob.land .pb-plak { grid-template-columns: 1fr 1fr; } body.mob.land #vy-vyber .pbh.hl { aspect-ratio: 16 / 9; grid-row: auto; } body.mob.land #vy-vyber .pbh.hl b { font-size: 22px; } body.mob.land #vy-vyber .pbh.hl em { font-size: 13px; margin-bottom: 7px; }
-@media (max-width: 900px) { body:not(.mob) .pb-plak { grid-template-columns: 1fr 1fr; } body:not(.mob) #vy-vyber .pbh.hl { grid-column: span 2; grid-row: auto; aspect-ratio: 2 / 1; } }
+body.mob:not(.land) .pb-plak { grid-template-columns: 1fr; } body.mob:not(.land) #vy-vyber .pbh.hl { aspect-ratio: 5 / 4; grid-area: auto; }
+body.mob.land .pb-plak { grid-template-columns: 1fr 1fr; } body.mob.land #vy-vyber .pbh.hl { aspect-ratio: 16 / 9; grid-area: auto; } body.mob.land #vy-vyber .pbh.hl b { font-size: 22px; } body.mob.land #vy-vyber .pbh.hl em { font-size: 13px; margin-bottom: 7px; }
+@media (max-width: 900px) { body:not(.mob) .pb-plak { grid-template-columns: 1fr 1fr; } body:not(.mob) #vy-vyber .pbh.hl { grid-column: span 2; grid-row: auto; aspect-ratio: 2 / 1; } body:not(.mob) .pb-plak .pbh:last-child:nth-child(even) { grid-column: span 2; aspect-ratio: 3 / 1; } }
 #vy-konec.pb-zaver.on { display: grid; grid-template-columns: 1fr 1fr; gap: 0; width: min(900px, 94vw); padding: 0; overflow: hidden; border-radius: 22px; border-color: rgba(255, 255, 255, 0.14); background: rgba(9, 13, 24, 0.97); }
 #vy-konec.pb-zaver .lv { padding: 26px 26px 24px; } #vy-konec.pb-zaver .lv small { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #ffd98a; }
 #vy-konec.pb-zaver h4 { margin: 6px 0 10px; font: 650 30px/1.12 "S200 Titul", Georgia, serif; color: #fff3d8; }
@@ -128,7 +128,8 @@ export function createPruvodce({ vyb, ttl, kon, H, pamet, spust, nitro }) {
       ),
       h(
         'div',
-        { class: 'pb-plak' },
+        /* velká karta zabere 2 × 2 pole; počet sloupců se volí tak, aby poslední řada byla plná (5 příběhů → 4, 6 → 3) */
+        { class: 'pb-plak', style: `--sl: ${hratelne.length % 3 ? 4 : 3}` },
         [hlavni, ...hratelne.filter((p) => p !== hlavni)].map((p, i) => karta(p, !i))
       ),
       ch.length ? h('p', { class: 'chys' }, `Další příběhy se píšou: ${ch.map((p) => p.nazev).join(', ')}.`) : null,
@@ -258,6 +259,7 @@ export function createPruvodce({ vyb, ttl, kon, H, pamet, spust, nitro }) {
   }
   /* řada plakátů na úvodní obrazovce počítače; pust(tlačítko, id) spustí příběh, jakmile je aplikace připravená */
   function rada(kam, pust) {
+    kam.style.setProperty('--n', hratelne.length); /* tolik plakátů stojí na počítači v řadě */
     kam.replaceChildren(h('h2', null, 'Příběhy'), ...hratelne.map((p) => karta(p, false)));
     kam.addEventListener('click', (e) => {
       const b = e.target.closest('.pbh');

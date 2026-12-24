@@ -21,15 +21,10 @@ const ZABERY = {
         .modulate({ saturation: 1.22 }),
     svetla: 0.075,
   },
-  /* slza, do které se sesypává světlo z Cassiopeie A: jasný zbytek hvězdy a slza ze dvou okamžiků téže scény */
-  p14: {
-    kroky: [
-      ['hvezda', [['slza', 1.4]]],
-      ['hvezda', [['slza', 3.5]]],
-    ],
-  },
+  /* slza před zbytkem hvězdy Cassiopeia A, který se v ní láme vzhůru nohama (stejný obraz jako ve scéně) */
+  p14: { kroky: [['hvezda', [['slza', 1.0]]]], vlozka: ['dist/obr/p14_slza_casa.webp', 800, 455, 812] },
   /* buňka s jádrem */
-  p15: { kroky: [['rod', [['jadro', 0.5]]]] },
+  p15: { kroky: [['rod', [['jadro', 0.3]]]] } /* později se do rohu rozsvěcí datum */,
   /* atom vodíku z teček a jeho podpis: čtyři čáry na místech podle vlnové délky (380 až 700 nm přes šířku) */
   p17: {
     kroky: [
@@ -78,6 +73,22 @@ for (const [id, z] of dily) {
     o = await sharp(o)
       .composite([{ input: await vyrez(`${T}/${id}_${i}.jpg`, z).toBuffer(), blend: 'lighten' }])
       .toBuffer();
+  if (z.vlozka) {
+    /* [obraz s průhledností, střed x, střed y, výška]: pod ním měkký stín, ať se neztratí v jasném pozadí */
+    const [f, x, y, v] = z.vlozka,
+      { data, info } = await sharp(f).resize({ height: v }).toBuffer({ resolveWithObject: true }),
+      stin = await sharp(
+        Buffer.from(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><ellipse cx="${x}" cy="${y + v * 0.12}" rx="${info.width * 0.62}" ry="${v * 0.46}" fill="#02030a" opacity="0.72"/></svg>`
+        )
+      )
+        .blur(46)
+        .png()
+        .toBuffer();
+    o = await sharp(o)
+      .composite([{ input: stin }, { input: data, left: Math.round(x - info.width / 2), top: Math.round(y - v / 2) }])
+      .toBuffer();
+  }
   if (z.cary) {
     /* čáry vodíku přes celý plakát: bílé jádro, barva a měkká záře */
     const pas = (w, b, a) =>

@@ -46,11 +46,12 @@ export function uvnitr(x, y, v, s, q) {
   const [u, a, b] = P[Math.min(P.length - 1, Math.floor(s * P.length))];
   return [x + (a + (b - a) * q) * v, y + u * v];
 }
-/* slza; plny = kreslič obsahu uvnitř obrysu (dostane [x, y, v]), pruhl = jak moc je vidět odraz krajiny */
+/* slza; plny = kreslič obsahu uvnitř obrysu (dostane [x, y, v]), pruhl = jak moc je vidět odraz krajiny,
+   jm = jiný obraz téže slzy (p14_slza_casa láme místo krajiny zbytek hvězdy) */
 export function slza(D, x, y, v, o = {}) {
-  const im = obr('p14_kapka'),
+  const { a = 1, pruhl = 1, plny, jm = 'p14_kapka' } = o,
+    im = obr(jm),
     g = D.g,
-    { a = 1, pruhl = 1, plny } = o,
     w = v / POMER;
   if (!im || a <= 0) return;
   D.svit(x + w * 0.05, y + v * 0.13, w * 1.0, '8,18,36', 0.42 * a, 'source-over');
@@ -77,5 +78,6 @@ export function slza(D, x, y, v, o = {}) {
     g.globalAlpha = 1;
     D.svit(x - w * 0.28, y + v * 0.06, w * 0.14, '255,255,255', 0.35 * a);
   }
-  D.svit(x + w * 0.196, y + v * 0.32, w * 0.12, '255,246,220', 0.75 * a * pruhl);
+  /* odlesk Slunce patří jen k zimní krajině */
+  if (jm === 'p14_kapka') D.svit(x + w * 0.196, y + v * 0.32, w * 0.12, '255,246,220', 0.75 * a * pruhl);
 }

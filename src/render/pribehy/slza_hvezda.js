@@ -314,7 +314,7 @@ export function createHvezda(K) {
     }
     kredit('ESA/Webb, NASA, CSA, STScI', 1);
   }
-  /* světlo z uzlíků se sesype do slzy */
+  /* světlo z uzlíků se sesype do slzy a zbytek hvězdy v ní zůstane, vzhůru nohama jako v každé kapce */
   const KAM = Array.from({ length: 170 }, () => [0, 0]);
   {
     const r = rng(31);
@@ -324,10 +324,10 @@ export function createHvezda(K) {
     const u = hl(sat((tf - 0.4) / 2.6)),
       q = kyslik(t, 9, 1),
       g = D.g;
-    g.fillStyle = `rgba(4,4,10,${0.72 * hl(sat((tf - 1.2) / 2.4))})`;
+    g.fillStyle = `rgba(4,4,10,${0.6 * hl(sat((tf - 1.2) / 2.4))})`;
     g.fillRect(0, 0, D.W, D.H);
     if (!q) return;
-    const v = Math.min((D.B - D.T) * 0.62, D.W * 0.62),
+    const v = Math.min((D.B - D.T) * 0.76, D.W * 1.1) * mix(0.94, 1, hl(sat((tf - 2.2) / 5))),
       x = D.W / 2,
       y = (D.T + D.B) / 2 - (D.tel ? 10 : 6);
     (DATA.casa_uzly || []).forEach(([a, b], i) => {
@@ -346,7 +346,7 @@ export function createHvezda(K) {
         0.95 * (1 - 0.55 * hl(sat((tf - 3.2) / 1.6)))
       );
     });
-    slza(D, x, y, v, { a: hl(sat((tf - 2.4) / 1.8)), pruhl: 0.9 });
+    slza(D, x, y, v, { a: hl(sat((tf - 2.2) / 1.8)), jm: 'p14_slza_casa' });
     void u;
     D.vineta(0.45);
   }

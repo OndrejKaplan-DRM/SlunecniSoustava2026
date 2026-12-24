@@ -93,6 +93,7 @@ export const OBRAZY = [
 
   { s: 'p14_zima p14_zima_m p14_obloha', k: 'p14.pohreb p14.domov', co: 'zimní krajina za oknem', z: 'ph_stierberg', jak: 'ilustrace/foto.py zima' },
   { s: 'p14_kapka p14_kapky', k: 'p14.pohreb p14.lupa p14.odpoved p14.domov', co: 'slza a rosa na skle', z: 'ph_stierberg', jak: 'ilustrace/slza.py kapka, kapky' },
+  { s: 'p14_slza_casa', k: 'p14.hvezda', co: 'slza, ve které se láme zbytek hvězdy', z: 'weic_casa', jak: 'ilustrace/slza.py kapka_casa' },
   { s: 'p14_vlocky', k: 'p14.domov', co: 'sněhové vločky', z: 'bentley', jak: 'ilustrace/foto.py vlocky' },
   { s: 'p14_voda p14_voda_m p14_hrdina', k: 'p14.lupa p14.odpoved', co: 'molekuly vody', z: '', jak: 'ilustrace/slza.py voda, deuterium' },
   { s: 'p14_rok', k: 'p14.kalendar', co: 'kalendář vesmíru', z: 'wmap eso_galaxie obloha', jak: 'ilustrace/foto.py rok' },
