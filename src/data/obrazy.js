@@ -130,7 +130,7 @@ export const OBRAZY = [
     jak: 'ilustrace/planety.py',
   },
   { s: 'p15_prst p15_stopy p15_podled', k: 'p15.zpet p15.vpred', co: 'rybka z kambria, nejstarší stopy, sněhová Země', z: '', jak: 'ilustrace/zivot.py, zivot_breh.py, podled.py' },
-  { s: 'p15_kambrium p15_kambrium_v p15_anomal p15_opabinia', k: 'p15.zpet', co: 'kambrické moře se zvířaty z burgesských břidlic', z: 'kambrium_dio trilobit ph_dno', jak: 'ilustrace/kambrium.py' },
+  { s: 'p15_kambrium p15_kambrium_v p15_anomal p15_opabinia p15_rybka', k: 'p15.zpet', co: 'kambrické moře se zvířaty z burgesských břidlic a hejnem prvních obratlovců', z: 'kambrium_dio trilobit ph_dno', jak: 'ilustrace/kambrium.py' },
   { s: 'p15_bunka p15_archeon p15_bakterie p15_mito p15_sinice p15_luca', k: 'p15.zpet p15.koren p15.strom', co: 'buňky předků', z: '', jak: 'ilustrace/zivot_bunky.py' },
   { s: 'p15_breh0 p15_breh1 p15_breh2 p15_breh3', k: 'p15.zpet', co: 'mořské dno a mělčina se stromatolity', z: '', jak: 'ilustrace/zivot_breh.py' },
   { s: 'p15_lava p15_zhava p15_zirkon', k: 'p15.koren', co: 'mladá Země a krystal zirkonu', z: '', jak: 'ilustrace/zivot.py' },

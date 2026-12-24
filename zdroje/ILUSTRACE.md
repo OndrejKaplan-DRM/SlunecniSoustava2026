@@ -45,6 +45,10 @@ u každé kapitoly.
 | 3D sken „Commemorative inkwell“, Virtual Museums of Małopolska, Sketchfab | CC0 | https://sketchfab.com/3d-models/645285f324d143de9251b369bd08f423 |
 | Model „Victorian Brass Oil Lamp“, Tijerín Art Studio, Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/c932f6165fef40029c3f18afe19b9934 |
 | Model „Classical Guitar“, davidstr, Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/2c65b393c6bf4064a1c48423e08f6112 |
+| Dioráma „Cambrian“ (Anomalocaris, Opabinia, Hallucigenia, Emeraldella, Thaumaptilon), Dolores, Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/0942582df83c48a185021a2ef1c916cc |
+| 3D sken trilobita Elrathia kingii PRI 76837, Digital Atlas of Ancient Life (Paleontological Research Institution), Sketchfab | CC0 | https://sketchfab.com/3d-models/8791df4f3b1b4ce8abe48fb19921e0d9 |
+| Povrch „Coral Mud 01“, Rob Tuytel, Poly Haven | CC0 | https://polyhaven.com/a/coral_mud_01 |
+| Model „orrery“, korolevalidia, Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/d0458d3a7d544596893891fc227d23d2 |
 | Stůl, svícen, brýle, hodinky, dřevo a omítka: modely a povrchy Poly Haven | CC0 | https://polyhaven.com/models |
 | Spektrum Slunce: L. Wallace, K. H. Hinkle, W. C. Livingston a S. P. Davis (2011), Kitt Peak, National Solar Observatory | volně přístupná vědecká data | https://nispdata.nso.edu/ftp/pub/Wallace_2011_solar_flux_atlas/ |
 | Hranice Česka: Natural Earth 1 : 10 milionům | volné dílo | https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/ |
@@ -87,6 +91,7 @@ u každé kapitoly.
 | prsty s nehty | `p15_nehty` | p15.domov | 3D sken „Hand Nadia“, 3dscanservice, Sketchfab | `tools/postavy/ruce_sken.py nehty` |
 | dlaň s buňkou na bříšku prstu | `p15_dlan` | p15.virchow, p15.zpet, p15.vpred | 3D sken „Hand Nadia“, 3dscanservice, Sketchfab | `tools/postavy/ruce_sken.py dlan` |
 | mladá a zamrzlá Země, mladý Měsíc a Theia, spočítané ze skutečných map | `p15_ocean` `p15_voda` `p15_koule` `p15_mesic` `p15_theia` | p15.zpet, p15.vpred, p15.koren, p02.zeme, p02.snimek | Oblačnost Země: Solar System Scope (INOVE) podle snímků NASA, upraveno; Popraskaný led: ledová kůra Europy, USGS, Voyager – Galileo SSI Global Mosaic; Měsíc: CGI Moon Kit, NASA Scientific Visualization Studio (LROC WAC, LOLA); Povrch Merkuru: USGS, MESSENGER MDIS Basemap | `tools/ilustrace/planety.py` |
+| kambrické moře se zvířaty z burgesských břidlic a hejnem prvních obratlovců | `p15_kambrium` `p15_kambrium_v` `p15_anomal` `p15_opabinia` `p15_rybka` | p15.zpet | Dioráma „Cambrian“ (Anomalocaris, Opabinia, Hallucigenia, Emeraldella, Thaumaptilon), Dolores, Sketchfab; 3D sken trilobita Elrathia kingii PRI 76837, Digital Atlas of Ancient Life (Paleontological Research Institution), Sketchfab; Povrch „Coral Mud 01“, Rob Tuytel, Poly Haven | `tools/ilustrace/kambrium.py` |
 | Země od severního pólu | `p15_pol` | p15.domov | Země: NASA Blue Marble Next Generation, R. Stöckli, NASA Earth Observatory | `tools/ilustrace/foto.py pol` |
 | korál s denními přírůstky | `p15_koral` | p15.domov | Devonský korál Heliophyllum halli YPM IP 009158, foto Susan H. Butts, Yale Peabody Museum | `tools/ilustrace/foto.py koral` |
 | siluety živočichů a rostlin (src/data/siluety.json) | – | p15.zpet, p15.vpred, p15.strom | Siluety živočichů a rostlin: PhyloPic, autoři jmenovitě v zdroje/ILUSTRACE.md | `tools/ilustrace/siluety.py` |
@@ -99,6 +104,7 @@ u každé kapitoly.
 | mlhovina v Orionu tak, jak ji vidí fotoaparát a jak oko | `p17_m42` `p17_m42_oko` | p17.skvrna, p17.podpis | Mlhovina v Orionu: NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) a tým Hubble Space Telescope Orion Treasury Project | `tools/ilustrace/m42.py` |
 | noční stůl se svíčkou, trubicí s vodíkem a spektroskopem | `p17_stul` `p17_stul_v` `p17_stul_h` `p17_stul_h_v` `p17_ot` `p17_ot_v` | p17.duha | 3D sken „Spectroscope“, Virtual Museums of Małopolska, Sketchfab; Stůl, svícen, brýle, hodinky, dřevo a omítka: modely a povrchy Poly Haven | `tools/ilustrace/elektron.py stul` |
 | Balmerova učebna a list se čtyřmi čísly | `p17_ucebna` `p17_ucebna_v` `p17_papir` `p17_papir_v` | p17.ucitel, p17.podpis | Model „Victorian Brass Oil Lamp“, Tijerín Art Studio, Sketchfab; 3D sken „Commemorative inkwell“, Virtual Museums of Małopolska, Sketchfab; Stůl, svícen, brýle, hodinky, dřevo a omítka: modely a povrchy Poly Haven | `tools/ilustrace/elektron.py ucebna, papir` |
+| mosazný planetostroj, 50 snímků pohybu | `p17_planetostroj` `p17_planetostroj_v` | p17.planeta | Model „orrery“, korolevalidia, Sketchfab | `tools/ilustrace/planetostroj.py` |
 | zdroj elektronů, deska se dvěma štěrbinami a stínítko | `p17_pristroj` `p17_pristroj_v` `p17_stinitko` | p17.otec | Stůl, svícen, brýle, hodinky, dřevo a omítka: modely a povrchy Poly Haven | `tools/ilustrace/elektron.py pristroj` |
 | noční mapa Česka (src/data/mapa_cesko.json) | – | p17.otec | Hranice Česka: Natural Earth 1 : 10 milionům; Polohy a velikost měst: GeoNames | `tools/data/mapa_cesko.py` |
 | kytara bez struny, kterou kreslí aplikace | `p17_struna` `p17_struna_v` | p17.struna | Model „Classical Guitar“, davidstr, Sketchfab; Stůl, svícen, brýle, hodinky, dřevo a omítka: modely a povrchy Poly Haven | `tools/ilustrace/elektron.py struna` |
@@ -116,6 +122,7 @@ Modely v Blenderu (bpy, Cycles) nebo kresba na plátně. Jsou to ilustrace podle
 | korková nástěnka | `p02_deska` | p02.podezreli | vlastní model a kresba | `tools/ilustrace/nastenka.py nastenka` |
 | detektor SNO | `p02_koule` | p02.kanada | vlastní model a kresba | `tools/ilustrace/neutrina.py koule` |
 | molekuly vody | `p14_voda` `p14_voda_m` `p14_hrdina` | p14.lupa, p14.odpoved | vlastní model a kresba | `tools/ilustrace/slza.py voda, deuterium` |
+| skleněná miska se 40 000 kuličkami, jedna nebo šest z nich modrých | `p14_miska1` `p14_miska1_d` `p14_miska6` | p14.pec, p14.otisk | vlastní model a kresba | `tools/ilustrace/miska.py` |
 | hmotná hvězda v řezu | `p14_hvezda` | p14.hvezda | vlastní model a kresba | `tools/ilustrace/slza.py hvezda` |
 | zrna prachu v ledu | `p14_zrna` `p14_zrna0` | p14.otisk | vlastní model a kresba | `tools/ilustrace/slza.py zrna` |
 | kůže prstu a dělení buňky | `p15_kuze` `p15_bricho` `p15_mitoza` | p15.prst, p15.virchow, p15.pointa | vlastní model a kresba | `tools/ilustrace/kuze.py, zivot_breh.py bricho, zivot_bunky.py mitoza` |

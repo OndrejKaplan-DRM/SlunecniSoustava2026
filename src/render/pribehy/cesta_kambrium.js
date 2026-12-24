@@ -48,7 +48,7 @@ const HEJNO = [
 export function kambrium(D, t) {
   const { W, H } = D,
     zv = 1.05 + 0.05 * hl(sat(t / 16)),
-    q = D.deska(D.tel ? 'p15_kambrium_v' : 'p15_kambrium', 0.3, 0.5, 0.5, zv);
+    q = D.deska('p15_kambrium' + (D.tel ? '_v' : ''), 0.3, 0.5, 0.5, zv);
   if (!q)
     D.vrstva('kam0', 0.06, (x) =>
       D.spad(x, [
