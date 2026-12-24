@@ -411,7 +411,7 @@ export function createSterbiny(K) {
       B = D.H * 0.91,
       vys = B - T,
       p = f === 'pruhy' ? hl(sat((tf - 0.2) / 1.5)) : 0,
-      W1 = D.tel ? D.W - 16 : Math.min(D.W * 0.88, vys * 0.8 * 1.96),
+      W1 = D.tel ? D.W - 16 : Math.min(D.W * 0.88, vys * 0.76 * 1.96),
       h1 = W1 / 1.96,
       W2 = D.tel ? D.W - 16 : Math.min(D.W * 0.62, vys * 0.47 * 1.96),
       h2 = W2 / 1.96,
@@ -420,7 +420,7 @@ export function createSterbiny(K) {
       bw = mix(W1, W2, p),
       bh = bw / 1.96,
       bx = (D.W - bw) / 2,
-      by = mix(T + (vys - h1) * (D.tel ? 0.42 : 0.3), T + volno * 0.7, p),
+      by = mix(T + (vys - h1) * (D.tel ? 0.42 : 0.5) /* pod štítkem „ilustrace“ */, T + volno * 0.7, p),
       im = obr('p17_stinitko'),
       pri = f === 'pocitadlo' ? hl(sat(tf / 0.8)) : 1;
     if (im) {

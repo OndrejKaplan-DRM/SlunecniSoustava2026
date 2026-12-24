@@ -276,6 +276,15 @@ export function createBalmer(K) {
     const [p] = mista(D, 1),
       w = hl(sat((tf - 2.6) / 1.1));
     if (w <= 0) return;
+    /* měkký podklad: pod pruhem leží popsaný papír a nápisy by na něm nebyly číst */
+    const q = g.createLinearGradient(0, p.y - 78, 0, D.H * 0.91);
+    q.addColorStop(0, 'rgba(3,3,8,0)');
+    q.addColorStop(0.4, 'rgba(3,3,8,0.72)');
+    q.addColorStop(1, 'rgba(3,3,8,0.86)');
+    g.fillStyle = q;
+    g.globalAlpha = w;
+    g.fillRect(0, p.y - 78, D.W, D.H * 0.91 - p.y + 78);
+    g.globalAlpha = 1;
     ram(g, p.x, p.y, p.w, p.h, w);
     duha(g, 'vega', p.x, p.y, p.w, p.h, VEGA, w);
     VLNY.forEach((l, i) => tma(g, l, p.x, p.y, p.w, p.h, 3.4, hl(sat((tf - 3.4 - i * 0.25) / 0.6))));

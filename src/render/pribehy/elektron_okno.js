@@ -209,14 +209,24 @@ export function createOknoElektron(K) {
         g.globalAlpha = 1;
         kresliOblak(g, 'modry', x, y, A, t, 0.95 * u);
         jadro(D, x, y, D.tel ? 5 : 6.5, u, t);
-        D.stitek('proton', x + 8, y - 7, x + A * 0.95, y - A * 0.85, sat((tf - 2.4) / 0.6), D.tel ? 14 : 16);
+        /* popisky zmizí dřív, než přes atom přijde otázka s obrázky */
+        const pryc = 1 - sat((tf - 8.6) / 0.7);
+        D.stitek(
+          'proton',
+          x + 8,
+          y - 7,
+          x + A * 0.95,
+          y - A * 0.85,
+          Math.min(pryc, sat((tf - 2.4) / 0.6)),
+          D.tel ? 14 : 16
+        );
         D.stitek(
           'elektron',
           x - A * 0.95,
           y + A * 0.5,
           x - A * 1.75,
           y + A * 0.95,
-          sat((tf - 3.4) / 0.6),
+          Math.min(pryc, sat((tf - 3.4) / 0.6)),
           D.tel ? 14 : 16
         );
       }

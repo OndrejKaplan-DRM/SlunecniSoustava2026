@@ -10,7 +10,8 @@ export function createHra(scena) {
         let t = 0,
           sahl = false;
         const hotovo = () => {
-            if (!H.ceka) return;
+            /* opožděné volání z minulé hry (víc rychlých ťuknutí) nesmí ukončit tu další: příběh by zamrzl */
+            if (H.ceka !== hotovo) return;
             clearTimeout(t);
             H.ceka = null;
             document.body.classList.remove('pb-hra');

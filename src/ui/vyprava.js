@@ -64,8 +64,8 @@ body.mob #vy-okno { width: 70vw; right: 15vw; top: 14vh; transform: none; }
 /* 3.1: příběhy – čisté plátno: viditelné je jen to, co je v seznamu povoleného (obraz, titulky, přístroje příběhu) */
 body.pribeh:not(.pb-ui) > *:not(#gl):not(#ov):not(#skyair):not(.vy-ui):not(.pb):not(svg.pb):not(script):not(style):not(#toast) { visibility: hidden !important; pointer-events: none !important; }
 body.pribeh #cineoff { display: none !important; }
-body.pribeh #vy-pill { top: auto; bottom: 10px; transition: opacity 0.5s; background: rgba(8, 12, 22, 0.55); border-color: rgba(255, 255, 255, 0.14); z-index: 61; }
-body.pribeh.vy-klid { cursor: none; } body.pribeh.vy-klid #vy-pill { opacity: 0; }
+body.pribeh #vy-pill { top: auto; bottom: 10px; transition: opacity 0.35s 0.15s; background: rgba(8, 12, 22, 0.55); border-color: rgba(255, 255, 255, 0.14); z-index: 61; }
+body.pribeh.vy-klid { cursor: none; } body.pribeh.vy-klid #vy-pill { opacity: 0; transition: opacity 0.22s; }
 #vy-pill .kap { display: inline-flex; gap: 5px; align-items: center; padding: 0 4px; }
 /* 3.1 F-PRU-01 „Počkám na tebe“: nápis a tenký odpočet, který se plní jen při nečinnosti */
 #vy-pill .zk { position: relative; padding: 2px 8px 5px; font-size: 13.5px; color: #ffe7b0; white-space: nowrap; }
@@ -77,7 +77,8 @@ body.mob #vy-pill .kap button { width: 13px; } body.mob:not(.land) #vy-pill:has(
 @keyframes vyIn { from { opacity: 0; transform: translateY(8px) translateX(var(--vx, 0)); } }
 /* 3.2: titulky příběhu stojí v dolním pruhu kina, obraz zůstane volný a písmo je vždy na černé; když se ukáže ovládání, uhnou do obrazu.
    --n = počet řádků (titulek()), po stranách zůstane místo na „tvůj tip“ */
-body.pribeh.vy-klid:not(.land):not(.pb-ui) #vy-tit { bottom: calc(4.5vh - 0.71em * var(--n, 1)); color: #f8f5ec; text-shadow: none; }
+/* nejdřív zmizí lišta, teprve potom na její místo sjedou titulky */
+body.pribeh.vy-klid:not(.land):not(.pb-ui) #vy-tit { bottom: calc(4.5vh - 0.71em * var(--n, 1)); color: #f8f5ec; text-shadow: none; transition: opacity 0.35s, bottom 0.35s 0.2s; }
 body.pribeh:not(.mob) #vy-tit { max-width: min(980px, calc(88vw - 390px)); }
 body.pribeh.vy-klid:not(.land):not(.pb-ui) #vy-tit::before { opacity: 0; }
 /* totéž ve výpravách: ovládání stojí nahoře, dolní pruh je volný; při pauze se do něj ovládání přesune a titulky uhnou */
@@ -388,7 +389,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       if (d === 'stop') return;
       if (r.ceka && ep.pribeh) {
         /* příběh: průvodkyně nejdřív domluví, pak čeká na tip nebo na hru (má vlastní časový limit) */
-        ukazOvladani();
+        if (!veHre()) ukazOvladani();
         const tok = (cekam = {});
         await cek;
         if (cekam === tok) cekam = null;
@@ -542,6 +543,9 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   }
   let prvni = false,
     klidT = 0;
+  /* hra ve scéně (střílení, klepání, natáčení): sahá se do obrazu, ovládání tam vrátí až ruka u dolního pruhu kina. Jinak by se
+     lišta ukázala při každém klepnutí a titulky by uhnuly do obrazu přes přístroje */
+  const veHre = (e) => document.body.classList.contains('pb-hra') && !(e && e.clientY > window.innerHeight * 0.88);
   /* ovládání příběhu se po chvíli schová; pohyb myši, dotyk nebo klávesa ho vrátí */
   function ukazOvladani(ms = 3200) {
     document.body.classList.remove('vy-klid');
@@ -551,7 +555,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
         () =>
           stav === 'hraje' &&
           !pill.matches(':hover, :focus-within') &&
-          !pb.ceka() &&
+          (!pb.ceka() || veHre()) &&
           document.body.classList.add('vy-klid'),
         ms
       );
@@ -561,7 +565,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
   window.addEventListener(
     'pointermove',
     (e) => {
-      if (!ep || !ep.pribeh) return;
+      if (!ep || !ep.pribeh || veHre(e)) return;
       /* cuknutí myší o pár bodů ovládání neukáže, titulky by jinak poskakovaly */
       if (document.body.classList.contains('vy-klid') && Math.hypot(e.clientX - mx, e.clientY - my) < 14) return;
       mx = e.clientX;
@@ -878,7 +882,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
       return S.zoom(e.deltaY > 0 ? 1.12 : 1 / 1.12);
     }
     if (e.type !== 'pointerdown') return;
-    ukazOvladani();
+    if (!veHre(e)) ukazOvladani();
     /* cizi: tah si vede přístroj příběhu sám (rozhlížení hledáčkem v P02); tady se jen pozná, že posluchač zkouší */
     const cizi = !!pb.klik(e);
     tah = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, jede: false, cizi };

@@ -197,12 +197,15 @@ const prekryvy = () =>
           );
         })
         .map(([q, e]) => [q, e.getBoundingClientRect()]),
-      o = [];
+      o = [],
+      jede = ['#vy-tit', '#vy-pill'].some((q) => document.querySelector(q).getAnimations().length);
     for (let a = 0; a < V.length; a++)
       for (let b = a + 1; b < V.length; b++) {
         if (/watt/.test(V[a][0]) && /watt/.test(V[b][0])) continue; /* posuvník smí jet přes obrázky na ose */
         if (/#sl-kal/.test(V[a][0]) && /#sl-kal/.test(V[b][0]) && V[a][0] !== V[b][0])
           continue; /* datum kurzoru × popisek značky v jiném řádku */
+        if (jede && /vy-(tit|pill)$/.test(V[a][0]) && /vy-(tit|pill)$/.test(V[b][0]))
+          continue; /* titulky a lišta si právě mění místo */
         const [r, s] = [V[a][1], V[b][1]],
           x = Math.min(r.right, s.right) - Math.max(r.left, s.left),
           y = Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top);
@@ -223,12 +226,12 @@ const prekryvy = () =>
         /* P01: rozhraní se vrátilo, aby se mohlo vypařit – titulky pak stojí nad spodní lištou */
         const d = document.querySelector('#dock').getBoundingClientRect();
         if (d.height > 2 && r.bottom > d.top + 2) o.push('titulky leží přes spodní lištu');
+      } else if (q === '#vy-tit' && jede) {
+        continue; /* právě sjíždějí od lišty do pruhu (lišta se zrovna schovala), nebo zpátky */
       } else if (
         q === '#vy-tit' &&
         document.body.classList.contains('vy-klid') &&
-        !document.body.classList.contains('land') &&
-        /* právě sjíždějí od lišty do pruhu (lišta se zrovna schovala) */
-        !document.querySelector('#vy-tit').getAnimations().length
+        !document.body.classList.contains('land')
       ) {
         /* tři řádky na telefonu smějí přečnívat o kousek do obrazu, ne za okraj obrazovky */
         if (r.top < innerHeight - ph - 16 || r.bottom > innerHeight + 1 || r.left < -2 || r.right > innerWidth + 2)
