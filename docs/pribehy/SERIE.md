@@ -32,7 +32,7 @@ Stav: ✍ scénář hotový · 🦴 kostra · 💡 námět · ✔ schválil Ond�
 | P09 | **Nejvyšší skok ve Sluneční soustavě** | děti 5–9 | Kde bys doskočil nejvýš? | Na jednom místě se už nevrátíš | skok na deseti tělesech, závod s vlastním stínem | 💡 |
 | P10 | **Dopis, který nikdo nečeká** | zvídaví | Kam letí Voyager? | Nikam. A přesto má adresu | pohled zpět na bledou tečku, čas spojení 24 hodin | 💡 |
 | P11 | **Jak zvážit planetu** | znalci | Jak víme, kolik váží Jupiter, když tam nikdo nebyl? | Stačí měsíc a hodinky | vlastní měření: posluchač si hmotnost spočítá ze záběru | 💡 |
-| P12 | **Barva, kterou nemá nikdo** | znalci | Jakou barvu má Slunce doopravdy? | Bílou. A hvězdy zelené nejsou, i když by měly | rozklad světla, spektrum, čáry prvků | 💡 |
+| P12 | **Barva, kterou nemá nikdo** | zvídaví | Jakou barvu má Slunce doopravdy? | Bílou. A zelená pastelka se nehodí na žádnou hvězdu | pastelky a papír, zakrývání duhy, teploměr hvězd | 🦴 návrh 24. 12. ke schválení (`P12_kostra.md`) |
 | P13 | **Vítr ze Slunce** | zvídaví | Fouká ze Slunce? | Vítr je z protonů a jader helia, stejných přísad, jaké uvařil Velký třesk | sluneční vítr na kartě Slunce, polární záře | 💡 |
 
 Námět s nejistým faktem se před psaním kostry ověří v pramenech (P05 délka provozu Veněry 13, P06 dráha Apophisu podle
