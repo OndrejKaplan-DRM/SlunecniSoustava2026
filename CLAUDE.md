@@ -229,3 +229,7 @@ se dá dál sestavovat. Příběh na telefonu `MOB=1 OKNO=390x844 RYCHLE=1 t_pri
 - První fáze scény začíná tam, kde její pohyb (P17: okno začínalo v dalekohledu, odjelo a vrátilo se).
 - Simulace pro obrazy patří do C a na pozadí s `nice -n 19`; výsledek jako pás snímků nebo 3D textura. U proudění s vlastním tlakem musí být
   vodorovný průměr svislé rychlosti nula, jinak rychlosti rostou bez konce (`konvekce3d.c`).
+- Krajina 3.3: látky píšou plný jas (`uHdr`), tónovou křivku uplatní až `obraz.js`; kdo kreslí do krajiny mimo `terScene`, musí ji zavolat sám (`TONE`).
+  Pořadí světel [Slunce, nosič jemné mapy stínů, těleso]. `shadow.bias` = 0, posun řeší `povrchy.js`; hodnota je zlomek dosahu 3 000 m, ne metry.
+- Hloubku v polovičním rozlišení číst `texelFetch` (`bodT` v `obraz.js`), jinak vodorovné čáry. Nový princip = vypínač v `S.efekty` a snímek s ním i bez něj.
+- Nejdražší jsou stíny (čtvrtina snímku): další čtení mapy stínů jen v kvalitě 2. Počet vzorků měnit větví s pevnou smyčkou, ne proměnnou mezí.

@@ -114,6 +114,10 @@ console.log(
 ok(typ(/^maps\/dem\//) > 0, 'výšková mapa Měsíce načtená (fetch)');
 ok(typ(/^zvuky\//) > 0, 'zvuky načtené');
 ok(
+  await page.evaluate(() => window.S200.S.krajina.state().skeny),
+  'skeny povrchů (reliéf kamenů a půdy) načtené ze složky'
+);
+ok(
   await page.evaluate(() => !!window.S200.S.surf && window.S200.S.surf.i === window.S200.sim.idx.get('moon')),
   'stojím na Měsíci'
 );

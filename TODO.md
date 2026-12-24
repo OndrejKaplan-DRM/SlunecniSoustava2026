@@ -31,8 +31,8 @@ Mapping. Tabulka stavu, průběh kreslení, pasti a návrh vody: `docs/KRAJINA.m
 - [x] Vypínače principů v tajném menu; srovnávací nástroj `tools/test/efekty.mjs`.
 ### Zbývá (v tomhle pořadí)
 - [ ] **Voda: odraz krajiny a kaustiky** (Planar Reflection, Water Caustics) – břeh, hladina, dno, zrcadlová kamera; pět kroků v `docs/KRAJINA.md` 18.
-- [ ] **Výkon na T460**: v sandboxu jde měřit jen poměr (tabulka v `docs/KRAJINA.md` 18). Když jemné stíny nebo zastínění koutů na T460 nepůjdou, přesunout je
-      z kvality 1 do 2. Zkouší Ondřej, až bude složka 3.3.
+- [ ] **Výkon na T460**: v sandboxu jde měřit jen poměr (tabulka v `docs/KRAJINA.md` 18: +27 až +35 % proti 3.2, nejdražší stíny). Ondřej má od 24. 12. večer
+      zkušební překryv 3.3 přes složku 3.2 (`Soustava200_v3_3_zkouska_krajiny.zip`, 4 soubory); čeká se na jeho dojem a čísla ze skutečného stroje.
 - [ ] **Planety z oběžné dráhy:** reliéf Marsu z MOLA stejně jako má Měsíc (`tRel`, `tools/maps/moon_relief.py`), případně Merkur a Země.
 - [ ] Lávová jezera Io (vrstva `lava` je připravená) a jezera Titanu (zadání z 6. 12.), jakmile bude hotová hladina.
 - [ ] Nové zkoušky: stín malého kamene, žádné tmavé pruhy zastínění, výpis cílů po odletu z povrchu (paměť).

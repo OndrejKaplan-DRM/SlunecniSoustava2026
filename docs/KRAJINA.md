@@ -363,7 +363,7 @@ Tone Mapping. Větev `iterace-35`, složka verze zatím nevznikla. Stav k 24. 12
 | Normal Mapping | jen tělesa bez vzduchu, písek, Měsíc z oběžné dráhy | reliéf kamenů, půdy Marsu, sněhu a štěrku ze skutečných skenů | `normaly` | 0–2 |
 | Roughness Map | nebyla (Lambert) | drsnost ze skenu řídí lesk GGX; prach Měsíce a Marsu se neleskne | `drsnost` | 0–2 |
 | Ambient Occlusion | jen zapečené | zastínění koutů z hloubky obrazu (poloviční rozlišení, 10 vzorků) | `kouty` | 1–2 |
-| Soft Shadows | pevné rozmazání, nízké kameny bez stínu | rozmazání podle velikosti Slunce na obloze a vzdálenosti překážky; druhá mapa 30 × 30 m | `stiny` | 1–2 (jemná mapa jen 2) |
+| Soft Shadows | pevné rozmazání, nízké kameny bez stínu | rozmazání podle velikosti Slunce na obloze a vzdálenosti překážky; druhá mapa 30 × 30 m | `stiny` | 1 úsporně, 2 plně s jemnou mapou |
 | Subsurface Scattering | listí a tráva | sníh, led a kry: měkčí a modřejší přechod do stínu, prosvítání tenkých krajů, jiskření | `uvnitr` | 0–2 |
 | Planar Reflection | voda odráží jen oblohu | **není hotové** (návrh níže) | – | – |
 | Water Caustics | nejsou, moře je neprůhledné | **není hotové** (návrh níže) | – | – |
@@ -386,6 +386,23 @@ proto stíny měkčí než na Zemi, na Plutu ostré jako břitva. Druhé světlo
 **ACES:** násobek 1,368 drží jas osvětlené půdy (0,25), 65 % odstínu se bere z nejjasnější složky (čistý ACES posouvá rudou do žluta), pod jasem 0,2
 přechází do původní křivky (čistý ACES srazí 0,03 na 0,012 a stinná strana lesa byla černá).
 **Srovnání a cena:** `node tools/test/efekty.mjs <složka> '<místa>' '<varianty>'`, s `MERIT=1` i doba snímku. V aplikaci tajné menu → „Obraz krajiny“.
+Doba snímku v softwarovém kreslení, 1280 × 720, medián z osmi, bez jiné zátěže (24. 12. 2026). Na skutečné grafice budou poměry jiné, hlavně čtení textur
+je tam levnější; rozhodne zkouška na T460.
+
+| | Mars, Slunce 14° | Ranní les s mlhou |
+|---|---|---|
+| Verze 3.2 | 711 ms | 989 ms |
+| 3.3, všechny principy vypnuté | 674 ms | 891 ms |
+| **3.3, všechno zapnuté** | **865–933 ms** (+ 27 %) | **1 340 ms** (+ 35 %) |
+| bez měkkých stínů | 729 ms | 999 ms |
+| bez zastínění koutů | 933 ms | 1 325 ms |
+| bez mlhy a paprsků | 1 057 ms | 1 326 ms |
+| bez záře | 974 ms | 1 377 ms |
+| bez reliéfu, drsnosti, okraje, světla uvnitř (každé zvlášť) | 837–1 031 ms | – |
+
+Měření kolísá o 50 až 100 ms, takže jediná cena, která z něj čouhá, jsou **měkké stíny: asi čtvrtina snímku**. V běžné kvalitě proto stíny čtou mapu
+napůl (3 hledání a 6 vzorků místo 6 a 10) a jemná mapa se nekreslí: na Marsu z toho zbylo asi 4 % (805–906 ms se stíny, 821–826 ms bez nich).
+Drobné kameny v běžné kvalitě stín nemají, jejich stín je menší než dílek velké mapy (11 cm).
 
 ### Návrh vody (odraz krajiny, mělčina, kaustiky) – pro další sešnu
 1. **Břeh.** Hladina je v mřížce rovina `y = −ter.water0`, břeh dnes skok mezi dvěma vrcholy (mapa má bod po 10–20 km). V `teren.js setV`: vzdálenost

@@ -141,6 +141,9 @@ export function nactiPovrchy(uspora, hotovo) {
   return slib;
 }
 
+/* jsou skeny opravdu načtené, nebo krajina zatím stojí na rovné náhradě? (zkoušky) */
+export const skenyJsou = () => PO.tLat.value.image.width > 1;
+
 /* ---- text shaderů ---- */
 export const LATKA_PARS = `
 uniform highp sampler2DArray tLat;

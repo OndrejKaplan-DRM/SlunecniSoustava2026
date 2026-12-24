@@ -56,6 +56,7 @@ import {
   PUDA_BARVA,
   STIN_PARS,
   SVETLA,
+  skenyJsou,
 } from './povrchy.js';
 import HI_IDS from '../data/hi.json';
 import DEM from '../data/dem.json';
@@ -2561,6 +2562,7 @@ export function createKrajina(S, renderer) {
     state: () => ({
       ...stat,
       key,
+      skeny: skenyJsou(),
       trava: trava.stat(),
       blizke: blizke && blizke.stav(),
       auta: mobiliar && mobiliar.stav(),

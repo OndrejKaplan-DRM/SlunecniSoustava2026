@@ -681,3 +681,6 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
   srovnávacích snímků.
 - **Mlha je jen na Zemi, ráno, ve vlhkém podnebí** a je to ilustrace počasí, ne data.
 - **Každý princip má vypínač** (`S.efekty`, tajné menu): na T460 půjde změřit, co kolik stojí. V sandboxu není grafika, cena je jen poměrná.
+- **Měkké stíny stojí nejvíc, proto dvě úrovně.** Změřeno 24. 12. (Mars, ranní les): všech deset principů +27 až +35 % doby snímku proti 3.2, z toho
+  stíny asi čtvrtina snímku, ostatní pod rozptylem měření. V běžné kvalitě stíny čtou mapu napůl a bez jemné mapy (zbylo asi 4 %). Zavrženo:
+  proměnná mez smyčky ve shaderu – nešetřila nic, pomohla až větev s pevnými smyčkami.
