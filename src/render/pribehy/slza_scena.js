@@ -28,7 +28,7 @@ export const createSlzaScena = () =>
     },
     predpona: 'p14_',
     obrazy:
-      'zima zima_m kapka kapky voda voda_m hrdina jadra rok zar hvezda pole pole2 kyslik wr124 casa slza_casa mracno zrna0 zrna disk more mraky les potok vlocky obloha'.split(
+      'zima zima_m kapka kapky voda voda_m hrdina jadra rok zar miska1_d miska1 hvezda pole pole2 kyslik wr124 casa slza_casa miska6 mracno zrna0 zrna disk more mraky les potok vlocky obloha'.split(
         ' '
       ),
   });

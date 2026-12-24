@@ -17,26 +17,15 @@ from mikro import lesk, sklenena  # noqa: E402
 from zivot import LOOK, uzly, rampa, mista  # noqa: E402
 
 
-def prst(out, W=1500, vz=64):
-    """ukazovák zprava a nad ním rybka Myllokunmingia ve stejném měřítku (asi 2,8 cm; 1 = 1 dm)"""
-    from ruce_sken import DLAN, sken
-    from ruce_sken import kuze as pokozka
-
-    V, F = sken(DLAN)
-    cisto()
-    # otevřená dlaň ke kameře, ukazovák míří doleva; kloub mezi 2. a 3. článkem je v počátku
-    uh = math.radians(-59)
-    c, z = math.cos(uh), math.sin(uh)
-    M = np.array([[c, 0, z], [0, 1, 0], [-z, 0, c]])
-    o = sit('ruka', (V - np.array([-7.0, -14, 66])) @ M.T / 100, F, None, 0)
-    o.data.materials.append(pokozka('kuze', (0.76, 0.49, 0.37), 0.30))
-    # rybka: vřetenovité průsvitné tělo se svaly do V, hřbetní ploutevní lem, oko, žábry
+def rybka(vlna=lambda u: 0 * u):
+    """Myllokunmingia: vřetenovité průsvitné tělo se svaly do V, hřbetní a břišní ploutevní lem, oko, žábry; hlava v počátku, ocas k +X,
+    délka 0,28. vlna(u) = vychýlení do strany v místě u (0 hlava, 1 ocas) pro plavání"""
     L = 0.28
     t = np.linspace(0, 1, 90)
     vys = 0.030 * np.sin(np.pi * t**0.72) ** 0.8 * (1 - 0.45 * t) + 0.0008
     sir = vys * 0.52
     ph = np.linspace(0, 2 * np.pi, 40, endpoint=False)
-    X = np.stack([np.repeat(t * L, 40), np.outer(sir, np.cos(ph)).ravel(), np.outer(vys, np.sin(ph)).ravel() + np.repeat(0.004 * np.sin(t * 5), 40)], -1)
+    X = np.stack([np.repeat(t * L, 40), np.outer(sir, np.cos(ph)).ravel() + np.repeat(vlna(t), 40), np.outer(vys, np.sin(ph)).ravel() + np.repeat(0.004 * np.sin(t * 5), 40)], -1)
     F = [(i * 40 + j, i * 40 + (j + 1) % 40, (i + 1) * 40 + (j + 1) % 40, (i + 1) * 40 + j) for i in range(89) for j in range(40)]
     m, b, N, l = uzly('ryba')
     g = N('ShaderNodeTexCoord')
@@ -73,7 +62,7 @@ def prst(out, W=1500, vz=64):
         tt = np.linspace(a, e, n)
         zz = np.interp(tt, t, vys) * s + 0.004 * np.sin(tt * 5)
         hh = v2 * np.sin(np.pi * np.linspace(0, 1, n)) ** 0.5
-        P = np.concatenate([np.c_[tt * L, np.zeros(n), zz * 0.94], np.c_[tt * L + 0.006, np.zeros(n), zz + s * hh]])
+        P = np.concatenate([np.c_[tt * L, vlna(tt), zz * 0.94], np.c_[tt * L + 0.006, vlna(tt), zz + s * hh]])
         q = sit('pl', P, [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], None, 0)
         q.data.materials.append(pl)
         q.parent = par
@@ -91,6 +80,23 @@ def prst(out, W=1500, vz=64):
             q.scale = (0.32, 0.25, 1.5)
             q.data.materials.append(lesk('zabra', (0.42, 0.07, 0.06), 0.4))
             q.parent = par
+    return par
+
+
+def prst(out, W=1500, vz=64):
+    """ukazovák zprava a nad ním rybka Myllokunmingia ve stejném měřítku (asi 2,8 cm; 1 = 1 dm)"""
+    from ruce_sken import DLAN, sken
+    from ruce_sken import kuze as pokozka
+
+    V, F = sken(DLAN)
+    cisto()
+    # otevřená dlaň ke kameře, ukazovák míří doleva; kloub mezi 2. a 3. článkem je v počátku
+    uh = math.radians(-59)
+    c, z = math.cos(uh), math.sin(uh)
+    M = np.array([[c, 0, z], [0, 1, 0], [-z, 0, c]])
+    o = sit('ruka', (V - np.array([-7.0, -14, 66])) @ M.T / 100, F, None, 0)
+    o.data.materials.append(pokozka('kuze', (0.76, 0.49, 0.37), 0.30))
+    par = rybka()
     par.location = (-0.30, -0.10, 0.165)
     par.rotation_euler = (0, 0.10, 0.12)
     svetlo('AREA', (-2.5, -3.0, 3.2), (0.3, 0, 0), 190, (1.0, 0.94, 0.86), 1.0)

@@ -1,8 +1,9 @@
 // Soustava 200 – P15 Buňka, která nikdy neumřela (3.2): dioráma předků a jejich světa (akce rod:*): lidé, malý savec
-// v lese dinosaurů, kos se stínem tyranosaura, Acanthostega, kambrické moře, tři velká vymírání a řetěz předků.
+// v lese dinosaurů, kos se stínem tyranosaura, Acanthostega; kambrické moře má vlastní soubor cesta_kambrium.js.
 // Siluety PhyloPic (jen CC0 a volná díla, zdroje/ILUSTRACE.md), krajina a světlo vlastní; všechno je ilustrace.
 import { TAU, rng, hl, sat, mix } from './bunka_kresba.js';
 import { hreben, akacie, trava, kresli } from './cesta_krajina.js';
+import { kambrium } from './cesta_kambrium.js';
 
 export const ZVIRATA = {
   /* savana pozdě odpoledne: rodina jde trávou, nit prochází ženou uprostřed */
@@ -426,142 +427,5 @@ export const ZVIRATA = {
     D.vineta(0.45);
     D.zastavka('21. prosince', 'Ryba s nohama', t);
   },
-  /* kambrické moře: z hloubky připlouvá jeden tvar po druhém */
-  kambrium(D, t) {
-    const { W, H } = D,
-      yd = H * 0.8,
-      m0 = Math.min(H, W * 0.8);
-    D.vrstva('kam0', 0.06, (x) =>
-      D.spad(x, [
-        [0, '#2b8ea0'],
-        [0.2, '#156a84'],
-        [0.55, '#0b3551'],
-        [1, '#020b16'],
-      ])
-    );
-    D.paprsky(W * 0.4 + D.px(0.15), -20, 12, H * 0.95, '170,236,255', 0.34, t, 0.8, W * 0.15);
-    D.vrstva('kam1', 0.35, (x, w, h, m) => {
-      hreben(x, w, m, yd - H * 0.045, H * 0.03, 23, H, '#0b3347');
-      for (const [u, v] of [
-        [0.08, 0.2],
-        [0.15, 0.14],
-        [0.62, 0.16],
-        [0.86, 0.24],
-        [0.94, 0.16],
-      ])
-        kresli(D, x, 'vauxia', u * w, yd, v * H, '#2c6f86', '#123f55');
-    });
-    D.mlha(yd - H * 0.05, H * 0.24, '90,170,200', 0.4, t * 7, 0.45);
-    const pl = (jm, od, x0, y0, v, z, o, rych) => {
-      const a = sat((t - od) / 1.1);
-      if (a <= 0) return;
-      const q = hl(a),
-        x = W * x0 + D.px(z) + (1 - q) * W * 0.16 * (o.zrc ? 1 : -1) + (o.zrc ? -1 : 1) * t * rych,
-        y = H * y0 + Math.sin(t * 0.6 + x0 * 9) * 7;
-      D.plav(jm, x, y, v, t, { ...o, a: q });
-      return [x, y];
-    };
-    const lem = ['#c9f6ff', 0, 2.2, 1.3];
-    pl('pikaia', 2.2, 0.2, 0.36, m0 * 0.03, 0.4, { b1: '#4fa6b4', b2: '#1c5f78', amp: 0.05, rych: 7, vln: 8 }, 7);
-    pl('pikaia', 2.6, 0.27, 0.415, m0 * 0.022, 0.38, { b1: '#438fa6', b2: '#1c5870', amp: 0.05, rych: 8, vln: 8 }, 7);
-    pl(
-      'anomal',
-      0.5,
-      0.66,
-      0.4,
-      m0 * 0.33,
-      0.7,
-      { b1: '#a5502f', b2: '#33141c', lem: ['#ffd9a6', 0.6, 2.6, 1.6], amp: 0.028, rych: 3.2, vln: 6 },
-      -4
-    );
-    pl(
-      'opabinia',
-      3.2,
-      0.33,
-      0.55,
-      m0 * 0.19,
-      0.8,
-      { b1: '#5f7f3c', b2: '#152a24', lem: ['#e6ffb8', 0, 2.2, 1.3], amp: 0.03, rych: 4, vln: 6, zrc: true },
-      5
-    );
-    D.vrstva('kam2', 0.75, (x, w, h, m) => {
-      const gr = x.createLinearGradient(0, yd, 0, H);
-      gr.addColorStop(0, '#17465a');
-      gr.addColorStop(0.3, '#08202f');
-      gr.addColorStop(1, '#010509');
-      hreben(x, w, m, yd + H * 0.012, H * 0.014, 31, H, gr);
-      const r = rng(3);
-      for (let i = 0; i < 260; i++) {
-        x.fillStyle = `rgba(150,214,230,${0.05 + r() * 0.12})`;
-        const a = -m + r() * (w + 2 * m),
-          q = r();
-        x.beginPath();
-        x.ellipse(a, yd + H * (0.03 + q * 0.16), 2 + q * 7, 1 + q * 2, 0, 0, TAU);
-        x.fill();
-      }
-      for (const [u, v] of [
-        [0.02, 0.34],
-        [0.975, 0.4],
-        [0.4, 0.13],
-      ])
-        kresli(D, x, 'vauxia', u * w, yd + H * 0.06, v * H, '#8a4a5a', '#2a1526');
-    });
-    /* trilobiti lezou po dně, wiwaxia stojí */
-    for (const [od, x0, y0, v, s] of [
-      [1.2, 0.18, 0.885, 0.1, 1],
-      [1.6, 0.52, 0.86, 0.075, -1],
-      [1.9, 0.6, 0.9, 0.09, -1],
-    ]) {
-      const a = hl(sat((t - od) / 0.9));
-      D.sil('olenel', W * x0 + D.px(0.85) + s * t * 5, H * y0, m0 * v, {
-        b1: '#d9a066',
-        b2: '#54301f',
-        lem: ['#ffe7c0', -0.8, 1.6, 1],
-        a,
-        rot: s > 0 ? 1.45 : -1.4,
-        sx: 0.55,
-      });
-    }
-    D.sil('wiwaxia', W * 0.8 + D.px(0.85), H * 0.895, m0 * 0.085, {
-      b1: '#d6c26a',
-      b2: '#3a3322',
-      lem,
-      a: hl(sat((t - 2.6) / 0.9)),
-    });
-    /* hejno rybek: jednou z nich prochází nit */
-    const rx = W * (D.tel ? 0.5 : 0.47) + D.px(0.6),
-      ry = H * 0.485;
-    D.nit(
-      D.krivka([
-        [W * 1.02, H * 0.56],
-        [W * 0.78, H * 0.545],
-        [rx, ry],
-        [W * 0.24, H * 0.47],
-        [-W * 0.02, H * 0.53],
-      ]),
-      t,
-      { do_: hl(sat(t / 1.6)) }
-    );
-    for (let i = 0; i < 9; i++) {
-      const f = i * 2.4;
-      D.plav(
-        'rybka',
-        rx + (i ? Math.cos(f) * (30 + i * 11) : 0),
-        ry + (i ? Math.sin(f) * (12 + i * 3.4) : 0),
-        m0 * (i ? 0.011 : 0.015),
-        t + f,
-        {
-          b1: i ? '#9fd6d8' : '#f2fff8',
-          b2: i ? '#4f98a6' : '#a9ecd0',
-          amp: 0.05,
-          rych: 11,
-          vln: 5,
-          a: sat((t - 0.6) / 0.8),
-        }
-      );
-    }
-    D.smeti(21, 60, t, { barva: '180,240,255', a: 0.42, r0: 1, r1: 3.8, y1: yd, vx: -4, vy: 5 });
-    D.vineta(0.5);
-    D.zastavka('17. prosince', 'Kambrium', t);
-  },
+  kambrium,
 };

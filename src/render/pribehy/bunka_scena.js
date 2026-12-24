@@ -9,13 +9,16 @@ import { createPocatek } from './pocatek_scena.js';
 import { createStrom } from './strom_zivota.js';
 import { createJaro } from './jaro_scena.js';
 
-export const createBunkaScena = () =>
-  createSprava({
+export function createBunkaScena() {
+  /* na telefonu na výšku se předem načítá i moře na výšku */
+  const v = innerWidth < 700 && innerHeight > innerWidth ? '_v' : '';
+  return createSprava({
     id: 'bk-sc',
     REZ: { kuze: createKuze, rod: createCesta, pocatek: createPocatek, strom: createStrom, jaro: createJaro },
     predpona: 'p15_',
     obrazy:
-      'jaro mesicek bricho kuze mitoza dlan :p14_casa zhava lava stopy prst koule voda breh1 breh2 breh3 bunka mito archeon bakterie breh0 sinice luca ocean mesic theia zirkon srazka podled jaro_m pol nehty koral'.split(
+      `jaro mesicek bricho kuze mitoza dlan :p14_casa zhava lava stopy kambrium${v} anomal opabinia rybka prst koule voda breh1 breh2 breh3 bunka mito archeon bakterie breh0 sinice luca ocean mesic theia zirkon srazka podled jaro_m pol nehty koral`.split(
         ' '
       ),
   });
+}

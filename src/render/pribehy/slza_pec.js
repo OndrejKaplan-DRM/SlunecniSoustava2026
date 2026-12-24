@@ -407,7 +407,7 @@ export function createPec(K) {
     if (a <= 0) return;
     const x = D.W - (D.tel ? 18 : Math.max(28, D.W * 0.042)),
       v = D.tel ? 18 : 27,
-      s = D.tel ? 10.5 : 12.5;
+      s = D.tel ? 11.5 : 12.5;
     let y = D.T + (D.tel ? 92 : 58);
     for (const [n, h] of [
       ['od Velkého třesku', casText(st.t)],

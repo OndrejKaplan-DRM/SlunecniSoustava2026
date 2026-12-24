@@ -43,6 +43,7 @@ export function createElektronScena() {
         'ot' + v,
         'ucebna' + v,
         'papir' + v,
+        'planetostroj' + v,
         'medaile1',
         'medaile2',
         'pristroj' + v,

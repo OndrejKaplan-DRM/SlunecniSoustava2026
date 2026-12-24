@@ -35,11 +35,11 @@ export function createMracno(K) {
     const x = D.W - (D.tel ? 18 : Math.max(28, D.W * 0.042)),
       v = D.tel ? 21 : 34,
       y = D.T + (D.tel ? 92 : 58);
-    D.napis('TEPLOTA', x, y, D.tel ? 10.5 : 12.5, { zar: 'right', a, prost: 1.4, barva: '#bfe0ff' });
+    D.napis('TEPLOTA', x, y, D.tel ? 11.5 : 12.5, { zar: 'right', a, prost: 1.4, barva: '#bfe0ff' });
     D.titul(txt, x, y + v * 0.95, v, { zar: 'right', a });
   };
   const kredit = (txt, a) =>
-    D.napis(txt, D.W - (D.tel ? 14 : Math.max(26, D.W * 0.04)), D.B - (D.tel ? 14 : 18), D.tel ? 10.5 : 12, {
+    D.napis(txt, D.W - (D.tel ? 14 : Math.max(26, D.W * 0.04)), D.B - (D.tel ? 14 : 18), D.tel ? 11.5 : 12, {
       zar: 'right',
       a: 0.75 * a,
       stin: 0.9,

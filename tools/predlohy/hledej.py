@@ -97,4 +97,10 @@ def nahled(*kody):
 
 
 if __name__ == '__main__':
-    dict(index=index, najdi=najdi, stahni=stahni, nahled=nahled)[sys.argv[1]](*sys.argv[2:])
+    PRIKAZ = dict(index=index, najdi=najdi, stahni=stahni, nahled=nahled)
+    if len(sys.argv) < 2:
+        print(__doc__)
+    elif sys.argv[1] in PRIKAZ:
+        PRIKAZ[sys.argv[1]](*sys.argv[2:])
+    else:
+        najdi(*sys.argv[1:])  # samotné slovo = hledání

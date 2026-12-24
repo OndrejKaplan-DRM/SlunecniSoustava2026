@@ -24,12 +24,18 @@ export function createHvezda(K) {
       ])
     );
   /* malý údaj o snímku v rohu nad pruhem kina */
-  const kredit = (txt, a) =>
-    D.napis(txt, D.W - (D.tel ? 14 : Math.max(26, D.W * 0.04)), D.B - (D.tel ? 14 : 18), D.tel ? 10.5 : 12, {
-      zar: 'right',
-      a: 0.75 * a,
-      stin: 0.9,
-    });
+  const kredit = (txt, a, vlevo) =>
+    D.napis(
+      txt,
+      vlevo ? 14 : D.W - (D.tel ? 14 : Math.max(26, D.W * 0.04)),
+      D.B - (D.tel ? 14 : 18),
+      D.tel ? 11.5 : 12,
+      {
+        zar: vlevo ? 'left' : 'right',
+        a: 0.75 * a,
+        stin: 0.9,
+      }
+    );
 
   function rez(t, tf) {
     tma('hv1');
@@ -350,7 +356,7 @@ export function createHvezda(K) {
     void u;
     D.vineta(0.45);
   }
-  /* hvězda těžký vodík nevyrábí, jen ho spálí: modrá světla padají do žáru a zhasínají */
+  /* hvězdě těžký vodík nezbude, všechen ho spálí: modrá světla padají do žáru a zhasínají */
   function spali(t, tf) {
     tma('hv1');
     hvezdy(D, t, 23, Math.round(D.W * 0.2), 0.04, 0.8);
@@ -374,13 +380,21 @@ export function createHvezda(K) {
       if (zh > 0) D.svit(px, py, v * 0.09 * (0.4 + zh), '255,246,214', 0.9 * Math.sin(Math.PI * zh));
     }
     D.vineta(0.4);
-    D.zastavka('hvězdy ho neumějí vyrobit', 'Deuterium jen spálí', tf);
+    /* i Slunce deuterium na chvíli vyrobí (první krok v P01), ale asi za vteřinu ho spálí: ven se žádné nedostane */
+    D.zastavka('hvězdám žádné nezbude', 'Deuterium jen spálí', tf);
+    D.popis(
+      'i ve Slunci vzniká, ale asi za vteřinu shoří',
+      D.W / 2,
+      D.B + 6,
+      D.tel ? 13 : 16,
+      hl(sat((tf - 1.2) / 0.8))
+    );
   }
   /* táž Cassiopeia A bez popisků: vpravo svítí tabulka původu */
   const tvuj = (t, tf) => {
     kyslik(t, 9 + tf);
     D.vineta(0.4);
-    kredit('ESA/Webb, NASA, CSA, STScI', 1);
+    kredit('ESA/Webb, NASA, CSA, STScI', 1, D.tel); // na telefonu je vpravo dole tabulka původu
   };
   const F = { 1: rez, galaxie, vybuch, kyslik: kyslikVen, tvuj, slza: doSlzy, spali };
   return {

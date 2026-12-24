@@ -35,6 +35,8 @@ export default {
       'denně (obě oči, bazální tvorba asi 1 µl/min na oko) = asi 2 · 10¹² kg slz; voda Země 1,386 · 10²¹ kg (USGS) → podíl 1,5 · 10⁻⁹. ' +
       'Kapka 10 µl má asi 10²¹ atomů → asi 1,5 bilionu (rozpětí 0,35–3,2 bilionu podle předpokladů). Předpoklad promíchání: oceán ' +
       'se promíchá asi za tisíc let a většina lidí žila dávno. Počítají se atomy, ne molekuly – vodíky si molekuly vody vyměňují.',
+    '**Zjednodušené a přiznané:** věta „Hvězdy deuterium nevyrábějí“ platí pro to, co z hvězdy zbude. V jádru Slunce deuterium vzniká ' +
+      'prvním krokem spojování vodíku (příběh P01), ale asi za vteřinu shoří na helium 3 (Adelberger a kol. 2011); obraz to říká popiskem.',
   ],
   bloky: [
     {

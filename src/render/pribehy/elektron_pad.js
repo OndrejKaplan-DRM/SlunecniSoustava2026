@@ -3,17 +3,38 @@
 // a doba pádu T = a₀³/(4·r_e²·c) = 15,6 ps (Olsen a McDonald, Princeton 2017; konstanty CODATA 2018). Úhlová rychlost roste
 // jako r^(−3/2), proto se vlny zkracují. Zpomaleno a zjednodušeno: skutečných oběhů by bylo přes sto tisíc a světlo by bylo
 // ultrafialové, barvy jsou posunuté do viditelného. Vlna: rotující náboj vysílá spirálu, bod vyslaný v čase t' je ve
-// vzdálenosti v·(t − t') ve směru, kterým tehdy elektron stál.
+// vzdálenosti v·(t − t') ve směru, kterým tehdy elektron stál. Fáze 1 je střih na shodu: na slova „jako planeta obíhá Slunce“
+// se kreslený atom promění v mosazný planetostroj (pás snímků, tools/ilustrace/planetostroj.py) – jádro je na místě Slunce
+// a elektron na místě modré planety, obojí obíhá proti směru hodin jako planety při pohledu od severu.
+import DM from '../../data/planetostroj.json';
 import { dio } from './dio.js';
+import { obr } from './obrazky.js';
 import { TAU, hl, sat, mix } from './bunka_kresba.js';
 import { jadro } from './elektron_zeptej.js';
 import { barvaVlny, duha, ram, cary, mista, stupnice, VODIK } from './spektrum.js';
 
 const PS = 15.6 /* pikosekund trvá pád */,
   T = 6.4 /* s: jak dlouho ho kreslíme */,
-  W0 = TAU * 0.52 /* úhlová rychlost na začátku */,
+  W0 = -TAU * 0.52 /* úhlová rychlost na začátku; záporná = proti směru hodin */,
   TL = 0.46 /* sklon dráhy: svislé zploštění */,
-  NATOC = -0.16;
+  NATOC = -0.16,
+  FI0 = (-DM.konec * Math.PI) / 180; /* tady elektron čeká na postrčení; tady se zastaví i modrá planeta */
+/* fáze 1 v čase věty: „Elektron [2,2] obíhá [2,9] jádro [3,5], jako [4,1] planeta [4,5] obíhá Slunce [5,6].“ */
+const T_ELEKTRON = 2.1,
+  T_POHYB = 2.9,
+  T_STROJ = 4,
+  T_KONEC = T_STROJ + (DM.n - 1) / DM.fps,
+  ROZBEH = 0.5;
+/* kolik stupňů v čase tf zbývá do zastavení: rozběh, stálá rychlost, dojezd (stejně jako v planetostroj.py) */
+function zbyva(tf) {
+  const z = T_KONEC - tf,
+    rovne = (q) => DM.omega * (q - DM.dojezd / 2);
+  if (z <= 0) return 0;
+  if (z < DM.dojezd) return (DM.omega * z * z) / (2 * DM.dojezd);
+  if (tf > T_POHYB + ROZBEH) return rovne(z);
+  const r = Math.max(0, tf - T_POHYB);
+  return rovne(T_KONEC - T_POHYB - ROZBEH) + (DM.omega * (ROZBEH - (r * r) / ROZBEH)) / 2;
+}
 
 /* poloměr (podíl počátečního) a úhel v čase t sekund od začátku pádu */
 const polomer = (t) => Math.cbrt(sat(1 - t / T)),
@@ -24,7 +45,7 @@ const delka = (t) => 690 * Math.sqrt(sat(1 - t / T));
 export function createPad(K) {
   const D = dio(K),
     g = K.g;
-  const st = { f: '', bezi: false, fi0: -2.55, tb: 0, svit: 0, pad: 0, tuk: null };
+  const st = { f: '', bezi: false, fi0: FI0, tb: 0, svit: 0, pad: 0, tuk: null, n: NATOC, zeStroje: false };
   const geo = () => {
     const T0 = D.H * 0.09,
       B = D.H * 0.91;
@@ -37,8 +58,8 @@ export function createPad(K) {
   const vRovine = (G, r, fi) => {
     const x = r * Math.cos(fi),
       y = r * Math.sin(fi) * TL,
-      c = Math.cos(NATOC),
-      s = Math.sin(NATOC);
+      c = Math.cos(st.n),
+      s = Math.sin(st.n);
     return [G.x + x * c - y * s, G.y + x * s + y * c];
   };
   /* kde je elektron v čase now: { r, fi, t (s pádu, nebo −1) } */
@@ -60,7 +81,7 @@ export function createPad(K) {
     };
   /* časový krok kreslení: nejvýš desetina otočky, ať jsou i nejrychlejší oběhy kulaté */
   const krok = (tp, nej) =>
-    Math.min(nej, tp >= 0 && tp < T ? Math.max(0.0016, (0.17 / W0) * Math.sqrt(1 - tp / T)) : 0.17 / W0);
+    Math.min(nej, (0.17 / Math.abs(W0)) * (tp >= 0 && tp < T ? Math.max(0.031, Math.sqrt(1 - tp / T)) : 1));
   /* spirálová vlna: body vyslané v minulých sekundách */
   function vlna(G, now, a) {
     const od = st.pad ? (now - st.pad) / 1000 : 0,
@@ -115,13 +136,14 @@ export function createPad(K) {
     }
     g.restore();
   }
-  function draha(G, a) {
-    if (a <= 0) return;
+  /* dil = kolik z dráhy už je nakresleno (od elektronu proti směru hodin) */
+  function draha(G, a, dil = 1, od = 0) {
+    if (a <= 0 || dil <= 0) return;
     g.save();
     g.translate(G.x, G.y);
-    g.rotate(NATOC);
+    g.rotate(st.n);
     g.beginPath();
-    g.ellipse(0, 0, G.R, G.R * TL, 0, 0, TAU);
+    g.ellipse(0, 0, G.R, G.R * TL, 0, od, od - TAU * dil, true);
     for (const [w, k] of [
       [7, 0.07],
       [1.5, 0.6],
@@ -163,6 +185,69 @@ export function createPad(K) {
     K.koule(x, y, r, '#f4f8ff', '#3d6fe0', a);
     return [x, y];
   }
+  /* mosazný planetostroj: i = který snímek pásu; přičítá se k tmavému pozadí, okraje má do černé */
+  function stroj(G, i, a) {
+    const im = obr('p17_planetostroj' + (D.tel ? '_v' : ''));
+    if (!im || a <= 0) return;
+    const sw = im.width / DM.sl,
+      sh = sw / DM.pomer,
+      j = Math.round(Math.max(0, Math.min(DM.n - 1, i))),
+      v = G.R / DM.r,
+      h = v / DM.pomer;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = a;
+    /* o bod uvnitř políčka, ať se na okraj nedostane sousední snímek pásu */
+    const x = G.x - v / 2,
+      y = G.y - DM.y * h;
+    g.drawImage(im, (j % DM.sl) * sw + 1, Math.floor(j / DM.sl) * sh + 1, sw - 2, sh - 2, x, y, v, h);
+    g.restore();
+    /* na telefonu končí stůl nad dolním pruhem: spodek se ztratí ve tmě */
+    if (y + h < D.H * 0.9) {
+      const q = g.createLinearGradient(0, y + h * 0.76, 0, y + h * 0.985);
+      q.addColorStop(0, 'rgba(3, 6, 15, 0)');
+      q.addColorStop(1, 'rgba(3, 6, 15, 1)');
+      g.fillStyle = q;
+      g.globalAlpha = a;
+      g.fillRect(x, y + h * 0.76, v, h * 0.245);
+      g.globalAlpha = 1;
+    }
+  }
+  /* věta „Elektron obíhá jádro, jako planeta obíhá Slunce“: kreslený atom, střih, stroj */
+  function prvniNapad(G, t, tf) {
+    const m = hl(sat((tf - T_STROJ) / 0.75)),
+      fi = ((zbyva(tf) - DM.konec) * Math.PI) / 180,
+      vel = D.tel ? 14 : 16,
+      [x, y] = vRovine(G, G.R, fi),
+      vzadu = Math.sin(fi) < 0,
+      r0 = D.tel ? 8 : 10,
+      j = hl(sat((tf - 0.15) / 0.8)) * (1 - m),
+      e = hl(sat((tf - T_ELEKTRON) / 0.4)) * (1 - m);
+    stroj(G, (tf - T_STROJ) * DM.fps, m);
+    /* pás se na grafiku nahraje dopředu, ať střih neškubne */
+    if (tf > 0.6 && m === 0) stroj(G, 0, 0.004);
+    draha(G, 1 - m, hl(sat((tf - 0.5) / 1.5)), ((zbyva(0) - DM.konec) * Math.PI) / 180);
+    if (!vzadu && j) jadro(D, G.x, G.y, r0, j, t);
+    if (e) elektron(G, { r: 1, fi, t: -1 }, 0, e);
+    if (vzadu && j) jadro(D, G.x, G.y, r0, j, t);
+    /* popisky se na místě vymění: elektron → planeta, jádro → Slunce */
+    const dal = 1 - hl(sat((tf - T_STROJ - 0.1) / 0.35)),
+      px = x - G.R * 0.18,
+      py = y - G.R * 0.2;
+    D.stitek('elektron', x - 7, y - 6, px, py, sat((tf - T_ELEKTRON - 0.1) / 0.35) * dal, vel);
+    D.stitek('jádro', G.x + 12, G.y - 10, G.x + G.R * 0.3, G.y - G.R * 0.26, sat((tf - 3.4) / 0.3) * dal, vel);
+    const k = (G.R * 2.3) / 27.42; /* poloměr modré planety v planetostroji */
+    D.stitek('planeta', x - k * 0.7, y - k * 0.7, px - k * 0.6, py - k * 0.4, sat((tf - 4.5) / 0.35), vel);
+    D.stitek(
+      'Slunce',
+      G.x + G.R * 0.11,
+      G.y - G.R * 0.09,
+      G.x + G.R * 0.4,
+      G.y - G.R * 0.3,
+      sat((tf - 5.55) / 0.35),
+      vel
+    );
+  }
   return {
     volna: () => st.f === 'hra',
     klik() {
@@ -178,7 +263,9 @@ export function createPad(K) {
       'ilustrace, zpomaleně a v posunutých barvách',
     faze(f, rychle) {
       const now = performance.now();
+      st.zeStroje = f === 'hra' && st.f === '1' && !rychle;
       st.f = f;
+      st.n = f === '1' ? 0 : NATOC;
       if (f === '1' || f === 'hra') Object.assign(st, { bezi: false, svit: 0, pad: 0 });
       else if (!st.bezi) spust(now - (rychle ? 9000 : 0));
       if (f === 'svit') ((st.svit = now), (st.pad = 0));
@@ -195,17 +282,25 @@ export function createPad(K) {
         [0.5, '#060b1a'],
         [1, '#02040b'],
       ]);
+      if (f === '1') {
+        prvniNapad(G, t, tf);
+        D.vineta(0.42);
+        return;
+      }
+      /* ze stroje zpátky ke kreslenému atomu; na konci kapitoly stroj ještě jednou zhasne */
+      const nav = st.zeStroje ? hl(sat(tf / 0.9)) : 1;
+      st.n = NATOC * nav;
+      if (nav < 1) stroj(G, DM.n - 1, 1 - nav);
+      if (f === 'konec') stroj(G, DM.n - 1, 0.6 * hl(sat((tf - 0.3) / 0.7)) * (1 - hl(sat((tf - 1.5) / 1.3))));
       const konec = f === 'konec' ? hl(sat((tf - 0.2) / 1.4)) : 0,
         p = kde(st.pad && now < st.pad ? st.pad : now),
         dopad = st.pad ? (now - st.pad) / 1000 - T : -1;
       if (st.svit) vlna(G, now, 1 - konec);
-      draha(G, (st.pad && now > st.pad ? 0.36 : 1) * (1 - konec) * hl(sat(tf / (f === '1' ? 1.2 : 0.01))));
+      draha(G, (st.pad && now > st.pad ? 0.36 : 1) * (1 - konec) * nav);
       const vzadu = Math.sin(p.fi) < 0;
-      if (!vzadu) jadro(D, G.x, G.y, D.tel ? 8 : 10, 1, t);
+      if (!vzadu) jadro(D, G.x, G.y, D.tel ? 8 : 10, nav, t);
       if (dopad < 0) {
-        const [x, y] = elektron(G, p, now, 1 - konec);
-        if (f === '1')
-          D.stitek('elektron', x - 7, y - 6, x - G.R * 0.18, y - G.R * 0.26, sat((tf - 1) / 0.7), D.tel ? 14 : 16);
+        const [x, y] = elektron(G, p, now, (1 - konec) * nav);
         if (f === 'hra' && !st.bezi) {
           const a = sat((tf - 1) / 0.6) * (0.7 + 0.3 * Math.sin(t * 3.2));
           g.globalAlpha = a;
@@ -218,17 +313,7 @@ export function createPad(K) {
           D.popis('klepni a postrč elektron', x + (D.tel ? 40 : 0), y + 46, D.tel ? 14 : 16, a);
         }
       }
-      if (vzadu) jadro(D, G.x, G.y, D.tel ? 8 : 10, 1, t);
-      if (f === '1')
-        D.stitek(
-          'jádro',
-          G.x + 12,
-          G.y - 10,
-          G.x + G.R * 0.3,
-          G.y - G.R * 0.26,
-          sat((tf - 1.5) / 0.7),
-          D.tel ? 14 : 16
-        );
+      if (vzadu) jadro(D, G.x, G.y, D.tel ? 8 : 10, nav, t);
       /* dopad: záblesk a kruh, který doběhne do ztracena */
       if (dopad >= 0 && dopad < 1.6 && f !== 'konec') {
         const u = dopad / 1.6;

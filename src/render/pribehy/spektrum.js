@@ -82,7 +82,7 @@ export function mista(D, n) {
   const w = D.tel ? D.W - 34 : Math.min(D.W * 0.6, 1040),
     h = Math.round(D.tel ? 24 : Math.max(24, Math.min(44, D.H * 0.043))),
     mez = Math.round(D.tel ? 30 : Math.max(28, h * 0.95)),
-    dno = D.H * 0.91 - (D.tel ? 44 : 52); /* pod stupnicí zůstane místo na titulky nad lištou ovládání */
+    dno = D.H * 0.91 - (D.tel ? 66 : 52); /* pod stupnicí zůstane místo na dva řádky titulků nad lištou ovládání */
   return Array.from({ length: n }, (_, i) => ({
     x: (D.W - w) / 2,
     y: dno - h - (n - 1 - i) * (h + mez),

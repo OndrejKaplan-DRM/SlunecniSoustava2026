@@ -14,7 +14,8 @@ Stav k 24. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 dopln�
     3D skeny rukou „Hand Nadia“ (3dscanservice) a „Hand“ (sk1kko) ze Sketchfabu, film povrchu Slunce z dalekohledu
     Daniela K. Inouyeho (NSO/AURA/NSF). Příběh P17: mlhovina v Orionu z Hubbleova dalekohledu (heic0601a; NASA, ESA, M. Robberto,
     Space Telescope Science Institute/ESA, a tým Hubble Space Telescope Orion Treasury Project), 3D sken spektroskopu (Virtual
-    Museums of Małopolska), petrolejová lampa (Tijerín Art Studio) a kytara (davidstr) ze Sketchfabu, polohy měst z GeoNames,
+    Museums of Małopolska), petrolejová lampa (Tijerín Art Studio), kytara (davidstr) a planetostroj „orrery“
+    (korolevalidia) ze Sketchfabu, polohy měst z GeoNames,
     protuberance v čáře H-alfa (noao-5007, NSO/AURA/NSF, archiv NOIRLab).
   - **ODbL:** domy a ulice Prahy © přispěvatelé OpenStreetMap (https://www.openstreetmap.org/copyright).
   - **CC0 a volná díla:** panoramata Poly Haven (Greg Zaal, Grzegorz Wronkowski, Andreas Mischok, Oliksiy Yakovlyev), kostra

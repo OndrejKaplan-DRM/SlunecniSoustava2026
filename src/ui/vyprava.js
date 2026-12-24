@@ -549,7 +549,12 @@ export function createVyprava(S, A, ui, povrch, obloha) {
     klidT = 0;
   /* hra ve scéně (střílení, klepání, natáčení): sahá se do obrazu, ovládání tam vrátí až ruka u dolního pruhu kina. Jinak by se
      lišta ukázala při každém klepnutí a titulky by uhnuly do obrazu přes přístroje */
-  const veHre = (e) => document.body.classList.contains('pb-hra') && !(e && e.clientY > window.innerHeight * 0.88);
+  let hraDo = 0; /* ještě vteřinu po hře patří ruka obrazu: poslední klepnutí hru ukončí a lišta by vyskočila do rozuzlení */
+  const veHre = (e) => {
+    const ted = performance.now();
+    if (document.body.classList.contains('pb-hra')) hraDo = ted + 1200;
+    return ted < hraDo && !(e && e.clientY > window.innerHeight * 0.88);
+  };
   /* ovládání příběhu se po chvíli schová; pohyb myši, dotyk nebo klávesa ho vrátí */
   function ukazOvladani(ms = 3200) {
     document.body.classList.remove('vy-klid');

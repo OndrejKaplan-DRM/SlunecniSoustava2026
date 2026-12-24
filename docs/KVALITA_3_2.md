@@ -446,4 +446,15 @@ původ: `zdroje/ILUSTRACE.md`, `CREDITS.md`; postupy: `tools/ilustrace/`, `tools
 374. **P01: uvnitř vroucí vrstvy visely světlé žížaly → skutečné 3D proudění** (vlastní výpočet, 256 × 256 × 64): horké proudy svítí a stoupají, chladné
      klesají a stíní.
 375. Texty kreslené do obrazu hlídá zkouška sama: překryvy, písmo pod pruhem kina a příliš malá písmena (dřív jen okem).
-
+376. P02: „cizí planeta“, jejíž zbytky leží v plášti Země, byl hnědý kotouč → táž planeta, která o dvě věty později do Země narazí.
+377. **P17: atom jako Sluneční soustava byla jen kroužící tečka → střih na mosazný planetostroj:** na slova „jako planeta obíhá Slunce“ se jádro promění
+     v lampu uprostřed stroje a elektron v modrou planetu na rameni, přesně na témže místě a ve stejném pohybu. Na konci kapitoly stroj zhasne.
+378. P17: elektron kroužil po směru hodin → proti směru jako planety při pohledu od severu.
+379. **P14: čtyřicet tisíc vodíků vypadalo jako zrnění na staré televizi → skleněná miska se 40 000 opravdu nasypanými kuličkami;** po Velkém třesku v ní
+     svítí jedna modrá, ve tvé slze šest.
+380. P14: obraz tvrdil, že hvězdy těžký vodík „neumějí vyrobit“, v P01 ho přitom Slunce vyrábí → „hvězdám žádné nezbude“ a popisek, že ve Slunci vydrží
+     asi vteřinu.
+381. **P15: kambrické moře bylo z papírových siluet → mořské dno se zvířaty z burgesských břidlic:** Anomalocaris a Opabinia mávají ploutvemi, po dně lezou
+     trilobiti ze skenu skutečné zkameněliny, nad nimi síť světla z vln. Tvůj předek je malá rybka, které lovec proplouvá nad hlavou.
+382. Hledání volných 3D modelů (`tools/predlohy/hledej.py`) nefungovalo tak, jak ho popisoval návod → stačí napsat slovo.
+383. Otázky pro astronomy, fyziky a biology, kteří mají aplikaci posoudit, jsou připravené po příbězích (`docs/POSUDEK_OTAZKY.md`).
