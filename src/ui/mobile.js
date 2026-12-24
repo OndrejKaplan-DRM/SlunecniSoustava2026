@@ -69,8 +69,8 @@ export function createMobile(S, A, ui) {
     B.classList.toggle('tab', M.tab);
     B.classList.toggle('touch', M.touch);
     B.classList.toggle('land', M.mob && w > h);
-    /* půl obrazovky na počítači: úvod se skládá na výšku jako na tabletu */
-    B.classList.toggle('uz', !M.mob && !M.tab && w < 1000 && h >= 560 && h > 0.8 * w);
+    /* úzké okno na počítači (půl obrazovky): úvod se skládá na výšku jako na tabletu */
+    B.classList.toggle('uz', !M.mob && !M.tab && w < 1000 && h >= 620);
     /* horní lišta: popisky tlačítek se schovávají postupně (stupně 0–4 v data-tl), teprve pak se lišta zalomí na druhý řádek */
     B.classList.remove('stack');
     B.dataset.tl = 0;
