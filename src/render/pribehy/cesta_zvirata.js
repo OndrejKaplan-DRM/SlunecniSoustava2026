@@ -1,11 +1,12 @@
-// Soustava 200 – P15 Buňka, která nikdy neumřela (3.2): dioráma předků a jejich světa (akce rod:*): lidé, malý savec
-// v lese dinosaurů, kos se stínem tyranosaura; ryba s nohama je v cesta_devon.js, kambrické moře v cesta_kambrium.js.
+// Soustava 200 – P15 Buňka, která nikdy neumřela (3.2): dioráma předků a jejich světa (akce rod:*): lidé na savaně. Další zastávky mají
+// vlastní soubory: savec v jurském lese cesta_savec.js, kos cesta_ptaci.js, ryba s nohama cesta_devon.js, kambrické moře cesta_kambrium.js.
 // Siluety PhyloPic (jen CC0 a volná díla, zdroje/ILUSTRACE.md), krajina a světlo vlastní; všechno je ilustrace.
 import { TAU, rng, hl, sat, mix } from './bunka_kresba.js';
 import { hreben, akacie, trava, kresli } from './cesta_krajina.js';
 import { kambrium } from './cesta_kambrium.js';
 import { ryba } from './cesta_devon.js';
 import { ptaci } from './cesta_ptaci.js';
+import { savec } from './cesta_savec.js';
 
 export const ZVIRATA = {
   /* savana pozdě odpoledne: rodina jde trávou, nit prochází ženou uprostřed */
@@ -81,136 +82,7 @@ export const ZVIRATA = {
     D.vineta(0.5);
     D.zastavka('31. prosince, 23:49', 'Lidé jako ty', t);
   },
-  /* druhohory: v mlze jdou sauropodi, v popředí na kmeni malý savec */
-  savec(D, t) {
-    const { W, H, g } = D,
-      yz = H * 0.66;
-    D.vrstva('sav0', 0.08, (x) =>
-      D.spad(x, [
-        [0, '#081521'],
-        [0.28, '#12333f'],
-        [0.52, '#3f7a74'],
-        [0.66, '#c9d9a4'],
-        [0.7, '#2c5653'],
-        [1, '#04090d'],
-      ])
-    );
-    D.svit(W * 0.36 + D.px(0.1), yz - H * 0.08, H * 0.6, '235,240,180', 0.34);
-    const bl = { b1: '#3d6c69', b2: '#86a893' },
-      st = { b1: '#234a4d', b2: '#4f7a72' };
-    D.vrstva('sav1', 0.2, (x, w, h, m) => hreben(x, w, m, yz - H * 0.03, H * 0.03, 9, H, '#7fa48f'));
-    D.sil('brachio', W * 0.62 - t * 1.2 + D.px(0.22), yz + H * 0.02, H * 0.27, { ...bl, zrc: true });
-    D.sil('brachio', W * 0.76 - t * 1.0 + D.px(0.2), yz + H * 0.02, H * 0.2, { ...bl });
-    D.mlha(yz - H * 0.01, H * 0.16, '214,226,180', 0.75, t * 6, 0.25);
-    D.sil('diplo', W * 0.3 + t * 2.2 + D.px(0.4), yz + H * 0.05, H * 0.46, st);
-    D.vrstva('sav2', 0.45, (x, w) => {
-      for (const [jm, u, v] of [
-        ['arau', 0.02, 0.62],
-        ['arau2', 0.13, 0.5],
-        ['arau', 0.9, 0.74],
-        ['arau2', 0.8, 0.44],
-        ['cykas', 0.44, 0.2],
-        ['cykas', 0.7, 0.24],
-      ])
-        kresli(D, x, jm, u * w, yz + H * 0.06, v * H, '#1c3f43', '#2c5654');
-    });
-    D.mlha(yz + H * 0.03, H * 0.2, '180,206,176', 0.6, -t * 8, 0.55);
-    D.vrstva('sav3', 0.8, (x, w, h, m) => {
-      hreben(x, w, m, yz + H * 0.1, H * 0.02, 14, H, '#0a1a1d');
-      for (const [jm, u, v, z] of [
-        ['cykas3', 0.05, 0.27, 0],
-        ['kaprad', 0.2, 0.17, 0],
-        ['kaprad', 0.93, 0.24, 1],
-        ['kaprad2', 0.8, 0.17, 0],
-        ['preslicka', 0.985, 0.36, 0],
-        ['preslicka', 0.955, 0.28, 0],
-      ])
-        kresli(D, x, jm, u * w, yz + H * 0.13, v * H, '#0b1d20', '#071316', z);
-    });
-    /* kmen: kůra, mech na horní hraně */
-    const yk = Math.min(D.B - H * 0.015, H * 0.81);
-    D.vrstva('sav4', 1, (x, w, h, m) => {
-      const r = rng(4),
-        bod = (i) => yk + Math.sin(i * 0.004 + 0.6) * H * 0.008 + Math.sin(i * 0.031) * H * 0.003 - (i - w / 2) * 0.018;
-      x.beginPath();
-      x.moveTo(-m, H + 40);
-      for (let i = -m; i <= w + m; i += 5) x.lineTo(i, bod(i));
-      x.lineTo(w + m, H + 40);
-      const gr = x.createLinearGradient(0, yk, 0, yk + H * 0.17);
-      gr.addColorStop(0, '#2b2a1c');
-      gr.addColorStop(0.3, '#12130f');
-      gr.addColorStop(1, '#050706');
-      x.fillStyle = gr;
-      x.fill();
-      x.save();
-      x.clip();
-      for (let i = 0; i < 90; i++) {
-        const a = -m + r() * (w + 2 * m),
-          b = yk + r() ** 1.4 * H * 0.15,
-          d = 30 + r() * 130;
-        x.strokeStyle = `rgba(${r() < 0.4 ? '96,92,58' : '0,0,0'},${0.18 + r() * 0.3})`;
-        x.lineWidth = 0.8 + r() * 2;
-        x.beginPath();
-        x.moveTo(a, b);
-        x.quadraticCurveTo(a + d / 2, b + (r() - 0.5) * 9, a + d, b + (r() - 0.5) * 5 - d * 0.018);
-        x.stroke();
-      }
-      x.restore();
-      for (let i = 0; i < 1500; i++) {
-        const a = -m + r() * (w + 2 * m);
-        x.strokeStyle = r() < 0.35 ? 'rgba(150,190,96,0.75)' : 'rgba(58,92,44,0.85)';
-        x.lineWidth = 1.1;
-        x.beginPath();
-        x.moveTo(a, bod(a) + 2 + r() * 5);
-        x.lineTo(a + (r() - 0.5) * 4, bod(a) - 1 - r() * 5);
-        x.stroke();
-      }
-    });
-    /* savec: dýchá, má mokré oko a vousky */
-    const v = Math.min(H * 0.2, W * 0.24),
-      sx = W * (D.tel ? 0.5 : 0.56) + D.px(1),
-      sy = yk + 5 - (sx - W / 2) * 0.018,
-      w = D.sirka('savec', v);
-    D.nit(
-      D.krivka([
-        [W * 1.02, sy - v * 0.95],
-        [sx + w * 0.42, sy - v * 0.62],
-        [sx + w * 0.1, sy - v * 0.5],
-        [sx - w * 0.4, sy - v * 0.42],
-        [-W * 0.02, sy - v * 0.8],
-      ]),
-      t,
-      { do_: hl(sat(t / 1.6)) }
-    );
-    D.sil('savec', sx + 3, sy + 4, v, { b1: 'rgba(0,0,0,0.5)', a: 0.6 });
-    D.sil('savec', sx, sy, v, {
-      b1: '#4a3a2a',
-      b2: '#15110d',
-      lem: ['#ffe7b0', -1.4, 2.2, 1.5],
-      sy: 1 + 0.012 * Math.sin(t * 7),
-    });
-    const ox = sx + w * 0.425,
-      oy = sy - v * 0.795;
-    D.K.kruh(ox, oy, v * 0.036, '#050505');
-    if (t % 4.6 > 0.14) D.K.kruh(ox + v * 0.011, oy - v * 0.012, v * 0.012, '#fff');
-    g.strokeStyle = 'rgba(255,236,200,0.5)';
-    g.lineWidth = 0.9;
-    for (let i = 0; i < 5; i++) {
-      g.beginPath();
-      g.moveTo(sx + w * 0.475, sy - v * 0.66);
-      g.quadraticCurveTo(
-        sx + w * 0.52,
-        sy - v * (0.72 - i * 0.045),
-        sx + w * 0.56,
-        sy - v * (0.78 - i * 0.09) + Math.sin(t * 9 + i) * 1.4
-      );
-      g.stroke();
-    }
-    D.svit(sx + w * 0.06, sy - v * 0.48, 22 + 5 * Math.sin(t * 7), '180,255,216', 0.8 * sat((t - 0.9) / 0.6));
-    D.smeti(3, 40, t, { barva: '236,244,190', a: 0.5, r0: 1, r1: 3.4, y0: H * 0.2, y1: H * 0.8, vx: 5, vy: 4 });
-    D.vineta(0.55);
-    D.zastavka('mezi Vánoci a Silvestrem', 'Malý savec mezi obry', t);
-  },
+  savec,
   ptaci,
   ryba,
   kambrium,

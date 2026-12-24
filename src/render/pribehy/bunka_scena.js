@@ -24,6 +24,9 @@ export function createBunkaScena() {
       ...'jaro mesicek bricho kuze mitoza dlan :p14_casa zhava lava stopy anomal opabinia rybka prst koule voda breh1 breh2 breh3 bunka mito archeon bakterie breh0 sinice luca ocean mesic theia zirkon srazka podled'.split(
         ' '
       ),
+      'les' + v,
+      'kmen_les',
+      'savec_les',
       'zed',
       'kos',
       'stin_kosa',

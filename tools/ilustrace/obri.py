@@ -1,6 +1,7 @@
 """„Mezi Vánoci a Silvestrem“ pro P15 (3.2): jurský les v ranní mlze, v něm brachiosauři, a vepředu na kmeni malý savec, tvůj předek.
 python3 -I tools/ilustrace/obri.py les <výstup.png> [šířka] [vzorků] [vysku]        pozadí: mlha, stromy, obři (neprůhledné)
 python3 -I tools/ilustrace/obri.py savec <složka> [šířka] [vzorků] [snímků]         popředí: kmen a savec, který zvedá hlavu (průhledné)
+python3 -I tools/ilustrace/obri.py zabal <složka>        → dist/obr/p15_kmen_les.webp (kmen s vyříznutým obdélníkem) a p15_savec_les.webp (snímky do něj)
 Podklady: „Brachiosaurus V1“ (Richard Reimer, Sketchfab, CC BY 4.0), savec podle modelu street_rat (Sean Buckley, Poly Haven, CC0), kmen
 dead_tree_trunk_02 (Jenelle van Heerden, Rico Cilliers), kapradí fern_02, půda forest_ground_04 a mech moss_wood (Rob Tuytel), kůra
 japanese_cedar_bark (Charlotte Baglioni), vše Poly Haven, CC0. Stromové kapradiny skript. Mlhu dělá vzdálenost, ne prostor (rychlejší).
@@ -286,9 +287,9 @@ class Les(KK.Scena):
         """brachiosauři: jeden blízko, druhý v mlze, mládě za ním"""
         from mathutils import Matrix
 
-        d = [o for o in self.nacti(BRACHIO) if len(o.data.vertices) > 200]
-        telo = max(d, key=lambda o: len(o.data.vertices))  # výšku a paty měřit na těle, ne na pomocných dílech modelu
-        P = np.array([tuple(v.co) for v in telo.data.vertices])
+        # jen kůže: drápy, oči a pomocné díly mají v modelu jiný posun
+        d = [o for o in self.nacti(BRACHIO) if o.data.materials and o.data.materials[0].name.startswith('Skin')]
+        P = np.concatenate([np.array([tuple(v.co) for v in list(o.data.vertices)[::5]]) for o in d])
         a, b = P.min(0), P.max(0)
         m = self.latka('kuze', barva=(0.105, 0.085, 0.066), drs=0.72)
         n, l = m.node_tree.nodes, m.node_tree.links
@@ -334,6 +335,11 @@ class Les(KK.Scena):
         print('kmen', a.round(2), b.round(2))
         osa = int(np.argmax(b - a))
         o.data.transform(KMEN(Matrix, a, b, osa))
+        # hřeben kmene pod savcem: tam bude stát, proti světlé mlze
+        P = np.array([tuple(v.co) for v in o.data.vertices])
+        q = P[np.abs(P[:, 0] - SAVEC[0]) < 0.02]
+        h = q[q[:, 2].argmax()]
+        o.data.transform(Matrix.Translation((0, SAVEC[1] - h[1], VRCH - h[2])))
         for m in o.data.materials:
             n, l, e = m.node_tree.nodes, m.node_tree.links, self.bsdf(m)
             v = e.inputs['Base Color'].links[0].from_socket
@@ -358,7 +364,7 @@ class Les(KK.Scena):
             l.new(h.outputs[0], mo.inputs[6])
             zel = n.new('ShaderNodeMix')
             zel.data_type, zel.blend_type = 'RGBA', 'MULTIPLY'
-            zel.inputs['Factor'].default_value, zel.inputs[7].default_value = 1.0, (0.55, 0.85, 0.25, 1)
+            zel.inputs['Factor'].default_value, zel.inputs[7].default_value = 1.0, (0.36, 0.40, 0.20, 1)
             l.new(t.outputs[0], zel.inputs[6])
             l.new(zel.outputs[2], mo.inputs[7])
             l.new(mo.outputs[2], e.inputs['Base Color'])
@@ -367,6 +373,8 @@ class Les(KK.Scena):
         return o
 
 
+VRCH = 0.468
+OTOC_KMEN = float(os.environ.get('OTOC', '-95'))
 OBRI = ((-5.6, 25.0, 68, 1.0), (8.6, 47.0, 100, 1.05), (3.0, 52.0, 80, 0.62))
 OBRI_V = ((-1.6, 27.0, 62, 1.0), (4.6, 50.0, 100, 1.0))
 
@@ -374,7 +382,8 @@ OBRI_V = ((-1.6, 27.0, 62, 1.0), (4.6, 50.0, 100, 1.0))
 def KMEN(Matrix, a, b, osa):
     st = Matrix.Translation(tuple(-(a + b) / 2))
     R = Matrix.Rotation(math.radians(90), 4, 'Z') if osa == 1 else Matrix.Identity(4)
-    return Matrix.Translation((0.06, 0.74, 0.245)) @ Matrix.Rotation(math.radians(4), 4, 'Z') @ Matrix.Scale(0.9, 4) @ R @ st
+    # pahýl větve míří dozadu dolů, ne doprostřed obrazu
+    return Matrix.Translation((0.02, 0.80, 0.215)) @ Matrix.Rotation(math.radians(5), 4, 'Z') @ Matrix.Rotation(math.radians(OTOC_KMEN), 4, 'X') @ Matrix.Scale(0.9, 4) @ R @ st
 
 
 def les(out, W, vz, vysku):
@@ -403,19 +412,50 @@ def savec(slozka, W, vz, snimku):
         L.kmen()
         L.savec(-4 + 34 * float(hl(u)), kde=(SAVEC[0], SAVEC[1], 0.0), otoc=SAVEC[2], delka=SAVEC[3])
         s = L.B.svetlo
-        s('SUN', tuple(S * 50), (0, 0, 0), 7.5, (1.0, 0.78, 0.46), 0.03)
-        s('AREA', (0.9, -0.55, 1.25), (0.12, 0.72, 0.42), 5.5, (0.70, 0.95, 0.80), 0.8)
+        s('SUN', tuple(S * 50), (0, 0, 0), 5.2, (1.0, 0.78, 0.46), 0.03)
+        s('AREA', (0.9, -0.55, 1.25), (0.12, 0.72, 0.42), 9.5, (0.78, 0.95, 0.84), 0.8)
         s('AREA', (-1.0, 0.2, 0.9), (0.12, 0.72, 0.42), 2.5, (1.0, 0.86, 0.60), 0.5)
         k = L.B.sc.camera.data
         k.dof.use_dof, k.dof.focus_distance, k.dof.aperture_fstop = True, 0.70, 13
+        r = L.B.sc.render
+        r.use_border, r.use_crop_to_border = i > 0, False  # dál se mění jen obdélník se zvířetem
+        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = VYR[0], VYR[2], 1 - VYR[3], 1 - VYR[1]
         L.B.rendruj(f'{slozka}/n{i:02d}.png', W, round(W * 9 / 16), vz, (0.42, 0.66, 0.52), 0.35, expozice=0.15, look='AgX - Medium High Contrast')
 
 
-SAVEC = (0.17, 0.72, 180 + 18, 0.17)  # x, y, natočení (hledí vlevo a kousek od nás), délka trupu s hlavou
+VYR = (0.560, 0.500, 0.840, 0.760)  # obdélník obrazu, ve kterém je celé zvíře
+SAVEC = (0.19, 0.78, 180 + 14, 0.20)  # x, y, natočení (hledí vlevo a kousek od nás), délka trupu s hlavou
+
+
+def zabal(slozka, sl=3):
+    import json
+
+    from PIL import Image
+
+    R_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+    N = sorted(f for f in os.listdir(slozka) if f.endswith('.png'))
+    I = [Image.open(f'{slozka}/{f}').convert('RGBA') for f in N]
+    W, H = I[0].size
+    x0, y0, x1, y1 = (round(VYR[0] * W), round(VYR[1] * H), round(VYR[2] * W), round(VYR[3] * H))
+    w, h = x1 - x0, y1 - y0
+    arch = Image.new('RGBA', (w * sl, h * -(-len(I) // sl)))
+    for i, im in enumerate(I):
+        arch.paste(im.crop((x0, y0, x1, y1)), (i % sl * w, i // sl * h))
+    z = np.array(I[0])
+    z[y0:y1, x0:x1] = 0
+    Image.fromarray(z).save(R_ + '/dist/obr/p15_kmen_les.webp', quality=84, alpha_quality=90, method=6)
+    arch.save(R_ + '/dist/obr/p15_savec_les.webp', quality=86, alpha_quality=90, method=6)
+    f = R_ + '/src/data/ilustrace.json'
+    d = json.load(open(f))
+    d['p15_savec_les'] = {'n': len(I), 'sl': sl, 'w': w, 'h': h, 'v': [round(x0 / W, 5), round(y0 / H, 5), round(x1 / W, 5), round(y1 / H, 5)]}
+    json.dump(d, open(f, 'w'), separators=(',', ':'), ensure_ascii=False)
+    print(arch.size, [os.path.getsize(R_ + f'/dist/obr/p15_{q}.webp') for q in ('kmen_les', 'savec_les')])
 
 
 if __name__ == '__main__':
     co, out, *z = sys.argv[1:]
+    if co == 'zabal':
+        raise SystemExit(zabal(out))
     vysku = 'vysku' in z
     z = [int(q) for q in z if q.isdigit()]
     if co == 'les':

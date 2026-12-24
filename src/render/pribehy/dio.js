@@ -157,6 +157,18 @@ export function dio(K) {
       }
       g.globalAlpha = 1;
     },
+    /* totéž, ale jednorázový pohyb: u = 0 první snímek, 1 poslední (zvíře zvedne hlavu) */
+    krok(jm, q, u) {
+      const im = obr(jm),
+        d = DI[jm];
+      if (!im || !d || !q) return;
+      const f = sat(u) * (d.n - 1),
+        i = Math.min(d.n - 2, Math.floor(f)),
+        k = f - i < 0.5 ? i : i + 1,
+        x = q.x(d.v[0]),
+        y = q.y(d.v[1]);
+      g.drawImage(im, (k % d.sl) * d.w, Math.floor(k / d.sl) * d.h, d.w, d.h, x, y, q.x(d.v[2]) - x, q.y(d.v[3]) - y);
+    },
     /* obrázek do zadaného obdélníku */
     obraz(jm, x, y, w, h, a = 1) {
       const im = obr(jm);
