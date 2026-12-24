@@ -28,7 +28,7 @@ export function createHvezda(K) {
     D.napis(
       txt,
       vlevo ? 14 : D.W - (D.tel ? 14 : Math.max(26, D.W * 0.04)),
-      D.B - (D.tel ? 14 : 18),
+      vlevo ? D.H * 0.91 - 18 : D.B - (D.tel ? 14 : 18),
       D.tel ? 11.5 : 12,
       {
         zar: vlevo ? 'left' : 'right',
@@ -394,7 +394,7 @@ export function createHvezda(K) {
   const tvuj = (t, tf) => {
     kyslik(t, 9 + tf);
     D.vineta(0.4);
-    kredit('ESA/Webb, NASA, CSA, STScI', 1, D.tel); // na telefonu je vpravo dole tabulka původu
+    kredit('ESA/Webb, NASA, CSA, STScI', 1, D.tel); // na telefonu je nad ním tabulka původu
   };
   const F = { 1: rez, galaxie, vybuch, kyslik: kyslikVen, tvuj, slza: doSlzy, spali };
   return {

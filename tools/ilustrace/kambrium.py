@@ -244,11 +244,12 @@ class More:
         e.location = kam
         return e, O, Q * m
 
-    def dno(self):
+    def dno(self, h=1.0):
         bpy, B = self.bpy, self.B
-        # hustší síť blízko kamery
-        x = np.concatenate([np.linspace(-260, -70, 120)[:-1], np.linspace(-70, 70, 700), np.linspace(70, 260, 120)[1:]])
-        y = np.concatenate([np.linspace(-60, 40, 520), np.linspace(40, 420, 420)[1:]])
+        # hustší síť blízko kamery; h = podíl bodů (scény s kmeny a kořeny mají méně, kvůli paměti)
+        rada = lambda a, b, n: np.linspace(a, b, max(2, int(n * h)))
+        x = np.concatenate([rada(-260, -70, 120)[:-1], rada(-70, 70, 700), rada(70, 260, 120)[1:]])
+        y = np.concatenate([rada(-60, 40, 520), rada(40, 420, 420)[1:]])
         X, Y = np.meshgrid(x, y)
         Z = vyska(X, Y)
         V = np.stack([X, Y, Z], -1).reshape(-1, 3)
