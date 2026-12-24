@@ -11,7 +11,7 @@ import { ZIVOT } from './cesta_zivot.js';
 import { KRIZE } from './cesta_krize.js';
 
 const OBRAZY = { ...ZVIRATA, ...ZEME, ...KRIZE, ...BUNKY, ...ROD, ...ZIVOT };
-const VPRED = new Set(['vpred', 'krize_led', 'krize_perm', 'krize_dopad', 'krize_savec', 'prst']);
+const VPRED = new Set(['vpred', 'krize_led', 'krize_perm', 'krize_nora', 'krize_dopad', 'krize_savec', 'prst']);
 /* tyhle zastávky pokračují v témže obrazu, bez přejezdu kamery */
 const NAVAZUJE = { krize_savec: 'krize_dopad' };
 const PREJEZD = 1100; /* ms */

@@ -3,6 +3,7 @@
 // mlha, sloupy světla, částice, světlá nit s pulzy a titulek zastávky. Vrstvy se posouvají podle myši a při příjezdu
 // kamery (paralaxa). Co se nemění, drží sklad skrytých pláten s pevným stropem paměti.
 import SIL from '../../data/siluety.json';
+import DI from '../../data/ilustrace.json';
 import LOUTKY from '../../data/stinohra.json';
 import { obr, kryj } from './obrazky.js';
 import { TAU, rng, hl, sat, mix, ohlasR } from './bunka_kresba.js';
@@ -135,6 +136,26 @@ export function dio(K) {
         q = kryj(g, im, D.px(d) - M, D.py(d) - 12, R.W + 2 * M, R.H + 24, fx, fy, zv);
       g.globalAlpha = 1;
       return q;
+    },
+    /* výřez desky q, ve kterém se něco hýbe: arch snímků s měkkým okrajem (tools/ilustrace/zabal_pas.py), jeden oběh za `obeh` s */
+    pohyb(jm, q, t, obeh) {
+      const im = obr(jm),
+        d = DI[jm];
+      if (!im || !d || !q) return;
+      const f = (((t / obeh) % 1) + 1) % 1,
+        i = Math.floor(f * d.n),
+        x = q.x(d.v[0]),
+        y = q.y(d.v[1]),
+        w = q.x(d.v[2]) - x,
+        h = q.y(d.v[3]) - y;
+      for (const [k, a] of [
+        [i, 1],
+        [(i + 1) % d.n, f * d.n - i],
+      ]) {
+        g.globalAlpha = a;
+        g.drawImage(im, (k % d.sl) * d.w, Math.floor(k / d.sl) * d.h, d.w, d.h, x, y, w, h);
+      }
+      g.globalAlpha = 1;
     },
     /* obrázek do zadaného obdélníku */
     obraz(jm, x, y, w, h, a = 1) {

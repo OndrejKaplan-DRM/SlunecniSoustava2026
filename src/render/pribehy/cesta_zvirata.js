@@ -1,9 +1,10 @@
 // Soustava 200 – P15 Buňka, která nikdy neumřela (3.2): dioráma předků a jejich světa (akce rod:*): lidé, malý savec
-// v lese dinosaurů, kos se stínem tyranosaura, Acanthostega; kambrické moře má vlastní soubor cesta_kambrium.js.
+// v lese dinosaurů, kos se stínem tyranosaura; ryba s nohama je v cesta_devon.js, kambrické moře v cesta_kambrium.js.
 // Siluety PhyloPic (jen CC0 a volná díla, zdroje/ILUSTRACE.md), krajina a světlo vlastní; všechno je ilustrace.
 import { TAU, rng, hl, sat, mix } from './bunka_kresba.js';
 import { hreben, akacie, trava, kresli } from './cesta_krajina.js';
 import { kambrium } from './cesta_kambrium.js';
+import { ryba } from './cesta_devon.js';
 
 export const ZVIRATA = {
   /* savana pozdě odpoledne: rodina jde trávou, nit prochází ženou uprostřed */
@@ -321,111 +322,6 @@ export const ZVIRATA = {
       }
     );
   },
-  /* zarostlá mělčina: Acanthostega má na nohou prsty, ale žije ve vodě */
-  ryba(D, t) {
-    const { W, H, g } = D,
-      yh = D.T + H * 0.03;
-    D.vrstva('ryb0', 0.08, (x) =>
-      D.spad(x, [
-        [0, '#dff2c8'],
-        [0.13, '#9fd8b4'],
-        [0.3, '#2f8a7f'],
-        [0.62, '#0f4a4c'],
-        [1, '#031516'],
-      ])
-    );
-    D.paprsky(W * 0.62 + D.px(0.2), yh - 20, 13, H * 0.86, '214,255,214', 0.42, t, 0.75, W * 0.13);
-    D.vrstva('ryb1', 0.3, (x, w) => {
-      for (const [u, v] of [
-        [0.03, 0.62],
-        [0.09, 0.5],
-        [0.16, 0.66],
-        [0.27, 0.42],
-        [0.71, 0.45],
-        [0.82, 0.6],
-        [0.9, 0.52],
-        [0.97, 0.68],
-      ])
-        kresli(D, x, 'preslicka', u * w, H * 0.86, v * H, '#2b7b71', '#1a5d5a');
-    });
-    D.mlha(H * 0.62, H * 0.42, '90,180,160', 0.35, t * 7, 0.4);
-    D.vrstva('ryb2', 0.65, (x, w, h, m) => {
-      hreben(x, w, m, H * 0.8, H * 0.018, 17, H, '#072a2c');
-      /* padlé kmeny pod vodou */
-      for (const [a, b, d, tl, u] of [
-        [0.02, 0.8, 0.44, 0.045, -0.13],
-        [0.66, 0.83, 0.42, 0.055, 0.1],
-      ]) {
-        x.save();
-        x.translate(a * w, b * H);
-        x.rotate(u);
-        const gr = x.createLinearGradient(0, 0, 0, tl * H);
-        gr.addColorStop(0, '#2f6a5a');
-        gr.addColorStop(0.25, '#0d3636');
-        gr.addColorStop(1, '#041a1c');
-        x.fillStyle = gr;
-        x.beginPath();
-        x.roundRect(0, 0, d * w, tl * H, tl * H * 0.45);
-        x.fill();
-        x.restore();
-      }
-      for (const [u, v] of [
-        [0.06, 0.52],
-        [0.93, 0.5],
-      ])
-        kresli(D, x, 'preslicka', u * w, H * 0.86, v * H, '#0b3f40', '#062a2c');
-    });
-    /* hladina zespodu */
-    g.globalCompositeOperation = 'lighter';
-    for (let k = 0; k < 5; k++) {
-      g.strokeStyle = `rgba(240,255,226,${0.3 - k * 0.05})`;
-      g.lineWidth = 2.4 - k * 0.35;
-      g.beginPath();
-      for (let x = -10; x <= W + 10; x += 10) {
-        const y = yh + k * 7 + Math.sin(x * 0.011 + t * 0.9 + k) * 4 + Math.sin(x * 0.027 - t * 1.3 + k * 2) * 2.4;
-        x < 0 ? g.moveTo(x, y) : g.lineTo(x, y);
-      }
-      g.stroke();
-    }
-    g.globalCompositeOperation = 'source-over';
-    const w0 = Math.min(W * 0.86, H * 0.95),
-      v = w0 / 4.213,
-      cx = W * 0.5 + D.px(0.85) + Math.sin(t * 0.35) * W * 0.012,
-      cy = H * 0.575 + Math.sin(t * 0.7) * 5;
-    D.nit(
-      D.krivka([
-        [W * 1.02, cy - H * 0.06],
-        [cx + w0 * 0.32, cy - v * 0.16],
-        [cx + w0 * 0.05, cy - v * 0.08],
-        [cx - w0 * 0.34, cy - v * 0.02],
-        [-W * 0.02, cy - H * 0.04],
-      ]),
-      t,
-      { do_: hl(sat(t / 1.6)) }
-    );
-    D.plav('acantho', cx, cy, v, t, {
-      b1: '#2a6f62',
-      b2: '#062022',
-      lem: ['#e6ffd2', 0, 2.6, 1.7],
-      amp: 0.022,
-      rych: 2.1,
-      vln: 4.2,
-    });
-    D.K.kruh(cx + w0 * 0.428, cy - v * 0.2, v * 0.034, '#041012');
-    D.K.kruh(cx + w0 * 0.431, cy - v * 0.215, v * 0.011, '#f4ffe6');
-    D.svit(cx + w0 * 0.06, cy - v * 0.05, 26, '190,255,220', 0.7 * sat((t - 0.8) / 0.6));
-    D.smeti(11, 46, t, { barva: '210,255,214', a: 0.42, r0: 1, r1: 3.6, y0: yh, y1: H * 0.86, vx: -5, vy: 3 });
-    D.stitek(
-      'nohy s prsty',
-      cx + w0 * 0.2,
-      cy + v * 0.47,
-      cx + w0 * (D.tel ? 0.06 : 0.27),
-      cy + v * (D.tel ? 1.15 : 0.95),
-      sat((t - 1.8) / 0.7),
-      16
-    );
-    D.vineta(0.45);
-    D.zastavka('21. prosince', 'Ryba s nohama', t);
-  },
+  ryba,
   kambrium,
 };

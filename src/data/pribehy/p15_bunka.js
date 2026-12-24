@@ -251,9 +251,12 @@ export default {
         }),
         R('Jak přesně život přežil, se ještě zkoumá. Ale přežil.', null, { pauza: 900 }),
         R('Na Vánoce přijde největší vymírání. V moři vymřou asi čtyři druhy z pěti.', 'rod:krize_perm', {
-          o: 'Na pásu 25. prosinec; z mnoha nití kolem té tvé jich většina zhasne.',
+          o: 'Na pásu 25. prosinec; barevné dno s korály a lilijicemi před očima zešedne a zemře, svítit zůstane jen pár druhů.',
         }),
-        R('Přežije i tvůj předek.', null, { pauza: 900 }),
+        R('Přežije i tvůj předek.', 'rod:krize_nora', {
+          pauza: 900,
+          o: 'Nora v rudém světle: předek savců v ní vymírání přečkal; nit prochází jím a ven z nory.',
+        }),
         R('Třicátého prosince dopadne planetka. Vymřou všichni dinosauři kromě ptáků.', 'rod:krize_dopad', {
           o: 'Klidné svítání, planetka zapadne za hory, záblesk (bez zvuku). Nebe hoří, pak tma a v ní kostra T. rexe. Na ocase sedí pták, jeho větvička svítí dál.',
         }),

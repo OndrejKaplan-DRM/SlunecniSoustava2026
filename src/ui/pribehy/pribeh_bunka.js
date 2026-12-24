@@ -46,6 +46,7 @@ const ROD = {
   vpred: { sc: 'vpred', nit: 'cela', zn: ['luca'], k: 680e6, za: 4200 },
   krize_led: { sc: 'krize_led', us: ['snehova'], k: 680e6, za: 600 },
   krize_perm: { sc: 'krize_perm', zn: ['perm'], k: 251.902e6, za: 2200 },
+  krize_nora: { sc: 'krize_nora', zn: ['perm'], k: 251.902e6, za: 1 },
   krize_dopad: { sc: 'krize_dopad', zn: ['dopad'], k: 66.04e6, za: 1800 },
   krize_savec: { sc: 'krize_savec', zn: ['dopad'], k: 66.04e6, za: 1 },
   prst: { sc: 'prst', k: 0, za: 1800 },
