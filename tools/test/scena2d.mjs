@@ -40,6 +40,9 @@ const SCENY = {
   oknoa: ['atom_okno.js', 'createOknoAtom'],
   zeptej: ['elektron_zeptej.js', 'createZeptej'],
   pad: ['elektron_pad.js', 'createPad'],
+  oknoe: ['elektron_okno.js', 'createOknoElektron'],
+  stul: ['elektron_stul.js', 'createStul'],
+  balmer: ['elektron_balmer.js', 'createBalmer'],
 };
 const chci = [...new Set(JSON.parse(kj).map((k) => k[1]))].filter((k) => SCENY[k]);
 const vstup = `
@@ -58,7 +61,7 @@ const r = await build({
   logLevel: 'error',
 });
 const js = r.outputFiles[0].text;
-const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000;overflow:hidden;font-family:system-ui}@font-face{font-family:"S200 Titul";font-weight:300 500;src:url(/fonts/fraunces-420.woff2)}@font-face{font-family:"S200 Titul";font-weight:600 800;src:url(/fonts/fraunces-650.woff2)}@font-face{font-family:"S200 Titul";font-style:italic;font-weight:300 500;src:url(/fonts/fraunces-420i.woff2)}@font-face{font-family:"S200 Ikony";src:url(/fonts/ikony.woff2);unicode-range:U+2600-27FF,U+E000-E0FF,U+1F000-1FFFF}#c{position:fixed;inset:0;width:100vw;height:100vh}.kino{position:fixed;left:0;right:0;height:9vh;background:#000;z-index:90}</style><canvas id="c"></canvas><div class="kino" style="top:0"></div><div class="kino" style="bottom:0"></div><script>const PN=performance.now.bind(performance);let T=100000;performance.now=()=>T;window.cas=(v)=>{T+=v};</script><script src="/b.js"></script>`;
+const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000;overflow:hidden;font-family:system-ui}@font-face{font-family:"S200 Titul";font-weight:300 500;src:url(/fonts/fraunces-420.woff2)}@font-face{font-family:"S200 Titul";font-weight:600 800;src:url(/fonts/fraunces-650.woff2)}@font-face{font-family:"S200 Titul";font-style:italic;font-weight:300 500;src:url(/fonts/fraunces-420i.woff2)}@font-face{font-family:"S200 Rukopis";src:url(/fonts/rukopis.woff2)}@font-face{font-family:"S200 Ikony";src:url(/fonts/ikony.woff2);unicode-range:U+2600-27FF,U+E000-E0FF,U+1F000-1FFFF}#c{position:fixed;inset:0;width:100vw;height:100vh}.kino{position:fixed;left:0;right:0;height:9vh;background:#000;z-index:90}</style><canvas id="c"></canvas><div class="kino" style="top:0"></div><div class="kino" style="bottom:0"></div><script>const PN=performance.now.bind(performance);let T=100000;performance.now=()=>T;window.cas=(v)=>{T+=v};</script><script src="/b.js"></script>`;
 const srv = http
   .createServer((q, s) => {
     const u = decodeURIComponent(q.url.split('?')[0]);
@@ -88,7 +91,7 @@ for (const [jm, sc, faze, okno = '1280x720'] of JSON.parse(kj)) {
   await p.waitForFunction(() => window.Q);
   await p.evaluate(() =>
     Promise.all(
-      ['650 20px "S200 Titul"', '420 20px "S200 Titul"', 'italic 420 20px "S200 Titul"'].map((f) =>
+      ['650 20px "S200 Titul"', '420 20px "S200 Titul"', 'italic 420 20px "S200 Titul"', '20px "S200 Rukopis"'].map((f) =>
         document.fonts.load(f, 'Příběh')
       )
     )

@@ -93,7 +93,7 @@ export function createPanorama(p) {
     M = natoceni(p.jd, p.sirka, p.delka),
     E = [M[0][0], M[1][0], M[2][0], M[0][1], M[1][1], M[2][1], M[0][2], M[1][2], M[2][2]]; /* po sloupcích */
   const kam = { az: 200 * DEG, el: 0.4, fov: 62 * DEG };
-  const P = { cv, kam, jas: 1, gama: 1, mlecna: 1, hvezdy: 1, W: 0, H: 0, F: 1, ok: false };
+  const P = { cv, kam, jas: 1, zem: 1, gama: 1, mlecna: 1, hvezdy: 1, W: 0, H: 0, F: 1, ok: false };
   let X = [1, 0, 0],
     Y = [0, 0, 1],
     Z = [0, 1, 0];
@@ -243,7 +243,7 @@ export function createPanorama(p) {
     gl.uniform1i(zem.u.tP, 0);
     gl.uniform1f(zem.u.uP, p.posun / 360 + 0.5);
     gl.uniform1f(zem.u.uV0, p.horni * DEG);
-    gl.uniform1f(zem.u.uJ, P.jas);
+    gl.uniform1f(zem.u.uJ, P.jas * P.zem);
     gl.uniform1f(zem.u.uH, P.gama);
     ctverec(zem);
     return cv;

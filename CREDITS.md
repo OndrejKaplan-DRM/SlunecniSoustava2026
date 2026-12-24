@@ -21,6 +21,7 @@ Stav k 23. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 dopln�
 - **Povrch Slunce zblízka** (`dist/maps/granule_*.webp`): skutečná granulace z filmu DKIST (10. 12. 2019, 705 nm), složená na dlaždici
   nástrojem `tools/slunce/granulace.py`. **Chvění Slunce ve „Zvonu“:** kulové funkce pěti druhů kmitů, počítané ve shaderu.
 - **Písmo titulků** Fraunces (`dist/fonts/fraunces-*.woff2`): SIL Open Font License 1.1, © The Fraunces Project Authors.
+- **Rukopis na Balmerově papíru** (`dist/fonts/rukopis.woff2`): výběr znaků z písma Meddon, SIL Open Font License 1.1, © 2011 Vernon Adams.
 - **Ikony rozhraní** (`dist/fonts/ikony.woff2`): Phosphor Icons 2.1.1, řez duotone (MIT, © Phosphor Icons), a vlastní hvězdářské
   znaky; sestavení `tools/ikony/build.py`.
 - Všechno ostatní na obrazech příběhů jsou vlastní modely (Blender) a vlastní kresba podle rozměrů z pramenů pod 📚.

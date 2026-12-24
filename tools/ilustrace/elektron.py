@@ -465,7 +465,7 @@ def pristroj(out, W=1920, vz=64, volby=()):
     svetlo('AREA', (7.5, 1.0, 5.5), (0, 0.0, 1.2), 330, (0.42, 0.58, 1.0), 2.0)
     svetlo('AREA', (0.5, -2.2, 7.5), (0, 3.5, 1.5), 60, (0.65, 0.78, 1.0), 2.5)
     if zepredu:
-        kamera((0, -9.5, (S['z0'] + S['z1']) / 2), (0, 5, (S['z0'] + S['z1']) / 2), 74 if not vysku else 50)
+        kamera((0, -9.5, (S['z0'] + S['z1']) / 2), (0, 5, (S['z0'] + S['z1']) / 2), 70 if not vysku else 41)
     elif vysku:
         kamera((-1.6, -14.4, 8.6), (0.0, 1.6, 1.55), 40)
     else:

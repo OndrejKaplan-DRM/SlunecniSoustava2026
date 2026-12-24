@@ -216,7 +216,8 @@ Zadání Ondřeje 16. 12. 23:43 (velký skok: vyprávěné výpravy, 100 mutací
 - [ ] Kotouče na obloze: projít Měsíc a Slunce ve dne i v noci a z jiných těles (×4,3 „jako okno“ z 2.6 zůstává).
 - [ ] Vzlet zatím kolmo (klouzání jen při přistání).
 - [ ] Dětské menu: schovat víc funkcí.
-- [ ] Jeden soubor na flashku: s nahrávkami všech 100 dílů by přesáhl 400 MB – rozhodnout (nahrávky jen ve složce a na webu?).
+- [ ] Jeden soubor na flashku: verze 3.2 s `--hi` má 478 MB (mez 400 MB), bez nejjemnějších map (`--hi --bez-l2`) 256 MB. Složka (456 MB) drží mez 1 GB,
+      proto se předává složka; o jednom souboru rozhodne Ondřej, až ho bude chtít.
 
 ## Iterace 31 → verze 2.6 (větev `iterace-31` z `iterace-30`, 6. 12. 2026)
 Zadání Ondřeje (6. 12. 02:24 a 02:39, odpovědi na otázky z 29. 11.; 02:44 zapojit Screenshoter 0.3.0).

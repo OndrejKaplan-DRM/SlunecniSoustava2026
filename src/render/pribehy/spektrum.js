@@ -12,17 +12,37 @@ const X = (l) => 1.056 * g2(l, 599.8, 37.9, 31) + 0.362 * g2(l, 442, 16, 26.7) -
   Z = (l) => 1.217 * g2(l, 437, 11.8, 36) + 0.681 * g2(l, 459, 26, 13.8);
 const gama = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
 
+/* lineární sRGB pro 370 až 720 nm po nanometru: co je mimo rozsah obrazovky, se zbělí a ořízne, přechody se vyhladí (σ 6 nm) */
+const TAB = (() => {
+  const t = [];
+  for (let l = 370; l <= 720; l++) {
+    const [x, y, z] = [X(l), Y(l), Z(l)],
+      c = [3.2406 * x - 1.5372 * y - 0.4986 * z, -0.9689 * x + 1.8758 * y + 0.0415 * z, 0.0557 * x - 0.204 * y + 1.057 * z],
+      n = Math.min(0, ...c) * 0.55,
+      d = c.map((v) => Math.max(0, v - n)),
+      m = Math.max(...d, 1e-6);
+    t.push(d.map((v) => v / m));
+  }
+  return t.map((_, i) => {
+    const o = [0, 0, 0];
+    let s = 0;
+    for (let k = -15; k <= 15; k++) {
+      const q = t[Math.max(0, Math.min(t.length - 1, i + k))],
+        w = Math.exp(-k * k * 0.0139);
+      s += w;
+      for (let j = 0; j < 3; j++) o[j] += w * q[j];
+    }
+    return o.map((v) => v / s);
+  });
+})();
 /* barva vlnové délky v nanometrech, sRGB 0–255, nejjasnější složka vždy naplno (sílu si určí ten, kdo kreslí) */
 export function barvaVlny(l) {
-  const [x, y, z] = [X(l), Y(l), Z(l)],
-    c = [3.2406 * x - 1.5372 * y - 0.4986 * z, -0.9689 * x + 1.8758 * y + 0.0415 * z, 0.0557 * x - 0.204 * y + 1.057 * z],
-    n = Math.min(0, ...c) * 0.55,
-    d = c.map((v) => Math.max(0, v - n)),
-    m = Math.max(...d, 1e-6);
-  return d.map((v) => Math.round(255 * gama(v / m)));
+  const c = TAB[Math.round(Math.max(370, Math.min(720, l))) - 370],
+    m = Math.max(...c);
+  return c.map((v) => Math.round(255 * gama(v / m)));
 }
 /* kolik z téhle vlny vidí oko (0–1), stlačené pro obrazovku; na krajích duha vyzní do tmy */
-export const vidi = (l) => Math.pow(sat(Y(l)), 0.28) * sat((l - 378) / 26) * sat((712 - l) / 40);
+export const vidi = (l) => Math.pow(sat(Y(l)), 0.17) * sat((l - 376) / 24) * sat((714 - l) / 40);
 /* zář tělesa o teplotě T (Planck), 1 = nejvyšší hodnota mezi 380 a 700 nm */
 export function zar(T) {
   const p = (l) => 1 / ((l / 500) ** 5 * (Math.exp(1.4388e7 / (l * T)) - 1));
