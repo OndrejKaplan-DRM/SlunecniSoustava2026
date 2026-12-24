@@ -2462,7 +2462,13 @@ export function createKrajina(S, renderer) {
     prep,
     adjust,
     on: () => !!S.surf && !S.surf.quiet && S.krajinaOn !== false,
-    state: () => ({ ...stat, key, trava: trava.stat(), blizke: blizke && blizke.stav() }),
+    state: () => ({
+      ...stat,
+      key,
+      trava: trava.stat(),
+      blizke: blizke && blizke.stav(),
+      auta: mobiliar && mobiliar.stav(),
+    }),
     mraky,
     /* zkoušky: stromy do r metrů od středu krajiny (úsporná verze musí mít blízko tytéž) */
     stromyDo: (r) => {

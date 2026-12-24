@@ -29,7 +29,13 @@ const jmeno = 'SlunecniSoustava200_v' + ver.replace(/\./g, '_'),
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
-const MIME = { '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png', '.bin': 'application/octet-stream' };
+const MIME = {
+  '.webp': 'image/webp',
+  '.mp3': 'audio/mpeg',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.bin': 'application/octet-stream',
+};
 /* tatáž data jako build_offline.mjs --hi (bez fotografií objektů – ty jsou soubory) */
 const obal = [];
 const ls = (d) => (fs.existsSync('dist/' + d) ? fs.readdirSync('dist/' + d) : []);

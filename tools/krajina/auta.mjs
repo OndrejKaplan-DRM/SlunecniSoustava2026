@@ -1,4 +1,4 @@
-// Zaparkovaná auta pro města v krajině (dist/krajina/auta.bin, src/data/auta.json). Předloha: Ondřejův model Barrandova
+// Zaparkovaná auta pro města v krajině (dist/krajina/auta.bin, src/data/auta.js). Předloha: Ondřejův model Barrandova
 // (github.com/OndrejKaplan-DRM/Barrandov, větev data, MIT; sítě jsou vlastní návrhy bez značek, tools/gen2/auta.py tamtéž).
 // Podrobná síť se bere beze změny, hrubá se zjednodušuje znovu: spáry dveří a kapoty nejdřív přejdou na lak – jinak ze spáry zbyde
 // velký černý trojúhelník na dveřích (vada hrubé úrovně v předloze). Potřebuje balík meshoptimizer (npm i meshoptimizer kdekoli).
@@ -115,5 +115,10 @@ for (const k of ['hatch', 'kombi', 'sedan', 'suv', 'van']) {
   console.log(k, 'podrobná', ni / 3, 'hrubá', D.I.length / 3, 'trojúhelníků');
 }
 fs.writeFileSync('dist/krajina/auta.bin', Buffer.concat(casti));
-fs.writeFileSync('src/data/auta.json', JSON.stringify(popis) + '\n');
+fs.writeFileSync(
+  'src/data/auta.js',
+  '// Vygenerováno tools/krajina/auta.mjs – popis dist/krajina/auta.bin (Barrandov, MIT): T = délka, šířka, výška, poloměr kola, nápravy;\n// lod = [začátek, vrcholů, indexů] podrobné a hrubé sítě. Nepřepisovat ručně.\nexport default ' +
+    JSON.stringify(popis) +
+    ';\n'
+);
 console.log('auta.bin', off, 'B');

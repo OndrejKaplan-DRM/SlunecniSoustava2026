@@ -8,6 +8,10 @@ import sharp from 'sharp';
 import { buildBudovy, mestoKruh, mestoDc } from '../../src/render/budovy.js';
 import { ergV } from '../../src/render/duny.js';
 import { nastavVecer } from '../../src/render/fasady.js';
+import { stromyPatch } from '../../src/render/stromy.js';
+import { buildMobiliar } from '../../src/render/mobiliar.js';
+import { VOZY } from '../../src/data/vozy.js';
+import AUTA from '../../src/data/auta.js';
 let n = 0,
   bad = 0;
 const ok = (c, t) => {
@@ -30,7 +34,17 @@ let nam = 0,
   mx = 0,
   mxl = 0,
   pokusu = 0,
-  bezFasady = 0;
+  bezFasady = 0,
+  /* 3.2: auta, stromořadí a vybavení náměstí */
+  aut = 0,
+  spatne = 0,
+  vlevo = 0,
+  tesne = 0,
+  silStrom = 0,
+  stromu = 0,
+  kasny = 0,
+  kasnaBlizko = 0,
+  bezStromu = 0;
 const MIST = [
   [50.09, 14.42, 15],
   [40.75, -73.98, 14],
@@ -52,9 +66,45 @@ for (let k = 0; k < 120; k++) {
     ven = (u, v) => [M.cx + c * u - s * v, M.cz + s * u + c * v];
   if (lite) mxl = Math.max(mxl, b.kusy.zed);
   else mx = Math.max(mx, b.kusy.zed);
-  /* náměstí volné do 24 m, fasáda aspoň na třech stranách do 52 m */
+  /* náměstí volné do 8 m, dál jen kašna (nejvýš jedna) a lavičky; fasáda aspoň na třech stranách do 52 m */
   for (let q = 0; q < 24; q++)
-    for (const r of [3, 12, 24]) if (b.zed(stan[0] + r * Math.cos(q), stan[1] + r * Math.sin(q), 0)) nam++;
+    for (const r of [3, 8]) if (b.zed(stan[0] + r * Math.cos(q), stan[1] + r * Math.sin(q), 0)) nam++;
+  const sit = (x, z) => [c * (x - M.cx) + s * (z - M.cz), c * (z - M.cz) - s * (x - M.cx)],
+    odOsy = (v) => Math.abs(((((v + 35) % 70) + 70) % 70) - 35 - 0) /* od středu bloku */,
+    V = b.veci;
+  kasny += V.kasna.length;
+  for (const [x, , z] of V.kasna) if (Math.hypot(x - stan[0], z - stan[1]) < 12) kasnaBlizko++;
+  if (b.aleje.filter(([x, z]) => Math.hypot(x - stan[0], z - stan[1]) < 27).length < 8) bezStromu++;
+  for (const [x, z] of b.aleje) {
+    const [u, v] = sit(x, z),
+      m = 35 - Math.max(odOsy(u), odOsy(v)); /* vzdálenost od osy nejbližší ulice */
+    stromu++;
+    if (m < 6.8) silStrom++;
+  }
+  const mesto = V.auto.filter(([x, , z]) => mestoDc(M, x, z) < 0.9);
+  for (const [x, , z, rot] of mesto) {
+    const [u, v] = sit(x, z),
+      su = 35 - odOsy(u),
+      sv = 35 - odOsy(v),
+      m = Math.min(su, sv),
+      p = Math.max(su, sv);
+    aut++;
+    /* u obrubníku (3,9 m od osy) a mimo přechody a křižovatky (12 m od středu křižovatky) */
+    if (m < 3.6 || m > 4.4 || p < 12) spatne++;
+    /* předkem ve směru jízdy: obrubník je po pravé ruce */
+    const hx = Math.cos(rot),
+      hz = -Math.sin(rot),
+      dalku = b.zed(x - hz * 1.4, z + hx * 1.4, 0); /* bod těsně vpravo od auta: tam už je chodník, ne jízdní pruh */
+    const [u2, v2] = sit(x - hz * 3, z + hx * 3),
+      m2 = 35 - Math.max(odOsy(u2), odOsy(v2));
+    if (m2 < m || dalku) vlevo++;
+  }
+  for (let i = 0; i < mesto.length; i++)
+    for (let j = i + 1; j < Math.min(mesto.length, i + 12); j++) {
+      const [x1, , z1, r1, , , d1] = mesto[i],
+        [x2, , z2, r2, , , d2] = mesto[j];
+      if (Math.abs(r1 - r2) < 0.01 && Math.hypot(x1 - x2, z1 - z2) < (VOZY[d1].L + VOZY[d2].L) / 2 + 0.05) tesne++;
+    }
   let f = 0;
   for (let q = 0; q < 4; q++)
     for (let r = 25; r < 52; r += 1) {
@@ -68,8 +118,9 @@ for (let k = 0; k < 120; k++) {
   /* osy ulic volné do 300 m */
   for (let i = -4; i < 4; i++)
     for (let t = -300; t <= 300; t += 7) {
-      if (b.zed(...ven(M.ni * 70 + 35 + 70 * i, M.nj * 70 + t), 4.5)) uli++;
-      if (b.zed(...ven(M.ni * 70 + t, M.nj * 70 + 35 + 70 * i), 4.5)) uli++;
+      /* mezi zaparkovanými auty zbývá průjezd 4,8 m */
+      if (b.zed(...ven(M.ni * 70 + 35 + 70 * i, M.nj * 70 + t), 2.4)) uli++;
+      if (b.zed(...ven(M.ni * 70 + t, M.nj * 70 + 35 + 70 * i), 2.4)) uli++;
     }
   /* přílet: kamera letí od místa přistání k místu dosednutí ve výšce 44 m, posledních 60 m klesá; nic jí nestojí v cestě */
   if (d)
@@ -99,7 +150,66 @@ for (let k = 0; k < 120; k++) {
     if (mestoDc(M, x, z) > 1.3) zeb++;
   }
 }
-ok(!nam, `náměstí je volné (${nam} zásahů domu do 24 m od chodce ve 120 městech)`);
+ok(!nam, `náměstí je volné (${nam} zásahů do 8 m od chodce ve 120 městech)`);
+ok(
+  kasny > 60 && kasny <= 120 && !kasnaBlizko,
+  `kašna stojí na náměstí stranou chodce (${kasny} kašen, blíž než 12 m: ${kasnaBlizko})`
+);
+ok(aut > 20000 && !spatne, `auta stojí u obrubníků a mimo přechody (${aut} aut, špatně ${spatne})`);
+ok(!vlevo, `auta stojí předkem ve směru jízdy (proti směru ${vlevo})`);
+ok(!tesne, `auta se nepřekrývají (${tesne})`);
+ok(
+  stromu > 5000 && !silStrom && bezStromu <= 12,
+  `stromořadí roste na chodníku, ne ve vozovce (${stromu} stromů, ve vozovce ${silStrom}, náměstí bez stromů ${bezStromu})`
+);
+/* chyby z 24. 12. 2026: svislý řez v korunách, prosvítání štítu ve stínu, černý klín na dveřích hrubého auta */
+{
+  const m = { userData: { strom: {} } },
+    sh = { uniforms: {}, vertexShader: '#include <logdepthbuf_vertex>', fragmentShader: '' };
+  stromyPatch(m);
+  m.onBeforeCompile(sh);
+  ok(
+    /vFragDepth = 1\.0 - \(viewMatrix \* vec4\(sO\.x/.test(sh.vertexShader),
+    'hloubka obrázku stromu se bere podle kmene (koruny se neprotínají)'
+  );
+  const b = buildBudovy(
+      { seed: 5, lat: 50.09, lon: 14.42, kg: 15, urb: 0.8, mesto: mestoKruh(5, 0.8, [0, 0]), stan: [0, 0] },
+      ter
+    ),
+    st = b.meshes.find((q) => q.material.userData.budova === 'strecha');
+  ok(st && st.material.shadowSide === 2, 'střecha stíní oběma stranami (štít pod krytinou neprosvítá)');
+  const B = fs.readFileSync('dist/krajina/auta.bin'),
+    A = B.buffer.slice(B.byteOffset, B.byteOffset + B.length);
+  /* plocha černého plastu nad 0,45 m (nárazníky a lišty): v hrubé síti nesmí být větší než v podrobné */
+  const cerna = ([o, nv, ni]) => {
+    const P = new Int16Array(A, o, nv * 3),
+      L = new Uint8Array(A, o + nv * 9, nv),
+      I = new Uint16Array(A, o + nv * 10, ni);
+    let s = 0;
+    for (let t = 0; t < ni; t += 3) {
+      if (L[I[t]] !== 2) continue;
+      const [a, b, c] = [I[t], I[t + 1], I[t + 2]].map((i) => [0, 1, 2].map((d) => P[i * 3 + d] / 1e4)),
+        u = b.map((v, d) => v - a[d]),
+        w = c.map((v, d) => v - a[d]);
+      if ((a[1] + b[1] + c[1]) / 3 > 0.45)
+        s += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
+    }
+    return s;
+  };
+  const k0 = Object.keys(AUTA).map((k) => [k, cerna(AUTA[k].lod[0]), cerna(AUTA[k].lod[1]), AUTA[k].lod[1][2] / 3]);
+  ok(
+    k0.every(([, a, b, n]) => b < a + 0.03 && n <= 1000),
+    `hrubé auto nemá na laku černý klín (${k0.map(([k, a, b]) => `${k} ${a.toFixed(2)} → ${b.toFixed(2)} m²`).join(', ')})`
+  );
+  /* sítě věcí se postaví i bez prohlížeče a obrys auta v dálce je lehký */
+  globalThis.fetch = () => Promise.reject(new Error('bez sítě'));
+  const mob = buildMobiliar(b.veci, false, () => {}),
+    s0 = mob.stav();
+  ok(
+    s0.aut === b.veci.auto.length && s0.podle[2] === s0.aut,
+    `než se načtou sítě, stojí všechna auta obrysem (${s0.aut})`
+  );
+}
 ok(bezFasady <= 4, `náměstí má domy kolem sebe (méně než tři strany: ${bezFasady} ze 120)`);
 ok(!uli, `ulice jsou volné (${uli} zásahů na osách ulic)`);
 ok(!let_, `přílet nad střechami nic neprorazí (${let_} staveb v cestě)`);
@@ -212,6 +322,27 @@ async function na(jm, lat, lon, den, el, odklon, skl = 2) {
 }
 console.log('== v aplikaci');
 let q = await na('praha', 50.09, 14.42, '2026-06-21', 9, 0);
+/* podrobná auta a skutečné sítě stromů kolem chodce (v sandboxu smí kvalita klesnout na úspornou, potom zůstávají obrázky) */
+{
+  await page
+    .waitForFunction(
+      () =>
+        !window.S200.S.krajina.state().auta ||
+        window.S200.S.krajina.state().auta.podle[1] > 0 ||
+        window.S200.S.quality < 1,
+      null,
+      { timeout: 60000 }
+    )
+    .catch(() => {});
+  const s = await page.evaluate(() => ({
+    a: window.S200.S.krajina.state().auta,
+    b: window.S200.S.krajina.state().blizke,
+    k: window.S200.S.quality,
+  }));
+  ok(s.a && s.a.aut > 300 && s.a.podle[1] > 5, `auta v ulicích: ${JSON.stringify(s.a)}`);
+  if (s.k >= 1 && s.b) ok(s.b.siti >= 6, `stromy u chodce jsou sítě (${JSON.stringify(s.b)})`);
+  else console.log('  přeskočeno: sítě stromů (úsporná kvalita v sandboxu)');
+}
 ok(q.bud && q.bud.kusy.zed > 1500 && q.bud.kusy.lampa > 100, `Praha je město (${JSON.stringify(q.bud && q.bud.kusy)})`);
 ok(!q.vDome, 'chodec po příletu nestojí v domě');
 /* za domem Slunce neoslňuje, nad ulicí ano: hledá se výška Slunce podle skutečného obrysu */

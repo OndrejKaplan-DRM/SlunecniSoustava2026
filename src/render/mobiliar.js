@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { AS } from '../core/asset.js';
 import { FA, LAMPY, zablesk } from './fasady.js';
-import AUTA from '../data/auta.json';
+import AUTA from '../data/auta.js';
 import { VOZY } from '../data/vozy.js';
 
 /* látka sítě → barva (lineární), odrazivost při kolmém pohledu, druh (1 lak v barvě vozu, 2 sklo a kov s plným odrazem, 0 matná) */
@@ -342,11 +342,7 @@ const VECI = {
     return g.geo();
   },
   /* měkký stín pod autem: tmavá skvrna těsně nad vozovkou (rozměr dává instance) */
-  stin: () =>
-    new Dilna()
-      .lat(0, 0, 0, 0, 5)
-      .quad([-0.5, 0, 0.5], [0.5, 0, 0.5], [0.5, 0, -0.5], [-0.5, 0, -0.5])
-      .geo(),
+  stin: () => new Dilna().lat(0, 0, 0, 0, 5).quad([-0.5, 0, 0.5], [0.5, 0, 0.5], [0.5, 0, -0.5], [-0.5, 0, -0.5]).geo(),
 };
 
 let sitB = null,
@@ -407,17 +403,18 @@ export function mobiliarPatch(mat) {
     if (ob) ob(sh, r);
     sh.uniforms.uMe = FA.uMe;
     sh.uniforms.uVec = FA.uVec;
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>' + VPARS)
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>' + VPARS).replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
   vAc = aO.y > 0.5 && aO.y < 1.5 ? iB : aC; vAo = aO; vLp = position;
   vNw = mat3(instanceMatrix) * normal;`
-      );
+    );
     sh.fragmentShader = zablesk(sh.fragmentShader)
       .replace('void main() {', FPARS + '\nvoid main() {')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = predmet(); diffuseColor.a *= gAl;');
+      .replace(
+        '#include <color_fragment>',
+        '#include <color_fragment>\n  diffuseColor.rgb = predmet(); diffuseColor.a *= gAl;'
+      );
   };
   return mat;
 }
@@ -457,7 +454,7 @@ export function buildMobiliar(seznam, lite, hotovo) {
     im.count = s.length;
   }
   const A = seznam.auto || [];
-  if (!A.length) return { meshes, podle() {} };
+  if (!A.length) return { meshes, podle() {}, stav: () => null };
   /* matice a barvy všech aut jednou, podle vzdálenosti se jen rozdělují do sítí */
   const M = new Float32Array(A.length * 16),
     stin = sit(VECI.stin(), A.length, false, true),
@@ -510,5 +507,10 @@ export function buildMobiliar(seznam, lite, hotovo) {
     podle(...posl, true);
   };
   nactiSite(pridej);
-  return { meshes, podle };
+  /* zkoušky: aut celkem a kolik jich je podrobných, hrubých a jen obrysem */
+  const stav = () => ({
+    aut: A.length,
+    podle: [0, 1, 2].map((u) => druhy.reduce((s, d) => s + (d && d.L[u] ? d.L[u].count : 0), 0)),
+  });
+  return { meshes, podle, stav };
 }

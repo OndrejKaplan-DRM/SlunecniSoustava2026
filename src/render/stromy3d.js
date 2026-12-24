@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { AS } from '../core/asset.js';
 import { FA, LAMPY } from './fasady.js';
-import D3 from '../data/stromy3d.json';
+import D3 from '../data/stromy3d.js';
 
 const DOSAH = 30,
   NEJVYS = 18 /* sítí jednoho druhu naráz (asi 13 tisíc trojúhelníků na strom) */,
@@ -45,9 +45,21 @@ function sit(B, d, map) {
   const g = new THREE.BufferGeometry(),
     p = new Int16Array(B, d.p, d.nv * 3),
     u = new Int16Array(B, d.u, d.nv * 2);
-  g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(p, (v) => v * Q), 3));
+  g.setAttribute(
+    'position',
+    new THREE.BufferAttribute(
+      Float32Array.from(p, (v) => v * Q),
+      3
+    )
+  );
   g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(B, d.n, d.nv * 3), 3, true));
-  g.setAttribute('uv', new THREE.BufferAttribute(Float32Array.from(u, (v) => (v / 32767) * d.us), 2));
+  g.setAttribute(
+    'uv',
+    new THREE.BufferAttribute(
+      Float32Array.from(u, (v) => (v / 32767) * d.us),
+      2
+    )
+  );
   g.setAttribute('aAo', new THREE.BufferAttribute(new Float32Array(d.nv).fill(0.85), 1));
   g.setIndex(new THREE.BufferAttribute(new Uint16Array(B, d.i, d.ni), 1));
   return { g, map, tint: d.tint, list: 0 };

@@ -175,7 +175,16 @@ export function mestoDc(M, x, z) {
 }
 
 /* krajina bez zástavby */
-export const ZADNE = { meshes: [], nechat: () => -1, zed: () => null, obzor: null, silnice: [], veci: null, aleje: [], n: 0 };
+export const ZADNE = {
+  meshes: [],
+  nechat: () => -1,
+  zed: () => null,
+  obzor: null,
+  silnice: [],
+  veci: null,
+  aleje: [],
+  n: 0,
+};
 
 /**
  * Domy kolem místa přistání (jen Země). o = { seed, lat, lon, kg, urb (0–1), lite, mesto, stan }, ter = krajina (yAt, gridY, kindAt).
@@ -489,10 +498,10 @@ export function buildBudovy(o, ter) {
             const [gx, gz] = smer ? [st, 0] : [0, -st],
               hx = cm * gx - sm * gz,
               hz = sm * gx + cm * gz;
-            for (let k = 0; k < 8; k++) {
+            for (let k = 0; k < 7; k++) {
               const h = (q) => H(osa * 16 + k * 2 + smer, b * 4 + st, 620 + q);
               if (h(0) > plno * (1 - 0.35 * dc)) continue;
-              const [x, z] = misto(u0 + (3.92 + 0.14 * h(1)) * st, v0 - 20 + 5.72 * k + 0.5 * (h(2) - 0.5));
+              const [x, z] = misto(u0 + (3.92 + 0.14 * h(1)) * st, v0 - 18.6 + 6.2 * k + 0.6 * (h(2) - 0.5));
               if (pevnina(x, z)) zaparkuj(x, z, hx, hz, h(3));
             }
           }
@@ -524,7 +533,7 @@ export function buildBudovy(o, ter) {
         [x, z] = ven(a0 + 13 * Math.cos(th), b0 + 13 * Math.sin(th));
       if (pevnina(x, z)) {
         veci.kasna.push([x, yG(x, z) - 0.04, z, -M.ax + Math.PI / 8]);
-        prekazka(x, z, -M.ax, 3.7, 3.7);
+        prekazka(x, z, -M.ax, 3.1, 3.1);
       }
     }
   }
