@@ -8,6 +8,10 @@ import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/i
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
+/* vzdálenosti z dat, ne opsané čísla: po zpřesnění podle Gaia (24. 12.) hlásila zkouška starou hodnotu M 42 */
+const LY = Object.fromEntries(
+  JSON.parse(fs.readFileSync('src/data/obloha.json', 'utf8')).objekty.map((o) => [o.id, o.ly])
+);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp' };
 const srv = http
   .createServer((q, r) => {
@@ -310,8 +314,8 @@ ok(v.lens && v.foto, 'fotografie je načtená, ostrá a celá na obrazovce');
 ok(v.vedle && v.pravy && v.texty, 'texty jsou vedle fotografie (na telefonu pod ní) a vejdou se');
 ok(v.popisek, 'popisek s autorem a licencí sedí hned pod fotografií');
 ok(
-  (await page.evaluate(() => document.querySelector('.ss-tiles b').textContent.replace(/\s/g, ''))) === '1350',
-  'dlaždice ukazuje správnou vzdálenost (1 350 sv. let)'
+  (await page.evaluate(() => document.querySelector('.ss-tiles b').textContent.replace(/\s/g, ''))) === String(LY.m42),
+  `dlaždice ukazuje správnou vzdálenost (${LY.m42} sv. let)`
 );
 ok(
   v.dlazdice.includes('vzdálenost') && v.dlazdice.includes('souhvězdí') && v.zavrit,
@@ -689,18 +693,15 @@ await frames(4);
 s = await st();
 ok(!s.live && s.vis.length === 0, 'při ukázce úkazu se objekty na obloze schovají');
 /* data se za běhu nesmí změnit (kreslení si do objektů ukládá polohy jmen) */
-const neporusena = await page.evaluate(() => {
+const neporusena = await page.evaluate((LY) => {
   const O = S200.obloha;
   return (
-    O.get('m42').ly === 1350 &&
-    O.get('kun').ly === 1300 &&
-    O.get('m31').ly === 2500000 &&
-    O.get('sirius').ly === 8.6 &&
+    O.ids().every((i) => O.get(i).ly === LY[i]) &&
     O.ids().every((i) => O.get(i).ly >= 4) &&
     O.ids().every((i) => typeof O.get(i).lead === 'string' && O.get(i).lead.length > 20) &&
     window.otisk() === window.OTISK0
   );
-});
+}, LY);
 ok(neporusena, 'údaje objektů (vzdálenosti, texty, polohy) zůstaly po celé zkoušce nezměněné');
 ok(
   cizi.length === 0,
