@@ -43,6 +43,10 @@ const SCENY = {
   oknoe: ['elektron_okno.js', 'createOknoElektron'],
   stul: ['elektron_stul.js', 'createStul'],
   balmer: ['elektron_balmer.js', 'createBalmer'],
+  sterbiny: ['elektron_sterbiny.js', 'createSterbiny'],
+  struna: ['elektron_struna.js', 'createStruna'],
+  skok: ['elektron_skok.js', 'createSkok'],
+  slunce: ['elektron_slunce.js', 'createSlunceDuha'],
 };
 const chci = [...new Set(JSON.parse(kj).map((k) => k[1]))].filter((k) => SCENY[k]);
 const vstup = `

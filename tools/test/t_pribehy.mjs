@@ -36,6 +36,7 @@ const { SCENY: AKCE_P02 } = await nacti('src/ui/pribehy/pribeh_neutrina.js');
 const { AKCE_P15 } = await nacti('src/ui/pribehy/pribeh_bunka.js');
 const { AKCE_P16 } = await nacti('src/ui/pribehy/pribeh_atom.js');
 const { AKCE_P01 } = await nacti('src/ui/pribehy/pribeh_svit.js');
+const { AKCE_P17 } = await nacti('src/ui/pribehy/pribeh_elektron.js');
 const akce = new Set();
 for (const f of [
   'src/ui/vyprava_akce.js',
@@ -47,8 +48,8 @@ for (const f of [
   'src/ui/pribehy/pribeh_svit.js',
 ])
   for (const m of fs.readFileSync(f, 'utf8').matchAll(/^    ([a-z]+)\((?:x[^)]*)?\) \{/gm)) akce.add(m[1]);
-for (const jm of [...Object.keys(AKCE_P14), ...Object.keys(AKCE_P02), 'odhad', 'druhy'])
-  akce.add(jm); /* scény P14 a P02 se registrují v cyklu */
+for (const jm of [...Object.keys(AKCE_P14), ...Object.keys(AKCE_P02), 'odhad', 'druhy', ...Object.keys(AKCE_P17).map((x) => x.toLowerCase())])
+  akce.add(jm); /* scény P14, P02 a P17 se registrují v cyklu nebo z jedné funkce */
 const rozeber = (s) =>
   String(s || '')
     .split('|')
@@ -84,6 +85,8 @@ const V = {
       'bunka_odpoved',
       'prazdno',
       'prazdno_odpoved',
+      'elektron',
+      'elektron_odpoved',
       '0',
     ].includes(x.a[0]),
   sklenice: (x) => ['vezmi', 'vytahni', 'napln', 'teplota', 'vaha', 'watt', 'srovnani', '0'].includes(x.a[0]),
@@ -120,6 +123,8 @@ const V = {
   cukr: (x) => AKCE_P16.CUKR.includes(x.a[0]),
   dotek: (x) => AKCE_P16.DOTEK.includes(x.a[0]),
   jupiter: (x) => AKCE_P16.JUPITER.includes(x.a[0]),
+  /* 3.2: P17 Elektron není kulička (pribeh_elektron.js) */
+  ...Object.fromEntries(Object.entries(AKCE_P17).map(([jm, f]) => [jm.toLowerCase(), (x) => f.includes(x.a[0])])),
   kalendar: (x) =>
     ['1', 'dnes', 'dejiny', 'zeme', 'zpet', 'zacatek', 'kyslik', 'mracno', 'slunce', 'hvezdy', '0'].includes(x.a[0]),
 };
@@ -484,7 +489,7 @@ const CISLA5 = [
   ],
   ['skoro dva tisíckrát těžší', 1836.15, 1700, 2000, '× (proton : elektron)'],
 ];
-/* 3.2: P17 Elektron není kulička (scénář ke schválení 24. 12. 2026) – čáry z Rydbergovy konstanty, pád elektronu z klasické fyziky */
+/* 3.2: P17 Elektron není kulička (scénář schválený 24. 12. 2026) – čáry z Rydbergovy konstanty, pád elektronu z klasické fyziky */
 const p17 = PRIBEHY.find((p) => p.id === 'p17'),
   txt6 = ((p17 && (p17.bloky || p17.scenar)) || []).flatMap((b) => b.r.map((r) => r.t)).join(' ');
 const R_H = 10967758.3 /* m⁻¹, Rydbergova konstanta vodíku (CODATA 2018) */,

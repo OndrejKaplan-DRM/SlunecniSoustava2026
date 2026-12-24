@@ -49,6 +49,24 @@ export const PODKLADY = {
   phylopic: { n: 'Siluety živočichů a rostlin: PhyloPic, autoři jmenovitě v zdroje/ILUSTRACE.md', l: 'CC0 a volná díla', u: 'https://www.phylopic.org/' },
   dna: { n: 'Atomy DNA: struktura 1BNA, Drew a kol. 1981, RCSB PDB', l: 'CC0', u: 'https://www.rcsb.org/structure/1BNA' },
   osm: { n: 'Domy a ulice Prahy: © přispěvatelé OpenStreetMap', l: 'ODbL', u: 'https://www.openstreetmap.org/copyright' },
+  heic_m42: {
+    n: 'Mlhovina v Orionu: NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) a tým Hubble Space Telescope Orion Treasury Project',
+    l: 'CC BY 4.0',
+    u: 'https://esahubble.org/images/heic0601a/',
+  },
+  noao_prot: { n: 'Protuberance v čáře H-alfa 20. 6. 1989 (noao-5007): NSO/AURA/NSF, archiv NOIRLab', l: 'CC BY 4.0', u: 'https://noirlab.edu/public/images/noao-5007/' },
+  spektroskop: { n: '3D sken „Spectroscope“, Virtual Museums of Małopolska, Sketchfab', l: 'CC BY 4.0', u: 'https://sketchfab.com/3d-models/0005df571e71437991594d0affec9c2b' },
+  kalamar: { n: '3D sken „Commemorative inkwell“, Virtual Museums of Małopolska, Sketchfab', l: 'CC0', u: 'https://sketchfab.com/3d-models/645285f324d143de9251b369bd08f423' },
+  lampa: { n: 'Model „Victorian Brass Oil Lamp“, Tijerín Art Studio, Sketchfab', l: 'CC BY 4.0', u: 'https://sketchfab.com/3d-models/c932f6165fef40029c3f18afe19b9934' },
+  kytara: { n: 'Model „Classical Guitar“, davidstr, Sketchfab', l: 'CC BY 4.0', u: 'https://sketchfab.com/3d-models/2c65b393c6bf4064a1c48423e08f6112' },
+  ph_rekvizity: { n: 'Stůl, svícen, brýle, hodinky, dřevo a omítka: modely a povrchy Poly Haven', l: 'CC0', u: 'https://polyhaven.com/models' },
+  wallace: {
+    n: 'Spektrum Slunce: L. Wallace, K. H. Hinkle, W. C. Livingston a S. P. Davis (2011), Kitt Peak, National Solar Observatory',
+    l: 'volně přístupná vědecká data',
+    u: 'https://nispdata.nso.edu/ftp/pub/Wallace_2011_solar_flux_atlas/',
+  },
+  hranice: { n: 'Hranice Česka: Natural Earth 1 : 10 milionům', l: 'volné dílo', u: 'https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/' },
+  geonames: { n: 'Polohy a velikost měst: GeoNames', l: 'CC BY 4.0', u: 'https://www.geonames.org/' },
   sidla: { n: 'Rozložení lidí na Zemi: Natural Earth, 10m Populated Places', l: 'volné dílo', u: 'https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/' },
 };
 
@@ -63,7 +81,7 @@ export const OBRAZY = [
   { s: 'stin_soska0 stin_soska1 stin_soska2 stin_soska3 stin_soska4 stin_soska5 stin_soska6 stin_soska7', k: 'p01.ven', co: 'ruce modelují Věstonickou venuši', z: 'ruka_uchop', jak: 'postavy/ruce_sken.py soska' },
   { s: '', k: 'p01.zpatky p01.zvon p01.dolu', co: 'povrch Slunce zblízka (dist/maps/granule_*.webp)', z: 'dkist', jak: 'slunce/granulace.py' },
 
-  { s: 'pano_noc', k: 'p02.pulnoc p02.snimek p16.dlan p16.prazdno p16.nahoru', co: 'zimní noc za oknem', z: 'ph_snih', jak: 'ilustrace/noc.py' },
+  { s: 'pano_noc', k: 'p02.pulnoc p02.snimek p16.dlan p16.prazdno p16.nahoru p17.skvrna p17.duha p17.podpis', co: 'zimní noc za oknem', z: 'ph_snih', jak: 'ilustrace/noc.py' },
   { s: 'pano_nic', k: '', co: 'náhradní panorama bez krajiny', z: '', jak: 'ilustrace/noc.py' },
   { s: 'p02_slunce', k: 'p02.pulnoc p02.zeme p02.podezreli p02.kanada', co: 'Slunce skrz Zemi', z: 'sdo', jak: 'ilustrace/foto.py slunce_sdo' },
   { s: 'p02_rez p02_rez_mista', k: 'p02.zeme p02.snimek', co: 'Země v řezu podle modelu PREM', z: 'modra', jak: 'ilustrace/neutrina_zeme.py rez' },
@@ -108,12 +126,21 @@ export const OBRAZY = [
   { s: 'p16_dna', k: 'p16.rady', co: 'šroubovice DNA atom po atomu', z: 'dna', jak: 'ilustrace/mikro.py dna' },
   { s: 'p16_thomson p16_lab', k: 'p16.folie', co: 'Thomsonův atom a laboratoř se zlatou fólií', z: '', jak: 'ilustrace/predmety.py' },
   { s: 'p16_granat p16_papir0 p16_papir1', k: 'p16.folie', co: 'granát a hedvábný papír', z: '', jak: 'ilustrace/citat.py' },
-  { s: 'p16_mesto p16_mesto_v p16_mesto_m p16_mesto_m_v p16_shora0 p16_shora1', k: 'p16.namesti', co: 'noční Praha kolem Václavského náměstí', z: 'osm', jak: 'ilustrace/mesto.py' },
+  { s: 'p16_mesto p16_mesto_v p16_mesto_m p16_mesto_m_v p16_shora0 p16_shora1', k: 'p16.namesti p17.zeptej', co: 'noční Praha kolem Václavského náměstí', z: 'osm', jak: 'ilustrace/mesto.py' },
   { s: 'p16_shora2 p16_shora3', k: 'p16.namesti', co: 'chodci na mozaice shora', z: 'osm makehuman cmu', jak: 'ilustrace/dlazba.py shora' },
   { s: 'p16_kulicka p16_kulicka_v p16_zlato p16_zlato_v', k: 'p16.namesti', co: 'kulička na mozaice', z: '', jak: 'ilustrace/dlazba.py kulicka' },
   { s: 'p16_cukr p16_cukr_v p16_lab_v', k: 'p16.cukr p16.folie', co: 'kostka cukru; laboratoř na výšku', z: '', jak: 'ilustrace/predmety.py' },
   { s: 'p16_zeme', k: 'p16.cukr', co: 'noční Země', z: 'noc_zeme modra', jak: 'ilustrace/zeme_noc.py' },
   { s: '', k: 'p16.cukr', co: 'body lidí na Zemi (src/data/lide_svet.json)', z: 'sidla', jak: 'ilustrace/lide_svet.py' },
+  { s: 'p17_m42 p17_m42_oko', k: 'p17.skvrna p17.podpis', co: 'mlhovina v Orionu tak, jak ji vidí fotoaparát a jak oko', z: 'heic_m42', jak: 'ilustrace/m42.py' },
+  { s: 'p17_stul p17_stul_v p17_stul_h p17_stul_h_v p17_ot p17_ot_v', k: 'p17.duha', co: 'noční stůl se svíčkou, trubicí s vodíkem a spektroskopem', z: 'spektroskop ph_rekvizity', jak: 'ilustrace/elektron.py stul' },
+  { s: 'p17_ucebna p17_ucebna_v p17_papir p17_papir_v', k: 'p17.ucitel p17.podpis', co: 'Balmerova učebna a list se čtyřmi čísly', z: 'lampa kalamar ph_rekvizity', jak: 'ilustrace/elektron.py ucebna, papir' },
+  { s: 'p17_medaile1 p17_medaile2', k: 'p17.otec', co: 'medaile otce a syna (vlastní návrh, ne skutečná medaile)', z: '', jak: 'ilustrace/elektron.py medaile' },
+  { s: 'p17_pristroj p17_pristroj_v p17_stinitko', k: 'p17.otec', co: 'zdroj elektronů, deska se dvěma štěrbinami a stínítko', z: 'ph_rekvizity', jak: 'ilustrace/elektron.py pristroj' },
+  { s: '', k: 'p17.otec', co: 'noční mapa Česka (src/data/mapa_cesko.json)', z: 'hranice geonames', jak: 'data/mapa_cesko.py' },
+  { s: 'p17_struna p17_struna_v', k: 'p17.struna', co: 'kytara bez struny, kterou kreslí aplikace', z: 'kytara ph_rekvizity', jak: 'ilustrace/elektron.py struna' },
+  { s: 'p17_protuberance', k: 'p17.podpis', co: 'skutečná protuberance v červené čáře vodíku', z: 'noao_prot', jak: 'ilustrace/uloz.py (jen ořez okraje)' },
+  { s: 'p17_slunce p17_slunce_v', k: 'p17.podpis', co: 'skutečné spektrum Slunce nařezané na řádky', z: 'wallace', jak: 'ilustrace/slunce_spektrum.py' },
 ];
 
 const pole = (t) => t.split(' ').filter(Boolean);

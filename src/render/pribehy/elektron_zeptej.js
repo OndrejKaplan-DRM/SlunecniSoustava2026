@@ -1,7 +1,7 @@
 // Soustava 200 – P17 Elektron není kulička: zeptej se atomu (F-ATO-07, 3.2). Jedno klepnutí = jedno měření = jedna tečka.
 // Tečky padají podle hustoty stavu 1s, ρ ∝ e^(−2r/a₀): vzdálenost od jádra má rozdělení gama(3) s měřítkem a₀/2 a směr je
 // náhodný (OpenStax University Physics 3, 8.1). Z tisíce teček je vidět oblak; ten samý výpočet kreslí i hladký oblak
-// (oblak.js). Mezi dvěma tečkami není nic: žádnou dráhu nikdo nenaměřil, proto se tu žádná nekreslí. Jádro je zvětšené
+// (oblak.js). Fáze „snimek“: na každém snímku jediná tečka, pokaždé jinde. Mezi dvěma tečkami není nic: žádnou dráhu nikdo nenaměřil, proto se tu žádná nekreslí. Jádro je zvětšené
 // (skutečné by bylo 60 000× menší než oblak). Fáze „namesti“: pod oblakem prosvítá Václavské náměstí z P16, a₀ = 375 m.
 import { dio } from './dio.js';
 import { TAU, hl, sat, mix } from './bunka_kresba.js';
@@ -11,7 +11,8 @@ import { obr, prednacti } from './obrazky.js';
 const NEJVIC = 2600,
   RYCHLE = 5600 /* ms: jak dlouho trvá tisíc otázek */,
   SIRKA0 = 1900 /* m: šířka snímku p16_shora0 */,
-  A0M = 375;
+  A0M = 375,
+  SNIMEK = 1300 /* ms na jeden snímek */;
 /* jedno měření polohy: [x, y, z] v jednotkách a₀ */
 export function zmer(r = Math.random) {
   const d = -0.5 * Math.log(Math.max(1e-12, r() * r() * r())),
@@ -112,6 +113,7 @@ export function createZeptej(K) {
       } else st.auto = null;
       if (f === 'namesti') prednacti('p16_shora0');
       if (f === 'kudy') vyberDvojici();
+      if (f === 'snimek') st.sn = { t0: now - (rychle ? 4 * SNIMEK : 0), b: [] };
     },
     draw(t, f, tf) {
       const G = geo(),
@@ -129,6 +131,7 @@ export function createZeptej(K) {
           n = Math.round(mix(st.auto.od, st.auto.do_, Math.pow(u, st.auto.do_ > 1000 ? 1 : 2.7)));
         while (st.B.length < n) (pridej(), (st.B[st.B.length - 1][3] = st.B.length > 400 ? 0 : now));
       }
+      if (f === 'snimek') return snimky(t, now);
       const oblak = f === 'oblak' || f === 'namesti' ? hl(sat(tf / 1.8)) : 0,
         zh = f === 'kudy' ? hl(sat(tf / 1.3)) : 0;
       /* Václavské náměstí ve stejném měřítku jako v P16 */
@@ -187,4 +190,64 @@ export function createZeptej(K) {
       D.vineta(0.4);
     },
   };
+
+  /* fotografie elektronu: každý snímek jiná tečka, starší snímky se řadí vedle */
+  function snimky(t, now) {
+    const T = D.H * 0.09,
+      vys = D.H * 0.82,
+      s = D.tel ? Math.min(D.W * 0.76, vys * 0.44) : Math.min(vys * 0.66, D.W * 0.42),
+      x = D.tel ? D.W / 2 : D.W * 0.46,
+      y = T + vys * (D.tel ? 0.46 : 0.6),
+      c = (now - st.sn.t0) / SNIMEK,
+      k = Math.floor(c),
+      fr = c - k;
+    while (st.sn.b.length <= k) {
+      let b;
+      do b = zmer();
+      while (Math.hypot(b[0], b[1]) > 2.05 || Math.hypot(b[0], b[1]) < 0.34);
+      st.sn.b.push(b);
+    }
+    const list = (i, cx, cy, v, a, zablesk = 0) => {
+      const b = st.sn.b[i],
+        m = v / 2 / 2.45,
+        r = v * 0.028;
+      g.save();
+      g.globalAlpha = a;
+      g.shadowColor = 'rgba(0,0,0,0.7)';
+      g.shadowBlur = 22;
+      g.fillStyle = '#f3efe4';
+      g.beginPath();
+      g.roundRect(cx - v / 2 - r, cy - v / 2 - r, v + 2 * r, v + 2 * r, r * 0.7);
+      g.fill();
+      g.shadowColor = 'transparent';
+      g.fillStyle = '#040914';
+      g.fillRect(cx - v / 2, cy - v / 2, v, v);
+      g.restore();
+      jadro(D, cx, cy, Math.max(1.6, v * 0.011), a, 0);
+      const [px, py] = [cx + b[0] * m, cy - b[1] * m];
+      D.svit(px, py, v * 0.055, '120,180,255', 0.8 * a);
+      D.svit(px, py, v * 0.017, '255,255,255', a);
+      if (zablesk > 0) {
+        g.globalAlpha = zablesk;
+        g.fillStyle = '#eef4ff';
+        g.fillRect(cx - v / 2, cy - v / 2, v, v);
+        g.globalAlpha = 1;
+      }
+    };
+    const mv = s * (D.tel ? 0.25 : 0.3),
+      n = D.tel ? 4 : 3,
+      krok = mv * (D.tel ? 1.2 : 1.18),
+      pos = hl(sat(fr / 0.35));
+    for (let j = n; j >= 1; j--) {
+      /* j = 1 je předchozí snímek; při novém záblesku se řada posune o jedno místo */
+      const i = k - j;
+      if (i < 0) continue;
+      const q = j - 1 + pos,
+        a = q > n - 1 ? 1 - (q - (n - 1)) : 1,
+        [cx, cy] = D.tel ? [x - s / 2 + mv / 2 + (n - q) * krok * 0.94 - krok * 0.0, y + s / 2 + mv * 0.72] : [x + s / 2 + mv * 0.78, y - s / 2 + mv / 2 + (q - 0) * krok - krok * 0.0];
+      list(i, D.tel ? Math.min(cx, D.W - mv * 0.62) : cx, cy, mv, a * (j === 1 ? pos : 1));
+    }
+    list(k, x, y, s, 1, 0.75 * sat(1 - fr / 0.13));
+    D.vineta(0.35);
+  }
 }

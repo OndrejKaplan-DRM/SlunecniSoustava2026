@@ -3,6 +3,7 @@
 // v magnetosféře Země, kilometrové záření Saturnu); ostatní jsou ilustrace.
 import { B, par, SUN, shape, idx, root } from '../core/sim.js';
 import { AS } from '../core/asset.js';
+import { brnkni } from './struna.js';
 
 // recept efektu: hlasy ['t', tvar, f0, f1, délka, hlasitost, zpoždění] nebo ['n', filtr, f0, f1, Q, délka, hlasitost, zpoždění]
 const T = (w, f0, f1, d, v, dl = 0) => ['t', w, f0, f1, d, v, dl],
@@ -798,6 +799,11 @@ export function createAudio(S) {
     if (!SFX[name]) return;
     const t = A.ctx.currentTime + 0.005;
     for (const v of SFX[name]) voice(v, master, t, pitch, gain);
+  };
+  /* P17: brnknutí na strunu o kmitočtu f (Karplus–Strong, struna.js) */
+  A.struna = (f, gain = 1) => {
+    if (!A.ctx || !A.on || A.ctx.state !== 'running') return;
+    brnkni(A.ctx, master, f, gain);
   };
   // události prostředí
   // ptáci podle Oliverovy Planetky 8 (voices.js): cvrlikání, sýkora, kos, vzácně kukačka – řídce a potichu

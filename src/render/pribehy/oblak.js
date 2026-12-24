@@ -1,29 +1,31 @@
 // Soustava 200 – elektronový oblak (3.2): mlha s rozložením stavu 1s. Hustota |ψ|² ~ e^(−2r/a₀) sečtená podél pohledu je
 // 2ρ·K₁(2ρ); lehké chuchvalce jen naznačují, že jde o mlhu, dvě vrstvy se proti sobě pomalu otáčejí. Obrázek se spočítá
 // jednou a pak se jen kreslí (atom vodíku, atom zlata, oblak nad Václavským náměstím). Pro vyšší hladiny (P17) je hustota
-// průměr přes všechny stavy téže hladiny, ten je kulový: ρ₂ = (R₂₀² + 3R₂₁²)/4, ρ₃ = (R₃₀² + 3R₃₁² + 5R₃₂²)/9.
+// průměr přes všechny stavy téže hladiny, ten je kulový: ρ₂ = (R₂₀² + 3R₂₁²)/4, ρ₃ = (R₃₀² + 3R₃₁² + 5R₃₂²)/9. Klíče '2s' a '3s' jsou
+// samotné kulové stavy se slupkami (struna v P17: u(r) = r·R(r) má tolik oblouků, kolikátá je hladina).
 import { rng } from './bunka_kresba.js';
 
 const S = 448,
-  DOSAH = [0, 3.2, 11, 24] /* kam sahá obrázek hladiny 1, 2 a 3, v poloměrech a₀ */,
+  DOSAH = { 1: 3.2, 2: 11, 3: 24, '2s': 11, '3s': 24 } /* kam sahá obrázek, v poloměrech a₀ */,
   HOT = {};
-const RO = [
-  null,
-  (r) => Math.exp(-2 * r),
-  (r) => (0.5 * (1 - r / 2) ** 2 + (r * r) / 8) * Math.exp(-r),
-  (r) =>
+const RO = {
+  1: (r) => Math.exp(-2 * r),
+  2: (r) => (0.5 * (1 - r / 2) ** 2 + (r * r) / 8) * Math.exp(-r),
+  3: (r) =>
     ((4 / 27) * (1 - (2 * r) / 3 + (2 * r * r) / 27) ** 2 +
       (64 / 1458) * r * r * (1 - r / 6) ** 2 +
       (80 / 196830) * r ** 4) *
     Math.exp((-2 * r) / 3),
-];
+  '2s': (r) => (1 - r / 2) ** 2 * Math.exp(-r),
+  '3s': (r) => (1 - (2 * r) / 3 + (2 * r * r) / 27) ** 2 * Math.exp((-2 * r) / 3),
+};
 const platno = (n) => {
   const c = document.createElement('canvas');
   c.width = c.height = n;
   return c;
 };
 /* hustota sečtená podél pohledu jako tabulka (pro první hladinu 2ρK₁(2ρ)) */
-const TAB = [];
+const TAB = {};
 function tabulka(n) {
   if (TAB[n]) return TAB[n];
   const t = [],
@@ -97,7 +99,7 @@ const BARVY = {
     [255, 224, 160],
   ],
 };
-/* a0 = kolik bodů obrazovky měří a₀, a = krytí, sp = svislé zploštění (1 = koule), n = hladina */
+/* a0 = kolik bodů obrazovky měří a₀, a = krytí, sp = svislé zploštění (1 = koule), n = hladina 1 až 3, nebo '2s', '3s' */
 export function kresliOblak(g, jm, x, y, a0, t, a, sp = 1, n = 1) {
   if (a <= 0.004) return;
   const [o, s] = BARVY[jm],

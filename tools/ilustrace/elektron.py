@@ -306,6 +306,9 @@ def spektroskop(p, meritko):
     return hlava
 
 
+KNOT = (0.004, 3.476)  # špička knotu proti středu svícnu (změřeno na hotovém obraze)
+
+
 def stul(out, W=1920, vz=64, volby=()):
     """volba otaceni=N: výstup je složka s N snímky výřezu, na kterých se přístroj otočí od svíčky přes trubici k oknu"""
     cisto()
@@ -328,6 +331,7 @@ def stul(out, W=1920, vz=64, volby=()):
         bez_ploch(o, lambda c, m, o=o: 'flame' in o.data.materials[m].name)
     zp = max((o.matrix_world @ Vector(c)).z for o in D for c in o.bound_box)
     plamen = (SV[0], SV[1], zp + 0.10)
+    knot = (SV[0] + KNOT[0], SV[1], SV[2] + KNOT[1])
     # trubice s vodíkem a cívka
     TR = (-0.95, 1.5, top) if not vysku else (-0.25, 1.35, top)
     stred = trubice(TR, sviti, mosaz, drevo)
@@ -359,7 +363,7 @@ def stul(out, W=1920, vz=64, volby=()):
     if snimku:
         r.use_border = r.use_crop_to_border = True
         r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = vyr[0], vyr[2], 1 - vyr[3], 1 - vyr[1]
-    zapis(out, W, H, plamen=plamen, vodik=stred, vodik0=(stred[0], stred[1], stred[2] - 1.6), vodik1=(stred[0], stred[1], stred[2] + 1.6), okno0=(X0, YO, Z1), okno1=(X1, YO, Z0), pristroj=(SP[0], SP[1], top + 2.4), vyrez=vyr)
+    zapis(out, W, H, plamen=plamen, knot=knot, vodik=stred, vodik0=(stred[0], stred[1], stred[2] - 1.6), vodik1=(stred[0], stred[1], stred[2] + 1.6), okno0=(X0, YO, Z1), okno1=(X1, YO, Z0), pristroj=(SP[0], SP[1], top + 2.4), vyrez=vyr)
     o = dict(pozadi=(0.03, 0.05, 0.11), sila=0.5, pruhledne=True, expozice=0.15, look='AgX - Medium High Contrast')
     for i in range(snimku):
         hlava.rotation_euler = (0, 0, smer(i / (snimku - 1)))
@@ -469,7 +473,7 @@ def pristroj(out, W=1920, vz=64, volby=()):
     elif vysku:
         kamera((-1.6, -14.4, 8.6), (0.0, 1.6, 1.55), 40)
     else:
-        kamera((-2.7, -11.3, 5.5), (0.10, 0.9, 1.42), 37)
+        kamera((-2.7, -11.3, 5.5), (0.10, 0.9, 1.42), 30.5)  # celé stínítko i zdroj mezi pruhy kina
     zapis(out, W, H, zdroj=(0, -2.6, 1.72))
     rendruj(out, W, H, vz, pozadi=(0.02, 0.03, 0.06), sila=0.35, pruhledne=False, expozice=0.35, look='AgX - Medium High Contrast')
 

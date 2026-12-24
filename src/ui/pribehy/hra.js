@@ -3,8 +3,8 @@
 export function createHra(scena) {
   const H = {
     ceka: null,
-    /* kdyz(n, hotovo) = co po n-tém ťuknutí; bez(s) = posluchač nic neudělal, scéna to dokončí sama */
-    cekej(ms, kdyz, bez) {
+    /* kdyz(n, hotovo) = co po n-tém ťuknutí; bez(s) = posluchač nic neudělal, scéna to dokončí sama; ms2 = limit po prvním ťuknutí */
+    cekej(ms, kdyz, bez, ms2 = ms) {
       document.body.classList.add('pb-hra');
       return new Promise((ok) => {
         let t = 0,
@@ -21,7 +21,7 @@ export function createHra(scena) {
           },
           znovu = () => {
             clearTimeout(t);
-            t = setTimeout(hotovo, ms);
+            t = setTimeout(hotovo, sahl ? ms2 : ms);
           };
         H.ceka = hotovo;
         znovu();

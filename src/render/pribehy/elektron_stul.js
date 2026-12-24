@@ -14,6 +14,7 @@ const DEG = Math.PI / 180,
   SNIMKU = 15,
   SLOUPCU = 5,
   M42 = [83.79054, -5.41398],
+  PAS = [84.05, -1.2],
   SVICKA = zar(1900);
 const RADKY = ['svíčka', 'trubice s vodíkem', 'mlhovina v Orionu'];
 
@@ -75,12 +76,13 @@ export function createStul(K) {
   function obloha(p0, p1, t) {
     const p = panoP17(),
       cx = (p0[0] + p1[0]) / 2,
-      cy = mix(p0[1], p1[1], 0.46),
-      [az, el] = p.kde(...M42),
+      cy = mix(Math.max(p0[1], D.H * 0.09), p1[1], D.tel ? 0.5 : 0.42),
+      [az, el] = p.kde(...PAS) /* střed Orionu: jeho pás */,
       k = Math.min(window.devicePixelRatio || 1, 1.25);
     nocBezMesice(p);
-    p.jas = 1.5;
-    p.kam.fov = (D.tel ? 74 : 50) * DEG;
+    p.jas = 0.85;
+    p.hvezdy = 2.1;
+    p.kam.fov = (D.tel ? 62 : 76) * DEG;
     const F = D.H / 2 / Math.tan(p.kam.fov / 2),
       ve = el - Math.atan((D.H / 2 - cy) / F) / DEG;
     p.kam.el = ve * DEG;
@@ -93,7 +95,7 @@ export function createStul(K) {
     g.clip();
     g.drawImage(im, 0, 0, D.W, D.H);
     g.restore();
-    return p.bod(az, el);
+    return p.bod(...p.kde(...M42));
   }
   /* tah prstem nebo myší natáčí přístroj; klepnutí ho otočí samo */
   const pohyb = (e) => {
@@ -190,12 +192,12 @@ export function createStul(K) {
         g.globalAlpha = 1;
       }
       const vk = P0.m * (D.tel ? 0.075 : 0.034),
-        [fx, fy] = bod(d.plamen);
+        [fx, fy] = bod(d.knot || d.plamen);
       g.save();
       g.beginPath();
       g.rect(0, y0, D.W, vh);
       g.clip();
-      plamen(D, fx, fy + vk * 0.16, vk, t);
+      plamen(D, fx, fy + vk * 0.12, vk, t);
       if (sv > 0) {
         const [ax, ay] = bod(d.vodik0),
           [bx, by] = bod(d.vodik1),

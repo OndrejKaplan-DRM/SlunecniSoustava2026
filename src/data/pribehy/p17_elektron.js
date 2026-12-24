@@ -1,6 +1,6 @@
 // Příběh P17 (oblouk A2 bible série) – Elektron není kulička. Napsala Kristína 24. 12. 2026. SCÉNÁŘ SCHVÁLENÝ Ondřejem
-// 24. 12. 2026 v 01:17 („Schvaluji P17“); namluvení schválené není. Pole `scenar`: akce jsou návrh, dokud nejsou hotové funkce. Kostra schválená Ondřejem 24. 12. 2026 ve 00:15 („Schvaluji kostru A2“), písmena nenapsal, platí doporučené
-// varianty a, a, a, a: noc 8. 1. 2027 bez Měsíce, struna do sady metafor (č. 10), Balmer s vlastní kapitolou, pointa s podpisem.
+// 24. 12. 2026 v 01:17 („Schvaluji P17“), hratelný od téhož dne s tichými titulky; namluvení schválené není. Kostra schválená
+// Ondřejem 24. 12. 2026 ve 00:15 („Schvaluji kostru A2“), písmena nenapsal, platí doporučené varianty a, a, a, a: noc 8. 1. 2027 bez Měsíce, struna do sady metafor (č. 10), Balmer s vlastní kapitolou, pointa s podpisem.
 // Kostra: docs/pribehy/A2_kostra.md. Čitelně: npm run scenar. Čísla hlídá tools/test/t_pribehy.mjs (CISLA6).
 // Slovník (bible, oddíl 5): atom, jádro, elektronový obal, orbital, hladina; „dráha elektronu“ jen jako vyvrácená představa.
 // Posluchač bez rodu, Kristína v ženském rodě. Metafory dílu (bible, oddíl 6): kulička na Václavském náměstí a struna.
@@ -18,7 +18,7 @@ export default {
   otazka: 'Kde je elektron?',
   pro: 'vsichni',
   nastroje: ['spektroskop', 'balmer', 'pad', 'sterbiny', 'struna', 'zeptej'],
-  navrh: 'scénář schválený 24. 12. 2026, funkce se staví, hlas čeká na výslovné „namluv“',
+  navrh: 'scénář schválený 24. 12. 2026, díl jde pustit s titulky, hlas čeká na výslovné „namluv“',
   profil: {
     telesa: ['earth', 'sun'],
     ukaz: ['spektroskop', 'balmer', 'pad', 'sterbiny', 'struna', 'zeptej'],
@@ -35,8 +35,13 @@ export default {
       'existují i výklady kvantové fyziky, které s dráhami počítají, a rozhodnout mezi nimi pokus neumí. (3) „Schody“ → „hladiny“: ' +
       'slovo z knížek a metafora dílu zůstane jen struna. (4) Zeleným čárám mlhoviny patří jedna věta, jak kostra slibovala.',
     '**Doplněno proti kostře:** vodík je nejjednodušší atom; Balmera fascinovaly poměry čísel ve stavbách (Historický lexikon ' +
-      'Švýcarska); elektron padající do jádra by navíc vyslal celou duhu, ne čtyři čáry; v japonském pokusu bylo mezi elektrony ' +
+      'Švýcarska); světlo elektronu padajícího do jádra by měnilo barvu plynule; v japonském pokusu bylo mezi elektrony ' +
       'průměrně 150 km a přístroj měřil 1,5 m (ověřeno přímo v článku); proč elektron nespadne: pod nejnižší hladinou už žádná není.',
+    '**Oprava po schválení scénáře (24. 12. 2026):** věta „A cestou by elektron vyslal celou duhu, ne čtyři čáry“ nebyla přesná. Pád z ' +
+      'běžné vzdálenosti (jeden Bohrův poloměr) začíná už v ultrafialovém světle o vlnové délce 46 nanometrů a dál se jen zkracuje, ' +
+      'takže duha by v něm nebyla. Podstatné je, že by barva přecházela plynule. Nové znění: „A světlo by přitom plynule měnilo ' +
+      'barvu. Spektroskop by ukázal souvislý pruh, ne čtyři čáry.“ Přibyly jen obrazy: snímky elektronu u odpovědi na tip, „nic“ ' +
+      'mezi hladinami a mapa, na které je 150 kilometrů z Prahy do Svitav.',
     '**Mýty, které díl neopakuje:** elektron jako planeta (ukáže se a spadne) · „elektron je na dvou místech naráz“ (naměří se vždycky ' +
       'celý a na jednom místě) · „vlna, nebo částice podle toho, jestli se díváš“ (díl říká jen to, co ukázal pokus) · „mlhovina ' +
       'svítí jen vodíkem“ (zelené čáry patří kyslíku).',
@@ -46,7 +51,7 @@ export default {
     '**Výslovnost pro hlas (vrstva mluvené znění, před namluvením ověřit):** Joseph John Thomson → „Džouzef Džon Tomson“, George → ' +
       '„Džordž“, Balmer a Orion beze změny.',
   ],
-  scenar: [
+  bloky: [
     {
       id: 'p17.skvrna',
       od: NOC + '|orion:1',
@@ -131,11 +136,11 @@ export default {
         }),
         R('Proč zrovna tahle čísla, to tehdy neví nikdo na světě.', null, { pauza: 900 }),
         R('Balmer najde jednoduché pravidlo. Dosadí trojku a vyjde červená čára. Dosadí čtyřku a vyjde modrozelená.', 'balmer:pravidlo', {
-          o: 'Balmerův vzorec jeho rukopisem; pod ním posuvník s číslem 3, potom 4, a čára se vždycky rozsvítí.',
+          o: 'Balmerův vzorec rukopisem; pod ním lístky s čísly 3 až 7. Dosadí se trojka, potom čtyřka a čára se vždycky rozsvítí.',
         }),
         R('Zkus dosadit další čísla.', 'balmer:hra', {
           ceka: true,
-          o: 'Posluchač posouvá číslo 3 až 7. Čára se rozsvítí přesně tam, kam ukáže výpočet.',
+          o: 'Posluchač vybírá lístek s číslem 3 až 7. Čára se rozsvítí přesně tam, kam ukáže výpočet.',
         }),
         R('Sedmička ukáže na čáru, o které Balmer nic nevěděl.', 'balmer:pata', { pauza: 900, o: 'Pátá čára na samém kraji viditelného světla: 397 nanometrů.' }),
         R('Řekne o ní kolegovi z univerzity. Ten mu odpoví, že tu čáru už astronomové našli. Ve světle bílých hvězd.', 'balmer:hvezdy', {
@@ -168,7 +173,10 @@ export default {
         }),
         R('Tady to vidíš zpomalené. Doopravdy by to trvalo šestnáct biliontin sekundy.', 'pad:hodiny', { o: 'Hodiny v biliontinách sekundy se zastaví na 16.' }),
         R('Světlo za tu dobu uletí necelého půl centimetru.', null, { pauza: 900 }),
-        R('A cestou by elektron vyslal celou duhu, ne čtyři čáry.', 'pad:duha', { pauza: 900, o: 'V pruhu spektroskopu se rozlije souvislá duha a přes ni svítí čtyři čáry vodíku.' }),
+        R('A světlo by přitom plynule měnilo barvu. Spektroskop by ukázal souvislý pruh, ne čtyři čáry.', 'pad:duha', {
+          pauza: 900,
+          o: 'V pruhu spektroskopu se rozlije souvislá duha a přes ni svítí čtyři čáry vodíku.',
+        }),
         R('Kdyby elektrony kroužily jako planety, žádný atom by nevydržel. Ani tenhle stůl, ani tvoje ruka.', null, { pauza: 1200 }),
         R('Elektron tedy není planeta.', 'pad:konec', { pauza: 1200, o: 'Kroužek dráhy zhasne.' }),
       ],
@@ -204,7 +212,7 @@ export default {
         R('A přitom letěl vždycky jen jeden.', null, { pauza: 600 }),
         R('V japonském pokusu z roku devatenáct set osmdesát devět měly elektrony mezi sebou průměrně sto padesát kilometrů. Celý přístroj měřil metr a půl.', 'sterbiny:japonsko', {
           pauza: 900,
-          o: 'Přístroj se zmenší do kraje obrazu a za ním se natáhne mapa: sto padesát kilometrů k dalšímu elektronu.',
+          o: 'Přístroj se zmenší do kulatého výřezu u Prahy a za ním se natáhne noční mapa: další elektron je až u Svitav.',
         }),
         R('Pravdu měli oba. Elektron dopadá jako částice, ale letí jako vlna.', 'sterbiny:oba', { pauza: 1500, o: 'Svítí obě medaile.' }),
       ],
@@ -226,8 +234,8 @@ export default {
         R('Proto se do atomu vejdou jen některé vlny. Každá má svou energii a té se říká hladina.', 'struna:hladiny', {
           o: 'Hladiny vodíku jako vodorovné čáry v poměru skutečných energií; u první tři je číslo 1, 2 a 3.',
         }),
-        R('Mezi hladinami není nic. A pod tou nejnižší taky ne.', null, { pauza: 900 }),
-        R('Proto elektron nespadne. Nemá kam.', null, { pauza: 1500 }),
+        R('Mezi hladinami není nic. A pod tou nejnižší taky ne.', 'struna:nic', { pauza: 900, o: 'V mezeře a pod nejnižší hladinou se objeví „nic“.' }),
+        R('Proto elektron nespadne. Nemá kam.', 'struna:dno', { pauza: 1500, o: 'Elektron dosedne na nejnižší hladinu, dvakrát poskočí a zůstane.' }),
       ],
     },
     {
@@ -248,7 +256,10 @@ export default {
           pauza: 600,
           o: 'Na okamžik pod oblakem prosvítá plánek náměstí z P16.',
         }),
-        R('Takže co by na snímku bylo? Tečka, pokaždé jinde.', 'tip:elektron_odpoved', { pauza: 1200, o: 'Rozsvítí se správná odpověď; tip posluchače zůstane orámovaný.' }),
+        R('Takže co by na snímku bylo? Tečka, pokaždé jinde.', 'zeptej:snimek|tip:elektron_odpoved', {
+          pauza: 2200,
+          o: 'Jeden snímek za druhým a na každém tečka jinde. Nahoře odpověď a pod ní tip posluchače.',
+        }),
         R('A kudy se elektron dostal od jedné tečky ke druhé?', 'zeptej:kudy', { pauza: 1800, o: 'Dvě tečky a mezi nimi otazník místo čáry.' }),
         R('Na to atom neodpoví.', null, { pauza: 2000 }),
         R('Žádnou dráhu v něm ještě nikdo nenaměřil. A rovnice, která atom popisuje, žádnou nezná.', null, { pauza: 1500 }),

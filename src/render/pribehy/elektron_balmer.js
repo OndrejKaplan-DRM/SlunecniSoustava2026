@@ -69,6 +69,68 @@ export function linka(g, P, u0, v0, u1, v1, sirka, a = 1, kolik = 1, barva = INK
 }
 const rgb = (l, a = 1) => `rgba(${barvaVlny(l).join(',')},${a})`;
 
+/* rohy listu ve vykresleném obrázku → místo na papíru (u, v = 0 až 1 zleva a shora) */
+function naListu(d, P) {
+  const [A, B, C, E] = d.list.map(([x, y]) => [P.x(x), P.y(y)]);
+  return (u, v) => [0, 1].map((k) => mix(mix(A[k], B[k], u), mix(E[k], C[k], u), v));
+}
+/* šířka : výška listu a kde na něm stojí i-té číslo */
+const pomer = (tel) => (tel ? 5.0 / 6.9 : 7.0 / 4.75);
+const cislaV = (tel, i) => (tel ? [0.1, 0.175 + i * 0.083] : [0.075, 0.33 + i * 0.155]);
+
+/* kousek listu s prvními čísly do obdélníku R (závěr dílu): první číslo svítí silou s; vrací jeho místo na obrazovce */
+export function listVyrez(D, g, R, a, s, t) {
+  const jm = D.tel ? 'p17_papir_v' : 'p17_papir',
+    im = obr(jm),
+    d = I[jm];
+  if (!im || !d || a <= 0) return null;
+  const r = 12,
+    [L0, , L2] = d.list,
+    sir = (L2[0] - L0[0]) * im.width,
+    /* na šířku se do obdélníku vejde levá část listu s čísly */
+    M = R.w / (sir * (D.tel ? 0.66 : 0.47)),
+    ox = R.x - (L0[0] * im.width - sir * 0.02) * M,
+    oy = R.y - (L0[1] * im.height - sir * (D.tel ? 0.03 : 0.015)) * M,
+    P = { x: (u) => ox + u * im.width * M, y: (v) => oy + v * im.height * M };
+  g.save();
+  g.globalAlpha = a;
+  g.shadowColor = 'rgba(0,0,0,0.6)';
+  g.shadowBlur = 26;
+  g.fillStyle = '#1a120c';
+  g.beginPath();
+  g.roundRect(R.x, R.y, R.w, R.h, r);
+  g.fill();
+  g.shadowColor = 'transparent';
+  g.beginPath();
+  g.roundRect(R.x, R.y, R.w, R.h, r);
+  g.clip();
+  g.drawImage(im, ox, oy, im.width * M, im.height * M);
+  const Q = naListu(d, P),
+    pis = pisar(g, Q, pomer(D.tel)),
+    [u1, v1] = cislaV(D.tel, 0),
+    c = Q(u1 + (D.tel ? 0.19 : 0.11), v1 - (D.tel ? 0.014 : 0.03));
+  D.svit(c[0], c[1], R.w * 0.62, '255,72,40', 0.75 * s * a, 'source-over');
+  pisCisla(g, D.tel, pis, Q, () => 1, s > 0.4 ? 0 : -1, a);
+  g.restore();
+  g.globalAlpha = a * 0.5;
+  g.strokeStyle = 'rgba(255,226,170,0.8)';
+  g.lineWidth = 1.2;
+  g.beginPath();
+  g.roundRect(R.x, R.y, R.w, R.h, r);
+  g.stroke();
+  g.globalAlpha = 1;
+  return c;
+}
+function pisCisla(g, tel, pis, Q, kolik, sviti, a) {
+  const u0 = tel ? 0.1 : 0.075;
+  pis('Wasserstoff', u0, tel ? 0.085 : 0.165, tel ? 62 : 47, { a, kolik: kolik(-1) });
+  linka(g, Q, u0, tel ? 0.1 : 0.2, tel ? 0.56 : 0.41, tel ? 0.098 : 0.195, 1.3, a, kolik(-1));
+  MERENI.forEach((c, i) => {
+    const [u, v] = cislaV(tel, i);
+    pis(c, u, v, tel ? 78 : 58, { a, kolik: kolik(i), barva: sviti === i ? '#7a1712' : INKOUST });
+  });
+}
+
 export function createBalmer(K) {
   const D = dio(K),
     g = K.g;
@@ -158,7 +220,7 @@ export function createBalmer(K) {
     D.svit(lx, ly, P.m * (D.tel ? 0.42 : 0.2), '255,170,86', 0.3 * (1 + 0.04 * Math.sin(t * 2.3) + 0.03 * Math.sin(t * 7.1)));
     /* čísla na listu v šikmém pohledu */
     const Q = naListu3d(d.m, P);
-    pisCisla(pisar(g, Q, pomer()), Q, () => 1, -1, 0.92);
+    pisCisla(g, D.tel, pisar(g, Q, pomer(D.tel)), Q, () => 1, -1, 0.92);
     if (f === 'hvezdy') hvezda(t, tf, a, b);
   }
   function obloha(a, b, t, f) {
@@ -211,10 +273,6 @@ export function createBalmer(K) {
   }
 
   /* ---------- list papíru ---------- */
-  /* šířka : výška listu */
-  function pomer() {
-    return D.tel ? 5.0 / 6.9 : 7.0 / 4.75;
-  }
   /* list v šikmém pohledu z matice kamery (rozměry listu z elektron.py) */
   function naListu3d(m, P) {
     const [w, h, z, uh] = [7.0, 4.75, 7.7 + 0.115, 0.016],
@@ -228,22 +286,6 @@ export function createBalmer(K) {
         q = m.map((r) => r[0] * x + r[1] * y + r[2] * z + r[3]);
       return [P.x((q[0] / q[3] + 1) / 2), P.y((1 - q[1] / q[3]) / 2)];
     };
-  }
-  function naListu(d, P) {
-    const [A, B, C, E] = d.list.map(([x, y]) => [P.x(x), P.y(y)]);
-    return (u, v) => [0, 1].map((k) => mix(mix(A[k], B[k], u), mix(E[k], C[k], u), v));
-  }
-  /* kde na listu stojí i-té číslo */
-  function cislaV(i) {
-    return D.tel ? [0.1, 0.175 + i * 0.083] : [0.075, 0.33 + i * 0.155];
-  }
-  function pisCisla(pis, Q, kolik, sviti, a) {
-    pis('Wasserstoff', D.tel ? 0.1 : 0.075, D.tel ? 0.085 : 0.165, D.tel ? 62 : 47, { a, kolik: kolik(-1) });
-    linka(g, Q, D.tel ? 0.1 : 0.075, D.tel ? 0.1 : 0.2, D.tel ? 0.56 : 0.41, D.tel ? 0.098 : 0.195, 1.3, a, kolik(-1));
-    MERENI.forEach((c, i) => {
-      const [u, v] = cislaV(i);
-      pis(c, u, v, D.tel ? 78 : 58, { a, kolik: kolik(i), barva: sviti === i ? '#7a1712' : INKOUST });
-    });
   }
   function stul(t, f, tf, al, now) {
     const jm = V('p17_papir'),
@@ -266,15 +308,15 @@ export function createBalmer(K) {
     g.drawImage(im, ox, oy, iw, ih);
     const P = { x: (u) => ox + u * iw, y: (v) => oy + v * ih, m: iw },
       Q = naListu(d, P),
-      pis = pisar(g, Q, pomer());
+      pis = pisar(g, Q, pomer(D.tel));
     const cas = f === 'cary' ? tf : 99,
       CAS = [1.7, 3.6, 5.2, 6.7]; /* kdy hlas dojde ke kterému číslu */
     const sviti = f === 'cary' ? CAS.filter((s) => tf > s).length - 1 : -1;
-    pisCisla(pis, Q, (i) => (i < 0 ? sat((cas - 0.2) / 0.9) : sat((cas - CAS[i] + 0.35) / 0.6)), f === 'cary' && tf < 8.6 ? sviti : st.m && now - st.tm < 2600 ? st.m - 3 : -1, 1);
+    pisCisla(g, D.tel, pis, Q, (i) => (i < 0 ? sat((cas - 0.2) / 0.9) : sat((cas - CAS[i] + 0.35) / 0.6)), f === 'cary' && tf < 8.6 ? sviti : st.m && now - st.tm < 2600 ? st.m - 3 : -1, 1);
     /* náš popisek ke každému číslu: tatáž délka v nanometrech a její barva */
     MERENI.forEach((c, i) => {
       const a = hl(sat((cas - CAS[i] - 0.3) / 0.5)),
-        [u, v] = cislaV(i),
+        [u, v] = cislaV(D.tel, i),
         [x, y] = Q(u + (D.tel ? 0.42 : 0.275), v - (D.tel ? 0.02 : 0.035));
       if (a <= 0) return;
       const vel = D.tel ? 14 : 15;

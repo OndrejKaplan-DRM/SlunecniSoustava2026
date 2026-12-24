@@ -268,8 +268,9 @@ void main(){
     v += ar * 0.20 * (0.5 + 0.7 * vn(o * 55.0 + 2.0)) + 0.5 * arcs * (1.0 - sp.y); // plage a oblouky mezi skvrnami
     v *= 1.0 - 0.8 * smoothstep(0.93, 0.975, fil) * smoothstep(0.50, 0.64, vn(o * 3.1 + 5.0)) * (0.7 + 0.3 * vn(o * 90.0));  // tmavé filamenty
     v = mix(v, 0.16 + 0.2 * sp.z, sp.y * 0.8); v = mix(v, 0.05, sp.x);
-    col = mix(vec3(0.20, 0.012, 0.004), vec3(1.0, 0.20, 0.035), clamp(v * 1.25, 0.0, 1.0)) + vec3(1.0, 0.55, 0.22) * max(0.0, v - 0.78) * 1.5;
-    col *= 0.50 + 0.50 * pow(mu, 0.45); col += vec3(1.0, 0.22, 0.06) * pow(1.0 - mu, 5.0) * 0.55;
+    // 3.2: odstín podle skutečných snímků v čáře H-alfa (NSO, noao-5007): červená, jasná místa přes oranžovou do žluta
+    col = mix(vec3(0.13, 0.004, 0.002), vec3(0.86, 0.040, 0.014), clamp(v * 1.25, 0.0, 1.0)) + vec3(1.0, 0.50, 0.12) * max(0.0, v - 0.70) * 1.7;
+    col *= 0.50 + 0.50 * pow(mu, 0.45); col += vec3(1.0, 0.10, 0.03) * pow(1.0 - mu, 5.0) * 0.45;
   } else {                                             // EUV 304 Å: přechodová vrstva, jasné aktivní oblasti
     vec3 tex = uHasMap > 0.5 ? texture2D(tMap, uv).rgb : vec3(0.3); float lum = dot(tex, vec3(0.4, 0.45, 0.15));
     float hole = smoothstep(0.52, 0.72, vn(o * 1.7 + 9.0)) * smoothstep(0.35, 0.85, abs(o.z) + 0.25 * vn(o * 4.0));
@@ -281,7 +282,10 @@ void main(){
     col = v < 0.55 ? mix(vec3(0.16, 0.012, 0.0), vec3(0.93, 0.25, 0.02), v / 0.55) : mix(vec3(0.93, 0.25, 0.02), vec3(1.0, 0.80, 0.30), clamp((v - 0.55) / 0.5, 0.0, 1.0));
     col += vec3(1.0, 0.9, 0.6) * max(0.0, v - 1.05) * 0.9; col *= 0.78 + 0.5 * pow(1.0 - mu, 2.0);
   }
-  col += vec3(1.0, 0.95, 0.85) * uFlare.w * exp(-(1.0 - dot(o, uFlare.xyz)) * 900.0) * 6.0;
+  /* erupce: 3.2 jasné stužky podél siločar místo bílého kotouče (jako na snímcích erupcí v čáře H-alfa) */
+  float fw = uFlare.w * exp(-(1.0 - dot(o, uFlare.xyz)) * 900.0);
+  if (fw > 0.002) { float wf = vn(o * 40.0 + 3.0), rb = 1.0 - abs(2.0 * vn(o * vec3(62.0, 62.0, 96.0) + wf * 2.0 + uTime * 0.15) - 1.0), rc = vn(o * 230.0 + uTime * 0.8);
+    col += vec3(1.0, 0.86, 0.62) * fw * (0.35 + 7.0 * pow(rb, 7.0) * (0.45 + 0.8 * rc)); }
   if (uZv.x > 0.001) {                                // 3.1 zvon: modře, co se k nám blíží, červeně, co se vzdaluje (jako dopplerovské snímky)
     float w = zvonF(o, uZv.y), aw = smoothstep(0.03, 0.62, abs(w)); vec3 dop = w > 0.0 ? mix(vec3(0.04, 0.26, 0.86), vec3(0.42, 0.74, 1.0), smoothstep(0.45, 1.0, w)) : mix(vec3(0.72, 0.05, 0.02), vec3(1.0, 0.42, 0.20), smoothstep(0.45, 1.0, -w));
     float re = clamp((dFdx(w) - dFdy(w)) / max(px * 60.0, 1e-5), -1.0, 1.0);                   // vlnky vrhají světlo a stín
@@ -326,7 +330,8 @@ void main(){
     float spk = vn(n * 260.0 + vec3(0.0, 0.0, uTime * 3.0)); I += smoothstep(0.003 + 0.014 * spk * spk, 0.0, h) * 0.22;
     // klidové protuberance: závěsy z vláken
     float top = 0.03 + 0.10 * vn(n * 3.0 + 8.0) + 0.03 * vn(n * 38.0), cl = smoothstep(0.66, 0.80, vn(n * 6.0 + 3.0)) * smoothstep(top, top * 0.55, h);
-    if (cl > 0.0) { float thd = vn(vec3(n.xy * 170.0, n.z * 170.0 + h * 9.0 - uTime)); I += cl * (0.10 + 1.1 * thd * thd) * smoothstep(0.0, 0.005, h) * 0.6; }
+    if (cl > 0.0) { float wn = vn(n * 26.0 + vec3(0.0, h * 22.0, 0.0)), rd = 1.0 - abs(2.0 * vn(n * 74.0 + wn * 2.6 + vec3(0.0, 0.0, h * 30.0 - uTime * 0.5)) - 1.0), rj = 1.0 - abs(2.0 * vn(n * 31.0 + wn * 1.9 + vec3(h * 24.0, 0.0, 0.0)) - 1.0);
+      I += cl * (0.05 + 1.25 * pow(rd, 5.0) + 0.9 * pow(rj, 7.0)) * smoothstep(0.0, 0.006, h) * 0.62; } /* 3.2: svislá vlákna a oblouky místo drobného šumu */
     for (int k = 0; k < 24; k++) { vec4 g = uAR[k]; if (g.w < 15.0) continue; float c = dot(n, g.xyz); if (c < 0.955) continue; float fk = float(k) + uAB[k].y * 31.0, ang = acos(min(c, 1.0)), w = clamp(uAB[k].w * 1.6, 0.04, 0.18) * (0.8 + 0.4 * hk(fk + 1.0)), H = (0.03 + 0.14 * clamp(sqrt(g.w / 600.0), 0.0, 1.0)) * (0.6 + 0.6 * hk(fk + 2.0));
       float x = ang / w; if (x < 1.0) { float sh = sqrt(1.0 - x * x), th = max(0.0022 + 0.002 * hk(fk + 3.0), pxr * 0.8), wob = 0.010 * (vn(n * 40.0 + fk) - 0.5);
         for (int m = 0; m < 3; m++) { float hm = H * (1.0 - 0.3 * float(m)) * sh + wob; float e = (h - hm) / th; I += exp(-e * e) * (0.62 - 0.12 * float(m)) * (0.3 + 0.9 * vn(n * 120.0 + fk)); }
@@ -339,7 +344,7 @@ void main(){
       hot += uFlare.w * exp(-af * af * 180.0) * exp(-h * 14.0) * 1.5; }
   }
   I = I * 0.34 + hot; if (I * uI < 0.004) discard;
-  vec3 ca = uMode < 1.5 ? vec3(1.0, 0.16, 0.07) : vec3(1.0, 0.50, 0.12), cb = uMode < 1.5 ? vec3(1.0, 0.62, 0.42) : vec3(1.0, 0.90, 0.60);
+  vec3 ca = uMode < 1.5 ? vec3(1.0, 0.055, 0.02) : vec3(1.0, 0.50, 0.12), cb = uMode < 1.5 ? vec3(1.0, 0.42, 0.14) : vec3(1.0, 0.90, 0.60);
   if (uMode > 2.5) { ca = vec3(1.0, 0.14, 0.26); cb = vec3(1.0, 0.62, 0.66); }   // při zatmění: růžová (H-alfa + další čáry vodíku)
   gl_FragColor = vec4(mix(ca, cb, clamp(I - 0.55, 0.0, 1.0)) * min(I, 1.5) * uI * (uMode > 2.5 ? 0.8 : 1.0), 1.0);
   #include <colorspace_fragment>

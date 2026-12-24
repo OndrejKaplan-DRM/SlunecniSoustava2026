@@ -2235,7 +2235,7 @@ export function createEngine(canvas, overlay) {
             (0.08 + 0.92 * Math.min(1, Math.max(0, dist / b.R - 1) / 7));
           /* 3.0: v bílém světle a při zatmění bílá záře (skutečná barva Slunce z vesmíru), ve filtrech barva filtru */
           if (S.sunMode === 4) g.uC.value.set(0.62, 0.82, 1);
-          else if (S.sunMode === 1) g.uC.value.set(1, 0.45, 0.25);
+          else if (S.sunMode === 1) g.uC.value.set(1, 0.24, 0.1);
           else if (S.sunMode === 2 || !S.sunWhite) g.uC.value.set(1, 0.74, 0.42);
           else g.uC.value.set(1, 0.93, 0.84);
           if (g.uDiskD) g.uDiskD.value = S.sunWhite ? 0.9 : 0.25; /* žluté: záře přes kotouč skoro jako ve 2.6 */

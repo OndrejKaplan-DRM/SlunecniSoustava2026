@@ -12,14 +12,22 @@ Stav k 23. 12. 2026, verze 3.2 (zkušební; dřívější stav popisu 1.2 dopln�
   (tvoří se ze `src/data/obrazy.js`); v aplikaci je ukáže 📚 u každé kapitoly. Cizí podklady s povinným uvedením autora:
   - **CC BY 4.0:** snímky vesmírného dalekohledu Webb (ESA/Webb: weic2330a, weic2307a, weic2303a), snímky ESO (eso2507a, eso1436a),
     3D skeny rukou „Hand Nadia“ (3dscanservice) a „Hand“ (sk1kko) ze Sketchfabu, film povrchu Slunce z dalekohledu
-    Daniela K. Inouyeho (NSO/AURA/NSF).
+    Daniela K. Inouyeho (NSO/AURA/NSF). Příběh P17: mlhovina v Orionu z Hubbleova dalekohledu (heic0601a; NASA, ESA, M. Robberto,
+    Space Telescope Science Institute/ESA, a tým Hubble Space Telescope Orion Treasury Project), 3D sken spektroskopu (Virtual
+    Museums of Małopolska), petrolejová lampa (Tijerín Art Studio) a kytara (davidstr) ze Sketchfabu, polohy měst z GeoNames,
+    protuberance v čáře H-alfa (noao-5007, NSO/AURA/NSF, archiv NOIRLab).
   - **ODbL:** domy a ulice Prahy © přispěvatelé OpenStreetMap (https://www.openstreetmap.org/copyright).
   - **CC0 a volná díla:** panoramata Poly Haven (Greg Zaal, Grzegorz Wronkowski, Andreas Mischok, Oliksiy Yakovlyev), kostra
     mamuta USNM 23792 (Smithsonian Institution), korál YPM IP 009158 (Yale Peabody Museum, foto Susan H. Butts), postavy MakeHuman,
     siluety PhyloPic, struktura DNA 1BNA (RCSB PDB), mapy a snímky NASA (Blue Marble, Black Marble, SDO/AIA, WMAP, CGI Moon Kit),
-    vločky Wilsona Bentleyho, sídla Natural Earth, výšky AWS Terrain Tiles.
+    vločky Wilsona Bentleyho, sídla a hranice Natural Earth, výšky AWS Terrain Tiles, 3D sken kalamáře (Virtual Museums of
+    Małopolska), modely a povrchy Poly Haven (brass_candleholders, wooden_table_02, round_spectacles, pocket_watch, dark_wood,
+    plaster_grey_04).
+  - **Volně přístupná vědecká data:** spektrum Slunce z Kitt Peaku (Wallace, Hinkle, Livingston a Davis 2011, National Solar Observatory).
 - **Povrch Slunce zblízka** (`dist/maps/granule_*.webp`): skutečná granulace z filmu DKIST (10. 12. 2019, 705 nm), složená na dlaždici
   nástrojem `tools/slunce/granulace.py`. **Chvění Slunce ve „Zvonu“:** kulové funkce pěti druhů kmitů, počítané ve shaderu.
+- **Brnknutí na strunu** (P17, `src/audio/struna.js`): výpočet v prohlížeči podle K. Karpluse a A. Stronga (1983), Computer Music
+  Journal 7(2), 43–55. Žádná cizí nahrávka.
 - **Písmo titulků** Fraunces (`dist/fonts/fraunces-*.woff2`): SIL Open Font License 1.1, © The Fraunces Project Authors.
 - **Rukopis na Balmerově papíru** (`dist/fonts/rukopis.woff2`): výběr znaků z písma Meddon, SIL Open Font License 1.1, © 2011 Vernon Adams.
 - **Ikony rozhraní** (`dist/fonts/ikony.woff2`): Phosphor Icons 2.1.1, řez duotone (MIT, © Phosphor Icons), a vlastní hvězdářské

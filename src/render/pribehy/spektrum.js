@@ -15,12 +15,14 @@ const gama = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) -
 /* lineární sRGB pro 370 až 720 nm po nanometru: co je mimo rozsah obrazovky, se zbělí a ořízne, přechody se vyhladí (σ 6 nm) */
 const TAB = (() => {
   const t = [];
-  for (let l = 370; l <= 720; l++) {
-    const [x, y, z] = [X(l), Y(l), Z(l)],
+  for (let i = 370; i <= 720; i++) {
+    const l = Math.max(412, Math.min(645, i)) /* za krajem platnosti přiblížení drží odstín */,
+      [x, y, z] = [X(l), Y(l), Z(l)],
       c = [3.2406 * x - 1.5372 * y - 0.4986 * z, -0.9689 * x + 1.8758 * y + 0.0415 * z, 0.0557 * x - 0.204 * y + 1.057 * z],
       n = Math.min(0, ...c) * 0.55,
-      d = c.map((v) => Math.max(0, v - n)),
-      m = Math.max(...d, 1e-6);
+      d = c.map((v) => Math.max(0, v - n));
+    d[2] *= sat((600 - l) / 30); /* červená bez modré příměsi, jinak vypadá růžově */
+    const m = Math.max(...d, 1e-6);
     t.push(d.map((v) => v / m));
   }
   return t.map((_, i) => {
