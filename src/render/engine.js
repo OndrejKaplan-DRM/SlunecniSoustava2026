@@ -1103,7 +1103,9 @@ export function createEngine(canvas, overlay) {
     HI = new Set(HI_IDS),
     hiLog = [],
     hiPin = new Set(); /* velké mapy načtené předem na úvodu: nevyhazují se */
-  let HI_MAX = 2;
+  /* kolik velkých map smí být v paměti vedle připíchnutých (těleso v ohnisku a jedno předchozí). 3.3: připíchnuté se počítaly dvakrát
+     (jednou tady, jednou vynecháním ze seznamu níž) a ve výkonné třídě zůstávalo v grafice až 12 velkých map místo 7 */
+  const HI_MAX = 2;
   let hiBusy = false;
   S.hiLog = hiLog;
   S.hiOff = false;
@@ -1134,6 +1136,16 @@ export function createEngine(canvas, overlay) {
       on: 'uRel',
       relief: RELIEF[id],
     });
+  /* 3.3: jakmile je velká mapa v grafice, rozbalený obrázek se z paměti pustí (reliéf 5760² drží 132 MB, oblačnost Země 134 MB). Kdo ztratí
+     grafiku, mapu nemá z čeho nahrát znovu, proto ji webglcontextlost zahodí a po návratu se stáhne ze složky nebo z mezipaměti. */
+  function doGrafiky(t, bm) {
+    try {
+      renderer.initTexture(t);
+      bm.close();
+    } catch (e) {
+      /* nahraje se při prvním kreslení, obrázek zatím zůstane */
+    }
+  }
   /* r.xt[k]: 0 = ne, 1 = stahuje se, 2 = v grafice, −1 = nejde; další mapa až po předchozí */
   function needExtra(i, k = 0) {
     const r = R[i],
@@ -1165,16 +1177,12 @@ export function createEngine(canvas, overlay) {
         t.colorSpace = THREE.NoColorSpace;
         t.wrapS = THREE.RepeatWrapping;
         t.needsUpdate = true;
-        try {
-          renderer.initTexture(t);
-        } catch (e) {
-          /* nahraje se při prvním kreslení */
-        }
+        r.xpx = (r.xpx || 0) + bm.width * bm.height;
+        doGrafiky(t, bm);
         r.U[e.tex].value = t;
         if (e.relief) r.relief = e.relief;
         else r.U[e.on].value = 1;
         X[k] = 2;
-        r.xpx = (r.xpx || 0) + bm.width * bm.height;
         wake();
         dal();
       })
@@ -1252,22 +1260,19 @@ export function createEngine(canvas, overlay) {
         t.wrapS = THREE.RepeatWrapping;
         t.anisotropy = 4;
         t.needsUpdate = true;
-        try {
-          renderer.initTexture(t);
-        } catch (e) {
-          /* nahraje se při prvním kreslení */
-        }
+        const sirka = bm.width;
+        doGrafiky(t, bm);
         r.U.tHi.value = t;
         r.U.uHi.value = 0.001;
         r.hi = 2;
-        r.hw = bm.width;
+        r.hw = sirka;
         needExtra(i);
         hiLog.push({
           id,
           load: Math.round(t1 - t0),
           decode: Math.round(t2 - t1),
           upload: Math.round(performance.now() - t2),
-          w: bm.width,
+          w: sirka,
         });
         const live = [];
         for (let j = 0; j < N; j++) if (R[j].hi === 2 && j !== i && j !== S.focus && !hiPin.has(j)) live.push(j);
@@ -2844,7 +2849,6 @@ export function createEngine(canvas, overlay) {
       t0 = performance.now();
     if (r.tex !== 2) return false;
     hiPin.add(i);
-    HI_MAX = 2 + hiPin.size;
     while (performance.now() - t0 < 12000) {
       if (r.hi === 2) return true;
       if (r.hi === -1) break;
@@ -2852,7 +2856,6 @@ export function createEngine(canvas, overlay) {
       await new Promise((res) => setTimeout(res, 40));
     }
     hiPin.delete(i);
-    HI_MAX = 2 + hiPin.size;
     return false;
   };
   /* odhad paměti grafické karty pro mapy těles v MB (RGBA se zmenšeninami, 1,33×) */
@@ -2872,7 +2875,7 @@ export function createEngine(canvas, overlay) {
     l2.drop();
     S.hiOff = true;
     hiPin.clear();
-    HI_MAX = 2;
+    for (let i = 0; i < N; i++) if (R[i].hi === 2) dropHi(i);
   });
   /* 1.7: kontext se po přetažení okna na jiný monitor nebo grafickou kartu umí vrátit – velké mapy se pak zase povolí */
   renderer.domElement.addEventListener('webglcontextrestored', () => {
