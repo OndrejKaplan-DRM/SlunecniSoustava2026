@@ -30,8 +30,8 @@ i na konci řádku se srovnají dva stejné snímky a řádek platí, jen když 
 | Titan – Ligeia | 8,2 | · | · | 0,08 | × | · | 1,1 | × | 23,3 | opar | · | 24,5 |
 | Enceladus | 5,4 | 2,9 | 10,3 | · | 0,08 | 7 | × | × | · | × | 0,19 | 45,3 |
 | Triton | 9,3 | 5 | 13,4 | 0,1 | 0,07 | 36,4 | × | × | · | × | · | 25 |
-| Pluto | 4,2 | 1,4 | 15,8 | · | · | 7,5 | × | × | · | × | · | 25,5 |
-| 67P | 11,2 | 11,1 | 1,5 | 0,08 | 0,35 | × | × | × | 0,07 | × | · | 1,7 |
+| Pluto | 10,2 | 4,3 | 12,5 | 0,09 | 0,06 | 28,5 | × | × | · | × | · | 47,6 |
+| 67P | 10,7 | 10,4 | 1,4 | 0,25 | 0,33 | × | × | × | 0,06 | × | · | 19,7 |
 
 ## Proč někde princip není
 
@@ -46,4 +46,4 @@ i na konci řádku se srovnají dva stejné snímky a řádek platí, jen když 
 
 Měkké stíny se srovnávají s dřívějšími stíny (stejně ostrý okraj všude), ne s obrazem bez stínů, proto jsou čísla malá.
 
-Řádky z ranního měření před opravou reliéfu (odpoledne neopakované): Země – město večer, Pluto, 67P.
+Řádky z ranního měření před opravou reliéfu (odpoledne neopakované): Země – město večer.
