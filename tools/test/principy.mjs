@@ -73,7 +73,8 @@ const tabulka = (vysl) => {
         klid = Math.max(v.klid[0], (v.zaver || [0])[0]);
       return `| ${v.jm} | ${PRINCIPY.map(([k]) => {
         const videt = v[k][0] > Math.max(0.05, 1.5 * klid);
-        if (k === 'mlha' && POD_MRAKY.includes(m.id) && !videt) return 'opar'; /* stálý opar atmosféry vypínač nevypíná */
+        if (k === 'mlha' && POD_MRAKY.includes(m.id) && !videt)
+          return 'opar'; /* stálý opar atmosféry vypínač nevypíná */
         if (nemaSmysl(m, k)) {
           if (videt) rozpor.push(`${v.jm} × ${k}: ${v[k][0]} %`);
           return '×';
