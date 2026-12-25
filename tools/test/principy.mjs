@@ -18,7 +18,8 @@ const OUT = process.argv[2] || '/tmp/principy',
   };
 /* el = výška Slunce °, daz = odklon pohledu od Slunce °, azb = od směru k vodě °, skl = sklon pohledu ° */
 const MISTA = [
-  { jm: 'Země – pláž', id: 'earth', lat: 43.27, lon: 17.0, adj: 1, el: 40, azb: 25, skl: -14, kvode: 5 },
+  { jm: 'Země – pláž', id: 'earth', lat: 43.27, lon: 17.0, adj: 1, el: 25, azb: 65, skl: -7 },
+  { jm: 'Země – mělčina', id: 'earth', lat: 43.27, lon: 17.0, adj: 1, el: 40, azb: 25, skl: -14, kvode: 5 },
   { jm: 'Země – les ráno', id: 'earth', lat: 49.05, lon: 13.55, el: 7, daz: 20, skl: 0, rano: 1 },
   { jm: 'Země – město večer', id: 'earth', lat: 50.08, lon: 14.42, el: -5, daz: 120, skl: 3 },
   { jm: 'Merkur', id: 'mercury', lat: 30, lon: 40, el: 14, daz: 110, skl: -7 },
@@ -88,13 +89,21 @@ await page.evaluate(() => {
   window.__stuj = (v) => {
     stoji = v ? (stoji ?? p0()) : null;
     if (v && !kroky) kroky = S.ticks.splice(0);
-    else if (!v && kroky) (S.ticks.push(...kroky), (kroky = null));
+    else if (!v && kroky) (S.ticks.push(...kroky), (kroky = null), window.__pust());
   };
   performance.now = () => (stoji === null ? p0() : stoji);
-  /* i čas snímku stojí: jinak by S.wake() (podle performance.now) nestačilo, scéna by se tvářila jako v klidu a kreslila jen každý čtvrtý
-     snímek – přepnutý princip by se ukázal o snímek později, tedy u souseda v tabulce */
+  /* při měření se smyčka zastaví a snímky se kreslí po jednom na povel (__krok): čas snímku stojí a mezi snímky se nic nekreslí navíc;
+     bez toho scéna v „klidu“ kreslila jen každý čtvrtý snímek a přepnutý princip se ukázal až u souseda v tabulce */
   const raf0 = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = (f) => raf0((t) => f(stoji === null ? t : stoji));
+  let fronta = [];
+  window.requestAnimationFrame = (f) =>
+    stoji === null ? raf0((t) => (stoji === null ? f(t) : fronta.push(f))) : fronta.push(f);
+  window.__krok = () => {
+    const q = fronta;
+    fronta = [];
+    for (const f of q) f(stoji);
+  };
+  window.__pust = () => fronta.splice(0).forEach((f) => raf0(f));
 });
 const vysl = [];
 for (const m of MISTA) {
@@ -147,9 +156,10 @@ for (const m of MISTA) {
         const { S } = window.S200;
         window.__stuj(true);
         for (const k of Object.keys(S.efekty)) S.efekty[k] = k === z ? 0 : 1;
-        for (let k = 0; k < 3; k++) {
+        await new Promise((ok) => setTimeout(ok, 60)); /* poslední snímek volné smyčky */
+        for (let k = 0; k < 2; k++) {
           S.wake();
-          await new Promise((ok) => requestAnimationFrame(ok));
+          window.__krok();
         }
       }, zmena);
       return sharp(await page.screenshot({ type: 'png' }))
