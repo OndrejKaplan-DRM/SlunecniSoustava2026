@@ -2,14 +2,20 @@
 
 Aktualizuje se na konci každého kroku a před koncem sešny. Starší historie verzí: `docs/ZMENY.md`. Důvody rozhodnutí: `DECISIONS.md`.
 
-## STAV K PŘEDÁNÍ 25. 12. 2026, 9:55 (Ondřej 9:48: „Uloz si rozdelanou praci. Zapis do logu. Cca za 20 minut dojde k preruseni“)
-**Kde pokračovat: větev `iterace-35` = verze 3.3.** Dvanáct principů je v kódu všech dvanáct; voda, Titan a Io z 25. 12. ještě **neprošly regresí**.
+## STAV K PŘEDÁNÍ 25. 12. 2026, 10:17 (Ondřej 10:15: „Tak bude uz stopka“)
+**Kde pokračovat: větev `iterace-35` = verze 3.3.** Všech dvanáct principů je v kódu; voda, Titan a Io z 25. 12. ještě **neprošly regresí**.
+Od 9:55 přibylo: `t_voda.mjs` (první běh 18 z 19), oprava kaustik (dno bylo o 7 % tmavší), spolehlivé měřidlo `principy.mjs`, tabulka
+`docs/PRINCIPY_3_3.md`, původ dat (`CREDITS.md`, `zdroje/VODA.md`), `docs/ZMENY.md` a `ARCHITECTURE.md`.
 První kroky po navázání:
-1. `./build.sh`, potom `node tools/test/principy.mjs /tmp/princ` (asi 15 min, tabulka princip × těleso ze změřených rozdílů obrazu; první běh přerušen).
-2. Napsat `tools/test/t_voda.mjs` (deník na ni už odkazuje): pobřeží (Makarská, Lipno, Bajkal, širý Atlantik), dno pod hladinou bez děr, průměr kaustik 1,
-   zrcadlo se vypne nad souší a pod kvalitou 2, úklid cílů po odletu, led na Bajkalu v únoru, břeh Ligeia Mare, láva svítí v noci barevně, vypínače.
-3. Upravit staré zkoušky, které čekají posun z moře podle mapy (`t_krajina` „moře → pevnina“, `t_23`, `t_24`), pak celá regrese po jedné v odložené kopii.
-4. Cena efektů (`MERIT=1 efekty.mjs`: pláž, jezero, útes; se zrcadlem a bez něj), verze 3.3 na čtyřech místech, složka, `t_slozka`, zip, mřížky, tabulka principů.
+1. `./build.sh` a celá `node tools/test/t_voda.mjs /tmp/tv` (po opravě kaustik ještě neběžela, ověřený je jen jejich průměr 1,00).
+2. Tmavé čárky na hladině pod obzorem (Makarská, `azb` 52, `fov` 2,2): nezmizí bez zrcadla, bez vln za 500 m, bez koutů, stínů, mlhy a záře ani
+   s oboustrannou hladinou; zmizely bez testu hloubky. Podezření (neověřeno): hloubka se na hraně trojúhelníku dopočítá mimo něj (4 vzorky na bod,
+   pohled skoro podél hladiny). Zkusit `centroid`, nebo hloubku hladiny počítat z polohy.
+3. Do `docs/PRINCIPY_3_3.md` dopsat důvody, kde princip na tělese nemá smysl (bez vzduchu mlha, bez kapaliny odraz a kaustiky…).
+4. Regrese po jedné v odložené kopii: `t_krajina`, `t_23`, `t_24`, `t_26`, `t_30b`, `t_mesta`, `t_oblaka`, `t_povrch`, `t_okna`, `t_trava`, `t_mesic_den`,
+   `t_dosah`, `test:vernost`, `test:fakta`, `test:pribehy`, příběhy, telefon, `tut`.
+5. Cena efektů (`MERIT=1 efekty.mjs`: pláž, jezero, útes; se zrcadlem a bez něj), verze 3.3 na čtyřech místech, složka, `t_slozka`, zip, mřížky.
+6. STANDARDS 1.4.0: `std check` a `std accept`.
 - Ondřej 25. 12. 3:11: všech dvanáct principů chce i **na povrchu planet**, kde to dává smysl; kde ne, napsat do tabulky proč.
 - Dostal srovnání vody dřív × teď (`S200_3_3_voda_driv_ted.jpg`), zatím bez odpovědi.
 - Otevřené dotazy na Ondřeje (nic z toho práci nezastavuje): dojem z 3.2 a zkušebního překryvu 3.3 na T460; písmena ke kostře P12; „repo je“ pro Atelier;
