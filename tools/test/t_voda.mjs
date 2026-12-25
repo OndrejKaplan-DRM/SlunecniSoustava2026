@@ -167,6 +167,28 @@ await page.screenshot({ path: fo, type: 'png' });
   }
   ok(tm < 20, 'dno neprosvítá hladinou pod obzorem', tm + ' tmavých bodů');
 }
+/* odraz zastíněného útesu ve vlnách: žádné ostré tmavé čárky (25. 12. 2026 večer, plošky odvrácené od oka). Čárka = bod o čtvrtinu tmavší než
+   hladina tři body nad ním i pod ním; měří se jen voda vpravo od čáry břehu (změřeno: dřív 330 bodů, teď 54) */
+await pristan('earth', 43.27, 17.0, '2026-06-10T05:20:00Z', { azb: -75, skl: -1.5 });
+await page.evaluate(() => {
+  window.S200.S.surf.fov = 14;
+  document.body.classList.add('cine'); /* okna přes hladinu by se počítala taky */
+  window.S200.S.wake();
+});
+await page.waitForTimeout(2500);
+const fu = path.join(OUT, 'utes.png');
+await page.screenshot({ path: fu, type: 'png' });
+{
+  const { data, info } = await sharp(fu).removeAlpha().raw().toBuffer({ resolveWithObject: true }),
+    W = info.width,
+    H = info.height,
+    jas = (x, y) => data[(y * W + x) * 3] * 0.3 + data[(y * W + x) * 3 + 1] * 0.59 + data[(y * W + x) * 3 + 2] * 0.11;
+  let c = 0;
+  for (let y = Math.round(H * 0.52); y < H * 0.8; y++)
+    for (let x = Math.round(W * 0.66); x < W; x++) if (jas(x, y) < 0.75 * Math.min(jas(x, y - 3), jas(x, y + 3))) c++;
+  ok(c < 110, 'odraz útesu bez ostrých čárek', c + ' bodů');
+  await page.evaluate(() => document.body.classList.remove('cine'));
+}
 /* 3. úklid po odletu */
 v = await page.evaluate(async () => {
   const { S, povrch } = window.S200;
