@@ -123,7 +123,7 @@ export async function spustKrajinu({ DIST = 'dist', W = 640, H = 360 } = {}) {
         window.__krok();
       }
     }, zmena);
-    return sharp(await page.screenshot({ type: 'png' }))
+    return sharp(await page.screenshot({ type: 'png', timeout: 180000 }))
       .removeAlpha()
       .raw()
       .toBuffer();

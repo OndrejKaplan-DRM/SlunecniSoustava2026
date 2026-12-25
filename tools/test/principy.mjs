@@ -125,7 +125,12 @@ for (const m of MISTA) {
     await sharp(zaver, raw).toFile(path.join(OUT, m.id + '_konec.png'));
   }
   await pust();
-  await page.screenshot({ path: path.join(OUT, vysl.length + '_' + m.id + '.jpg'), type: 'jpeg', quality: 88 });
+  await page.screenshot({
+    path: path.join(OUT, vysl.length + '_' + m.id + '.jpg'),
+    type: 'jpeg',
+    quality: 88,
+    timeout: 180000,
+  });
   vysl.push({ jm: m.jm, ...r });
   fs.writeFileSync(path.join(OUT, 'principy.json'), JSON.stringify(vysl, null, 1));
   console.log(m.jm.padEnd(20), ((Date.now() - t0) / 1000).toFixed(0) + ' s', JSON.stringify(r));
