@@ -19,6 +19,8 @@ const ok = (c, t) => {
 };
 const K = await spustKrajinu({ DIST: process.env.DIST || 'dist', W, H }),
   { page } = K;
+/* oznámení nahoře má vlastní animaci: mezi dvěma stejnými snímky by se pohnulo */
+await page.addStyleTag({ content: '#toast { display: none !important }' });
 /* přílet nad místo s daným úhlem od Slunce (90 = rozhraní uprostřed), počkat na mapy */
 const nad = (id, uhel, alt, ll, posun) =>
   page.evaluate(
@@ -124,15 +126,26 @@ for (const [id, jm, uhel, alt, mez, mezStin, ll, posun] of MISTA) {
   };
   const t1 = await kolo(),
     t2 = await kolo();
-  const drzi = await page.evaluate(() => {
-    const { S, sim } = window.S200;
-    return ['moon', 'mars', 'mercury', 'ceres', 'vesta', 'earth'].filter(
-      (id) => S.R[sim.idx.get(id)].U && S.R[sim.idx.get(id)].U.uRel.value.x > 0
-    );
+  /* v paměti smí být jen připíchnuté mapy (načtené na úvodu) a dvě další; kdo mapu pustil, nesmí držet ani sklony */
+  const p = await page.evaluate(() => {
+    const { S, sim } = window.S200,
+      id = (i) => sim.B[i].id,
+      velke = sim.B.map((b, i) => i).filter((i) => S.R[i].hi === 2),
+      pin = S.hiPinned();
+    return {
+      navic: velke.filter((i) => !pin.includes(i)).map(id),
+      pin: pin.map(id),
+      sirotci: sim.B.map((b, i) => i).filter(
+        (i) => S.R[i].hi !== 2 && (S.R[i].relief || (S.R[i].xt || []).some((x) => x === 2))
+      ).length,
+      mb: Math.round(S.texMem()),
+      rozpocet: S.rozpocet,
+    };
   });
+  ok(p.mb <= p.rozpocet * 1.15, `mapy v grafice ${p.mb} MB, rozpočet třídy zařízení ${p.rozpocet} MB`);
   ok(
-    t2 <= t1 && drzi.length >= 1 && drzi.length <= 3,
-    `úklid: textur ${t1} → ${t2}, mapu sklonů drží ${drzi.join(', ')}`
+    t2 <= t1 && p.navic.length <= 2 && !p.sirotci,
+    `úklid: textur ${t1} → ${t2}; připíchnuté ${p.pin.join(', ') || 'žádné'}, navíc ${p.navic.join(', ')}, bez majitele ${p.sirotci}; mapy ${p.mb} MB`
   );
 }
 /* ztráta grafiky (přetažení okna na jinou kartu, uspání): velké mapy se zahodí a po návratu znovu stáhnou */

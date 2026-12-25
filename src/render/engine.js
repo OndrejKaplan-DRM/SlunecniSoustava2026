@@ -1183,6 +1183,7 @@ export function createEngine(canvas, overlay) {
         if (e.relief) r.relief = e.relief;
         else r.U[e.on].value = 1;
         X[k] = 2;
+        uvolni(i);
         wake();
         dal();
       })
@@ -1190,6 +1191,17 @@ export function createEngine(canvas, overlay) {
         X[k] = -1;
         dal();
       });
+  }
+  /* Nejvýš HI_MAX velkých map vedle připíchnutých; nad rozpočtem paměti (třída zařízení, S.rozpocet) se nejdřív pustí doplňky těles
+     mimo ohnisko (reliéf, oblačnost, noční světla), potom celé velké mapy. Déle nepoužité dřív. */
+  function uvolni(i) {
+    const jina = [];
+    for (let j = 0; j < N; j++) if (R[j].hi === 2 && j !== i && j !== S.focus) jina.push(j);
+    jina.sort((a, b) => R[a].used - R[b].used);
+    const volne = jina.filter((j) => !hiPin.has(j));
+    while (volne.length > HI_MAX - 1) dropHi(volne.shift());
+    for (const j of jina) if (S.texMem() > S.rozpocet) dropExtra(j);
+    while (volne.length && S.texMem() > S.rozpocet) dropHi(volne.shift());
   }
   function dropExtra(i) {
     const r = R[i];
@@ -1200,6 +1212,7 @@ export function createEngine(canvas, overlay) {
         r.U[e.tex].value = (e.zpet && r[e.zpet]) || blank;
         if (e.relief) {
           r.relief = null;
+          r.relN = 0;
           r.U[e.on].value.x = 0;
         } else r.U[e.on].value = 0;
         t.dispose();
@@ -1266,7 +1279,6 @@ export function createEngine(canvas, overlay) {
         r.U.uHi.value = 0.001;
         r.hi = 2;
         r.hw = sirka;
-        needExtra(i);
         hiLog.push({
           id,
           load: Math.round(t1 - t0),
@@ -1274,10 +1286,7 @@ export function createEngine(canvas, overlay) {
           upload: Math.round(performance.now() - t2),
           w: sirka,
         });
-        const live = [];
-        for (let j = 0; j < N; j++) if (R[j].hi === 2 && j !== i && j !== S.focus && !hiPin.has(j)) live.push(j);
-        live.sort((a, b) => R[a].used - R[b].used);
-        while (live.length > HI_MAX - 1) dropHi(live.shift());
+        uvolni(i);
         wake();
       })
       .catch(() => {
@@ -2107,6 +2116,8 @@ export function createEngine(canvas, overlay) {
         }
         if (i === S.focus && pr > Math.min(250, H * 0.34) && !cam.fly && r.tex === 2 && !r.hi) needHi(i);
         if (r.hi === 2) {
+          /* doplňky (reliéf, mraky, světla) jen pro těleso v ohnisku, ne už při načítání úvodu */
+          if (i === S.focus && !cam.fly && pr > Math.min(250, H * 0.34)) needExtra(i);
           // prolnutí velké mapy; u těles, kde velká mapa ukazuje jiný jev než malá (Venuše: povrch pod oblačností), řídí míru jen velikost kotouče – při oddálení se oblačnost zase zatáhne
           const tg = HI_ZOOM.has(b.id)
               ? Math.max(0.001, Math.min(1, (pr - Math.min(230, H * 0.31)) / Math.min(120, H * 0.16)))
@@ -2183,8 +2194,16 @@ export function createEngine(canvas, overlay) {
             hd = Math.hypot(hx, hy, hz);
           U.uSun.value.set(-hx / hd, -hy / hd, -hz / hd);
           U.uSunR.value = 696000 / hd;
-          const rl = r.relief; /* skutečný reliéf a stíny hor (relief.js), vypínač v tajném menu */
-          if (rl) U.uRel.value.set(S.efekty && !S.efekty.relief ? 0 : 1 / rl.k, rl.nebe, rl.max, S.quality > 0 ? 1 : 0);
+          const rl =
+            r.relief; /* skutečný reliéf a stíny hor (relief.js), vypínač v tajném menu; po nahrání mapy naběhne za 0,7 s */
+          if (rl) {
+            if (r.relN < 1) {
+              r.relN = Math.min(1, (r.relN || 0) + dt * 1.4);
+              wake();
+            }
+            const z = S.efekty && !S.efekty.relief ? 0 : r.relN;
+            U.uRel.value.set(z / rl.k, rl.nebe, rl.max, S.quality > 0 ? z : 0);
+          }
           const oc = occOf[i];
           for (let k = 0; k < 4; k++) {
             const j = oc[k];
@@ -2859,6 +2878,7 @@ export function createEngine(canvas, overlay) {
     return false;
   };
   /* odhad paměti grafické karty pro mapy těles v MB (RGBA se zmenšeninami, 1,33×) */
+  S.rozpocet = 300; /* MB, podle třídy zařízení ho nastaví úvod (core/device.js) */
   S.texMem = () => {
     let px = 0;
     for (let i = 0; i < N; i++) {

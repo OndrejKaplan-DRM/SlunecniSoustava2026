@@ -166,14 +166,17 @@ await page.evaluate(() => {
   povrch.land();
 });
 await page.waitForFunction(() => window.S200.S.surf && !window.S200.S.trans, null, { timeout: 30000 });
-const tl = await page.evaluate(() => {
+const tl = await page.evaluate((T) => {
   const k = window.__k,
     t1 = k.find((x) => x[3] && !x[2]);
   let skok = 0,
     snimek = 0,
     mono = true;
   for (let i = 1; i < k.length; i++) {
-    skok = Math.max(skok, k[i][1] - k[i - 1][1]);
+    /* nárůst se měří proti uplynulému času: křivka diskRamp má největší strmost 1,67 celého nárůstu za dobu přistání, takže dlouhý snímek
+       smí udělat větší krok. skok = kolikrát byl krok větší, než dovolí křivka (1 = přesně po ní) */
+    const smi = (k[k.length - 1][1] - 1) * 1.67 * Math.min(1, (k[i][0] - k[i - 1][0]) / 1000 / T) + 0.1;
+    skok = Math.max(skok, (k[i][1] - k[i - 1][1]) / smi);
     snimek = Math.max(snimek, (k[i][0] - k[i - 1][0]) / 1000);
     if (k[i][1] < k[i - 1][1] - 1e-6) mono = false;
   }
@@ -186,14 +189,14 @@ const tl = await page.evaluate(() => {
     n: k.length,
     rada: k.slice(0, 40).map((x) => [Math.round(x[0]), +x[1].toFixed(2), x[2], x[3]]),
   };
-});
+}, T_DOWN);
 ok(
   tl.trvani > T_DOWN * 0.9 && tl.trvani < T_DOWN * 1.05 + 3 * tl.snimek,
   `přistání ${tl.trvani.toFixed(1)} s (cíl ${T_DOWN} s, nejpomalejší snímek ${tl.snimek.toFixed(2)} s)`
 );
 ok(
-  tl.mono && tl.skok < 1.3,
-  `zvětšení roste plynule a jen nahoru (největší krok ${tl.skok.toFixed(2)} z 3,26; ve swiftshaderu je předání kamer jeden ~0,6s snímek)`
+  tl.mono && tl.skok < 1.5,
+  `zvětšení roste plynule a jen nahoru (největší krok ${tl.skok.toFixed(2)}× proti křivce přechodu, konec ×${tl.kKonec.toFixed(2)})`
 );
 await page.evaluate(() => {
   const { S, povrch } = window.S200;

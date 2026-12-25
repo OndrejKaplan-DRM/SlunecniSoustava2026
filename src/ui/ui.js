@@ -2225,6 +2225,7 @@ export function createUI(S, A) {
     st = { ms: [], bonus: [], skip: [], why: '' },
     SOFT = 10000;
   api.device = DV;
+  S.rozpocet = DV.rozpocet; /* MB map v grafice; nad ním engine pouští mapy těles, na která se nedíváš */
   S.hiTab = DV.trida !== 'usporna'; /* tablet a dotyková tabule s dostatkem paměti smí podrobné mapy */
   /* úroveň 2 (dlaždice 16k/8k zblízka): počet míst v atlasu podle třídy – úsporná nic, běžná 8 (32 MB), výkonná 16 (64 MB) */
   S.granMaly = DV.trida === 'usporna'; /* 3.2: zrna Slunce v polovičním rozlišení */

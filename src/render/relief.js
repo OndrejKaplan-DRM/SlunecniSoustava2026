@@ -3,7 +3,8 @@
 // val kráteru a vrcholky hor za rozhraním ještě svítí. Mapa se nahraje až s velkou mapou tělesa (EXTRA v engine.js) a s ní odejde.
 
 /* uRel: x = sklon na jeden dílek mapy (1/K z relief.py; 0 = vypnuto), y = podíl světla oblohy ve stínu, z = největší sklon, u kterého
-   se stíny ještě počítají (tangens výšky Slunce), w = 1 počítat stíny (nízká kvalita jen naklání normálu) */
+   se stíny ještě počítají (tangens výšky Slunce), w = síla stínů 0–1 (náběh po nahrání mapy; v nízké kvalitě 0, jen se
+   naklání normála) */
 export const RELIEF = {
   moon: { k: 160, nebe: 0, max: 0.5 },
   mars: { k: 254, nebe: 0.3, max: 0.32 },
