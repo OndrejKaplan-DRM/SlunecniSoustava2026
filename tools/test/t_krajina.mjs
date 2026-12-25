@@ -245,7 +245,7 @@ const adj = await page.evaluate(async () => {
   };
 });
 ok(
-  !!adj.more && adj.more.more === 1 && adj.more.lat === 30 && /moře/.test(adj.more.msg),
+  !!adj.more && adj.more.ostrov === 1 && adj.more.lat === 30 && /moře/.test(adj.more.msg),
   `3.0b: střed Atlantiku → zůstane na moři, skalisko (${adj.more && adj.more.msg.replace(/^.*asi /, 'pevnina asi ')})`
 );
 ok(adj.praha === null, 'Praha zůstane, kde je');

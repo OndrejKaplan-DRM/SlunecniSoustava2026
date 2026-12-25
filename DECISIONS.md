@@ -699,3 +699,17 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
 - **Titan a Io:** středy a délky moří z IAU, tvar náhradní elipsa. Metan skoro bez vln, takže odráží břeh celý. Láva: žhavý pás jen u okraje (Mura a kol. 2024).
   Svítící body mají výjimku z nočního odbarvení (`gLav`), jinak byla láva v noci růžová.
 
+### 25. 12. 2026 odpoledne – reliéf bez schodů a paprsků, Merkur
+- **Dno pod obzorem:** hladina počítá dech moře (`priboj`) jen ve vrcholech sítě, dno v každém bodě. Za 60 až 200 m proto dech slábne na nulu a rezerva hloubky
+  roste s dálkou; jinak dno prosvítalo jako tmavé čárky (hlídá `t_voda`).
+- **Krátery:** val se v dosahu 2,6 poloměru neusekne, ale dojde přesně na nulu. U kráteru o průměru kilometr tam zůstával schod až 1,9 m a mřížka z něj
+  udělala zubatou černou čáru přes celou krajinu (Měsíc, Merkur, všechna zkráterovaná tělesa; vada stará od 2.2).
+- **Hřbety se zaoblují** (`ridged`: √(š² + 0,05²) místo |š|): místo přistání je uzel mřížky šumu, všechny oktávy tam mají nulu a jejich ostré hrany se
+  sbíhaly u nohou jako paprsky (Pluto, Triton, Ganymed).
+- **Vlny a krátery jen v dosahu mřížky** (`fbmK`, nejmenší kráter 1,6 rozteče prstenců): kratší vlny mřížka v dálce chytila jen v úhlu, ne do hloubky,
+  a svahy byly rýhované. Mřížka má 336 výsečí a 216 prstenců (dřív 384 × 170, o 11 % vrcholů víc).
+- **Merkur z povrchu podle geometrického albeda 0,142** (NASA NSSDCA), ne podle katalogu (0,06, blízko Bondovu 0,068): ostatní tělesa mají v katalogu
+  geometrické a zem Merkuru vycházela 4,5× tmavší než měsíční. Údaj na kartě zůstal, sjednocení je v `TODO.md`.
+- **Oko se jasnému svahu přizpůsobuje podle času,** ne podle počtu snímků.
+- **Měření principů:** snímky se kreslí po jednom na povel (`principy.mjs`), jinak rozdíl dvou stejných obrazů dělaly poryvy větru, doběh sestupu
+  a kreslení každého čtvrtého snímku v klidu. Na konci se základní obraz změří znovu; když se liší, řádek neplatí.

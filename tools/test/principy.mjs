@@ -1,6 +1,6 @@
 // Dvanáct grafických principů × tělesa (3.3): na každém místě vykreslí snímek se vším a potom bez jednoho principu po druhém a změří,
 // kolik obrazu se změní (podíl bodů s rozdílem nad 2 % jasu a průměrný rozdíl těch bodů). Nula = princip na tom místě nic nedělá.
-// Použití: node tools/test/principy.mjs <složka> [id,id,…]    výstup: principy.json, principy.md a snímek každého místa
+// Použití: node tools/test/principy.mjs <složka> [id,id,…]    výstup: principy.json, principy.md a snímek každého místa (OBRAZY=1 i dvojice)
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import http from 'http';
 import fs from 'fs';
@@ -214,7 +214,19 @@ for (const m of MISTA) {
     },
     zaklad = await snimek(null),
     r = { klid: rozdil(zaklad, await snimek(null)) };
-  for (const [k] of PRINCIPY) r[k] = rozdil(zaklad, await snimek(k));
+  /* OBRAZY=1: snímek se vším a bez každého principu zvlášť (bez černých pruhů kina), podklad pro přehled s dvojicemi */
+  const uloz = (d, jm) =>
+    process.env.OBRAZY &&
+    sharp(d, { raw: { width: 640, height: 360, channels: 3 } })
+      .extract({ left: 0, top: 33, width: 640, height: 294 })
+      .jpeg({ quality: 90 })
+      .toFile(path.join(OUT, `${String(vysl.length).padStart(2, '0')}_${m.id}_${jm}.jpg`));
+  await uloz(zaklad, 'vse');
+  for (const [k] of PRINCIPY) {
+    const d = await snimek(k);
+    r[k] = rozdil(zaklad, d);
+    if (r[k][0] > 0.05) await uloz(d, 'bez_' + k);
+  }
   /* na konci znovu základní obraz: když se od prvního liší, scéna se během měření změnila a řádek neplatí */
   const zaver = await snimek(null);
   r.zaver = rozdil(zaklad, zaver);

@@ -94,7 +94,9 @@ npm run obrazy                                          # 3.2: soupis obrazů �
 GL=1 MS=1 node tools/test/scena2d.mjs /tmp/s '[…]'       # 3.2: totéž a cena snímku v ms (bez jiné zátěže)
 python3 tools/slunce/filtry.py stahni /tmp/slunce       # 3.2: snímky GONG a SDO, potom -I … mapa a mapa304 (dist/maps/slunce_*)
 node tools/test/efekty.mjs /tmp/ef '<místa JSON>' '<varianty JSON>'   # 3.3 (iterace-35): týž snímek s principy a bez nich; MERIT=1 i doba snímku
-node tools/test/principy.mjs /tmp/princ [id,…]          # 3.3: tabulka princip × těleso ze změřených rozdílů obrazu (asi 15 min)
+node tools/test/principy.mjs /tmp/princ [id,…]          # 3.3: tabulka princip × těleso ze změřených rozdílů obrazu (asi 25 min)
+node tools/test/t_voda.mjs /tmp/tv                       # 3.3: břeh, dno, kaustiky, zrcadlo, led, Titan, láva, úklid (2 min)
+npm run test:relief                                     # 3.3: reliéf bez prohlížeče – krátery bez schodů, hřbety, mřížka (5 s)
 node tools/test/okno.mjs 9333 dist 960x540              # 3.3: ladicí okno, příkazy po HTTP (místo, snímek, výměna shaderu) za 3–5 s
 node tools/test/t_struna_zvuk.mjs                       # 3.2: tóny struny P17 (110, 220, 330 Hz)
 GL=1 node tools/pribehy/plakaty.mjs p01                 # 3.2: plakát příběhu z jeho scény
@@ -235,5 +237,9 @@ se dá dál sestavovat. Příběh na telefonu `MOB=1 OKNO=390x844 RYCHLE=1 t_pri
   Pořadí světel [Slunce, nosič jemné mapy stínů, těleso]. `shadow.bias` = 0, posun řeší `povrchy.js`; hodnota je zlomek dosahu 3 000 m, ne metry.
 - Hloubku v polovičním rozlišení číst `texelFetch` (`bodT` v `obraz.js`), jinak vodorovné čáry. Nový princip = vypínač v `S.efekty` a snímek s ním i bez něj.
 - Nejdražší jsou stíny (čtvrtina snímku): další čtení mapy stínů jen v kvalitě 2. Počet vzorků měnit větví s pevnou smyčkou, ne proměnnou mezí.
+- Reliéf (3.3): místo přistání je uzel mřížky šumu (každá oktáva tam má nulu) – ostrý tvar typu |šum| se u nohou sbíhá do paprsků, zaoblit ho. Funkce s dosahem
+  (val kráteru, věž) musí na hranici dosahu dojít na nulu, jinak schod a zubatá čára. Vlna kratší než dvě rozteče prstenců do sítě nepatří (`fbmK`). Hlídá `npm run test:relief`.
+- Co počítá jedna látka ve vrcholech a druhá v bodě obrazu, se v dálce rozejde (dech moře × dno): v dálce utlumit, ne přidávat rezervu.
+- Ukončování procesů: PID uložit při spuštění do souboru; `ps | grep` najde i vlastní shell, který má hledaný text v příkazu.
 - Voda (3.3): co je pod hladinou, rozhoduje `gHl` ve shaderu a `hloubka()` v JS, ne barva mapy; `vVis` je rezerva nad obzorem, viditelnost Slunce je `gVid`.
   V zrcadle (`uZr`) nejsou vícenásobné vzorky: průhlednost listí jen ano/ne. Výměna shaderu za běhu přes `okno.mjs` (`zam`) dřív než přestavba.

@@ -246,11 +246,19 @@ await page.waitForFunction(
     timeout: 60000,
   }
 );
-await page.evaluate(() => window.S200.chuze.key('Space', true));
-await page.waitForTimeout(600);
-await page.evaluate(() => window.S200.chuze.key('Space', false));
+/* mezerník drží aspoň pět snímků: na pomalém stroji se do pevných 0,6 s nemusel vejít ani jeden */
+await page.evaluate(async () => {
+  const { S, chuze } = window.S200;
+  chuze.key('Space', true);
+  for (let k = 0, t = performance.now(); k < 5 || performance.now() - t < 600; k++) {
+    S.wake();
+    await new Promise((r) => requestAnimationFrame(r));
+  }
+  chuze.key('Space', false);
+});
 const esc = await page
-  .waitForFunction(() => !window.S200.S.surf, null, { timeout: 30000 })
+  /* odlet trvá 3,2 s času scény po nejvýš 0,1 s na snímek, tedy přes 30 snímků */
+  .waitForFunction(() => (window.S200.S.wake(), !window.S200.S.surf), null, { timeout: 120000 })
   .then(
     () => true,
     () => false
