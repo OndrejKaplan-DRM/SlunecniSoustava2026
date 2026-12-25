@@ -387,7 +387,9 @@ export function* buildTerenGen(o) {
     /* město u vody stojí na pobřežní rovině, kopce začínají až za ním */
     rovina = br && o.mesto,
     kopce = rovina ? 0.8 : br && br.plaz ? 1 + 1.3 * br.clen : 1,
-    rampa = br ? (rovina ? [60, 1500 + 1200 * (1 - br.clen)] : [30, 90 + 900 * (1 - 0.65 * br.clen)]) : null;
+    rampa = br ? (rovina ? [60, 1500 + 1200 * (1 - br.clen)] : [30, 90 + 900 * (1 - 0.65 * br.clen)]) : null,
+    /* 3.3: kopec za pláží stoupá nejvýš asi 30°, kde stojí vesnice, tam 15° (na Lofotách byly domy zapuštěné ve stěně přes 40°) */
+    strmost = 1.5 / (br && o.urb > 0.04 ? 0.27 : 0.58);
   const nadVodou = (x, y, minD, la, lo) => {
     const s = br.s(x, y, la, lo);
     br.tvar(x, y, s, BT, minD);
@@ -401,8 +403,9 @@ export function* buildTerenGen(o) {
       }
     }
     if (s > rampa[0]) {
-      const t = Math.min(1, (s - rampa[0]) / (rampa[1] - rampa[0]));
-      BT[0] += t * t * (3 - 2 * t) * kopce * Math.max(0, relief(x, y, minD, la, lo) - (T.far || 0) * 0.15 + 12);
+      const k = kopce * Math.max(0, relief(x, y, minD, la, lo) - (T.far || 0) * 0.15 + 12),
+        t = Math.min(1, (s - rampa[0]) / Math.max(rampa[1] - rampa[0], strmost * k));
+      BT[0] += t * t * (3 - 2 * t) * k;
     }
     return BT[0];
   };

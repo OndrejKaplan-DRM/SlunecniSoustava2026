@@ -347,6 +347,31 @@ function hash(ix, iy, s) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
+/* 3.3: křoviny na svahu za pláží a na mysech (u Středozemního moře hustá makchie, jinde řidší), v chomáčích. Lesy jsou v ostrůvcích po
+   stovkách metrů, a holý svah nad pláží proto vypadal jako duna. */
+function kroviny(o, ter, fbm) {
+  const br = ter.breh;
+  if (!br || br.utes || br.ostrov || br.led || o.pust || o.kg === 30) return [];
+  const seed = o.seed,
+    cil = Math.round((o.kg >= 8 && o.kg <= 10 ? 640 : 240) * (o.lite ? 0.5 : 1)),
+    ven = [];
+  for (let k = 0; k < cil * 14 && ven.length < cil; k++) {
+    const r = 42 * Math.pow(560 / 42, hash(k, 1, seed + 177)),
+      th = hash(k, 2, seed + 177) * TAU,
+      x = r * Math.sin(th),
+      z = -r * Math.cos(th);
+    if (
+      0.5 + fbm(x / 24, z / 24, seed + 83, 2) + 0.7 * fbm(x / 130, z / 130, seed + 84, 2) <
+      0.42 + 0.3 * hash(k, 3, seed + 177)
+    )
+      continue;
+    if (ter.kindAt(x, z) !== 2 || (o.nechat && o.nechat(x, z) >= 0)) continue;
+    const S = ter.odVody(x, z);
+    if (S > 30 && S < 480) ven.push([x, z]);
+  }
+  return ven;
+}
+
 /**
  * Stromy kolem místa přistání (jen Země). o = { seed, lat, jd, lite }, ter = krajina (yAt, kindAt), fbm = šum krajiny.
  * Vrací pole s jedním InstancedMesh (nebo prázdné, když se atlas nenačetl).
@@ -374,7 +399,8 @@ export function buildStromy(o, ter, fbm, wake) {
     NPL = Math.round(7000 * Math.max(0.04, sk.h)),
     /* 3.2: stromořadí v ulicích a na náměstí – pevná místa navíc k volně rostoucím stromům */
     al = (o.aleje || []).slice(0, o.lite ? 300 : 1200),
-    NMAX = (o.lite ? Math.ceil(NPL * 0.6) : NPL) + al.length,
+    kr = kroviny(o, ter, fbm),
+    NMAX = (o.lite ? Math.ceil(NPL * 0.6) : NPL) + al.length + kr.length,
     geo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0),
     aStr = new Float32Array(NMAX * 4);
   const mat = new THREE.MeshLambertMaterial({ map: T.a, normalMap: T.n, alphaTest: 0.36, side: THREE.FrontSide });
@@ -398,12 +424,16 @@ export function buildStromy(o, ter, fbm, wake) {
         ? 'palma'
         : ['dub', 'dub_z', 'briza', 'briza_z', 'briza_p'].find(ma) || null,
     blizke = []; /* stromy, které mají u chodce skutečnou síť (stromy3d.js) */
-  for (let k = alD ? -al.length : 0; k < 60000 && np < NPL && n < NMAX; k++) {
-    const u = hash(k, 1, seed + 77),
+  /* záporná čísla = pevná místa: nejdřív křoviny, potom stromořadí */
+  if (!alD) al.length = 0;
+  for (let k = -al.length - kr.length; k < 60000 && np < NPL && n < NMAX; k++) {
+    const krov = k < -al.length,
+      pev = krov ? kr[-k - 1 - al.length] : k < 0 ? al[-k - 1] : null,
+      u = hash(k, 1, seed + 77),
       r = k < 0 ? 100 : 60 * Math.pow(5000 / 60, u),
       th = hash(k, 2, seed + 77) * TAU,
-      x = k < 0 ? al[-k - 1][0] : r * Math.sin(th),
-      z = k < 0 ? al[-k - 1][1] : -r * Math.cos(th);
+      x = pev ? pev[0] : r * Math.sin(th),
+      z = pev ? pev[1] : -r * Math.cos(th);
     if (k >= 0 && ter.kindAt(x, z) !== 2) continue;
     if (k >= 0 && ter.breh && ter.breh.utes && ter.odVody(x, z) < 560)
       continue; /* 3.3: na útesu ve větru stromy nerostou */
@@ -428,7 +458,7 @@ export function buildStromy(o, ter, fbm, wake) {
       }
     }
     if (solo && d !== 'ker' && hash(k, 10, seed) < 0.5) d = 'ker';
-    if (k < 0) d = alD;
+    if (k < 0) d = krov ? 'ker' : alD;
     const D = DRUHY[d];
     if (!D) continue;
     if (k >= 0) np++;
@@ -437,7 +467,7 @@ export function buildStromy(o, ter, fbm, wake) {
         k < 0 && maSit(d, 0) ? 0 : k < 0 && maSit(d, 1) ? 1 : Math.floor(hash(k, 4, seed) * D[1].length) % D[1].length,
       vr = D[1][vi],
       H =
-        k < 0
+        k < 0 && !krov
           ? Math.min(8 + 2.6 * hash(k, 5, seed + 3), D[0][1])
           : D[0][0] + (D[0][1] - D[0][0]) * hash(k, 5, seed + 3),
       S = vr[1] * H,

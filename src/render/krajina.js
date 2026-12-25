@@ -1206,7 +1206,8 @@ export function createKrajina(S, renderer) {
     } else if (md !== 'nad') o.breh = brehy.misto(q, seed, -1);
     /* 3.0b: město (podle nočních světel) – v něm šedá dlažba a asfalt místo louky */
     o.stan = q.stan || [0, 0];
-    o.mesto = b.id === 'earth' ? mestoKruh(seed, brehy.urb(q), o.stan, o.breh) : null;
+    o.urb = b.id === 'earth' ? brehy.urb(q) : 0;
+    o.mesto = b.id === 'earth' ? mestoKruh(seed, o.urb, o.stan, o.breh) : null;
     const t0 = performance.now();
     ter = buildTeren(o);
     ter.ls = T.ls || 0;
@@ -1273,7 +1274,6 @@ export function createKrajina(S, renderer) {
     o.pust = ter.kindAt(0, 0) === 3;
     o.kg = b.id === 'earth' ? kgAt(q.lat, q.lon) : -1;
     /* 3.0b: vesnice a města podle nočních světel; stromy pak mimo zástavbu */
-    o.urb = b.id === 'earth' ? brehy.urb(q) : 0;
     const bud = b.id === 'earth' ? buildBudovy(o, ter) : ZADNE;
     o.nechat = bud.nechat;
     o.aleje = bud.aleje;
