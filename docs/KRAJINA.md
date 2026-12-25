@@ -352,10 +352,11 @@ Research 18, 249; v Česku 15.–25. dubna a 25.–30. října, začátek +2,3 d
 
 **Cena** (náměstí v Praze, 640 × 360, měřeno na volání WebGL za dva snímky): před 32 volání a 513 tisíc trojúhelníků, teď 64 a 1,17 milionu.
 Na skutečné grafice neměřeno.
-## 18. Dvanáct grafických principů (3.3, `src/render/obraz.js`, `povrchy.js`, `tonovani.js`) – ROZDĚLÁNO
+## 18. Dvanáct grafických principů (3.3, `src/render/obraz.js`, `povrchy.js`, `tonovani.js`)
 Zadání (Ondřej 24. 12. 2026 20:10): na planetách a při procházení terénem uplatnit Procedural Noise, Normal Mapping, Roughness Map, Ambient
 Occlusion, Soft Shadows, Subsurface Scattering, Planar Reflection, Water Caustics, Fresnel Rim Light, Volumetric Fog, Emissive Bloom, ACES
-Tone Mapping. Větev `iterace-35`, složka verze zatím nevznikla. Stav k 24. 12. 2026 večer:
+Tone Mapping; 25. 12. 3:11 doplnil, že je chce dodržet na povrchu všech planet, kde je to možné. Větev `iterace-35`. Kde který princip působí a proč
+jinde ne: `docs/PRINCIPY_3_3.md` (změřeno `tools/test/principy.mjs`), obrazový přehled skládá `tools/test/principy_prehled.mjs`.
 
 | Princip | Před 3.3 | V 3.3 | Přepínač `S.efekty` | Kvalita |
 |---|---|---|---|---|
@@ -404,7 +405,7 @@ Měření kolísá o 50 až 100 ms, takže jediná cena, která z něj čouhá, 
 napůl (3 hledání a 6 vzorků místo 6 a 10) a jemná mapa se nekreslí: na Marsu z toho zbylo asi 4 % (805–906 ms se stíny, 821–826 ms bez nich).
 Drobné kameny v běžné kvalitě stín nemají, jejich stín je menší než dílek velké mapy (11 cm).
 
-### Voda (25. 12. 2026) – hotová, regrese zbývá
+### Voda (25. 12. 2026)
 | Modul | Co dělá |
 |---|---|
 | `render/pobrezi.js`, `dist/krajina/pobrezi.webp`, `tools/krajina/pobrezi.{c,py}` | skutečné pobřeží Země: vzdálenost od břehu ±4 km, jezero × moře, směr na souš, nejbližší břeh |
@@ -418,3 +419,12 @@ Pořadí ve snímku: vlny a kaustiky → obloha pro odraz → zrcadlo → obloha
 hladina (násobí, co je pod ní, a přičte odraz) → závěr obrazu. Kvalita 1: bez zrcadla; kvalita 0 a telefon: neprůhledná hladina s odhadem barvy dna.
 Ladění: `tools/test/okno.mjs` (trvalé okno, pokus za 3–5 s), srovnání `tools/test/efekty.mjs` (`adj`, `azb`, `kvode`, `utes`), tabulka princip × těleso
 `tools/test/principy.mjs`. Hloubku, drsnost dna a průměr kaustik proti přesnému výpočtu paprsky ověřil `tools/krajina/kaustiky.py`.
+
+### Reliéf bez schodů a paprsků (25. 12. 2026 odpoledne, `teren.js`, zkouška `npm run test:relief`)
+| Vada | Příčina | Teď |
+|---|---|---|
+| zubatá černá čára přes celou krajinu Měsíce, Merkuru, Kallisto… (od 2.2) | val kráteru se v dosahu 2,6 poloměru usekl, u kráteru o průměru kilometr schodem až 1,9 m | val dojde na hranici dosahu přesně na nulu |
+| svislé pruhy jiného jasu od nohou k obzoru (Pluto, Triton, Ganymed) | místo přistání je uzel mřížky šumu, ostré hrany `|šum|` všech oktáv se tam sbíhají | hřbety zaoblené: √(š² + 0,05²) |
+| svahy v dálce rýhované do paprsků | trojúhelníky 5× delší do hloubky než do šířky a vlny kratší než rozteč prstenců | 336 výsečí × 216 prstenců, vlna doroste mezi dvěma a čtyřmi roztečemi (`fbmK`), nejmenší kráter 1,6 rozteče |
+| zem Merkuru 4,5× tmavší než měsíční | albedo v katalogu je u Merkuru blízko Bondovu | geometrické albedo 0,142 (NASA NSSDCA) v `krajiny.js` |
+| dno prosvítalo hladinou jako tmavé čárky pod obzorem | dech moře počítala hladina ve vrcholech, dno v každém bodě | od 60 do 200 m dech slábne na nulu, rezerva hloubky roste s dálkou |
