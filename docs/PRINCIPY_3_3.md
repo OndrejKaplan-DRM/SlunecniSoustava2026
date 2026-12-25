@@ -5,6 +5,9 @@ bod se počítá, když se tři barvy dohromady změní o víc než 15 stupňů)
 Pomlčka = v tomto záběru pod 0,05 %; neznamená, že princip chybí, jen že v pohledu není co ukázat. Důvody, kde princip nemá na tělese
 fyzikální smysl, zbývá dopsat.
 
+**Neplatné řádky, změřit znovu:** Mars (stejných 1,1 % i u odrazu a kaustik, které tam nejsou – základní snímek se lišil od všech dalších)
+a Phobos (čísla rostou sloupec za sloupcem – scéna se během měření posouvala). Prověřit i Merkur, kde ACES nezměnil nic.
+
 | Místo | Procedural Noise | Normal Mapping | Roughness Map | Ambient Occlusion | Soft Shadows | Subsurface Scattering | Planar Reflection | Water Caustics | Fresnel Rim | Volumetric Fog | Emissive Bloom | ACES Tone Mapping |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Země – pláž | 1,8 | 1,5 | – | – | – | – | 0,22 | – | 2,9 | – | – | 24,8 |

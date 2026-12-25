@@ -11,7 +11,7 @@ První kroky po navázání:
 2. Tmavé čárky na hladině pod obzorem (Makarská, `azb` 52, `fov` 2,2): nezmizí bez zrcadla, bez vln za 500 m, bez koutů, stínů, mlhy a záře ani
    s oboustrannou hladinou; zmizely bez testu hloubky. Podezření (neověřeno): hloubka se na hraně trojúhelníku dopočítá mimo něj (4 vzorky na bod,
    pohled skoro podél hladiny). Zkusit `centroid`, nebo hloubku hladiny počítat z polohy.
-3. Do `docs/PRINCIPY_3_3.md` dopsat důvody, kde princip na tělese nemá smysl (bez vzduchu mlha, bez kapaliny odraz a kaustiky…).
+3. Znovu změřit Mars a Phobos (scéna se během měření změnila, řádky neplatí) a prověřit Merkur. Do `docs/PRINCIPY_3_3.md` dopsat důvody, kde princip na tělese nemá smysl (bez vzduchu mlha, bez kapaliny odraz a kaustiky…).
 4. Regrese po jedné v odložené kopii: `t_krajina`, `t_23`, `t_24`, `t_26`, `t_30b`, `t_mesta`, `t_oblaka`, `t_povrch`, `t_okna`, `t_trava`, `t_mesic_den`,
    `t_dosah`, `test:vernost`, `test:fakta`, `test:pribehy`, příběhy, telefon, `tut`.
 5. Cena efektů (`MERIT=1 efekty.mjs`: pláž, jezero, útes; se zrcadlem a bez něj), verze 3.3 na čtyřech místech, složka, `t_slozka`, zip, mřížky.
