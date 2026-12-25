@@ -1,5 +1,5 @@
 // Zkouška verze 2.6: zvětšení kotoučů „jako okno“ (Měsíc z Prahy ×4,3 při poli 68°, ×1 při 18° a „skutečné“), návrat na
-// skutečnou velikost u zatmění Slunce (2. 8. 2027, Luxor), přistání 3 s a vzlet 2,6 s, plynulý nárůst zvětšení při přistání.
+// skutečnou velikost u zatmění Slunce (2. 8. 2027, Luxor), přistání a vzlet za čas T_DOWN a T_UP z prechod.js, plynulý nárůst zvětšení při přistání.
 // Použití: node tools/test/t_26.mjs [složka pro snímky]
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import http from 'http';
@@ -134,7 +134,11 @@ const z2 = await page.evaluate(() => ({ k: window.S200.S.disk.k, g: window.S200.
 await snap('po_zatmeni_8h.jpg');
 ok(z2.k > 1.5, `8 h po zatmění se zvětšení vrací (×${z2.k.toFixed(2)}, útlum ${z2.g.toFixed(2)})`);
 
-console.log('== přistání 3 s a vzlet 2,6 s, zvětšení roste plynule');
+/* čas přechodu je v prechod.js (od 3.0 trvá přistání 4 s); skutečný čas se protáhne nejvýš o pár nejpomalejších snímků */
+const PRECHOD = fs.readFileSync(new URL('../../src/ui/prechod.js', import.meta.url), 'utf8'),
+  T_DOWN = +PRECHOD.match(/T_DOWN = ([\d.]+)/)[1],
+  T_UP = +PRECHOD.match(/T_UP = ([\d.]+)/)[1];
+console.log(`== přistání ${T_DOWN} s a vzlet ${T_UP} s, zvětšení roste plynule`);
 await page.evaluate(() => {
   const { S, sim, povrch } = window.S200;
   povrch.exit({ now: true });
@@ -163,21 +167,27 @@ const tl = await page.evaluate(() => {
   const k = window.__k,
     t1 = k.find((x) => x[3] && !x[2]);
   let skok = 0,
+    snimek = 0,
     mono = true;
   for (let i = 1; i < k.length; i++) {
     skok = Math.max(skok, k[i][1] - k[i - 1][1]);
+    snimek = Math.max(snimek, (k[i][0] - k[i - 1][0]) / 1000);
     if (k[i][1] < k[i - 1][1] - 1e-6) mono = false;
   }
   return {
     trvani: (t1 ? t1[0] : 0) / 1000,
     skok,
+    snimek,
     mono,
     kKonec: k[k.length - 1][1],
     n: k.length,
     rada: k.slice(0, 40).map((x) => [Math.round(x[0]), +x[1].toFixed(2), x[2], x[3]]),
   };
 });
-ok(tl.trvani > 2.6 && tl.trvani < 4.2, `přistání ${tl.trvani.toFixed(1)} s (cíl 3 s; swiftshader zpomaluje)`);
+ok(
+  tl.trvani > T_DOWN * 0.9 && tl.trvani < T_DOWN * 1.05 + 3 * tl.snimek,
+  `přistání ${tl.trvani.toFixed(1)} s (cíl ${T_DOWN} s, nejpomalejší snímek ${tl.snimek.toFixed(2)} s)`
+);
 ok(
   tl.mono && tl.skok < 1.3,
   `zvětšení roste plynule a jen nahoru (největší krok ${tl.skok.toFixed(2)} z 3,26; ve swiftshaderu je předání kamer jeden ~0,6s snímek)`
@@ -190,7 +200,7 @@ await page.evaluate(() => {
 await page.waitForFunction(() => !window.S200.S.surf && !window.S200.S.trans, null, { timeout: 30000 });
 const tu = await page.evaluate(() => (performance.now() - window.__t0) / 1000);
 const kv = await page.evaluate(() => window.S200.S.disk.k);
-ok(tu > 2.2 && tu < 3.8, `vzlet ${tu.toFixed(1)} s (cíl 2,6 s)`);
+ok(tu > T_UP * 0.85 && tu < T_UP * 1.05 + 3 * tl.snimek, `vzlet ${tu.toFixed(1)} s (cíl ${T_UP} s)`);
 ok(kv < 1.01, `ve vesmíru bez zvětšení (×${kv.toFixed(2)})`);
 
 ok(errs.length === 0, 'bez chyb stránky ' + errs.join(' | '));
