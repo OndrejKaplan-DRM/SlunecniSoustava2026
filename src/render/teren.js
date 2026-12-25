@@ -48,7 +48,23 @@ export function fbm(x, y, s, oct, lac = 2.03, gain = 0.5) {
   }
   return t / n;
 }
-function ridged(x, y, s, oct) {
+/* totéž, ale jen vlny, které mřížka udrží: lk = kolik roztečí prstenců má první oktáva; pod dvě rozteče vlna zmizí, od čtyř je celá.
+   Kratší vlny mřížka v dálce chytila jen v úhlu, ne do hloubky, a svahy kráterů pak vypadaly jako srst (Mars, 25. 12. 2026). */
+export function fbmK(x, y, s, oct, lk) {
+  let a = 1,
+    f = 1,
+    t = 0,
+    n = 0;
+  for (let k = 0; k < oct; k++) {
+    const w = lk / f / 2 - 1;
+    if (w > 0) t += (w < 1 ? w * w * (3 - 2 * w) : 1) * a * gnoise(x * f, y * f, s + k * 17);
+    n += a;
+    a *= 0.5;
+    f *= 2.03;
+  }
+  return t / n;
+}
+export function ridged(x, y, s, oct) {
   let a = 1,
     f = 1,
     t = 0,
@@ -72,7 +88,7 @@ export const seedOf = (id, lat, lon) => {
   return (h >>> 0) % 100000;
 };
 /* ---------- krátery: nasycená populace, oktávy po dvojnásobcích průměru ---------- */
-function craterField(p, seed, dMax) {
+export function craterField(p, seed, dMax) {
   const oct = [];
   if (!p.krat) return null;
   for (let D = Math.min(dMax || 1e9, p.maly ? 400 : 4000), k = 0; D >= 1.2; D /= 2, k++) {
@@ -84,6 +100,8 @@ function craterField(p, seed, dMax) {
       ej = 0;
     for (const o of oct) {
       if (o.D < minD) break;
+      /* nejmenší krátery, které mřížka ještě udrží, dorůstají plynule */
+      const vh = Math.min(1, (o.D / minD - 1) / 0.8);
       const gx = Math.floor(x / o.c),
         gy = Math.floor(y / o.c);
       for (let a = -1; a <= 1; a++)
@@ -100,7 +118,9 @@ function craterField(p, seed, dMax) {
           const age = 0.35 + 0.65 * hash2(cx, cy, o.s + 4),
             dep = o.dep * D * age,
             rim = 0.036 * D * age;
-          h += r < 1 ? (r * r - 1) * dep + rim * (r * r * r) : rim / (r * r * r);
+          /* val klesá k okraji dosahu přesně na nulu (1 / 2,6³ = 0,0569): dřív tam u kráteru o průměru 1 km zůstal schod 2 m
+             a mřížka z něj udělala zubatou černou čáru přes celou krajinu (Měsíc, Apollo 15) */
+          h += vh * (r < 1 ? (r * r - 1) * dep + rim * (r * r * r) : (rim * (1 / (r * r * r) - 0.0569)) / 0.9431);
           if (r < 2.2) ej = Math.max(ej, (1 - age) * (r < 1 ? 0.6 : 1 - (r - 1) / 1.2));
         }
     }
@@ -200,8 +220,9 @@ export function* buildTerenGen(o) {
     /* 3.2: v písečném moři hustší, ať mají hřebeny dun čistou čáru i v dálce */
     /* 3.3: u vody také, čára břehu je na každém trojúhelníku vidět */
     jemna = o.erg || (o.breh && (o.breh.plaz || o.breh.ostrov || o.breh.utes)),
-    NA = o.lite ? 256 : jemna ? 448 : 384,
-    NR = o.lite ? 130 : jemna ? 250 : 170,
+    /* 3.3: víc prstenců a míň výsečí (dřív 384 × 170): trojúhelníky byly do hloubky pětkrát delší než do šířky */
+    NA = o.lite ? 256 : jemna ? 448 : 336,
+    NR = o.lite ? 130 : jemna ? 250 : 216,
     q = Math.pow(rMax / rMin, 1 / (NR - 1)),
     map = o.map,
     alb = o.alb || 1,
@@ -299,6 +320,7 @@ export function* buildTerenGen(o) {
     smR = [0, 0, 0, 0];
   /* reliéf (m) v bodě (x východ, y sever); minD = nejmenší kráter, který má smysl při hustotě mřížky */
   const ej = [0];
+  let krok = 0.1; /* rozteč prstenců v místě (m) */
   const relief = (x, y, minD, la, lo) => {
     if (deck) {
       /* oblačná vrstva obra (2.2b): mírné zvlnění (stovky metrů na desítky km, sklon do ~8°) a „kupky“ navrchu; dřív kupy 1–3 km
@@ -338,9 +360,9 @@ export function* buildTerenGen(o) {
       h +=
         T.mid *
         (1 - 0.8 * er) *
-        ((me < 1 ? (1 - me) * fbm(x / 600, y / 600, seed + 5, 5) : 0) +
+        ((me < 1 ? (1 - me) * fbmK(x / 600, y / 600, seed + 5, 5, 600 / krok) : 0) +
           (me > 0 ? 0.7 * me * fbm(x / 900, y / 900, seed + 5, 2) : 0));
-    if (T.near && me < 1) h += (1 - me) * T.near * fbm(x / 7, y / 7, seed + 11, 4);
+    if (T.near && me < 1) h += (1 - me) * T.near * fbmK(x / 7, y / 7, seed + 11, 4, 7 / krok);
     if (T.duny) {
       /* lineární duny ve směru západ–východ (Titan: výška asi 100 m, rozestup 2–3 km) */
       const w = y / 2600 + 0.35 * fbm(x / 9000, y / 9000, seed + 13, 3);
@@ -422,7 +444,8 @@ export function* buildTerenGen(o) {
   const cx = o.cx || 0,
     cy = o.cy || 0;
   const setV = (v, x, y, rl) => {
-    const minD = Math.max(1.2, rl * 0.09),
+    krok = Math.max(0.1, rl * (q - 1));
+    const minD = Math.max(1.2, 1.6 * krok),
       r = Math.hypot(x, y);
     toLL(r, Math.atan2(x, y), ll);
     let h = br ? nadVodou(x, y, minD, ll[0], ll[1]) : relief(x, y, minD, ll[0], ll[1]);
