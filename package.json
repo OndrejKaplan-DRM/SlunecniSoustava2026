@@ -8,6 +8,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@dgreenheck/ez-tree": "1.1.0",
     "prettier": "^3.10.1"
   },
   "scripts": {
