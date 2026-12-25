@@ -2,24 +2,28 @@
 
 Aktualizuje se na konci každého kroku a před koncem sešny. Starší historie verzí: `docs/ZMENY.md`. Důvody rozhodnutí: `DECISIONS.md`.
 
-## STAV K PŘEDÁNÍ 25. 12. 2026, 10:17 (Ondřej 10:15: „Tak bude uz stopka“)
-**Kde pokračovat: větev `iterace-35` = verze 3.3.** Všech dvanáct principů je v kódu; voda, Titan a Io z 25. 12. ještě **neprošly regresí**.
-Od 9:55 přibylo: `t_voda.mjs` (první běh 18 z 19), oprava kaustik (dno bylo o 7 % tmavší), spolehlivé měřidlo `principy.mjs`, tabulka
-`docs/PRINCIPY_3_3.md`, původ dat (`CREDITS.md`, `zdroje/VODA.md`), `docs/ZMENY.md` a `ARCHITECTURE.md`.
+## STAV K PŘEDÁNÍ 25. 12. 2026, 14:42 (Ondřej 14:32: „zbyva okolo 40 minut“ do limitu)
+**Kde pokračovat: větev `iterace-35` = verze 3.3 zkušební.** Ondřej má složku `Soustava200_v3_3.zip` (364 MiB, spuštění z disku 26/26). Do `main` a na web nic.
+Hotovo 25. 12. odpoledne: dno pod obzorem, krátery bez schodů, zaoblené hřbety, hustší prstence, Merkur podle geometrického albeda, oko podle času,
+zkoušky `t_voda` (20), `test:relief` (8), nástroje `principy.mjs`, `principy_prehled.mjs`, `krajina_snimek.mjs`. Srovnání: `S200_3_3_krajina_driv_ted.jpg`.
+
+| Zkouška (25. 12. 14:00–14:40) | Výsledek |
+|---|---|
+| `t_voda`, `t_24`, `t_mesic_den`, `t_trava`, `t_slozka`, `test:relief`, `test:fakta`, `test:pribehy`, `test:vernost`, `test:model`, `test:sceny`, příběh P02 zrychleně | bez chyb |
+| `t_krajina` | 55 z 56, zbylá kontrola čekala starý název položky (opraveno, znovu nepuštěno) |
+| `t_23`, `t_mesta`, `t_povrch` | padlo jen to, co závisí na rychlosti stroje; zkoušky přepsané na snímky a stav, **znovu nepuštěné** (`t_povrch` nedoběhl tablet) |
+| `t_26` | 11 z 12: přistání 5,0 s místo nejvýš 4,2 s, kontejner kreslí asi poloviční rychlostí; ověřit proti verzi 3.2 (`/tmp/driv`) |
+| `t_30b`, `t_oblaka`, `t_dosah`, `t_okna`, `tut`, příběhy P01, P14–P17, telefon | **neběželo** |
+
 První kroky po navázání:
-1. `./build.sh` a celá `node tools/test/t_voda.mjs /tmp/tv` (po opravě kaustik ještě neběžela, ověřený je jen jejich průměr 1,00).
-2. Tmavé čárky na hladině pod obzorem (Makarská, `azb` 52, `fov` 2,2): nezmizí bez zrcadla, bez vln za 500 m, bez koutů, stínů, mlhy a záře ani
-   s oboustrannou hladinou; zmizely bez testu hloubky. Podezření (neověřeno): hloubka se na hraně trojúhelníku dopočítá mimo něj (4 vzorky na bod,
-   pohled skoro podél hladiny). Zkusit `centroid`, nebo hloubku hladiny počítat z polohy.
-3. Znovu změřit Mars a Phobos (scéna se během měření změnila, řádky neplatí) a prověřit Merkur. Do `docs/PRINCIPY_3_3.md` dopsat důvody, kde princip na tělese nemá smysl (bez vzduchu mlha, bez kapaliny odraz a kaustiky…).
-4. Regrese po jedné v odložené kopii: `t_krajina`, `t_23`, `t_24`, `t_26`, `t_30b`, `t_mesta`, `t_oblaka`, `t_povrch`, `t_okna`, `t_trava`, `t_mesic_den`,
-   `t_dosah`, `test:vernost`, `test:fakta`, `test:pribehy`, příběhy, telefon, `tut`.
-5. Cena efektů (`MERIT=1 efekty.mjs`: pláž, jezero, útes; se zrcadlem a bez něj), verze 3.3 na čtyřech místech, složka, `t_slozka`, zip, mřížky.
-6. STANDARDS 1.4.0: `std check` a `std accept`.
-- Ondřej 25. 12. 3:11: všech dvanáct principů chce i **na povrchu planet**, kde to dává smysl; kde ne, napsat do tabulky proč.
-- Dostal srovnání vody dřív × teď (`S200_3_3_voda_driv_ted.jpg`), zatím bez odpovědi.
-- Otevřené dotazy na Ondřeje (nic z toho práci nezastavuje): dojem z 3.2 a zkušebního překryvu 3.3 na T460; písmena ke kostře P12; „repo je“ pro Atelier;
-  ACES, nebo dřívější tón (25. 12. ACES znovu vyjmenoval, zůstává zapnutý); přemluvení dvou vět (P14 deuterium, P15) – nový klíč = kredity.
+1. Znovu `t_krajina`, `t_23`, `t_mesta`, `t_povrch`; `t_26` proti 3.2. Kreslení běží na jednom jádře ze dvou: pouštět dva řetězy vedle sebe na kopiích
+   (`git worktree add --detach /tmp/zk`), tři už shodí snímky na 30 s.
+2. Zbytek regrese: `t_30b`, `t_oblaka`, `t_dosah`, `t_okna`, `tut`, příběhy (P16 přistává v Praze), telefon.
+3. Cena efektů (`MERIT=1 efekty.mjs`: pláž, jezero, útes; se zrcadlem a bez něj) a ohlas z T460.
+4. Tabulka `docs/PRINCIPY_3_3.md` a přehled PDF, jestli je Ondřej ještě nedostal.
+5. Větší kousky, ne nutně teď: „srst“ na Marsu je kresba půdy viděná pod úhlem (ne vada sítě), nejvýš zjemnit kontrast; listí a slunce v koruně.
+- Otevřené dotazy na Ondřeje (nic z toho práci nezastavuje): dojem z 3.3 na T460 (plynulost u vody, tón ACES); písmena ke kostře P12; „repo je“ pro Atelier;
+  přemluvení dvou vět (P14 deuterium, P15) – nový klíč = kredity.
 
 ## Cesta k vydání do škol a školek (Ondřej, 29. 11. 2026)
 Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak v polovině práce“. Před vydáním:
