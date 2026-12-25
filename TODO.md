@@ -2,27 +2,28 @@
 
 Aktualizuje se na konci každého kroku a před koncem sešny. Starší historie verzí: `docs/ZMENY.md`. Důvody rozhodnutí: `DECISIONS.md`.
 
-## STAV K PŘEDÁNÍ 25. 12. 2026, 15:00 (Ondřej 14:32: „zbyva okolo 40 minut“ do limitu)
-**Kde pokračovat: větev `iterace-35` = verze 3.3 zkušební.** Ondřej má složku `Soustava200_v3_3.zip` (364 MiB, spuštění z disku 26/26). Do `main` a na web nic.
-Hotovo 25. 12. odpoledne: dno pod obzorem, krátery bez schodů, zaoblené hřbety, hustší prstence, Merkur podle geometrického albeda, oko podle času,
-zkoušky `t_voda` (20), `test:relief` (8), nástroje `principy.mjs`, `principy_prehled.mjs`, `krajina_snimek.mjs`. Srovnání: `S200_3_3_krajina_driv_ted.jpg`.
+## STAV K PŘEDÁNÍ 25. 12. 2026, 21:40 (Ondřej 21:35: „do deseti minut budeme prerušeni“)
+**Kde pokračovat: větev `iterace-35` = verze 3.3 zkušební.** Do `main` a na web nic. Ondřej má zatím složku z 14:41 – **je v ní vada měst u moře**
+(dlažba v Honolulu, Riu a San Francisku stála ve svislých skalách, opraveno 21:25), pošli novou.
+Hotovo 25. 12. večer: hory a krátery z oběžné dráhy na Měsíci, Marsu, Merkuru, Zemi, Cereře a Vestě (`relief.js`, `tools/maps/relief.py`), rozpočet paměti
+map, odraz ve vlnách bez tmavých čárek, oslnění zná koruny stromů, města u členitého břehu na rovině.
+**Rozdělané (uložené, sestavené, vzhled NEOVĚŘENÝ):** křoviny za pláží (`kroviny` ve `stromy.js`), kopce za pláží nejvýš 30° a u vesnic 15° (`strmost` v `teren.js`).
 
-| Zkouška (25. 12. 14:00–14:40) | Výsledek |
+| Zkouška (25. 12. 19:36–21:40) | Výsledek |
 |---|---|
-| `t_voda`, `t_24`, `t_mesic_den`, `t_trava`, `t_slozka`, `test:relief`, `test:fakta`, `test:pribehy`, `test:vernost`, `test:model`, `test:sceny`, příběh P02 zrychleně | bez chyb |
-| `t_krajina` | 56 z 56 (15:04, konečná verze) |
-| `t_23`, `t_mesta`, `t_povrch` | padlo jen to, co závisí na rychlosti stroje; zkoušky přepsané na snímky a stav, **znovu nepuštěné** (`t_povrch` nedoběhl tablet) |
-| `t_26` | 11 z 12: přistání 5,0 s místo nejvýš 4,2 s, kontejner kreslí asi poloviční rychlostí; ověřit proti verzi 3.2 (`/tmp/driv`) |
-| `t_30b`, `t_oblaka`, `t_dosah`, `t_okna`, `tut`, příběhy P01, P14–P17, telefon | **neběželo** |
+| `t_23` 17, `t_mesta` 35, `t_povrch` 203, `t_26` 12, `t_30b`, `t_oblaka`, `t_dosah`, `t_preload`, `tut` 10/10, `t_hi`, `t_l2` | bez chyb |
+| `t_hory` 35, `t_24`, `t_trava`, `t_mesic_den`, `t_voda` 21, `test:relief` 10 | bez chyb |
+| příběhy P01, P14, P15, P16, P17 na počítači; P02 na telefonu | bez chyb |
+| `t_krajina` | spadla na časovém limitu snímku (třetí prohlížeč vedle), ne na kontrole; **pustit znovu samotnou** |
+| `t_okna`, `t_displej` | běžely při přerušení, výsledek v `/home/claude/reg4/b`, `/home/claude/reg3/a` (když kontejner přežije) |
 
 První kroky po navázání:
-1. Znovu `t_23`, `t_mesta`, `t_povrch`; `t_26` proti 3.2. Kreslení běží na jednom jádře ze dvou: pouštět dva řetězy vedle sebe na kopiích
-   (`git worktree add --detach /tmp/zk`), tři už shodí snímky na 30 s.
-2. Zbytek regrese: `t_30b`, `t_oblaka`, `t_dosah`, `t_okna`, `tut`, příběhy (P16 přistává v Praze), telefon.
-3. Cena efektů (`MERIT=1 efekty.mjs`: pláž, jezero, útes; se zrcadlem a bez něj) a ohlas z T460.
-4. Tabulka `docs/PRINCIPY_3_3.md` a přehled `S200_3_3_dvanact_principu.pdf` (dvojice bez × s) jsou hotové a odeslané. Nejslabší dojem dělá Procedural Noise: vypínač
-   ovládá jen zrno půdy a rozdíl je malý; jestli má být půda zblízka výraznější, je to práce s látkami v `povrchy.js`.
-5. Větší kousky, ne nutně teď: „srst“ na Marsu je kresba půdy viděná pod úhlem (ne vada sítě), nejvýš zjemnit kontrast; listí a slunce v koruně.
+1. Podívat se na křoviny a kopce: Makarská 43,27 / 17,0 (azb ±60, 180), Lofoty 68,2 / 13,6 (vesnice azb 180), Algarve 37,08 / −8,4, Krabi 8,03 / 98,82,
+   Oregon 43,4 / −124,3 (ladicí okno `okno.mjs`, příkaz `misto` s `lat`, `lon`, `adj: 1`). Když se nelíbí, vrátit na `40e8e62`.
+2. Potom na výsledném stavu `test:relief`, `t_krajina`, `t_voda`, `t_24`, `t_trava`, `t_mesta`, `t_povrch`, `t_okna`; jeden příběh na telefonu.
+3. Cena efektů bez jiné zátěže (`MERIT=1 efekty.mjs`: pláž, jezero, útes, Mars) → tabulka do `docs/KRAJINA.md` 18.
+4. Nová složka a zip 3.3 (`build_slozka.mjs`, `t_slozka`) a mřížky pro Ondřeje: planety z oběžné dráhy dřív × teď, voda a les, města u moře.
+5. Zapsat do `docs/KRAJINA.md` 18, `DECISIONS.md` a `CLAUDE.md`: oslnění přes krytí krajiny, zrcadlo se skutečnou vzdáleností, `strmost`, křoviny, `t_hory`, `relief.py`.
 - Otevřené dotazy na Ondřeje (nic z toho práci nezastavuje): dojem z 3.3 na T460 (plynulost u vody, tón ACES); písmena ke kostře P12; „repo je“ pro Atelier;
   přemluvení dvou vět (P14 deuterium, P15) – nový klíč = kredity.
 
