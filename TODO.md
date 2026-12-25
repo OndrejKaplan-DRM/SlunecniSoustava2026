@@ -10,13 +10,13 @@ zkoušky `t_voda` (20), `test:relief` (8), nástroje `principy.mjs`, `principy_p
 | Zkouška (25. 12. 14:00–14:40) | Výsledek |
 |---|---|
 | `t_voda`, `t_24`, `t_mesic_den`, `t_trava`, `t_slozka`, `test:relief`, `test:fakta`, `test:pribehy`, `test:vernost`, `test:model`, `test:sceny`, příběh P02 zrychleně | bez chyb |
-| `t_krajina` | 55 z 56, zbylá kontrola čekala starý název položky (opraveno, znovu nepuštěno) |
+| `t_krajina` | 56 z 56 (15:04, konečná verze) |
 | `t_23`, `t_mesta`, `t_povrch` | padlo jen to, co závisí na rychlosti stroje; zkoušky přepsané na snímky a stav, **znovu nepuštěné** (`t_povrch` nedoběhl tablet) |
 | `t_26` | 11 z 12: přistání 5,0 s místo nejvýš 4,2 s, kontejner kreslí asi poloviční rychlostí; ověřit proti verzi 3.2 (`/tmp/driv`) |
 | `t_30b`, `t_oblaka`, `t_dosah`, `t_okna`, `tut`, příběhy P01, P14–P17, telefon | **neběželo** |
 
 První kroky po navázání:
-1. Znovu `t_krajina`, `t_23`, `t_mesta`, `t_povrch`; `t_26` proti 3.2. Kreslení běží na jednom jádře ze dvou: pouštět dva řetězy vedle sebe na kopiích
+1. Znovu `t_23`, `t_mesta`, `t_povrch`; `t_26` proti 3.2. Kreslení běží na jednom jádře ze dvou: pouštět dva řetězy vedle sebe na kopiích
    (`git worktree add --detach /tmp/zk`), tři už shodí snímky na 30 s.
 2. Zbytek regrese: `t_30b`, `t_oblaka`, `t_dosah`, `t_okna`, `tut`, příběhy (P16 přistává v Praze), telefon.
 3. Cena efektů (`MERIT=1 efekty.mjs`: pláž, jezero, útes; se zrcadlem a bez něj) a ohlas z T460.
