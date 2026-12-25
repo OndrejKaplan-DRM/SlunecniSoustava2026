@@ -83,7 +83,13 @@ await page.evaluate(() => {
   /* čas vln stojí, ať se snímky liší jen principem */
   const p0 = performance.now.bind(performance);
   let stoji = null;
-  window.__stuj = (v) => (stoji = v ? (stoji ?? p0()) : null);
+  /* poryvy větru (ui/chuze.js) posouvají chodce podle času snímku: kroky S.ticks se na dobu měření odloží */
+  let kroky = null;
+  window.__stuj = (v) => {
+    stoji = v ? (stoji ?? p0()) : null;
+    if (v && !kroky) kroky = S.ticks.splice(0);
+    else if (!v && kroky) (S.ticks.push(...kroky), (kroky = null));
+  };
   performance.now = () => (stoji === null ? p0() : stoji);
 });
 const vysl = [];
@@ -115,7 +121,10 @@ for (const m of MISTA) {
     povrch.enter(i, m.lat, m.lon, { fov: 68, el: m.skl, quiet: false });
     S.wake();
   }, m);
-  await page.waitForFunction(() => window.S200.S.surf && !window.S200.S.trans, null, { timeout: 90000 });
+  /* sestup po přistání (desc) musí doběhnout, jinak se obraz mezi snímky pohybuje i se zastavenými hodinami */
+  await page.waitForFunction(() => window.S200.S.surf && !window.S200.S.trans && !window.S200.S.surf.desc, null, {
+    timeout: 90000,
+  });
   await page.waitForTimeout(900);
   await page.evaluate((m) => {
     const { S, sim, chuze } = window.S200,
