@@ -54,7 +54,10 @@ function ridged(x, y, s, oct) {
     t = 0,
     n = 0;
   for (let k = 0; k < oct; k++) {
-    const v = 1 - Math.abs(gnoise(x * f, y * f, s + k * 31));
+    /* zaoblený hřbet: místo přistání je uzel mřížky šumu, kde je každá oktáva nula, a ostré hrany |šum| se tam sbíhaly jako paprsky od
+       nohou (Pluto 25. 12. 2026: svislé pruhy jiného jasu) */
+    const g = gnoise(x * f, y * f, s + k * 31),
+      v = 1 + 0.05 - Math.sqrt(g * g + 0.0025);
     t += a * v * v;
     n += a;
     a *= 0.5;

@@ -186,7 +186,9 @@ export const OBRI = new Set(['jupiter', 'saturn', 'uranus', 'neptune']);
 const T = {
   /* Měsíc: na snímcích z Apolla jsou kameny hlavně drobné, balvany jen ojediněle (u čerstvých kráterů) */
   regolit: { typ: 'regolit', ls: 1, far: 900, mid: 14, near: 0.5, krat: 1, kam: 0.22, kamMax: 0.8, mlha: 0 },
-  merkur: { typ: 'regolit', ls: 1, far: 1100, mid: 50, near: 0.7, krat: 1, kam: 0.3, kamMax: 1.1, mlha: 0 },
+  /* Merkur: alb = geometrické albedo (NASA NSSDCA Mercury Fact Sheet: 0,142, Měsíc 0,12); katalog má 0,06, tedy blízko Bondovu 0,068,
+     a zem vycházela 4,5× tmavší než na Měsíci */
+  merkur: { typ: 'regolit', ls: 1, alb: 0.142, far: 1100, mid: 50, near: 0.7, krat: 1, kam: 0.3, kamMax: 1.1, mlha: 0 },
   /* Mars: barevné mapy jsou kvůli vzhledu přesycené, na snímcích vozítek je půda hnědožlutá (sat; 3.0b: 0,62 → 0,8, Ondřej 17. 12.:
      obraz byl vyšisovaný – na snímcích Curiosity s vyváženou bílou je půda sytě hnědá) */
   mars: { typ: 'mars', ls: 0.35, far: 700, mid: 12, near: 0.3, krat: 0.35, kam: 0.8, kamMax: 0.55, mlha: 45, sat: 0.8 },

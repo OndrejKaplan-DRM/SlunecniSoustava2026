@@ -179,7 +179,16 @@ for (const m of MISTA) {
     zaklad = await snimek(null),
     r = { klid: rozdil(zaklad, await snimek(null)) };
   for (const [k] of PRINCIPY) r[k] = rozdil(zaklad, await snimek(k));
-  await snimek(null);
+  /* na konci znovu základní obraz: když se od prvního liší, scéna se během měření změnila a řádek neplatí */
+  const zaver = await snimek(null);
+  r.zaver = rozdil(zaklad, zaver);
+  if (process.env.LADENI && r.zaver[0] > 0) {
+    const o = Buffer.from(zaver.map((v, k) => Math.min(255, Math.abs(v - zaklad[k]) * 6))),
+      raw = { raw: { width: 640, height: 360, channels: 3 } };
+    await sharp(o, raw).toFile(path.join(OUT, m.id + '_rozdil.png'));
+    await sharp(zaklad, raw).toFile(path.join(OUT, m.id + '_zacatek.png'));
+    await sharp(zaver, raw).toFile(path.join(OUT, m.id + '_konec.png'));
+  }
   await page.evaluate(() => window.__stuj(false));
   await page.screenshot({ path: path.join(OUT, vysl.length + '_' + m.id + '.jpg'), type: 'jpeg', quality: 88 });
   vysl.push({ jm: m.jm, ...r });

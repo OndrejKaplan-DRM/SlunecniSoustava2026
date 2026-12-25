@@ -1103,7 +1103,7 @@ export function createKrajina(S, renderer) {
         ? 1.15
         : md === 'nad' || OBRI.has(b.id) || !map
           ? 1
-          : Math.max(0.25, Math.min(3, (b.albedo || 0.15) / map.mean));
+          : Math.max(0.25, Math.min(3, (T.alb || b.albedo || 0.15) / map.mean));
     const gcol =
       md === 'nad' ? null : b.id === 'venus' ? [0.14, 0.12, 0.1] : b.id === 'titan' ? [0.26, 0.2, 0.13] : null;
     const dem = md === 'nad' ? null : demNow(b.id);
@@ -1599,7 +1599,8 @@ export function createKrajina(S, renderer) {
      (Tycho ráno byl jedna bílá plocha). Odhad jasu 30 míst terénu v záběru stejným vzorcem jako v shaderu (Lommel–Seeliger). */
   let svK = 1,
     svC = 1,
-    svT = 0;
+    svT = 0,
+    svS = 0;
   function svetlySvah(q) {
     if (!ter || atm || oc || ter.deck || sE[2] <= 0.005) return (svK = svC = 1);
     const now = performance.now();
@@ -1638,8 +1639,11 @@ export function createKrajina(S, renderer) {
         k = L / (3.4 * Math.max(0.04, sE[2]));
       svC = k > 1 ? Math.pow(k, -0.85) : 1;
     }
+    /* podle času, ne podle snímků: na pomalém stroji se oko přizpůsobovalo desítky vteřin */
+    const dtS = Math.min(0.5, (now - svS) / 1000);
+    svS = now;
     if (Math.abs(svC - svK) > 0.004) {
-      svK += (svC - svK) * 0.14;
+      svK += (svC - svK) * (1 - Math.exp(-9 * dtS));
       S.wake();
     } else svK = svC;
     return svK;
