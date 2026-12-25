@@ -91,6 +91,10 @@ await page.evaluate(() => {
     else if (!v && kroky) (S.ticks.push(...kroky), (kroky = null));
   };
   performance.now = () => (stoji === null ? p0() : stoji);
+  /* i čas snímku stojí: jinak by S.wake() (podle performance.now) nestačilo, scéna by se tvářila jako v klidu a kreslila jen každý čtvrtý
+     snímek – přepnutý princip by se ukázal o snímek později, tedy u souseda v tabulce */
+  const raf0 = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (f) => raf0((t) => f(stoji === null ? t : stoji));
 });
 const vysl = [];
 for (const m of MISTA) {
@@ -143,7 +147,7 @@ for (const m of MISTA) {
         const { S } = window.S200;
         window.__stuj(true);
         for (const k of Object.keys(S.efekty)) S.efekty[k] = k === z ? 0 : 1;
-        for (let k = 0; k < 2; k++) {
+        for (let k = 0; k < 3; k++) {
           S.wake();
           await new Promise((ok) => requestAnimationFrame(ok));
         }

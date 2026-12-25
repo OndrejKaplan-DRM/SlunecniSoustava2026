@@ -163,6 +163,11 @@ ikony `tools/ikony/build.py`, plakáty `tools/pribehy/plakaty.mjs`. Náhled scé
 | `render/oblaka.js` (3.2) | oblačná moře obrů z panoramat: `priprav`, `nastav` za snímek, `obzor`, `uklid`; data `dist/krajina/more_*`, `src/data/more.json` |
 | `render/atmo.js`, `data/psi.json` (2.2, 3.2) | rozptyl světla v JavaScriptu (světlo krajiny, expozice, zkoušky), stejný výpočet jako `SKY_FS`; `psi.json` = tabulka vícenásobného rozptylu Země z `tools/krajina/obloha/rozptyl.mjs` (`npm run obloha`), měřítko `spektrum.mjs` → `reference.json` |
 | `render/prstence.js` (3.2) | prstence Saturnu na jeho obloze: GLSL pro skládání oblohy, světlo prstenců, pás nad obzorem |
+| `render/pobrezi.js`, `data/pobrezi.json` (3.3) | skutečné pobřeží Země: vzdálenost od břehu moře nebo jezera v kterémkoli místě, data `dist/krajina/pobrezi.webp` z `tools/krajina/pobrezi.py` |
+| `render/brehy.js` (3.3) | kam se dosedne u vody: `createBrehy` → `adjust`, `kVode`, `misto`, `zamrzle`, `urb`; Země z `pobrezi.js`, Titan a Io z `jezera.js` |
+| `render/breh.js` (3.3) | tvar břehu do kilometru: zátoka, mysy, útes, ostrůvek, led, lávový okraj (`createBreh` → `tvar`), druhy vody `VODY` |
+| `render/voda.js` (3.3) | vlny, hladina, dno, kaustiky, příboj, rovinné zrcadlo; `createVoda` → `krok`, `obloha`, `zrcadlo`, `uklid`, `cile` |
+| `render/lava.js`, `render/jezera.js`, `data/jezera.js` (3.3) | lávová krusta se žhavým okrajem na Io a metanová moře Titanu: náhradní elipsy podle IAU Gazetteer |
 | `render/puda.js` (3.2) | drobný reliéf půdy bez vzduchu a desky Venuše: `pudaTex(typ)`, `silaPudy(typ)`, `PUDA_NORM` |
 | `ui/povrch.js`: `q.vez` (3.2) | vyhlídka nad střechami, když je sledované těleso za domy (`S.krajina.domyEl`) |
 

@@ -26,6 +26,18 @@ je `iterace-24`. Soubor na vyzkoušení: `node tools/build/build_offline.mjs <v�
 Do verze 1.8a na sebe větve navazují v řadě. Verze 1.8b, 1.8m a 1.9 vznikly souběžně ve třech sešnách z `iterace-19`;
 `iterace-22` je slučuje a přidává pohled z povrchu, takže obsahuje vše předchozí.
 
+## 3.3 – rozdělaná: dvanáct grafických principů na povrchu (od 24. 12. 2026)
+Větev `iterace-35` (z `iterace-34`). Ondřejovo zadání: dodržet na povrchu planet dvanáct principů (kresba, reliéf, drsnost, zastínění
+koutů, měkké stíny, průsvit, zrcadlení, kaustiky, obrys světla, mlha, záře, tónová křivka ACES), kde je to fyzikálně možné. Popis
+`docs/KRAJINA.md` 18.
+- Látky krajiny ze skenů (skála, písek, štěrk, sníh, led, láva), stíny měkké podle velikosti Slunce, zastínění koutů, přízemní mlha
+  s paprsky, záře a tónová křivka ACES.
+- Moře a jezera se skutečným pobřežím: přistání u vody dosedne na nejbližší břeh, voda má dno, příboj, odraz krajiny a oblohy a síť
+  světla na dně; brodit se jde po pás. Útes na Cabo da Roca, ostrůvek uprostřed oceánu, zamrzlý Bajkal v únoru.
+- Titan: metanová moře Kraken, Ligeia a Punga a jezero Ontario. Io: lávové jezero Loki se žhavým okrajem.
+- Přepínač každého principu v tajném menu; stejný obraz s principem a bez něj porovná `tools/test/efekty.mjs` a tabulku princip × těleso
+  změří `tools/test/principy.mjs`.
+
 ## 3.2 – zkušební: iterace kvality (23. a 24. 12. 2026)
 Větev `iterace-34` (z `iterace-33`). Ondřejovo zadání: opravit chyby a amatérismy, chytlavější obrazy, intuitivnější animace a texty.
 - Všech pět namluvených příběhů má obrazy přes celou obrazovku: skutečná panoramata, snímky, skeny rukou a vlastní modely místo
