@@ -684,3 +684,18 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
 - **Měkké stíny stojí nejvíc, proto dvě úrovně.** Změřeno 24. 12. (Mars, ranní les): všech deset principů +27 až +35 % doby snímku proti 3.2, z toho
   stíny asi čtvrtina snímku, ostatní pod rozptylem měření. V běžné kvalitě stíny čtou mapu napůl a bez jemné mapy (zbylo asi 4 %). Zavrženo:
   proměnná mez smyčky ve shaderu – nešetřila nic, pomohla až větev s pevnými smyčkami.
+
+### 25. 12. 2026 – voda, břeh, Titan a Io
+- **Břeh ze skutečných dat** (Natural Earth 1:10m, volné dílo): mapa vzdálenosti od břehu, 32 m na krok, 2,2 MB. Barva mapy (bod 10 km) vydávala zasněžené
+  Norsko za moře. Drobný tvar (zátoka, mysy, násep, skály) je náhodný a říká to i popis místa; vzdálenost a směr k vodě skutečné jsou.
+- **Přistání u vody:** do 25 km od břehu na pláž, do 2,5 km z pevniny také (mimo město), dál na moři skalisko, na ledu led. Přílet z vnitrozemí nad stromy, čelem k vodě,
+  stranou podle Slunce. Cabo da Roca stojí na hraně útesu (`data/mista.js`, páté číslo).
+- **Kaustiky** vykreslením posunuté sítě trojúhelníků (jas = poměr ploch), ne vzorcem v jednom bodě: vzorec z Barrandova dával skvrny a od 3 m dvojnásobek světla.
+- **Lom na hladině ve vrcholech** (Snell, 4 kroky Newtonem): dno je vidět výš, než je. Bez něj pohled přes hranu mělčiny minul dno a prosvítala obloha.
+  Trojúhelník, který vystupuje z vody, potřebuje opravu hloubky na bod (`VODA_HLOUBKA`), jinak dno prosvítá přes hladinu.
+- **Vlny menší než bod = drsnost** (druhé mocniny sklonů ve zmenšeninách) a střední sklon viditelných plošek: moře je u obzoru tmavší než nebe, obzor je ostrý.
+- **Zrcadlo krajiny** jen v kvalitě 2 a jen když je hladina v záběru do 160 m pod okem; poloviční rozlišení, bez trávy, bez reliéfu skenů. Listí tam má průhlednost jen
+  ano/ne, jinak stromy v odrazu svítily.
+- **Titan a Io:** středy a délky moří z IAU, tvar náhradní elipsa. Metan skoro bez vln, takže odráží břeh celý. Láva: žhavý pás jen u okraje (Mura a kol. 2024).
+  Svítící body mají výjimku z nočního odbarvení (`gLav`), jinak byla láva v noci růžová.
+

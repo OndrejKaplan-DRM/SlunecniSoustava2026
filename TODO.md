@@ -2,12 +2,18 @@
 
 Aktualizuje se na konci každého kroku a před koncem sešny. Starší historie verzí: `docs/ZMENY.md`. Důvody rozhodnutí: `DECISIONS.md`.
 
-## STAV K PŘEDÁNÍ 24. 12. 2026 večer (Ondřej 20:50: „aktualizuj si paměť ve svém repu, dodělej si rozdělaný úkol a poté se přesuneme do čerstvé sešny“)
-**Kde pokračovat: větev `iterace-35` = verze 3.3, dvanáct grafických principů** (zadání 24. 12. 20:10). Co je hotové, co ne a návrh vody: `docs/KRAJINA.md` 18
-a oddíl „Iterace 35“ v `TODO.md` téže větve. Větev 3.2 (`iterace-34`) je uzavřená: všechny obrazy příběhů hotové, balíček poslaný.
-- 3.2 u Ondřeje: aktualizace přes složku z 23. 12. `SlunecniSoustava200_v3_2` (zip z večera 24. 12.; obsahuje i všechno z poledního balíčku s P17).
-- Otevřené dotazy na Ondřeje (nic z toho práci nezastavuje): dojem z 3.2 na zařízeních; písmena ke kostře P12; „repo je“ pro Atelier; ACES, nebo dřívější tón
-  (srovnávací snímky 3.3); volitelné přemluvení dvou vět (P14 deuterium, P15 „A žádná buňka v té niti nezemřela dřív, než se rozdělila.“) – nový klíč = kredity.
+## STAV K PŘEDÁNÍ 25. 12. 2026, 9:55 (Ondřej 9:48: „Uloz si rozdelanou praci. Zapis do logu. Cca za 20 minut dojde k preruseni“)
+**Kde pokračovat: větev `iterace-35` = verze 3.3.** Dvanáct principů je v kódu všech dvanáct; voda, Titan a Io z 25. 12. ještě **neprošly regresí**.
+První kroky po navázání:
+1. `./build.sh`, potom `node tools/test/principy.mjs /tmp/princ` (asi 15 min, tabulka princip × těleso ze změřených rozdílů obrazu; první běh přerušen).
+2. Napsat `tools/test/t_voda.mjs` (deník na ni už odkazuje): pobřeží (Makarská, Lipno, Bajkal, širý Atlantik), dno pod hladinou bez děr, průměr kaustik 1,
+   zrcadlo se vypne nad souší a pod kvalitou 2, úklid cílů po odletu, led na Bajkalu v únoru, břeh Ligeia Mare, láva svítí v noci barevně, vypínače.
+3. Upravit staré zkoušky, které čekají posun z moře podle mapy (`t_krajina` „moře → pevnina“, `t_23`, `t_24`), pak celá regrese po jedné v odložené kopii.
+4. Cena efektů (`MERIT=1 efekty.mjs`: pláž, jezero, útes; se zrcadlem a bez něj), verze 3.3 na čtyřech místech, složka, `t_slozka`, zip, mřížky, tabulka principů.
+- Ondřej 25. 12. 3:11: všech dvanáct principů chce i **na povrchu planet**, kde to dává smysl; kde ne, napsat do tabulky proč.
+- Dostal srovnání vody dřív × teď (`S200_3_3_voda_driv_ted.jpg`), zatím bez odpovědi.
+- Otevřené dotazy na Ondřeje (nic z toho práci nezastavuje): dojem z 3.2 a zkušebního překryvu 3.3 na T460; písmena ke kostře P12; „repo je“ pro Atelier;
+  ACES, nebo dřívější tón (25. 12. ACES znovu vyjmenoval, zůstává zapnutý); přemluvení dvou vět (P14 deuterium, P15) – nový klíč = kredity.
 
 ## Cesta k vydání do škol a školek (Ondřej, 29. 11. 2026)
 Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak v polovině práce“. Před vydáním:
@@ -33,11 +39,14 @@ Mapping. Tabulka stavu, průběh kreslení, pasti a návrh vody: `docs/KRAJINA.m
       `test:pribehy` 8 669, `test:fakta` 201 těles – bez chyb; úsporná kvalita 0 prohlédnutá na Marsu a v Grónsku. Neběželo: `t_26`, `t_30b`, `t_trava`, `t_oblaka`,
       `t_povrch`, `t_okna`, `test:vernost`, příběhy a telefon.
 ### Zbývá (v tomhle pořadí)
-- [ ] **Voda: odraz krajiny a kaustiky** (Planar Reflection, Water Caustics) – břeh, hladina, dno, zrcadlová kamera; pět kroků v `docs/KRAJINA.md` 18.
+- [x] **Voda: odraz krajiny a kaustiky** (25. 12.): skutečné pobřeží Natural Earth (`pobrezi.js`), pláž, mysy a útes (`breh.js`), hladina, vlny, kaustiky a zrcadlo
+      (`voda.js`), přistání na břehu (`brehy.js`), brodění po pás, zamrzlá jezera, město za pláží. Popis: `docs/KRAJINA.md` 18. Zbývají zkoušky a regrese.
 - [ ] **Výkon na T460**: v sandboxu jde měřit jen poměr (tabulka v `docs/KRAJINA.md` 18: +27 až +35 % proti 3.2, nejdražší stíny). Ondřej má od 24. 12. večer
       zkušební překryv 3.3 přes složku 3.2 (`Soustava200_v3_3_zkouska_krajiny.zip`, 4 soubory); čeká se na jeho dojem a čísla ze skutečného stroje.
 - [ ] **Planety z oběžné dráhy:** reliéf Marsu z MOLA stejně jako má Měsíc (`tRel`, `tools/maps/moon_relief.py`), případně Merkur a Země.
-- [ ] Lávová jezera Io (vrstva `lava` je připravená) a jezera Titanu (zadání z 6. 12.), jakmile bude hotová hladina.
+- [x] Lávová jezera Io (`lava.js`: krusta a žhavý pás u okraje podle Juno) a moře Titanu (`jezera.js`, `data/jezera.js`); Kallisto má vlastní kůru (25. 12.).
+- [ ] Projít okem dálku u vody: tenké tmavé čárky na hladině u mysů (odraz stínu v jednotlivých vlnkách) a mys na písčitém pobřeží, který z dálky působí jako duna.
+- [ ] `krajina.js` má 2 700 řádků (dluh už před 3.3): další části vynášet do modulů, jako teď `brehy.js`, `lava.js`, `jezera.js`.
 - [ ] Drobné vady viděné na snímcích 3.3: oranžový kotouč Slunce prosvítá přes korunu stromu (les 49,05° s. š., 13,55° v. d., Slunce 7°, i ve 3.2); stěny malých
       kráterů na Marsu mají kresbu protaženou svisle jako srst (Jezero, Slunce 14–22°, i ve 3.2).
 - [ ] Nové zkoušky: stín malého kamene, žádné tmavé pruhy zastínění, výpis cílů po odletu z povrchu (paměť).

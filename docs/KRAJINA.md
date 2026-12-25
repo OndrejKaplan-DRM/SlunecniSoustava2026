@@ -365,8 +365,8 @@ Tone Mapping. Větev `iterace-35`, složka verze zatím nevznikla. Stav k 24. 12
 | Ambient Occlusion | jen zapečené | zastínění koutů z hloubky obrazu (poloviční rozlišení, 10 vzorků) | `kouty` | 1–2 |
 | Soft Shadows | pevné rozmazání, nízké kameny bez stínu | rozmazání podle velikosti Slunce na obloze a vzdálenosti překážky; druhá mapa 30 × 30 m | `stiny` | 1 úsporně, 2 plně s jemnou mapou |
 | Subsurface Scattering | listí a tráva | sníh, led a kry: měkčí a modřejší přechod do stínu, prosvítání tenkých krajů, jiskření | `uvnitr` | 0–2 |
-| Planar Reflection | voda odráží jen oblohu | **není hotové** (návrh níže) | – | – |
-| Water Caustics | nejsou, moře je neprůhledné | **není hotové** (návrh níže) | – | – |
+| Planar Reflection | voda odráží jen oblohu | zrcadlo krajiny v moři, jezerech a v metanu na Titanu | `odraz` | 2 |
+| Water Caustics | nejsou, moře je neprůhledné | síť světla na dně mělčiny, lom a útlum podle hloubky | `kaustiky` | 1–2 |
 | Fresnel Rim Light | voda, okraj planet | odraz oblohy a Slunce na šikmých plochách kamenů, ledu a sněhu | `okraj` | 0–2 |
 | Volumetric Fog | opar podle výšky | ranní přízemní mlha ve vlhkém podnebí a paprsky Slunce za stromy, domy a kopci | `mlha` | mlha 1–2, paprsky 2 |
 | Emissive Bloom | jen záře kolem Slunce | jasná místa krajiny září do okolí (okna, lampy, odlesky) | `bloom` | 2 |
@@ -404,20 +404,17 @@ Měření kolísá o 50 až 100 ms, takže jediná cena, která z něj čouhá, 
 napůl (3 hledání a 6 vzorků místo 6 a 10) a jemná mapa se nekreslí: na Marsu z toho zbylo asi 4 % (805–906 ms se stíny, 821–826 ms bez nich).
 Drobné kameny v běžné kvalitě stín nemají, jejich stín je menší než dílek velké mapy (11 cm).
 
-### Návrh vody (odraz krajiny, mělčina, kaustiky) – pro další sešnu
-1. **Břeh.** Hladina je v mřížce rovina `y = −ter.water0`, břeh dnes skok mezi dvěma vrcholy (mapa má bod po 10–20 km). V `teren.js setV`: vzdálenost
-   od břehu d ≈ f/|∇f| z míry „modrosti“ mapy a šumu (zálivy 100–1 000 m); pevnina klesá k hladině na posledních 300–1 000 m (pláž 2–5 %), dno 3–5 % × |d|
-   do 25 m hloubky, dál dnešní neprůhledné moře (`wat = 1`). `adjust()`: přistání v moři do 25 km od břehu posadit na pláž s výhledem na hladinu.
-2. **Hladina** jako vlastní síť (`src/render/voda.js`): kruhové prstence do 3 km, 5 cm nad `wat` (logaritmická hloubka to rozliší), barva = odraz × F + odlesk,
-   krytí = F (předem vynásobené). Vlnky a odlesk ze stávajícího `WATER_LIGHT`; pod hladinou nechat moři jen barvu vody, ať se odraz nesečte dvakrát.
-3. **Dno pod hladinou** stínuje shader terénu: hl = hladina − vWp.y > 0 → útlum (0,35; 0,07; 0,045)/m po cestě světla i pohledu, kaustiky z druhé derivace týchž
-   vln promítnuté po lomeném paprsku Slunce. Dno: vrstvy skenů `pisek` a `oblazky`.
-4. **Odraz krajiny:** zrcadlová kamera (y → 2·hladina − y) do cíle v polovičním rozlišení (HalfFloat, bez vzorků), ořez šikmou blízkou rovinou v projekční matici
-   (jako `Reflector` v three; `renderer.clippingPlanes` by přepínal programy látek), logaritmické hloubce to nevadí. Obloha pro zrcadlo druhým průchodem `SKY_FS`
-   v malém rozlišení; před průchodem přepnout `U.uRes` a `U.uSkyL`. Bez trávy. Jen kvalita 2 a voda v dosahu.
-5. **Kde to bude vidět:** pláž, skalisko uprostřed oceánu, jezera Titanu (Ligeia Mare, skoro bez vln = zrcadlo), v zimě zamrzlá hladina (vrstva `led`), lávová
-   jezera Io (vrstva `lava`, bloom).
+### Voda (25. 12. 2026) – hotová, regrese zbývá
+| Modul | Co dělá |
+|---|---|
+| `render/pobrezi.js`, `dist/krajina/pobrezi.webp`, `tools/krajina/pobrezi.{c,py}` | skutečné pobřeží Země: vzdálenost od břehu ±4 km, jezero × moře, směr na souš, nejbližší břeh |
+| `render/brehy.js` | kam dosednout (pláž, skalisko, útes, led), směr k vodě, zástavba za pláží; na Titanu a Io z `jezera.js` a `data/jezera.js` |
+| `render/breh.js` | tvar: zátoka mezi mysy, násep, bloky skal (Voronoi), útes; látky a druh vody podle podnebí; zamrzlá voda |
+| `render/teren.js` | výška nad hladinou, dno do 30 m (hlouběji se nekreslí), síť hladiny a podkladu z týchž trojúhelníků |
+| `render/voda.js` | vlny (26 vln do dlaždice 6 m, každý snímek), kaustiky z nich, obloha pro odraz (kopule 128 × 64), zrcadlová kamera, shader hladiny a všeho pod ní |
+| `render/lava.js` | krusta z ker a žhavý pás, barva a jas z teploty; světlo lávy na břehu |
 
-### Co dál u planet z oběžné dráhy (nezačato)
-Reliéf z výškové mapy má jen Měsíc (`tRel`, `tools/maps/moon_relief.py`); stejně jde Mars (MOLA), případně Země a Merkur. Drsnost oceánu, světla měst, okraj
-atmosféry a polostíny zatmění už tam jsou. Tónová křivka z oběžné dráhy se neměnila.
+Pořadí ve snímku: vlny a kaustiky → obloha pro odraz → zrcadlo → obloha → krajina (dno, skály) → podklad hluboké vody (jen kde není nic nakresleného) →
+hladina (násobí, co je pod ní, a přičte odraz) → závěr obrazu. Kvalita 1: bez zrcadla; kvalita 0 a telefon: neprůhledná hladina s odhadem barvy dna.
+Ladění: `tools/test/okno.mjs` (trvalé okno, pokus za 3–5 s), srovnání `tools/test/efekty.mjs` (`adj`, `azb`, `kvode`, `utes`), tabulka princip × těleso
+`tools/test/principy.mjs`. Hloubku, drsnost dna a průměr kaustik proti přesnému výpočtu paprsky ověřil `tools/krajina/kaustiky.py`.

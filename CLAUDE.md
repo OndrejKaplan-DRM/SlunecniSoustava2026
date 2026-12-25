@@ -52,9 +52,9 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   příběh P17 „Elektron není kulička“ (namluvený 24. 12., 85 replik, 2 257 kreditů); Slunce ve filtrech H-alfa a 304 Å ze skutečných snímků. Města podle repa `Barrandov` (jen číst, pracuje na něm jiná sešna): `mobiliar.js`
   (auta, kašna, lavičky), `stromy3d.js` (stromy u chodce jako sítě), pokoj za sklem ve `fasady.js` – `docs/KRAJINA.md` 17.
   Uzavřená 24. 12. večer (obrazy P15 včetně telefonu), balíček u Ondřeje.
-- `iterace-35` – verze 3.3 (rozdělaná, od 24. 12. 2026 20:10, z `iterace-34`): **dvanáct grafických principů** na planetách a při chůzi terénem. Nové
-  `src/render/obraz.js` (závěr obrazu), `povrchy.js` (látky ze skenů, měkké stíny), `tonovani.js` (tónová křivka na jediném místě, ACES); přepínače
-  `S.efekty` v tajném menu; srovnání `tools/test/efekty.mjs`. Hotové × nehotové a návrh vody (odraz, kaustiky): `docs/KRAJINA.md` 18 na té větvi.
+- `iterace-35` – verze 3.3 (rozdělaná, od 24. 12. 2026 20:10, z `iterace-34`): **dvanáct grafických principů** na planetách a při chůzi terénem. Závěr obrazu
+  `src/render/obraz.js`, látky ze skenů `povrchy.js`, tón `tonovani.js` (ACES); přepínače `S.efekty` v tajném menu. 25. 12.: voda se skutečným pobřežím
+  (`pobrezi.js`, `brehy.js`, `breh.js`, `voda.js`), moře Titanu, láva na Io (`jezera.js`, `lava.js`). Popis `docs/KRAJINA.md` 18. **Regrese vody zbývá** (`TODO.md`).
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 
 ## Spuštění
@@ -94,6 +94,8 @@ npm run obrazy                                          # 3.2: soupis obrazů �
 GL=1 MS=1 node tools/test/scena2d.mjs /tmp/s '[…]'       # 3.2: totéž a cena snímku v ms (bez jiné zátěže)
 python3 tools/slunce/filtry.py stahni /tmp/slunce       # 3.2: snímky GONG a SDO, potom -I … mapa a mapa304 (dist/maps/slunce_*)
 node tools/test/efekty.mjs /tmp/ef '<místa JSON>' '<varianty JSON>'   # 3.3 (iterace-35): týž snímek s principy a bez nich; MERIT=1 i doba snímku
+node tools/test/principy.mjs /tmp/princ [id,…]          # 3.3: tabulka princip × těleso ze změřených rozdílů obrazu (asi 15 min)
+node tools/test/okno.mjs 9333 dist 960x540              # 3.3: ladicí okno, příkazy po HTTP (místo, snímek, výměna shaderu) za 3–5 s
 node tools/test/t_struna_zvuk.mjs                       # 3.2: tóny struny P17 (110, 220, 330 Hz)
 GL=1 node tools/pribehy/plakaty.mjs p01                 # 3.2: plakát příběhu z jeho scény
 python3 -I tools/predlohy/hledej.py mammoth             # 3.2: volné 3D předlohy (CC0, CC BY) dřív než vlastní model
@@ -233,3 +235,5 @@ se dá dál sestavovat. Příběh na telefonu `MOB=1 OKNO=390x844 RYCHLE=1 t_pri
   Pořadí světel [Slunce, nosič jemné mapy stínů, těleso]. `shadow.bias` = 0, posun řeší `povrchy.js`; hodnota je zlomek dosahu 3 000 m, ne metry.
 - Hloubku v polovičním rozlišení číst `texelFetch` (`bodT` v `obraz.js`), jinak vodorovné čáry. Nový princip = vypínač v `S.efekty` a snímek s ním i bez něj.
 - Nejdražší jsou stíny (čtvrtina snímku): další čtení mapy stínů jen v kvalitě 2. Počet vzorků měnit větví s pevnou smyčkou, ne proměnnou mezí.
+- Voda (3.3): co je pod hladinou, rozhoduje `gHl` ve shaderu a `hloubka()` v JS, ne barva mapy; `vVis` je rezerva nad obzorem, viditelnost Slunce je `gVid`.
+  V zrcadle (`uZr`) nejsou vícenásobné vzorky: průhlednost listí jen ano/ne. Výměna shaderu za běhu přes `okno.mjs` (`zam`) dřív než přestavba.
