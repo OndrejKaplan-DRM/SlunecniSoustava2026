@@ -2197,7 +2197,7 @@ export function createEngine(canvas, overlay) {
           const rl =
             r.relief; /* skutečný reliéf a stíny hor (relief.js), vypínač v tajném menu; po nahrání mapy naběhne za 0,7 s */
           if (rl) {
-            if (r.relN < 1) {
+            if (!(r.relN >= 1)) {
               r.relN = Math.min(1, (r.relN || 0) + dt * 1.4);
               wake();
             }
