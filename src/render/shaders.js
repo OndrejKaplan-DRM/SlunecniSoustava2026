@@ -71,7 +71,7 @@ void main(){
   vec3 N = normalize(vN);
   float stin = 1.0; /* podíl přímého světla, který projde přes hory a valy kráterů ke Slunci (relief.js) */
   if (uRel.x > 0.0) { // skutečné sklony terénu: k východu (horní polovina mapy) a k severu (dolní)
-    vec2 sk = (vec2(texture2D(tRel, vec2(uv.x, 0.5 + uv.y * 0.5)).r, texture2D(tRel, vec2(uv.x, uv.y * 0.5)).r) * 255.0 - 128.0) * uRel.x;
+    vec2 sk = (vec2(texture2D(tRel, vec2(uv.x - PUL, 0.5 + uv.y * 0.5)).r, texture2D(tRel, vec2(uv.x, uv.y * 0.5 - PUL)).r) * 255.0 - 128.0) * uRel.x;
     vec3 E = vec3(-o.y, o.x, 0.0); float el = length(E); E = el > 1e-4 ? E / el : vec3(1.0, 0.0, 0.0);
     N = normalize(N - uRot * (E * sk.x + cross(o, E) * sk.y)); /* spád terénu v tečné rovině */
     if (uRel.w > 0.5) stin = relStin(o, uSun * uRot, uSunR);

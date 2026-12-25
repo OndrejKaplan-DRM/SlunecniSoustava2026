@@ -1,10 +1,12 @@
 """Reliéf těles z oběžné dráhy (verze 3.3): sklony terénu ze skutečných výškových map → dist/maps/hi/<id>_relief.webp.
 
-Použití: python3 -I tools/maps/relief.py <id> <zdroj> <výstup.webp> [šířka=5760] [kvalita=80]
+Použití: python3 -I tools/maps/relief.py <id> <zdroj> <výstup.webp> [šířka=5760] [kvalita=86]
 Shader (BODY_FS, tRel, uRel) podle sklonů nakloní normálu a ze sklonů sečtených směrem ke Slunci počítá stíny hor a kráterů u rozhraní
-dne a noci. Sklony jsou skutečné, bez převýšení. Měsíc má starší nástroj moon_relief.py se stejným zápisem (K = 160).
+dne a noci. Sklony jsou skutečné, bez převýšení.
 
 Zdroje (volná díla NASA, USGS, NOAA; u Ceres a Vesty NASA/JPL-Caltech/UCLA/MPS/DLR/IDA):
+  moon     LRO LOLA, 16 bodů na stupeň, int16 × 0,5 m, délka 0–360°
+           https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/cylindrical/img/ldem_16.img
   mars     MGS MOLA MEGDR, 16 bodů na stupeň, výška nad areoidem, int16 big-endian, délka 0–360°
            https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg016/megt90n000eb.img
   mercury  USGS, MESSENGER, výškový model 665 m   https://planetarymaps.usgs.gov/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif
@@ -15,14 +17,16 @@ Zdroje (volná díla NASA, USGS, NOAA; u Ceres a Vesty NASA/JPL-Caltech/UCLA/MPS
 planetarymaps.usgs.gov přesměrovává: curl s -L, jinak se uloží 288 bajtů HTML s kódem 0.
 
 Zápis: šedý obrázek šířka × šířka, nahoře sklon k východu, dole k severu (barevné kanály WebP mají poloviční rozlišení). Hodnota =
-128 + sklon · K, K je v tabulce TELESA a převrácená hodnota v EXTRA (src/render/engine.js, pole val). Zápis je rovnoměrný: zmenšené
-úrovně textury jsou pak průměrem sklonů, tedy skutečným převýšením přes větší kus terénu, a stíny se z nich dají sečíst."""
+128 + sklon · K, K je v tabulce TELESA a v src/render/relief.js (stejná čísla). Zápis je rovnoměrný: zmenšené úrovně textury jsou pak
+průměrem sklonů, tedy skutečným převýšením přes větší kus terénu, a stíny se z nich dají sečíst. Sklon je rozdíl dvou sousedních bodů a
+patří MEZI ně (východní o půl bodu k východu, severní o půl bodu k severu; čtení v relief.js s tím počítá): součet sklonů po cestě je
+přesný rozdíl výšek. Rozdíl přes dva body (do 25. 12. 2026) nejjemnější kresbu zahladil a na Marsu při Slunci 1° chyběla třetina stínů."""
 import os, sys
 import numpy as np
 from PIL import Image
 
 Image.MAX_IMAGE_PIXELS = None
-TELESA = {'mars': (3389.5e3, 254), 'mercury': (2439.4e3, 200), 'earth': (6371.0e3, 420), 'ceres': (469.7e3, 160), 'vesta': (262.7e3, 140)}
+TELESA = {'moon': (1737.4e3, 160), 'mars': (3389.5e3, 254), 'mercury': (2439.4e3, 200), 'earth': (6371.0e3, 420), 'ceres': (469.7e3, 160), 'vesta': (262.7e3, 140)}
 
 # o kolik stupňů k východu pootočit zdroj, aby seděl na barevné mapě aplikace (změřeno korelací se zapečeným stínováním mapy, sedi_relief.py):
 # Merkur a Ceres mají ve zdroji uprostřed 180°, Vesta má navíc jiný nultý poledník (kráter Claudia)
@@ -52,8 +56,9 @@ def zmensi(a, n, k, nd):
 def nacti(i, f, W):
     """výšky v metrech, W × W/2, střed mapy 0° délky, východ vpravo"""
     H = W // 2
-    if i == 'mars':
-        h = np.roll(np.fromfile(f, dtype='>i2').reshape(2880, 5760).astype(np.float32), 2880, 1)
+    if i in ('mars', 'moon'):
+        h = np.fromfile(f, dtype='>i2' if i == 'mars' else '<i2').reshape(2880, 5760).astype(np.float32)
+        h = np.roll(h, 2880, 1) * (1 if i == 'mars' else 0.5)
     else:
         import tifffile
 
@@ -92,15 +97,16 @@ def sklony(h, R):
     H, W = h.shape
     d = 2 * np.pi * R / W
     c = np.maximum(np.cos(np.radians(90 - (np.arange(H, dtype=np.float32) + 0.5) * 180 / H)), 0.05)[:, None]
-    yield (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * d * c).astype(np.float32)
-    p = np.pad(h, ((1, 1), (0, 0)), mode='edge')
-    yield (p[:-2] - p[2:]) / np.float32(2 * d)
+    yield (np.roll(h, -1, 1) - h) / (d * c).astype(np.float32)
+    s = np.zeros_like(h)
+    s[1:] = (h[:-1] - h[1:]) / np.float32(d)
+    yield s
 
 
 if __name__ == '__main__':
     i, f, out = sys.argv[1:4]
     W = int(sys.argv[4]) if len(sys.argv) > 4 else 5760
-    q = int(sys.argv[5]) if len(sys.argv) > 5 else 80
+    q = int(sys.argv[5]) if len(sys.argv) > 5 else 86
     R, K = TELESA[i]
     h = nacti(i, f, W)
     if i in ('ceres', 'vesta'):
