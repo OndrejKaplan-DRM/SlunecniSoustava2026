@@ -145,8 +145,9 @@ const TVAR = {
 const ST = 70;
 /* kruh města: střed, poloměr, natočení ulic – stejný pro barvu země (teren.js), ulice (fasady.js) i domy. Síť je posunutá tak,
    aby pozorovatel (stan = kde dosedne kamera) stál uprostřed bloku [ni, nj] – ten zůstane prázdný jako náměstí */
-export function mestoKruh(seed, urb, stan = [0, 0]) {
+export function mestoKruh(seed, urb, stan = [0, 0], breh = null) {
   if (!(urb > 0.3)) return null;
+  if (breh && (breh.plaz || breh.utes)) return zaPlazi(seed, urb, breh);
   const ax = hash(7, 7, seed + 601) * Math.PI,
     c = Math.cos(ax),
     s = Math.sin(ax),
@@ -162,6 +163,23 @@ export function mestoKruh(seed, urb, stan = [0, 0]) {
     ax,
     ni,
     nj,
+    f1: hash(3, 3, seed + 602) * TAU,
+    f2: hash(4, 4, seed + 602) * TAU,
+  };
+}
+/* 3.3: přistání na břehu: město začíná až za pláží a náspem, od vody do vnitrozemí */
+function zaPlazi(seed, urb, breh) {
+  const [ix, iy] = breh.smer,
+    R = 700 + 2600 * (urb - 0.3),
+    ax = Math.atan2(-iy, ix),
+    d = R * 1.12 + 105 + 40 * hash(1, 1, seed + 602);
+  return {
+    cx: ix * d,
+    cz: -iy * d,
+    R,
+    ax,
+    ni: 999,
+    nj: 999,
     f1: hash(3, 3, seed + 602) * TAU,
     f2: hash(4, 4, seed + 602) * TAU,
   };

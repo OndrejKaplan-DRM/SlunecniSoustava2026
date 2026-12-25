@@ -84,17 +84,17 @@ const LATKY = {
   },
   mraky: { la: [0, 0.5, 0, 1], lb: [0, 0, 0, 0], lk: [0, 0.5, 0, 0], ll: [0, 0, 0] },
 };
-export function nastavLatky(typ, zivel) {
+/* skala = vrstva pobřežní skály (V.skala, V.cedic, V.kamen), jen na břehu */
+export function nastavLatky(typ, skala) {
   const l = LATKY[typ] || LATKY.regolit;
   PO.uLa.value.set(...l.la);
   PO.uLb.value.set(...l.lb);
   PO.uLk.value.set(...l.lk);
   PO.uLl.value.set(...l.ll, 0);
   PO.uSs.value = l.ss || 0;
-  /* skalisko uprostřed oceánu: mokrý čedič */
-  if (zivel === 'skalisko') {
-    PO.uLk.value.set(V.cedic, 0.5, 1.8, 0.7);
-    PO.uLl.value.set(0.04, -0.25, 0, 0);
+  if (skala !== undefined) {
+    PO.uLk.value.set(V[skala], 0.5, 1.8, 0.7);
+    PO.uLl.value.set(0.04, 0, 0, 0);
   }
 }
 let slib = null;
@@ -174,25 +174,44 @@ export const PUDA_BARVA = `
   #ifdef ZEME_PZ
   gSn = clamp(vPz.x, 0.0, 1.0) * smoothstep(0.015, 0.06, vColor.b - vColor.r) * smoothstep(0.38, 0.56, dot(vColor.rgb, vec3(0.2126, 0.7152, 0.0722)));
   gPro *= gSn; gJis *= gSn;
-  float kS = gSn, kG = (1.0 - gSn) * vPz.x * clamp(vPz.y, 0.0, 1.0), kP = max(0.0, (1.0 - gSn) * vPz.x - kG), kk = kS + kG + kP;
-  fd *= step(vWat, 0.5); gF0 *= step(vWat, 0.5) * clamp(vPz.x, 0.0, 1.0); /* louku kryjí stébla, zem pod nimi se neleskne */
+  /* podíly: sníh, pobřežní skála (vPz.y nad 1), štěrk, písek */
+  float kS = gSn, kR = (1.0 - gSn) * vPz.x * clamp(vPz.y - 1.0, 0.0, 1.0), kG = (1.0 - gSn) * vPz.x * clamp(vPz.y, 0.0, 1.0) - kR, kP = max(0.0, (1.0 - gSn) * vPz.x - kG - kR), kk = kS + kG + kP + kR;
+  gF0 *= clamp(vPz.x, 0.0, 1.0); /* louku kryjí stébla, zem pod nimi se neleskne */
   if (fd * kk > 0.004) {
     vec4 a = vec4(0.0), b = vec4(0.0);
     if (kS > 0.01) { a += kS * textureGrad(tLat, vec3(q, 4.0), gx, gy); b += kS * textureGrad(tLat, vec3(q2, 4.0), hx, hy); }
     if (kG > 0.01) { a += kG * textureGrad(tLat, vec3(q, 3.0), gx, gy); b += kG * textureGrad(tLat, vec3(q2, 3.0), hx, hy); }
     if (kP > 0.01) { a += kP * textureGrad(tLat, vec3(q, 6.0), gx, gy); b += kP * textureGrad(tLat, vec3(q2, 6.0), hx, hy); }
+    if (kR > 0.01) {
+      /* skála: na stěně by se sken promítaný shora roztáhl, proto podle natočení plochy ze strany */
+      vec3 nW = normalize(cross(dFdx(vWp), dFdy(vWp))); vec2 s1 = abs(nW.x) > abs(nW.z) ? vWp.zy : vWp.xy; float st = smoothstep(0.45, 0.75, abs(nW.y));
+      s1 *= uLa.y * 0.7; vec2 sx = dFdx(s1), sy = dFdy(s1);
+      a += kR * mix(textureGrad(tLat, vec3(s1, uLk.x), sx, sy), textureGrad(tLat, vec3(q * 0.7, uLk.x), gx * 0.7, gy * 0.7), st);
+      b += kR * mix(textureGrad(tLat, vec3(s1 * 0.31, uLk.x), sx * 0.31, sy * 0.31), textureGrad(tLat, vec3(q2 * 0.7, uLk.x), hx * 0.7, hy * 0.7), st);
+    }
     a /= kk; b /= kk; fd *= min(1.0, kk);
-    float sv = mix(0.55, 0.3, gSn);
+    float sv = mix(mix(0.55, 0.3, gSn), 0.8, kR / kk), rel = uLa.z * (1.0 + 1.2 * kR / kk);
   #else
   if (fd > 0.004) {
     vec4 a = textureGrad(tLat, vec3(q, uLa.x), gx, gy), b = textureGrad(tLat, vec3(q2, uLa.x), hx, hy);
-    float sv = uLb.x;
+    float sv = uLb.x, rel = uLa.z;
   #endif
     vec3 sa = sklonS(a), sb = sklonS(b); sb = vec3(0.8 * sb.x + 0.6 * sb.z, 0.0, -0.6 * sb.x + 0.8 * sb.z);
     diffuseColor.rgb *= mix(1.0, mix(1.0, 2.0 * mix(a.r, b.r, m), sv), fd);
-    gKg = mix(sa, sb, m) * uLa.z * fd * uEf.x;
+    gKg = mix(sa, sb, m) * rel * fd * uEf.x;
     gDr = clamp(mix(0.88, mix(a.a, b.a, m) + uLb.z, fd), 0.1, 1.0);
   }
+  #ifdef ZEME_PZ
+  if (kR > 0.02 && dd > 9.0) {
+    /* pobřežní skála z dálky: tentýž sken ve větším měřítku (dlaždice 11 a 38 m) ze strany i shora, ať útes nevypadá jako písek */
+    vec3 nW = normalize(cross(dFdx(vWp), dFdy(vWp))); float st = smoothstep(0.5, 0.8, abs(nW.y)), fz = kR * smoothstep(9.0, 30.0, dd) * (1.0 - smoothstep(900.0, 2600.0, dd));
+    vec2 s1 = mix(abs(nW.x) > abs(nW.z) ? vWp.zy : vWp.xy, vWp.xz, step(0.5, st));
+    vec4 c1 = textureGrad(tLat, vec3(s1 * 0.091, uLk.x), dFdx(vWp.xz) * 0.091 + dFdx(vWp.yy) * 0.06, dFdy(vWp.xz) * 0.091 + dFdy(vWp.yy) * 0.06),
+      c2 = textureGrad(tLat, vec3(s1.yx * 0.026 + 0.4, uLk.x), dFdx(vWp.xz) * 0.026 + dFdx(vWp.yy) * 0.018, dFdy(vWp.xz) * 0.026 + dFdy(vWp.yy) * 0.018);
+    diffuseColor.rgb *= mix(1.0, 4.0 * c1.r * c2.r, 0.85 * fz);
+    vec3 sg = sklonS(c1) + 0.8 * sklonS(c2); gKg += (st > 0.5 ? sg : abs(nW.x) > abs(nW.z) ? vec3(0.0, sg.z, sg.x) : vec3(sg.x, sg.z, 0.0)) * 1.4 * fz * uEf.x;
+  }
+  #endif
 }`;
 /* drobný reliéf do normály */
 export const LATKA_NORM = `

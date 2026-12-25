@@ -210,8 +210,8 @@ void silnice(vec2 p, inout vec3 c) {
   c = mix(c, V, 1.0 - smoothstep(2.7 - w, 2.7 + w + 0.12, s + n * 0.25));
 }`;
 export const ULICE_BARVA = `
-if (uMe.z > 1.0 && vWat < 0.5) ulice(vWp.xz, diffuseColor.rgb);
-if (dot(uSi[0].zw, uSi[0].zw) > 1.0 && vWat < 0.5) silnice(vWp.xz, diffuseColor.rgb);`;
+if (uMe.z > 1.0 && gHl < -1.6) ulice(vWp.xz, diffuseColor.rgb);
+if (dot(uSi[0].zw, uSi[0].zw) > 1.0 && gHl < -1.6) silnice(vWp.xz, diffuseColor.rgb);`;
 export const ULICE_NORM = `
   if (uMe.z > 1.0 && dot(gUn, gUn) > 1e-5) {
     float cs = cos(uMe.w), sn = sin(uMe.w);

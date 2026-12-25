@@ -2,12 +2,14 @@
 // z = jih. Mřížka je polární (jemná u nohou, hrubá u obzoru, do 150 km), výšky = zakřivení tělesa + reliéf podle typu krajiny
 // (data/krajiny.js): vzdálené kopce, zvlnění, krátery všech velikostí (hustota jako na nasyceném povrchu, N(>D) ~ D⁻²), duny,
 // hřebeny ledu. Barva = mapa tělesa v místě každého vrcholu (sharp: vzorek obrázku), na Zemi i druh krajiny podle mapy (moře,
-// les, poušť, led). Kameny, oblázky a stromy jako InstancedMesh. Vše je ze semínka místa: stejné místo = stejná krajina.
+// les, poušť, led); břeh, dno a hladina podle skutečného pobřeží (breh.js). Kameny, oblázky a stromy jako InstancedMesh. Vše je ze semínka místa: stejné místo = stejná krajina.
 import * as THREE from 'three';
 import { mestoDc } from './budovy.js';
 import { duna as dunaV, dunyJsou } from './duny.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 const TAU = Math.PI * 2;
+/* od téhle hloubky (m) dno shora není vidět a nekreslí se (stejné číslo má hladina, voda.js) */
+export const DNO_MAX = 30;
 /* ---------- šum ---------- */
 function hash2(ix, iy, s) {
   let h = (ix * 374761393 + iy * 668265263 + s * 2147483647) | 0;
@@ -193,8 +195,10 @@ export function* buildTerenGen(o) {
     rMin = 0.35,
     /* telefon: řidší mřížka */
     /* 3.2: v písečném moři hustší, ať mají hřebeny dun čistou čáru i v dálce */
-    NA = o.lite ? 256 : o.erg ? 448 : 384,
-    NR = o.lite ? 130 : o.erg ? 250 : 170,
+    /* 3.3: u vody také, čára břehu je na každém trojúhelníku vidět */
+    jemna = o.erg || (o.breh && (o.breh.plaz || o.breh.ostrov || o.breh.utes)),
+    NA = o.lite ? 256 : jemna ? 448 : 384,
+    NR = o.lite ? 130 : jemna ? 250 : 170,
     q = Math.pow(rMax / rMin, 1 / (NR - 1)),
     map = o.map,
     alb = o.alb || 1,
@@ -352,6 +356,22 @@ export function* buildTerenGen(o) {
     else ej[0] = 0;
     return h;
   };
+  /* 3.3: Země – výška nad hladinou podle skutečného břehu (breh.js); BT = [výška m, podíl skály, podíl pláže, vzdálenost od břehu m].
+     Pevnina k vodě klesá, kopce začínají až za pláží; u členitého pobřeží blíž a vyšší. */
+  const br = earth ? o.breh : null,
+    BT = [0, 0, 0, 0],
+    kopce = br && br.plaz ? 1 + 1.3 * br.clen : 1,
+    rampa = br ? [30, 90 + 900 * (1 - 0.65 * br.clen)] : null;
+  const nadVodou = (x, y, minD, la, lo) => {
+    const s = br.s(x, y, la, lo);
+    br.tvar(x, y, s, BT, minD);
+    BT[3] = s;
+    if (s > rampa[0]) {
+      const t = Math.min(1, (s - rampa[0]) / (rampa[1] - rampa[0]));
+      BT[0] += t * t * (3 - 2 * t) * kopce * Math.max(0, relief(x, y, minD, la, lo) - (T.far || 0) * 0.15 + 12);
+    }
+    return BT[0];
+  };
   /* --- mřížka --- */
   const nV = NA * NR + 1,
     pos = new Float32Array(nV * 3),
@@ -360,14 +380,37 @@ export function* buildTerenGen(o) {
     ll = [0, 0],
     sm = [0, 0, 0, 0],
     kinds = earth ? new Uint8Array(nV) : null,
-    /* 2.4: vodní hladina (moře na Zemi) – shader krajiny ji kreslí jako vodu s odrazem oblohy a sluneční cestou */
-    wat = new Float32Array(nV),
+    /* 3.3: hloubka vody (m, na souši záporná výška nad hladinou) a vzdálenost od břehu směrem k moři – pro hladinu (voda.js) */
+    hlb = br ? new Float32Array(nV) : null,
+    brV = br ? new Float32Array(nV) : null,
     /* 3.0b: podíl písku a štěrku (detail půdy na Zemi: tráva / písek s čeřinami / štěrk) */
     pz = earth ? new Float32Array(nV * 2) : null;
   for (let k = 0; k < NR; k++) rr[k] = k === 0 ? rMin : rMin * Math.pow(q, k);
-  /* výška pozorovatele (střed) */
-  const h0 = relief(0, 0, 0.5, lat0, lon0);
-  let water0 = 0;
+  /* hladina v bodě mřížky (x, z vůči jejímu středu), i se zakřivením Země */
+  const hladY = (x, z) => {
+    const X = x + (o.cx || 0),
+      Y = (o.cy || 0) - z,
+      r2 = X * X + Y * Y;
+    return -h0 - (Rm - Math.sqrt(Math.max(0, Rm * Rm - r2)));
+  };
+  /* výška pozorovatele (střed); na Zemi nad hladinou */
+  const h0 = br ? nadVodou(0, 0, 0.5, lat0, lon0) : relief(0, 0, 0.5, lat0, lon0),
+    water0 = br ? h0 : 0;
+  /* 3.3: barva půdy u vody z mapy kus ve vnitrozemí: bod mapy má 10 km a na břehu je v něm i moře (kolem Rudého moře tak vznikal
+     zelený pás). U pozorovatele stačí jeden vzorek. */
+  const smB = [0, 0, 0, 0],
+    barvaU = (la, lo, s, out) => {
+      for (const d of [12, 6, 3]) {
+        const g = s < 1e8 ? o.breh.dovnitr(la, lo, 8) : null;
+        if (!g) break;
+        const e = (d * (1 - (0.35 * Math.min(4064, Math.max(0, s))) / 4064) * 1000) / Rm;
+        sample(la + g[1] * e, lo + (g[0] * e) / Math.max(0.05, Math.cos(la)), out);
+        if (biome(out[0], out[1], out[2]) !== 'more') return true;
+      }
+      sample(la, lo, out);
+      return biome(out[0], out[1], out[2]) !== 'more';
+    },
+    maB = br ? barvaU(lat0, lon0, br.s(0, 0, lat0, lon0), smB) : false;
   const KIND = { more: 1, les: 2, poust: 3, led: 4 };
   /* 2.3 (chůze): mřížka může mít střed jinde než místo přistání (cx, cy = metry na východ a sever); výšky, barvy i zakřivení
      se počítají v soustavě místa přistání, takže nová mřížka kolem chodce navazuje na starou */
@@ -377,9 +420,12 @@ export function* buildTerenGen(o) {
     const minD = Math.max(1.2, rl * 0.09),
       r = Math.hypot(x, y);
     toLL(r, Math.atan2(x, y), ll);
-    let h = relief(x, y, minD, ll[0], ll[1]);
+    let h = br ? nadVodou(x, y, minD, ll[0], ll[1]) : relief(x, y, minD, ll[0], ll[1]);
     const drop = Rm - Math.sqrt(Math.max(0, Rm * Rm - r * r)); /* zakřivení: přesně koule */
-    sample(ll[0], ll[1], sm);
+    let zMapy = true;
+    if (br && maB && r < 2500) ((sm[0] = smB[0]), (sm[1] = smB[1]), (sm[2] = smB[2]), (sm[3] = 1));
+    else if (br && BT[3] > 0) zMapy = barvaU(ll[0], ll[1], BT[3], sm);
+    else sample(ll[0], ll[1], sm);
     let c0 = lin(sm[0]) * alb,
       c1 = lin(sm[1]) * alb,
       c2 = lin(sm[2]) * alb;
@@ -465,18 +511,40 @@ export function* buildTerenGen(o) {
       let bk = biome(sm[0], sm[1], sm[2]);
       /* 3.2: světlý písek a solné pláně v horkém a mírném podnebí nejsou led (Touggourt v Alžírsku stál na ledovci) */
       if (bk === 'led' && o.kg > 0 && o.kg < 17) bk = 'poust';
-      /* 2.4: na místě přistání vždy pevná zem (mapa má body po ~10 km, u pobřeží by pozorovatel stál na vodě); do 6 m skála nad vodou (stojíš na kraji útesu) */
-      let skal = 0;
-      if (bk === 'more' && Math.hypot(x, y) < 6) ((bk = 'poust'), (skal = 1));
+      /* 3.3: co je voda, říká skutečné pobřeží; mapa se pletla (stíny na sněhu v Norsku) a malé ostrovy v ní nejsou */
+      if (bk === 'more' || !zMapy)
+        bk = o.kg === 30 || sm[0] + sm[1] + sm[2] > 260 ? 'led' : o.kg >= 4 && o.kg <= 7 ? 'poust' : 'les';
+      if (br) {
+        hlb[v] = -BT[0];
+        brV[v] = -BT[3];
+      }
+      if (br && BT[3] < 0) bk = 'more';
       kinds[v] = KIND[bk];
       if (bk === 'more') {
-        /* hladina moře: výška nula vůči moři, barva vody */
-        wat[v] = 1;
-        h = h0 - water0;
-        c0 = 0.012;
-        c1 = 0.03;
-        c2 = 0.055;
+        /* dno: písek s oblázky, u skalnatého břehu kámen, místy louky mořské trávy; do hloubky tmavne (nánosy a řasy) */
+        const M = br.M,
+          d = -BT[0],
+          n1 = fbm(x / 2.3, y / 2.3, seed + 431, 2),
+          tr = br.M.led
+            ? 0
+            : Math.max(0, Math.min(1, (fbm(x / 31, y / 31, seed + 432, 3) - 0.02) / 0.1)) *
+              Math.max(0, Math.min(1, (d - (br.jezero ? 0.7 : 1.6)) / 1.6)) *
+              (1 - BT[1]) *
+              (br.ostrov ? 0 : 0.85),
+          u = BT[1],
+          v1 = (0.95 + 0.14 * n1) * (1 - 0.35 * Math.min(1, d / 18));
+        for (let q = 0; q < 3; q++) {
+          const pi = M.pisek[q] * v1,
+            sk = M.skala[q] * (0.62 + 0.3 * n1) * (q === 1 ? 1.06 : 0.94),
+            ta = [0.035, 0.05, 0.02][q] * (1 + 0.4 * n1),
+            c = pi + (ta - pi) * tr + (sk - pi) * u * (1 - tr);
+          if (q === 0) c0 = c;
+          else if (q === 1) c1 = c;
+          else c2 = c;
+        }
         k = 1;
+        pz[v * 2] = 1;
+        pz[v * 2 + 1] = M.oblazky * (0.55 + 0.9 * n1) * (1 - u) + 2 * u;
       } else if (bk === 'les') {
         /* louka: mapa ukazuje směs lesů a polí, zblízka je pod nohama tráva (3.0b: barva podle podnebí a období, skvrny
            sytější a světlejší trávy po desítkách metrů) */
@@ -512,14 +580,6 @@ export function* buildTerenGen(o) {
         }
         pz[v * 2] = 1;
         pz[v * 2 + 1] = gv / 0.6;
-        if (skal) {
-          /* skalisko v moři: tmavá omšelá skála, ne písek pouště */
-          const t = 0.8 + 0.4 * fbm(x / 1.5, y / 1.5, seed + 66, 2);
-          c0 = 0.07 * t;
-          c1 = 0.068 * t;
-          c2 = 0.062 * t;
-          pz[v * 2 + 1] = 1;
-        }
       } else if (bk === 'led') {
         c0 = 0.72;
         c1 = 0.76;
@@ -536,6 +596,27 @@ export function* buildTerenGen(o) {
           h += 0.24 * z * m * wl;
         }
       }
+      if (br && bk !== 'more' && (BT[1] > 0.003 || BT[2] > 0.003)) {
+        /* 3.3: pláž a pobřežní skála přes barvu z mapy; na temeni skal roste tráva */
+        const M = br.M,
+          pl = BT[2],
+          n1 = fbm(x / 4.5, y / 4.5, seed + 441, 3),
+          sk = BT[1] * (1 - (bk === 'les' && !br.ostrov ? 0.85 : 0.2) * Math.max(0, Math.min(1, (BT[3] - 9) / 16))),
+          a1 = 0.97 + 0.12 * n1,
+          a2 = 0.86 + 0.5 * n1;
+        c0 += (M.pisek[0] * a1 - c0) * pl;
+        c1 += (M.pisek[1] * a1 - c1) * pl;
+        c2 += (M.pisek[2] * a1 - c2) * pl;
+        c0 += (M.skala[0] * a2 - c0) * sk;
+        c1 += (M.skala[1] * a2 - c1) * sk;
+        c2 += (M.skala[2] * a2 - c2) * sk;
+        k += (1 - k) * Math.max(pl, sk);
+        pz[v * 2] += (1 - pz[v * 2]) * Math.max(pl, sk);
+        pz[v * 2 + 1] += (M.oblazky * Math.max(0, 0.6 + 1.2 * n1) - pz[v * 2 + 1]) * pl;
+        pz[v * 2 + 1] += (2 - pz[v * 2 + 1]) * sk;
+        if (pl > 0.5) kinds[v] = 5;
+        else if (sk > 0.45) kinds[v] = 6;
+      }
       /* 3.0b: ve městě dlažba a asfalt, jen parky zůstávají zelené (souřadnice jako v budovy.js: x, −y) */
       if (o.mesto && bk !== 'more' && bk !== 'led') {
         const M = o.mesto,
@@ -551,7 +632,12 @@ export function* buildTerenGen(o) {
       }
       /* 3.0b: sezónní sníh (o.snih z podnebí a data): souvisle, nebo ve skvrnách podle šumu */
       if (o.snih > 0 && bk !== 'more' && bk !== 'led') {
-        const sm = o.snih >= 1 ? 1 : Math.max(0, Math.min(1, (fbm(x / 70, y / 70, seed + 91, 3) + o.snih - 0.5) * 4));
+        const sm =
+          br && BT[3] < 2.5
+            ? 0
+            : o.snih >= 1
+              ? 1
+              : Math.max(0, Math.min(1, (fbm(x / 70, y / 70, seed + 91, 3) + o.snih - 0.5) * 4));
         /* 3.1: sníh lehce do modra (odráží oblohu) a s jemnými závějemi – čistě bílý pod nízkým Sluncem vypadal jako písek */
         const sv = 1 + 0.06 * fbm(x / 11, y / 11, seed + 92, 2);
         pz[v * 2] = Math.max(pz[v * 2], sm);
@@ -568,10 +654,6 @@ export function* buildTerenGen(o) {
     col[v * 3 + 1] = c1 * k;
     col[v * 3 + 2] = c2 * k;
   };
-  if (earth) {
-    /* Země: pozorovatel stojí na pevnině několik metrů až desítek metrů nad mořem (kopce z reliéfu) */
-    water0 = Math.max(4, h0 - (T.far || 0) * 0.15 + 12);
-  }
   setV(0, cx, cy, 0);
   for (let k = 0; k < NR; k++) {
     for (let a = 0; a < NA; a++) {
@@ -585,9 +667,44 @@ export function* buildTerenGen(o) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  geo.setAttribute('wat', new THREE.BufferAttribute(wat, 1));
   if (pz) geo.setAttribute('pz', new THREE.BufferAttribute(pz, 2));
-  geo.setIndex(new THREE.BufferAttribute(ix, 1));
+  /* 3.3: terén jen tam, kde je vidět (hluboké dno ne, v úsporné verzi žádné), hladina z týchž trojúhelníků – kde se s terénem protíná,
+     je přesně čára břehu */
+  let ixT = ix,
+    ixV = null,
+    ixP = null;
+  if (br) {
+    const dno = o.lite ? 0.02 : DNO_MAX,
+      T1 = new Uint32Array(ix.length),
+      V1 = new Uint32Array(ix.length),
+      P1 = o.lite ? null : new Uint32Array(ix.length);
+    let nT = 0,
+      nW = 0,
+      nP = 0;
+    for (let t = 0; t < ix.length; t += 3) {
+      const a = ix[t],
+        b = ix[t + 1],
+        c = ix[t + 2],
+        ha = hlb[a],
+        hb = hlb[b],
+        hc = hlb[c];
+      if (!(ha > dno && hb > dno && hc > dno)) ((T1[nT++] = a), (T1[nT++] = b), (T1[nT++] = c));
+      if (ha > -0.25 || hb > -0.25 || hc > -0.25) ((V1[nW++] = a), (V1[nW++] = b), (V1[nW++] = c));
+      /* podklad: mělčina, za kterou se dno ztrácí v hloubce */
+      if (P1 && Math.max(ha, hb, hc) > 0.4 && Math.min(ha, hb, hc) < DNO_MAX)
+        ((P1[nP++] = a), (P1[nP++] = b), (P1[nP++] = c));
+    }
+    ixT = T1.slice(0, nT);
+    /* jen vlhký písek bez vody ještě není hladina */
+    let mok = false;
+    for (let k = 0; k < nV && !mok; k++) mok = hlb[k] > 0.05;
+    if (nW && mok) {
+      ixV = V1.slice(0, nW);
+      if (nP) ixP = P1.slice(0, nP);
+    }
+    if (o.slice) yield 0;
+  }
+  geo.setIndex(new THREE.BufferAttribute(ixT, 1));
   /* normály po kouscích (stejně jako three computeVertexNormals: součet normál trojúhelníků ve vrcholu) */
   const nrA = new Float32Array(nV * 3);
   for (let t = 0; t < ix.length; t += 3) {
@@ -642,7 +759,36 @@ export function* buildTerenGen(o) {
      z hotového podílu měla hranice stínu dun schody po vrcholech mřížky */
   const visA = new Float32Array(nV).fill(0.03);
   geo.setAttribute('vis', new THREE.BufferAttribute(visA, 1));
+  let voda = null,
+    podklad = null;
+  if (ixV) {
+    const p = new Float32Array(nV * 3);
+    for (let v = 0; v < nV; v++) {
+      const x = pos[v * 3],
+        z = pos[v * 3 + 2];
+      p[v * 3] = x;
+      p[v * 3 + 1] = hladY(x, z);
+      p[v * 3 + 2] = z;
+    }
+    voda = new THREE.BufferGeometry();
+    voda.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    voda.setAttribute('hlb', new THREE.BufferAttribute(hlb, 1));
+    voda.setAttribute('brh', new THREE.BufferAttribute(brV, 1));
+    voda.setAttribute('vis', geo.attributes.vis);
+    if (ixP) {
+      podklad = voda.clone();
+      for (const k of ['position', 'hlb', 'brh', 'vis']) podklad.setAttribute(k, voda.attributes[k]);
+      podklad.setIndex(new THREE.BufferAttribute(ixP, 1));
+    }
+    voda.setIndex(new THREE.BufferAttribute(ixV, 1));
+    voda.computeBoundingSphere();
+  }
   const lq = Math.log(q);
+  /* 3.3: vrchní plocha: dno pod vodou zakrývá hladina (obzor, zaostření) */
+  const vrchY = (x, z) => {
+    const g = gridY(x, z);
+    return br && g > -1e8 ? Math.max(g, hladY(x, z)) : g;
+  };
   const gridY = (x, z) => {
     const r = Math.hypot(x, z);
     if (r <= rMin) return pos[1];
@@ -729,7 +875,7 @@ export function* buildTerenGen(o) {
       r = Math.hypot(x, y),
       drop = Rm - Math.sqrt(Math.max(0, Rm * Rm - r * r));
     toLL(r, Math.atan2(x, y), ll);
-    return relief(x, y, Math.max(1.2, r * 0.09), ll[0], ll[1]) - h0 - drop;
+    return (br ? nadVodou : relief)(x, y, Math.max(1.2, r * 0.09), ll[0], ll[1]) - h0 - drop;
   };
   /* druh krajiny Země v bodě (podle nejbližšího vrcholu mřížky) */
   const kindAt = (x, z) => {
@@ -751,7 +897,7 @@ export function* buildTerenGen(o) {
         sz = -Math.cos(th);
       let m = -Math.PI / 2;
       for (let t = 1.5; t < rMax; t *= 1.15) {
-        const y = gridY(px + sx * t, pz + sz * t);
+        const y = vrchY(px + sx * t, pz + sz * t);
         if (y < -1e8) break;
         const e = Math.atan2(y - y0, t);
         if (e > m) m = e;
@@ -770,7 +916,12 @@ export function* buildTerenGen(o) {
     rMax,
     deck,
     water0,
-    hasWater: wat.some((x) => x > 0),
+    hasWater: !!voda,
+    voda,
+    podklad,
+    hladY: br ? hladY : null,
+    vrchY,
+    breh: br,
     computeVis,
     computeVisGen,
     visAt,

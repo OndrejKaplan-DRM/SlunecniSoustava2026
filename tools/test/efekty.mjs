@@ -3,7 +3,8 @@
 // Použití: node tools/test/efekty.mjs <složka> '[{"jm":"mars","id":"mars","lat":18.44,"lon":77.45,"el":12,"daz":120}]'
 //   '{"plne":{},"bez":{"kouty":0}}'
 //   místo: rano (1 = Slunce stoupá, 0 = klesá, jinak první vhodný čas), den „RRRR-MM-DD“, daz odklon pohledu od Slunce °, skl sklon
-//   pohledu °, fov, js (kód po přistání, má S, sim, povrch), ceka (ms). VEL=1280x720 velikost, KVALITA=0–2, DIST=<složka sestavení>.
+//   pohledu °, fov, js (kód po přistání, má S, sim, povrch), ceka (ms), adj (1 = místo upraví krajina jako při skutečném přistání:
+//   z vody na pláž), azb (azimut ° od směru k vodě místo od Slunce). VEL=1280x720 velikost, KVALITA=0–2, DIST=<složka sestavení>.
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import http from 'http';
 import fs from 'fs';
@@ -64,6 +65,14 @@ for (const m of MISTA) {
         i = sim.idx.get(m.id),
         D = Math.PI / 180;
       if (S.surf) povrch.exit({ now: true });
+      if (m.adj) {
+        await S.krajina.prep(i);
+        const a = S.krajina.adjust(i, m.lat, m.lon);
+        if (a) {
+          m.lat = a.lat;
+          m.lon = a.lon;
+        }
+      }
       let jd = new Date((m.den || '2026-06-01') + 'T00:00:00Z').getTime() / 86400000 + 2440587.5;
       const step = Math.min(Math.abs(misto.solarDay(i) || 1) / 200, 2),
         E = (t) => misto.elevAt(i, m.lat, m.lon, sim.SUN, t) / D;
@@ -102,7 +111,8 @@ for (const m of MISTA) {
     const { S, sim } = window.S200,
       D = Math.PI / 180;
     S.surf.track = -1;
-    S.surf.az = S.surfDir(sim.SUN).az + (m.daz || 0) * D;
+    const br = S.krajina.breh && S.krajina.breh();
+    S.surf.az = m.azb !== undefined && br ? br.az + m.azb * D : S.surfDir(sim.SUN).az + (m.daz || 0) * D;
     S.surf.el = (m.skl ?? -4) * D;
     S.krajina.follow(S.surf.walk ? S.surf.walk.x : 0, S.surf.walk ? S.surf.walk.z : 0);
     if (m.js) await (0, eval)(`(async()=>{const { S, sim, povrch } = window.S200;${m.js}})()`);

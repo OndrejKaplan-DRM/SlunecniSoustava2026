@@ -56,7 +56,12 @@ const SMES = {
   sira: [0.5, 0.2, 0, 0.1, 0.2],
   duny: [0, 0, 0.5, 0, 0.5],
   kometa: [0.5, 0.15, 0, 0.1, 0.25],
+  /* 3.3: břeh – vlny kameny ohladily, ostré jsou jen čerstvě odlomené */
+  breh: [0.12, 0.14, 0.04, 0.36, 0.34],
 };
+/* 3.3: stojí se u vody (pláž, skalisko, útes)? */
+export const naBrehu = (o) => !!(o.breh && (o.breh.plaz || o.breh.ostrov || o.breh.utes));
+export const typKamenu = (o) => (naBrehu(o) ? 'breh' : o.T.typ);
 const smesOf = (typ) => SMES[typ] || SMES.regolit;
 function vyberTvar(mix, u) {
   let a = 0;
@@ -232,8 +237,17 @@ function kamParam(o) {
 /* na Zemi kameny jen v poušti (mimo pole dun) a řídce na skalách/ledu; jinde tráva */
 function zemeOk(o, ter, x, z) {
   const kd = ter.kindAt(x - ter.cx, z + ter.cy);
-  if (kd === 1) return 0;
+  if (kd === 1) {
+    /* 3.3: na dně u břehu, víc u skal */
+    if (!ter.voda) return 0;
+    const hl = ter.hladY(x - ter.cx, z + ter.cy) - yGrid(ter, x, z);
+    return hl > 3.5
+      ? 0
+      : 0.05 + 0.5 * o.breh.M.oblazky * (hl < 0.6 ? 1 : 0.4) + (o.breh.ostrov ? 0.5 : 0.9 * o.breh.skala(x, -z));
+  }
   if (o.id !== 'earth') return 1;
+  if (kd === 5) return 0.03 + 0.55 * o.breh.M.oblazky; /* pláž */
+  if (kd === 6) return o.breh.ostrov ? 0.5 : 0.85; /* pobřežní skála */
   if (kd === 3) {
     if (!o.erg) return 1;
     /* písečné moře (erg) bez kamenů – stejná maska jako duny v teren.js */
@@ -332,8 +346,8 @@ export function buildRocks(o, ter) {
     meshes = [];
   if (!T.kam || ter.deck) return meshes;
   const P = kamParam(o),
-    mix = smesOf(T.typ),
-    geos = rockGeos(seed, T.typ),
+    mix = smesOf(typKamenu(o)),
+    geos = rockGeos(seed, typKamenu(o)),
     mat = rockMat(),
     tab = tabulka(o.id === 'earth' ? P.kPoust : P.k, 0.02, P.Dmax),
     sk = new Map(),
@@ -406,7 +420,7 @@ export function nearRocks(o, ter, wx, wz, out) {
   let n = 0;
   if (!T.kam || ter.deck) return 0;
   const P = kamParam(o),
-    mix = smesOf(T.typ),
+    mix = smesOf(typKamenu(o)),
     tab = out.tab || (out.tab = tabulka(o.id === 'earth' ? P.kPoust : P.k, 0.02, P.Dmax)),
     geoH = out.geoH,
     D0 = 0.06,
@@ -439,7 +453,7 @@ export function nearRocks(o, ter, wx, wz, out) {
       const D = tab.D(D0, D1, h(2)),
         Dmin = Math.max(D0, 0.0075 * d);
       if (D < Dmin) continue;
-      if (ter.kindAt(x - ter.cx, z + ter.cy) === 1) continue;
+      if (!ter.voda && ter.kindAt(x - ter.cx, z + ter.cy) === 1) continue;
       const t = vyberTvar(mix, h(3)),
         gi = t * 2 + (h(4) < 0.5 ? 0 : 1),
         gh = geoH[gi];
