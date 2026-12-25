@@ -3,8 +3,8 @@
 Aktualizuje se na konci každého kroku a před koncem sešny. Starší historie verzí: `docs/ZMENY.md`. Důvody rozhodnutí: `DECISIONS.md`.
 
 ## STAV K PŘEDÁNÍ 25. 12. 2026, 21:40 (Ondřej 21:35: „do deseti minut budeme prerušeni“)
-**Kde pokračovat: větev `iterace-35` = verze 3.3 zkušební.** Do `main` a na web nic. Ondřej má zatím složku z 14:41 – **je v ní vada měst u moře**
-(dlažba v Honolulu, Riu a San Francisku stála ve svislých skalách, opraveno 21:25), pošli novou.
+**Kde pokračovat: větev `iterace-35` = verze 3.3 zkušební.** Do `main` a na web nic. Ondřej má složku `Soustava200_v3_3b.zip`
+(21:41, commit `40e8e62`, 408 624 523 B; `t_slozka` 9 kontrol v pořádku, zbytek přerušený limitem času). Ve starší z 14:41 stála města u moře na skalách.
 Hotovo 25. 12. večer: hory a krátery z oběžné dráhy na Měsíci, Marsu, Merkuru, Zemi, Cereře a Vestě (`relief.js`, `tools/maps/relief.py`), rozpočet paměti
 map, odraz ve vlnách bez tmavých čárek, oslnění zná koruny stromů, města u členitého břehu na rovině.
 **Rozdělané (uložené, sestavené, vzhled NEOVĚŘENÝ):** křoviny za pláží (`kroviny` ve `stromy.js`), kopce za pláží nejvýš 30° a u vesnic 15° (`strmost` v `teren.js`).
@@ -18,7 +18,7 @@ map, odraz ve vlnách bez tmavých čárek, oslnění zná koruny stromů, měst
 | `t_okna`, `t_displej` | běžely při přerušení, výsledek v `/home/claude/reg4/b`, `/home/claude/reg3/a` (když kontejner přežije) |
 
 První kroky po navázání:
-1. Podívat se na křoviny a kopce: Makarská 43,27 / 17,0 (azb ±60, 180), Lofoty 68,2 / 13,6 (vesnice azb 180), Algarve 37,08 / −8,4, Krabi 8,03 / 98,82,
+1. Podívat se na křoviny a kopce: Makarská 43,27 / 17,0 (azb ±60 prohlédnuté, vypadá dobře, levý svah je dál holý; zbývá 180), Lofoty 68,2 / 13,6 (vesnice azb 180), Algarve 37,08 / −8,4, Krabi 8,03 / 98,82,
    Oregon 43,4 / −124,3 (ladicí okno `okno.mjs`, příkaz `misto` s `lat`, `lon`, `adj: 1`). Když se nelíbí, vrátit na `40e8e62`.
 2. Potom na výsledném stavu `test:relief`, `t_krajina`, `t_voda`, `t_24`, `t_trava`, `t_mesta`, `t_povrch`, `t_okna`; jeden příběh na telefonu.
 3. Cena efektů bez jiné zátěže (`MERIT=1 efekty.mjs`: pláž, jezero, útes, Mars) → tabulka do `docs/KRAJINA.md` 18.
