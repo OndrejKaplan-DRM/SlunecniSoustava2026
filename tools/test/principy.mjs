@@ -17,7 +17,7 @@ const OUT = process.argv[2] || '/tmp/principy',
     '.png': 'image/png',
   };
 /* el = výška Slunce °, daz = odklon pohledu od Slunce °, azb = od směru k vodě °, skl = sklon pohledu ° */
-const MISTA = [
+const MISTA_VSE = [
   { jm: 'Země – pláž', id: 'earth', lat: 43.27, lon: 17.0, adj: 1, el: 25, azb: 65, skl: -7 },
   { jm: 'Země – mělčina', id: 'earth', lat: 43.27, lon: 17.0, adj: 1, el: 40, azb: 25, skl: -14, kvode: 5 },
   { jm: 'Země – les ráno', id: 'earth', lat: 49.05, lon: 13.55, el: 7, daz: 20, skl: 0, rano: 1 },
@@ -39,7 +39,8 @@ const MISTA = [
   { jm: 'Triton', id: 'triton', lat: -10, lon: 60, el: 14, daz: 60, skl: -7 },
   { jm: 'Pluto', id: 'pluto', lat: 20, lon: 178, el: 14, daz: 60, skl: -7 },
   { jm: '67P', id: '67p', lat: 0, lon: 0, el: 14, daz: 60, skl: -7 },
-].filter((m) => !JEN || JEN.includes(m.id));
+];
+const MISTA = MISTA_VSE.filter((m) => !JEN || JEN.includes(m.id));
 const PRINCIPY = [
   ['kresba', 'Procedural Noise'],
   ['normaly', 'Normal Mapping'],
@@ -54,7 +55,42 @@ const PRINCIPY = [
   ['bloom', 'Emissive Bloom'],
   ['aces', 'ACES Tone Mapping'],
 ];
+/* kde princip na tělese nemá fyzikální smysl (v tabulce ×); tečka = smysl má, ale v tomto záběru není co ukázat */
+const VZDUCH = ['earth', 'venus', 'mars', 'titan'],
+  LED = ['europa', 'ganymede', 'callisto', 'enceladus', 'triton', 'pluto'],
+  POD_MRAKY = ['venus', 'titan'],
+  nemaSmysl = (m, k) =>
+    (k === 'mlha' && !VZDUCH.includes(m.id)) ||
+    (k === 'odraz' && !['earth', 'titan'].includes(m.id)) ||
+    (k === 'kaustiky' && m.id !== 'earth') ||
+    (k === 'stiny' && POD_MRAKY.includes(m.id)) ||
+    (k === 'uvnitr' && !LED.includes(m.id) && m.id !== 'earth');
+/* jen tabulka z hotového měření: node tools/test/principy.mjs <složka> tabulka */
+const tabulka = (vysl) => {
+  const rozpor = [],
+    r = vysl.map((v) => {
+      const m = MISTA_VSE.find((q) => q.jm === v.jm),
+        klid = Math.max(v.klid[0], (v.zaver || [0])[0]);
+      return `| ${v.jm} | ${PRINCIPY.map(([k]) => {
+        const videt = v[k][0] > Math.max(0.05, 1.5 * klid);
+        if (nemaSmysl(m, k)) {
+          if (videt) rozpor.push(`${v.jm} × ${k}: ${v[k][0]} %`);
+          return '×';
+        }
+        return videt ? v[k][0].toLocaleString('cs-CZ', { maximumFractionDigits: v[k][0] < 1 ? 2 : 1 }) : '·';
+      }).join(' | ')} |${klid > 0.05 ? ' neplatí, scéna se hýbala' : ''}`;
+    });
+  fs.writeFileSync(
+    path.join(OUT, 'principy.md'),
+    `| Místo | ${PRINCIPY.map((q) => q[1]).join(' | ')} |\n|${'---|'.repeat(PRINCIPY.length + 1)}\n${r.join('\n')}\n`
+  );
+  if (rozpor.length) console.log('ROZPOR (princip působí, kde nemá smysl): ' + rozpor.join('; '));
+};
 fs.mkdirSync(OUT, { recursive: true });
+if (JEN && JEN[0] === 'tabulka') {
+  tabulka(JSON.parse(fs.readFileSync(path.join(OUT, 'principy.json'), 'utf8')));
+  process.exit(0);
+}
 const srv = http
   .createServer((q, r) => {
     const u = decodeURIComponent(q.url.split('?')[0]),
@@ -195,17 +231,7 @@ for (const m of MISTA) {
   fs.writeFileSync(path.join(OUT, 'principy.json'), JSON.stringify(vysl, null, 1));
   console.log(m.jm.padEnd(20), ((Date.now() - t0) / 1000).toFixed(0) + ' s', JSON.stringify(r));
 }
-fs.writeFileSync(
-  path.join(OUT, 'principy.md'),
-  `| Místo | ${PRINCIPY.map((p) => p[1]).join(' | ')} |\n|${'---|'.repeat(PRINCIPY.length + 1)}\n` +
-    vysl
-      .map(
-        (v) =>
-          `| ${v.jm} | ${PRINCIPY.map(([k]) => (v[k][0] <= Math.max(0.05, 1.5 * v.klid[0]) ? '–' : v[k][0].toLocaleString('cs-CZ') + ' %')).join(' | ')} |`
-      )
-      .join('\n') +
-    '\n'
-);
+tabulka(vysl);
 console.log(chyby.length ? 'CHYBY ' + [...new Set(chyby)].slice(0, 5).join(' | ') : 'bez chyb');
 await browser.close();
 srv.close();
