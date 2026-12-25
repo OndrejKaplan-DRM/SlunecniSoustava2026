@@ -1288,14 +1288,14 @@ export function createKrajina(S, renderer) {
     sunL.shadow.camera.far = 3000;
     sunL.shadow.camera.updateProjectionMatrix();
     PO.uSt.value.w = T.maly ? 1 / 80 : 1 / 220;
-    nastavLatky(T.typ, naBrehu(o) ? o.breh.M.vrstva : undefined);
+    nastavLatky(T.typ, naBrehu(o) ? o.breh.M.vrstva : undefined, b.id);
     nactiPovrchy(o.lite, () => S.wake && S.wake());
     visKey = null;
-    U.uDet.value = fotoDet(T.typ) || pudaTex(T.typ) || detailTex(T.typ);
-    U.uReg.value = silaPudy(T.typ);
+    U.uDet.value = fotoDet(T.typ) || pudaTex(T.puda || T.typ) || detailTex(T.typ);
+    U.uReg.value = silaPudy(T.puda || T.typ);
     U.uDetK.value = T.typ === 'mraky' ? 0 : T.typ === 'mars' ? 0.7 : T.typ === 'venuse' ? 0.95 : 0.55;
     /* Mars: dlaždice z fotografie Curiosity má asi 2,5 m */
-    U.uDetS.value = T.typ === 'zeme' ? 0.9 : T.typ === 'mars' ? 0.4 : silaPudy(T.typ) ? 0.36 : 0.45;
+    U.uDetS.value = T.typ === 'zeme' ? 0.9 : T.typ === 'mars' ? 0.4 : silaPudy(T.puda || T.typ) ? 0.36 : 0.45;
     U.uDetR.value = T.typ === 'mars' ? 0.9 : 1.6;
     stat = {
       typ: T.typ,
@@ -1954,6 +1954,7 @@ export function createKrajina(S, renderer) {
       PO.uSt.value.x = Math.atan(RS / Math.max(1, dS));
       PO.uSt.value.y = EF.stiny && S.quality >= 1 && !uspora() ? (S.quality >= 2 ? 1 : 0.6) : 0;
       PO.uEf.value.set(EF.normaly, EF.drsnost, EF.uvnitr, EF.okraj);
+      PO.uLl.value.w = 1 - EF.kresba;
       const sk = [wx, wz, Math.round(sE[0] * 400), Math.round(sE[1] * 400), Math.round(sE[2] * 400)].join(',');
       if (sk !== shKey) {
         shKey = sk;
@@ -2395,6 +2396,7 @@ export function createKrajina(S, renderer) {
   }
   /* 3.3: grafické principy, každý jde vypnout zvlášť (tajné menu; zkoušky měří cenu a rozdíl) */
   const EF = (S.efekty = {
+    kresba: 1,
     normaly: 1,
     drsnost: 1,
     kouty: 1,

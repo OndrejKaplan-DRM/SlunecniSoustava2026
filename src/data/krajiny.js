@@ -198,6 +198,8 @@ const T = {
   duny: { typ: 'duny', far: 150, mid: 6, near: 0.1, krat: 0, kam: 0.05, kamMax: 0.2, mlha: 6, duny: 1 },
   led: { typ: 'led', ls: 0.15, far: 500, mid: 20, near: 0.3, krat: 0.5, kam: 0.2, kamMax: 0.8, mlha: 0, hrebeny: 0 },
   europa: { typ: 'led', ls: 0.4, far: 250, mid: 30, near: 0.4, krat: 0.08, kam: 0.4, kamMax: 1.0, mlha: 0, hrebeny: 1 },
+  /* Kallisto: nejhustěji zkráterovaný povrch ze všech, tmavá prašná kůra (Galileo) */
+  kallisto: { typ: 'led', puda: 'regolit', ls: 0.9, far: 500, mid: 20, near: 0.5, krat: 1, kam: 0.45, kamMax: 1.1, mlha: 0 },
   io: { typ: 'sira', ls: 0.5, far: 900, mid: 32, near: 0.45, krat: 0.02, kam: 0.3, kamMax: 0.8, mlha: 0, oblak: 1 },
   /* Pluto: dusíkové pláně (Sputnik Planitia) a hory z vodního ledu vysoké až 3–5 km (New Horizons) */
   pluto: { typ: 'led', ls: 0, far: 2200, mid: 25, near: 0.3, krat: 0.15, kam: 0.2, kamMax: 0.9, mlha: 0 },
@@ -219,7 +221,7 @@ const BY = {
   triton: T.led,
   charon: T.led,
   ganymede: T.led,
-  callisto: T.led,
+  callisto: T.kallisto,
   enceladus: T.europa,
   jupiter: T.mraky,
   saturn: T.mraky,

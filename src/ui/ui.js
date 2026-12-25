@@ -1925,6 +1925,7 @@ export function createUI(S, A) {
   });
   /* 3.3: grafické principy krajiny jdou v tajném menu vypínat po jednom (srovnání vzhledu a ceny na skutečném počítači) */
   const EFEKTY = {
+    kresba: 'Kresba povrchů',
     normaly: 'Reliéf povrchů',
     drsnost: 'Drsnost a lesk',
     okraj: 'Odraz na okrajích',
@@ -1934,6 +1935,8 @@ export function createUI(S, A) {
     mlha: 'Mlha a paprsky',
     bloom: 'Záře světel',
     aces: 'Filmový tón ACES',
+    odraz: 'Odraz ve vodě',
+    kaustiky: 'Světlo na dně',
   };
   function drawDev() {
     $('#dev-in').innerHTML =

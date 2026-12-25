@@ -84,9 +84,19 @@ const LATKY = {
   },
   mraky: { la: [0, 0.5, 0, 1], lb: [0, 0, 0, 0], lk: [0, 0.5, 0, 0], ll: [0, 0, 0] },
 };
+/* tělesa, kterým látka podle typu krajiny nesedí: Kallisto je tmavá stará kůra se špičkami jasného ledu (snímky Galilea), ne sníh */
+const TELESA = {
+  callisto: {
+    la: [V.regolit, 0.9, 1.15, 16],
+    lb: [0.6, 0.012, 0, 0.1],
+    lk: [V.led, 0.5, 2.4, 0.5],
+    ll: [0.018, 0, 1],
+    ss: 0.2,
+  },
+};
 /* skala = vrstva pobřežní skály (V.skala, V.cedic, V.kamen), jen na břehu */
-export function nastavLatky(typ, skala) {
-  const l = LATKY[typ] || LATKY.regolit;
+export function nastavLatky(typ, skala, id) {
+  const l = TELESA[id] || LATKY[typ] || LATKY.regolit;
   PO.uLa.value.set(...l.la);
   PO.uLb.value.set(...l.lb);
   PO.uLk.value.set(...l.lk);
@@ -158,7 +168,7 @@ export const KAMEN_BARVA = `
 { vec3 nW = normalize(cross(dFdx(vWp), dFdy(vWp))), w3 = pow(abs(nW), vec3(4.0)); w3 /= (w3.x + w3.y + w3.z);
   vec3 P = vWp * uLk.y;
   vec4 kx = texture(tLat, vec3(P.zy, uLk.x)), ky = texture(tLat, vec3(P.xz + 0.31, uLk.x)), kz = texture(tLat, vec3(P.xy + 0.67, uLk.x));
-  float fd = 1.0 - smoothstep(30.0, 110.0, length(vWp - cameraPosition)), t3 = 2.0 * (kx.r * w3.x + ky.r * w3.y + kz.r * w3.z);
+  float fd = (1.0 - uLl.w) * (1.0 - smoothstep(30.0, 110.0, length(vWp - cameraPosition))), t3 = 2.0 * (kx.r * w3.x + ky.r * w3.y + kz.r * w3.z);
   diffuseColor.rgb *= mix(1.0, mix(1.0, t3, uLk.w), fd); gTl = mix(1.0, t3, fd);
   vec3 sx = sklonS(kx), sy = sklonS(ky), sz = sklonS(kz);
   gKg = (vec3(0.0, sx.z, sx.x) * w3.x + vec3(sy.x, 0.0, sy.z) * w3.y + vec3(sz.x, sz.z, 0.0) * w3.z) * uLk.z * fd * uEf.x;
@@ -167,7 +177,7 @@ export const KAMEN_BARVA = `
 /* půda: sken u nohou a tentýž sken větší a pootočený, mezi nimi skvrny podle šumu – opakování dlaždice není vidět. Na Zemi podle
    podílu písku, štěrku a sněhu (tráva má vlastní stébla). */
 export const PUDA_BARVA = `
-{ float dd = length(vWp - cameraPosition), fd = 1.0 - smoothstep(uLa.w * 0.3, uLa.w, dd);
+{ float dd = length(vWp - cameraPosition), fd = (1.0 - uLl.w) * (1.0 - smoothstep(uLa.w * 0.3, uLa.w, dd));
   vec2 q = vWp.xz * uLa.y, q2 = mat2(0.8, -0.6, 0.6, 0.8) * q * 0.31 + 0.13, gx = dFdx(q), gy = dFdy(q), hx = dFdx(q2), hy = dFdy(q2);
   float m = smoothstep(0.35, 0.65, texture2D(uDet, vWp.xz * 0.021).r), lj = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
   gF0 = uLb.y; gPro = uSs; gJis = uLb.w;
