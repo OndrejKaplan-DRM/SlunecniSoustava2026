@@ -11,10 +11,10 @@ i na konci řádku se srovnají dva stejné snímky a řádek platí, jen když 
 
 | Místo | Procedural Noise | Normal Mapping | Roughness Map | Ambient Occlusion | Soft Shadows | Subsurface Scattering | Planar Reflection | Water Caustics | Fresnel Rim | Volumetric Fog | Emissive Bloom | ACES Tone Mapping |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Země – pláž | 1,8 | 1,5 | · | · | · | · | 0,25 | · | 3 | · | · | 24,5 |
-| Země – mělčina | 0,51 | 0,3 | · | · | · | · | 0,83 | 7,5 | 1,2 | · | · | 28,3 |
-| Země – les ráno | · | · | · | 1,3 | 2,8 | · | · | · | · | 12,5 | · | 16 |
-| Země – město večer | · | · | · | 0,08 | · | · | · | · | · | · | · | 35,8 |
+| Země – pláž | 1,8 | 1,5 | · | · | · | · | 0,29 | 0,08 | 3,1 | · | · | 24,7 |
+| Země – mělčina | 0,53 | 0,33 | · | · | · | · | 0,78 | 7,9 | 0,92 | · | · | 28,6 |
+| Země – les ráno | · | · | · | 1,4 | 2,8 | · | · | · | · | 12,5 | · | 16,1 |
+| Země – město večer | · | · | · | 0,07 | · | · | · | · | · | · | · | 37 |
 | Merkur | 11,4 | 11,3 | 0,2 | 0,12 | 0,07 | × | × | × | · | × | · | 31,2 |
 | Venuše | 26,2 | 2 | · | 0,34 | × | × | × | × | 40,9 | opar | · | 59,5 |
 | Měsíc | 2,3 | 2,3 | 0,24 | 0,07 | 0,15 | × | × | × | · | × | · | 26,9 |
@@ -45,5 +45,3 @@ i na konci řádku se srovnají dva stejné snímky a řádek platí, jen když 
 | Emissive Bloom | vidět jen u zdrojů světla | láva, kotouč Slunce, okna a lampy; na osvětlené půdě není co by zářilo |
 
 Měkké stíny se srovnávají s dřívějšími stíny (stejně ostrý okraj všude), ne s obrazem bez stínů, proto jsou čísla malá.
-
-Řádky z ranního měření před opravou reliéfu (odpoledne neopakované): Země – město večer.
