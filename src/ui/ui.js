@@ -1937,6 +1937,7 @@ export function createUI(S, A) {
     aces: 'Filmový tón ACES',
     odraz: 'Odraz ve vodě',
     kaustiky: 'Světlo na dně',
+    relief: 'Hory planet z dálky',
   };
   function drawDev() {
     $('#dev-in').innerHTML =

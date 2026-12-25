@@ -2412,6 +2412,7 @@ export function createKrajina(S, renderer) {
     aces: 1,
     odraz: 1,
     kaustiky: 1,
+    relief: 1 /* hory a krátery planet z oběžné dráhy (relief.js) */,
     ...(S.efekty || {}),
   });
   /* světlo pro mlhu a paprsky v jednotkách krajiny (nastaví update): přímé Slunce, obloha */

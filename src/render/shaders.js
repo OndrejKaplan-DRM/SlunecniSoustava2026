@@ -1,5 +1,7 @@
 // Shadery těles, Slunce, prstenců, atmosfér, ohonů komet a oblohy. Všechny, které testují hloubku, používají logaritmický
 // z-buffer three.js (rozsah od metrů po stovky AU v jedné scéně).
+import { RELIEF_LIB } from './relief.js';
+
 const NOISE = /* glsl */ `
 float h31(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -32,13 +34,14 @@ export const BODY_FS = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_fragment>
 uniform sampler2D tMap; uniform sampler2D tAux; uniform sampler2D tRing; uniform sampler2D tHi; uniform float uHi;
-uniform sampler2D tL2; uniform sampler2D tL2i; uniform vec4 uL2; uniform vec2 uL2s; uniform sampler2D tLights; uniform float uLights; uniform sampler2D tRel; uniform float uRel; uniform sampler2D tCl; uniform float uClH;
+uniform sampler2D tL2; uniform sampler2D tL2i; uniform vec4 uL2; uniform vec2 uL2s; uniform sampler2D tLights; uniform float uLights; uniform sampler2D tCl; uniform float uClH;
 uniform float uHasMap; uniform float uHasAux; uniform float uCity; uniform float uRed; uniform float uKind; uniform float uDet; uniform float uSeed; uniform float uFill; uniform float uGam;
 uniform float uAtmK; uniform float uSunR; uniform float uRad; uniform float uTime;
 uniform vec3 uCol; uniform vec3 uSun; uniform vec3 uAtmCol; uniform vec3 uPole; uniform vec3 uCtr; uniform vec3 uRingSh; uniform mat3 uRot;
 uniform vec4 uOcc[4]; uniform vec4 uAur; uniform vec3 uAurC; uniform vec3 uAurP; uniform float uExp;
 varying vec3 vO; varying vec3 vN; varying vec3 vP;
 ${NOISE}
+${RELIEF_LIB}
 void main(){
   #include <logdepthbuf_fragment>
   vec3 o = normalize(vO);
@@ -66,11 +69,12 @@ void main(){
     }
   }
   vec3 N = normalize(vN);
-  if (uRel > 0.0) { // reliéf (Měsíc, LOLA): sklony k východu (horní polovina mapy) a k severu (dolní), 128 + sklon · 160
-    float sE = texture2D(tRel, vec2(uv.x, 0.5 + uv.y * 0.5)).r, sN = texture2D(tRel, vec2(uv.x, uv.y * 0.5)).r;
+  float stin = 1.0; /* podíl přímého světla, který projde přes hory a valy kráterů ke Slunci (relief.js) */
+  if (uRel.x > 0.0) { // skutečné sklony terénu: k východu (horní polovina mapy) a k severu (dolní)
+    vec2 sk = (vec2(texture2D(tRel, vec2(uv.x, 0.5 + uv.y * 0.5)).r, texture2D(tRel, vec2(uv.x, uv.y * 0.5)).r) * 255.0 - 128.0) * uRel.x;
     vec3 E = vec3(-o.y, o.x, 0.0); float el = length(E); E = el > 1e-4 ? E / el : vec3(1.0, 0.0, 0.0);
-    vec3 gt = E * ((sE * 255.0 - 128.0) / 160.0) + cross(o, E) * ((sN * 255.0 - 128.0) / 160.0); /* spád terénu v tečné rovině */
-    N = normalize(N - (uRot * gt) * uRel);
+    N = normalize(N - uRot * (E * sk.x + cross(o, E) * sk.y)); /* spád terénu v tečné rovině */
+    if (uRel.w > 0.5) stin = relStin(o, uSun * uRot, uSunR);
   }
   if (uDet > 0.0) { // jemná kresba pod rozlišením mapy (šum podle velikosti pixelu) – jen zblízka
     float fw = length(fwidth(vO)), amp = 0.0; vec3 g = vec3(0.0);
@@ -101,6 +105,8 @@ void main(){
     float mg = max(0.0, 0.5 * (alb.r + alb.b) - alb.g) * (1.0 - aux0.g);
     alb = vec3(alb.r - 0.1 * mg, alb.g + 0.55 * mg, max(alb.b - 1.15 * mg, 0.4 * alb.b));
     alb *= 1.0 - 0.42 * clS;
+    /* hory: stín na pevnině; mrak je nad nimi, proto má osvětlení hladké koule */
+    if (uRel.x > 0.0) lit = mix(lit - max(mu0, 0.0) / 1.06 * (1.0 - stin) * (1.0 - uRel.y) * (1.0 - aux0.g), clamp((dot(normalize(vN), L) + 0.06) / 1.06, 0.0, 1.0), cl * 0.96);
     /* odlesk Slunce na vlnách (Cox a Munk 1954): rozptyl sklonů hladiny roste s větrem, σ² = 0,003 + 0,00512·v. Vítr se místo od místa mění,
        proto odlesk není hladká koule: klidná voda uprostřed září, na okraji je naopak tmavá. Pruhy ve směru pasátů; mrak odlesk zakryje. */
     vec3 H = normalize(L + V); float nh = max(dot(N, H), 0.0), sp = 0.0;
@@ -119,7 +125,7 @@ void main(){
     add += vec3(1.0, 0.72, 0.38) * city * city * smoothstep(0.08, -0.14, mu0) * (1.0 - cl * 0.7) * 0.9 * uCity;
     alb *= mix(vec3(1.0, 0.55, 0.35), vec3(1.0), smoothstep(-0.02, 0.28, mu0));
   } else if (uKind > 1.5 && uKind < 2.5) { lit = clamp((mu0 + 0.07) / 1.07, 0.0, 1.0) * (0.72 + 0.28 * pow(mu, 0.45)); }
-  else { float ls = 2.0 * m0 / (m0 + mu + 0.03); lit = mix(m0, min(ls, 1.5) * 0.62, 0.6) * step(0.0, mu0); }
+  else { float ls = 2.0 * m0 / (m0 + mu + 0.03); lit = mix(m0, min(ls, 1.5) * 0.62, 0.6) * step(0.0, mu0) * mix(uRel.y, 1.0, stin); }
   vec3 col = alb * (lit * sh * uExp + uFill) + add * uExp;
   col += alb * vec3(0.5, 0.13, 0.05) * lit * (1.0 - sh) * uRed * uExp; /* zatmění Měsíce: světlo lomené zemskou atmosférou barví stín do měděna */
   if (uAur.x > 0.0) { // polární záře: ovál kolem magnetického pólu, záclony ze šumu

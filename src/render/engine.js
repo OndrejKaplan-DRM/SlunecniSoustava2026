@@ -34,6 +34,7 @@ import { createL2 } from './l2.js';
 import { createNitro } from './nitro.js';
 import { createGranulace } from './granulace.js';
 import { createFiltry } from './slunce_filtry.js';
+import { RELIEF } from './relief.js';
 import { createKrajina } from './krajina.js';
 import { STAR_N, STAR_POS, STAR_MAG, STAR_TK, CON_LINES, CON_IDS, STAR_NAMES } from '../data/stardata.js';
 import { CON_CZ, STAR_CZ } from '../data/connames.js';
@@ -711,7 +712,7 @@ export function createEngine(canvas, overlay) {
       tLights: { value: blank },
       uLights: { value: 0 },
       tRel: { value: blank },
-      uRel: { value: 0 },
+      uRel: { value: new THREE.Vector4() },
       tCl: { value: blank } /* Země: oblačnost (NASA Blue Marble), uClH = podrobná 8192 px */,
       uClH: { value: 0 },
       uRed: { value: i === MOON ? 1 : 0 },
@@ -1117,16 +1118,22 @@ export function createEngine(canvas, overlay) {
   /* Doplňkové mapy k velké mapě (verze 1.8m), jeden kanál (R8), načítají se po velké mapě tělesa a zahazují se s ní:
      - Země: noční světla, NASA Black Marble 2016 (3 km), 8192 × 4096 (43 MB v grafice se zmenšeninami); bez nich zůstávají
        světla z malé pomocné mapy (2048 px); 3.2: oblačnost NASA Blue Marble 8192 × 4096 (bez ní 2048 px);
-     - Měsíc: reliéf (pokus) – sklony terénu k východu a k severu z výškové mapy LOLA (LRO), 5760 × 2880 každý, nad sebou
-       v jednom obrázku 5760 × 5760 (44 MB); shader podle nich nakloní normálu, takže osvětlení terénu odpovídá skutečnému
-       Slunci (u terminátoru krátery a pohoří). */
+     - Měsíc, Mars, Merkur, Země, Ceres a Vesta: reliéf – sklony terénu k východu a k severu z výškových map, 5760 × 2880
+       každý, nad sebou v jednom obrázku (44 MB); shader podle nich nakloní normálu a spočítá stíny u rozhraní dne a noci
+       (relief.js, tools/maps/relief.py). */
   const EXTRA = {
     earth: [
       { url: 'maps/hi/earth_clouds.webp', tex: 'tCl', on: 'uClH', zpet: 'mraky' },
       { url: 'maps/hi/earth_lights.webp', tex: 'tLights', on: 'uLights' },
     ],
-    moon: [{ url: 'maps/hi/moon_relief.webp', tex: 'tRel', on: 'uRel' }],
   };
+  for (const id in RELIEF)
+    (EXTRA[id] || (EXTRA[id] = [])).push({
+      url: `maps/hi/${id}_relief.webp`,
+      tex: 'tRel',
+      on: 'uRel',
+      relief: RELIEF[id],
+    });
   /* r.xt[k]: 0 = ne, 1 = stahuje se, 2 = v grafice, −1 = nejde; další mapa až po předchozí */
   function needExtra(i, k = 0) {
     const r = R[i],
@@ -1164,7 +1171,8 @@ export function createEngine(canvas, overlay) {
           /* nahraje se při prvním kreslení */
         }
         r.U[e.tex].value = t;
-        r.U[e.on].value = 1;
+        if (e.relief) r.relief = e.relief;
+        else r.U[e.on].value = 1;
         X[k] = 2;
         r.xpx = (r.xpx || 0) + bm.width * bm.height;
         wake();
@@ -1182,7 +1190,10 @@ export function createEngine(canvas, overlay) {
       if (X[k] === 2) {
         const t = r.U[e.tex].value;
         r.U[e.tex].value = (e.zpet && r[e.zpet]) || blank;
-        r.U[e.on].value = 0;
+        if (e.relief) {
+          r.relief = null;
+          r.U[e.on].value.x = 0;
+        } else r.U[e.on].value = 0;
         t.dispose();
         if (t.image && t.image.close) t.image.close();
       }
@@ -2167,6 +2178,8 @@ export function createEngine(canvas, overlay) {
             hd = Math.hypot(hx, hy, hz);
           U.uSun.value.set(-hx / hd, -hy / hd, -hz / hd);
           U.uSunR.value = 696000 / hd;
+          const rl = r.relief; /* skutečný reliéf a stíny hor (relief.js), vypínač v tajném menu */
+          if (rl) U.uRel.value.set(S.efekty && !S.efekty.relief ? 0 : 1 / rl.k, rl.nebe, rl.max, S.quality > 0 ? 1 : 0);
           const oc = occOf[i];
           for (let k = 0; k < 4; k++) {
             const j = oc[k];
