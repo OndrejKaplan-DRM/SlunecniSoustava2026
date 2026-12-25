@@ -49,7 +49,8 @@ const PRINCIPY = [
 ];
 /* kde princip na tělese nemá fyzikální smysl (v tabulce ×); tečka = smysl má, ale v tomto záběru není co ukázat */
 const VZDUCH = ['earth', 'venus', 'mars', 'titan'],
-  LED = ['europa', 'ganymede', 'callisto', 'enceladus', 'triton', 'pluto'],
+  /* látky, do kterých světlo vniká: vodní a dusíkový led, na Io jinovatka oxidu siřičitého, na Titanu ledové oblázky */
+  LED = ['europa', 'ganymede', 'callisto', 'enceladus', 'triton', 'pluto', 'io', 'titan'],
   POD_MRAKY = ['venus', 'titan'],
   nemaSmysl = (m, k) =>
     (k === 'mlha' && !VZDUCH.includes(m.id)) ||

@@ -2,7 +2,7 @@
 
 Aktualizuje se na konci každého kroku a před koncem sešny. Starší historie verzí: `docs/ZMENY.md`. Důvody rozhodnutí: `DECISIONS.md`.
 
-## STAV K PŘEDÁNÍ 25. 12. 2026, 14:42 (Ondřej 14:32: „zbyva okolo 40 minut“ do limitu)
+## STAV K PŘEDÁNÍ 25. 12. 2026, 15:00 (Ondřej 14:32: „zbyva okolo 40 minut“ do limitu)
 **Kde pokračovat: větev `iterace-35` = verze 3.3 zkušební.** Ondřej má složku `Soustava200_v3_3.zip` (364 MiB, spuštění z disku 26/26). Do `main` a na web nic.
 Hotovo 25. 12. odpoledne: dno pod obzorem, krátery bez schodů, zaoblené hřbety, hustší prstence, Merkur podle geometrického albeda, oko podle času,
 zkoušky `t_voda` (20), `test:relief` (8), nástroje `principy.mjs`, `principy_prehled.mjs`, `krajina_snimek.mjs`. Srovnání: `S200_3_3_krajina_driv_ted.jpg`.
@@ -20,7 +20,8 @@ První kroky po navázání:
    (`git worktree add --detach /tmp/zk`), tři už shodí snímky na 30 s.
 2. Zbytek regrese: `t_30b`, `t_oblaka`, `t_dosah`, `t_okna`, `tut`, příběhy (P16 přistává v Praze), telefon.
 3. Cena efektů (`MERIT=1 efekty.mjs`: pláž, jezero, útes; se zrcadlem a bez něj) a ohlas z T460.
-4. Tabulka `docs/PRINCIPY_3_3.md` a přehled PDF, jestli je Ondřej ještě nedostal.
+4. Tabulka `docs/PRINCIPY_3_3.md` a přehled `S200_3_3_dvanact_principu.pdf` (dvojice bez × s) jsou hotové a odeslané. Nejslabší dojem dělá Procedural Noise: vypínač
+   ovládá jen zrno půdy a rozdíl je malý; jestli má být půda zblízka výraznější, je to práce s látkami v `povrchy.js`.
 5. Větší kousky, ne nutně teď: „srst“ na Marsu je kresba půdy viděná pod úhlem (ne vada sítě), nejvýš zjemnit kontrast; listí a slunce v koruně.
 - Otevřené dotazy na Ondřeje (nic z toho práci nezastavuje): dojem z 3.3 na T460 (plynulost u vody, tón ACES); písmena ke kostře P12; „repo je“ pro Atelier;
   přemluvení dvou vět (P14 deuterium, P15) – nový klíč = kredity.
@@ -61,7 +62,8 @@ Mapping. Tabulka stavu, průběh kreslení, pasti a návrh vody: `docs/KRAJINA.m
 - [ ] Drobné vady viděné na snímcích 3.3: oranžový kotouč Slunce prosvítá přes korunu stromu (les 49,05° s. š., 13,55° v. d., Slunce 7°, i ve 3.2); stěny malých
       kráterů na Marsu mají kresbu protaženou svisle jako srst (Jezero, Slunce 14–22°, i ve 3.2).
 - [ ] Nové zkoušky: stín malého kamene, žádné tmavé pruhy zastínění, výpis cílů po odletu z povrchu (paměť).
-- [ ] Celá regrese, složka a zip 3.3, mřížky, tabulka principů pro Ondřeje.
+- [x] Složka a zip 3.3 (364 MiB), mřížky dřív × teď, tabulka a přehled dvanácti principů (25. 12. odpoledne).
+- [ ] Celá regrese (co běželo a co ne: tabulka nahoře).
 
 ## Iterace 34 → verze 3.2 (větev `iterace-34` z `iterace-33`, 23. 12. 2026)
 Zadání (Ondřej): 0:41 iterace kvality, asi 150 drobných oprav, „uhrančivé, odzbrojující“; 2:15 ruce a mamut podle skutečných předloh

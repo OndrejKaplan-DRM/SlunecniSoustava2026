@@ -17,9 +17,9 @@ export const KARTY = [
     k: 'kresba',
     en: 'Procedural Noise',
     cs: 'kresba půdy',
-    m: { id: 'venus', lat: 0, lon: 0, el: 40, daz: 110, skl: -13, fov: 24 },
-    kde: 'Venuše',
-    text: 'Zrna, skvrny a praskliny počítá šum a skeny hornin ve dvou měřítkách, takže se dlaždice neopakuje.',
+    m: { id: '67p', lat: 0, lon: 0, el: 14, daz: 60, skl: -19, fov: 14 },
+    kde: 'kometa 67P, půda zblízka',
+    text: 'Šumem jsou počítané hřbety, krátery i rozmístění kamenů a ty jsou na obou snímcích. Vypínač ovládá jen nejjemnější vrstvu, zrno půdy, proto je rozdíl malý.',
     plati: 'na všech tělesech',
   },
   {
@@ -53,8 +53,8 @@ export const KARTY = [
     k: 'stiny',
     en: 'Soft Directional Shadows',
     cs: 'měkké stíny',
-    m: { id: 'earth', lat: 49.05, lon: 13.55, el: 9, daz: 28, skl: -7, rano: 1, fov: 42 },
-    kde: 'Země, Šumava',
+    m: { id: 'ceres', lat: -10.5, lon: 316, el: 14, daz: 55.5, skl: -17.5, fov: 13 },
+    kde: 'Ceres, kámen v nízkém Slunci',
     text: 'Okraj stínu se rozmazává podle velikosti Slunce na obloze a vzdálenosti překážky. Vlevo jsou dřívější stíny se stejně ostrým okrajem všude.',
     plati: 'kde svítí Slunce přímo; ne na Venuši a Titanu, tam ho zakrývají mraky a opar',
   },
@@ -199,7 +199,7 @@ ${radky
     (r) =>
       `<tr>${r
         .slice(0, hl.length)
-        .map((x) => `<td class="${/^\d/.test(x) ? 'v' : 'x'}">${x}</td>`)
+        .map((x, i) => `<td class="${!i ? '' : /^\d/.test(x) ? 'v' : 'x'}">${x}</td>`)
         .join('')}</tr>`
   )
   .join('\n')}</table>
