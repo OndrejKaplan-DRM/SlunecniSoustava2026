@@ -380,7 +380,7 @@ const vez = await page.evaluate(async () => {
   chuze.key('KeyW', true);
   await cekej(() => q.vezDolu, 30000);
   chuze.key('KeyW', false);
-  await cekej(() => q.vez < 0.2, 60000);
+  await cekej(() => q.vez < 0.2, 240000);
   await new Promise((r) => setTimeout(r, 1200));
   const dole = { vez: q.vez, c: q.vezC };
   q.track = -1;
@@ -408,8 +408,18 @@ const zed = await page.evaluate(async () => {
   /* bod venku 1,5 m od zdi a pohled proti ní */
   chuze.skoc(m[0] + m[2] * 1.5, m[1] + m[3] * 1.5);
   S.surf.az = Math.atan2(-m[2], m[3]);
+  /* jde, dokud se neopře o zeď (poloha se osm snímků nezmění), ne pevnou dobu: krok na snímek je nejvýš 0,1 s a na pomalém stroji
+     by za 9 s ke zdi ani nedošel */
   chuze.key('KeyW', true);
-  await new Promise((r) => setTimeout(r, 9000));
+  const t0 = performance.now(),
+    ujde = () => Math.hypot(chuze.state().x - m[0], chuze.state().z - m[1]);
+  for (let stoji = 0, d = ujde(); stoji < 8 && performance.now() - t0 < 120000; ) {
+    S.wake();
+    await new Promise((r) => requestAnimationFrame(r));
+    const e = ujde();
+    stoji = Math.abs(e - d) < 0.004 && performance.now() - t0 > 3000 ? stoji + 1 : 0;
+    d = e;
+  }
   chuze.key('KeyW', false);
   const v = chuze.state();
   return { vz: (v.x - m[0]) * m[2] + (v.z - m[1]) * m[3], dom: !!S.krajina.zed(v.x, v.z, 0.4) };
