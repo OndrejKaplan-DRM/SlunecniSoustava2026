@@ -35,6 +35,14 @@ Stav k 24. 12. 2026, verze 3.3 (rozdělaná; dřívější stav popisu 1.2 dopln
   Poly Haven – Rock Boulder Dry (Dimitrios Savva, Rico Cilliers), Rock Face 03 (Dario Barresi, Rico Cilliers), Moon Macro 01 (Greg Zaal,
   Jenelle van Heerden, Rico Cilliers, Dario Barresi), Gravelly Sand (Dario Barresi), Snow 02 (Rob Tuytel), Damp Beach Sand a Seaside Rock
   (Dimitrios Savva), Dry River Pebbles (Amal Kumar); ambientCG – Ice003 a Lava005.
+- **Pobřeží, jezera a voda v krajině** (3.3), podrobně `zdroje/VODA.md`:
+  - břehy moří a velkých jezer Země: Natural Earth 1 : 10 milionům (volné dílo, https://www.naturalearthdata.com), přepočtené na
+    vzdálenost od břehu (`tools/krajina/pobrezi.py`, `dist/krajina/pobrezi.webp`);
+  - metanová moře Titanu a Loki Patera na Io: jména, středy a rozměry z IAU Gazetteer of Planetary Nomenclature
+    (USGS Astrogeology, https://planetarynames.wr.usgs.gov), jen čísla; žhavý okraj lávových jezer podle A. Mury a kol. (2024),
+    Communications Earth & Environment 5 (sonda Juno, přístroj JIRAM), jen čísla;
+  - vlny, třpyt, kaustiky a odraz krajiny jsou vlastní výpočet podle pramenů v `zdroje/VODA.md`; zrcadlová kamera převzatá
+    z repa Barrandov (O. Kaplan, MIT).
 - **Tónová křivka ACES** (3.3, `src/render/tonovani.js`): aproximace RRT a ODT Stephena Hilla (BakingLab, licence MIT) k Academy Color Encoding System.
 - **Povrch Slunce zblízka** (`dist/nitro/granule_*.webp`): skutečná granulace z filmu DKIST (10. 12. 2019, 705 nm), složená na dlaždici
   nástrojem `tools/slunce/granulace.py`. **Chvění Slunce ve „Zvonu“:** kulové funkce pěti druhů kmitů, počítané ve shaderu.
