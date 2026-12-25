@@ -254,13 +254,13 @@ export function createBreh(o) {
       let z = pl;
       if (u > 0) {
         const H = vyskaSkal(x, y),
-          sr = 5 + 0.75 * H,
+          sr = 3 + 0.42 * H,
           sk =
             H * (0.42 * sm(0, 0.35 * sr, S) + 0.58 * sm(0.25 * sr, sr, S)) +
             0.03 * S +
             sm(0.4, 4, S) *
               ((0.2 + 0.03 * H) * fbm(x / 5.2, y / 5.2, seed + 418, 3) +
-                0.16 * H * bl(x, y, 21, 15, seed + 432, dil) +
+                0.24 * H * bl(x, y, 23, 16, seed + 432, dil) +
                 (0.5 + 0.085 * H) * bl(x, y, 5.2, 4.3, seed + 427, dil) +
                 0.35 * bl(x, y, 1.7, 1.4, seed + 428, dil));
         z = mix(pl, Math.max(pl, sk), u);

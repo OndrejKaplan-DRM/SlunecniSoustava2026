@@ -555,6 +555,8 @@ export function createKrajina(S, renderer) {
              Lh *= gl_FragColor.a; /* průhledná hladina: opar dna už je v obraze pod ní */
              #endif
              gl_FragColor.rgb = c * Tf + Lh * (1.0 - Tf) * uFogOn;
+             /* zrcadlo nemá vícenásobné vzorky: průhlednost listí tu znamená buď je, nebo není */
+             if (uZr > 0.5) { if (gl_FragColor.a < 0.45) discard; gl_FragColor.a = 1.0; }
              #ifdef VODA
              /* 3.1: zlatá cesta drží barvu Slunce i tam, kde ji bělila odražená záře oblohy a opar u obzoru */
              if (gWat > 0.003) { vec3 hs = mix(uSunC / max(max(uSunC.r, max(uSunC.g, uSunC.b)), 1e-9), vec3(1.0), 0.08), lw = vec3(0.2126, 0.7152, 0.0722), zc = hs * dot(gl_FragColor.rgb, lw) / dot(hs, lw);
@@ -1025,8 +1027,12 @@ export function createKrajina(S, renderer) {
   };
   /* 3.3: kde na Zemi stát, podle skutečného pobřeží: kdo míří do vody do 25 km od břehu nebo na souš do 2,5 km od ní (mimo město),
      přistane na pláži; na širém moři na skalisku. Vrací { lat, lon, msg, breh | ostrov } nebo null (přesně tam, kam míří). */
-  function adjust(i, lat, lon) {
+  function adjust(i, lat, lon, utes) {
     if (B[i].id !== 'earth' || !pobreziJe()) return null;
+    if (utes) {
+      const u = najdiBreh(lat, lon, 25);
+      return u && { lat: u.lat, lon: u.lon, utes, breh: 1 };
+    }
     const d = vzdBrehu(lat * DEG, lon * DEG),
       cs = (km) => km.toLocaleString('cs-CZ', { maximumFractionDigits: km < 10 ? 1 : 0 });
     if (d > 2500 || (d > 0 && zastavenost(lat, lon) > 0.3)) return null;
@@ -1050,6 +1056,13 @@ export function createKrajina(S, renderer) {
       ostrov: 1,
       msg: `🌊 Uprostřed ${jez ? 'jezera' : 'moře'}: stojíš na malém skalisku nad hladinou.${v ? ` Nejbližší pevnina je asi ${cs(Math.round(v.km))} km odtud.` : ''}`,
     };
+  }
+  /* směr od břehu do vnitrozemí [východ, sever] a směr k vodě v místě těsně u břehu (azimut, rad; jinde null) */
+  const smerBrehu = (la, lo) => dovnitr(la, lo, 1.2) || dovnitr(la, lo, 4);
+  function kVode(i, lat, lon) {
+    if (B[i].id !== 'earth' || !pobreziJe() || Math.abs(vzdBrehu(lat * DEG, lon * DEG)) >= 260) return null;
+    const s = smerBrehu(lat * DEG, lon * DEG);
+    return s ? Math.atan2(-s[0], -s[1]) : null;
   }
   /* břeh kolem místa přistání (breh.js); místo, které někdo zadal přímo do vody nebo těsně k ní, se chová jako pláž nebo skalisko */
   const brehy = new Map();
@@ -1076,7 +1089,7 @@ export function createKrajina(S, renderer) {
         blizko = Math.abs(d) < 260;
       o = {
         vzd: vzdBrehu,
-        smer: dovnitr(la, lo, 1.2) || dovnitr(la, lo, 4),
+        smer: smerBrehu(la, lo),
         clen: ok.clenitost,
         jezero: druhVody(la, lo) === 'jezero',
         plaz: blizko && !q.utes,
@@ -2708,6 +2721,7 @@ export function createKrajina(S, renderer) {
     render,
     prep,
     adjust,
+    kVode,
     on: () => !!S.surf && !S.surf.quiet && S.krajinaOn !== false,
     state: () => ({
       ...stat,

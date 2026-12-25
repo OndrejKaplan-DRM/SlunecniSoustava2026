@@ -207,6 +207,7 @@ export function createPovrch(S, A, ui) {
       quiet: !!opt.quiet,
       lt: opt.lt,
       snih: opt.snih,
+      utes: opt.utes,
     });
     const q = S.surf,
       order = [SUN, par[i] !== SUN ? par[i] : -1, i === EARTH ? MOON : EARTH].filter((j) => j >= 0 && j !== i);
@@ -233,6 +234,14 @@ export function createPovrch(S, A, ui) {
     if (OBRI.has(B[i].id) && best && !op && !(opt.track >= 0)) {
       q.az = best.az + 0.42;
       if (B[i].id !== 'saturn') q.el = Math.min(q.el, 5.5 * DEG);
+    }
+    /* 3.3: na břehu se stojí čelem k vodě, trochu stranou (na tu stranu, kde je Slunce), ať je vidět i pláž */
+    const kv = S.krajina && S.krajina.kVode && !opt.quiet ? S.krajina.kVode(i, lat, lon) : null;
+    if (kv !== null && !(opt.track >= 0) && opt.az === undefined) {
+      const d = best ? dAng(kv, best.az) : 0.6,
+        k = Math.abs(d) < 100 * DEG ? Math.max(20 * DEG, Math.min(38 * DEG, Math.abs(d))) : 30 * DEG;
+      q.az = kv + (d < 0 ? -k : k);
+      if (!best || Math.abs(dAng(q.az, best.az)) > 45 * DEG) q.el = -4 * DEG;
     }
     /* přesně zadaný směr pohledu (referenční snímky, zkoušky): azimut od severu k východu a výška ve stupních */
     if (opt.az !== undefined) q.az = opt.az * DEG;
@@ -287,10 +296,17 @@ export function createPovrch(S, A, ui) {
         q.desc.tH = performance.now();
         q.desc.f = za > 1 ? 1.9 : 1.4;
       }
-      if (!za && S.krajina && S.krajina.vyhled) q.desc.gD = S.krajina.vyhled(i, lat, lon, q.desc.azT, q.desc.gD);
+      if (kv !== null) {
+        /* 3.3: břeh – přílet z vnitrozemí nad stromy, moře se otevře až na konci; kamera dosedne na pláž, ne do vody */
+        q.desc.gD = 280;
+        q.desc.od = 1;
+        q.desc.nad = Math.max(q.desc.nad, 26);
+        q.desc.tH = performance.now();
+        q.desc.f = Math.max(q.desc.f || 0, 1.6);
+      } else if (!za && S.krajina && S.krajina.vyhled) q.desc.gD = S.krajina.vyhled(i, lat, lon, q.desc.azT, q.desc.gD);
       q.gx = q.gz = undefined;
       /* 3.2: kde kamera dosedne a začne chodec – tam město (budovy.js) položí náměstí */
-      q.stan = [Math.sin(q.desc.azT) * q.desc.gD, -Math.cos(q.desc.azT) * q.desc.gD];
+      q.stan = q.desc.od ? [0, 0] : [Math.sin(q.desc.azT) * q.desc.gD, -Math.cos(q.desc.azT) * q.desc.gD];
       q.walk = null;
       q.el = EL_DOWN;
       q.az = tr.az0;
@@ -403,7 +419,7 @@ export function createPovrch(S, A, ui) {
   function glide(q, d, u) {
     const s0 = Math.max(0, Math.min(1, (u - d.uH) / Math.max(1e-3, 1 - d.uH))),
       gp = s0 * s0 * (3 - 2 * s0),
-      D = d.gD * gp,
+      D = d.gD * (d.od ? gp - 1 : gp),
       x = Math.sin(d.azT) * D,
       z = -Math.cos(d.azT) * D,
       ya = S.krajina && S.krajina.yAt ? S.krajina.yAt(x, z) : null,
@@ -834,7 +850,7 @@ export function createPovrch(S, A, ui) {
     exit,
     info,
     /* krajina umí přistání posunout z moře na pevninu (render/krajina.js) */
-    adjust: (i, la, lo) => (adjust ? adjust(i, la, lo) : S.krajina ? S.krajina.adjust(i, la, lo) : null),
+    adjust: (i, la, lo, u) => (adjust ? adjust(i, la, lo) : S.krajina ? S.krajina.adjust(i, la, lo, u) : null),
   });
   /* 2.2: kolečkem ven při nejširším zorném poli = vzlet (uživatel chce zpátky do vesmíru) */
   /* 2.4: okraj rozsahu kolečka – nápověda (jednou za 20 s) a kroužek průběhu záměrného gesta (vzlet / přistání) */

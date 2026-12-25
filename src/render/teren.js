@@ -599,9 +599,14 @@ export function* buildTerenGen(o) {
       if (br && bk !== 'more' && (BT[1] > 0.003 || BT[2] > 0.003)) {
         /* 3.3: pláž a pobřežní skála přes barvu z mapy; na temeni skal roste tráva */
         const M = br.M,
-          pl = BT[2],
+          /* v dálce je pláž užší než dílek mřížky: její barva by se rozlila na celý svah */
+          uz = 1 - Math.max(0, Math.min(1, (minD - 14) / 50)),
+          pl = BT[2] * uz,
           n1 = fbm(x / 4.5, y / 4.5, seed + 441, 3),
-          sk = BT[1] * (1 - (bk === 'les' && !br.ostrov ? 0.85 : 0.2) * Math.max(0, Math.min(1, (BT[3] - 9) / 16))),
+          sk =
+            (0.4 + 0.6 * uz) *
+            BT[1] *
+            (1 - (bk === 'les' && !br.ostrov ? 0.85 : 0.2) * Math.max(0, Math.min(1, (BT[3] - 9) / 16))),
           a1 = 0.97 + 0.12 * n1,
           a2 = 0.86 + 0.5 * n1;
         c0 += (M.pisek[0] * a1 - c0) * pl;

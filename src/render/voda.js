@@ -97,7 +97,7 @@ float hladY(vec2 p){ return uVo.x - dot(p, p) * uVo.y + priboj(p); }
 float kaustika(vec2 p, float h){
   float n = clamp(log2(max(h, 0.01) / uVn.y), -2.0, 2.0), f = min(floor(n), 1.0), t = n - f, m = 1.0 / (${DLAZDICE.toFixed(1)} * exp2(f));
   vec2 dx = dFdx(p) * m, dy = dFdy(p) * m;
-  float a = textureGrad(tKau, p * m, dx, dy).r, b = textureGrad(tKau, p * m * 0.5 + 0.37, dx * 0.5, dy * 0.5).r;
+  float a = textureGrad(tKau, p * m + f * 0.37, dx, dy).r, b = textureGrad(tKau, p * m * 0.5 + (f + 1.0) * 0.37, dx * 0.5, dy * 0.5).r;
   float s = uVn.z * smoothstep(0.0, 0.28 * uVn.y, h) * (1.0 - smoothstep(6.0 * uVn.y, 15.0 * uVn.y, h));
   return mix(1.0, mix(a, b, smoothstep(0.15, 0.85, t)), s);
 }`;
@@ -129,7 +129,7 @@ if (uVo.w > 0.5 && gHl > -1.2) {
     gMok = max(gMok, 1.0 - smoothstep(uVo.z * 2.0 + 0.05, uVo.z * 4.0 + 0.3, hv));
     #endif
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.62, 0.61, 0.60), gMok); /* vodou nasáklá zrnka odrážejí méně (Lekner a Dorf 1988) */
-    gDr = mix(gDr, 0.30, gMok * 0.9); gF0 = mix(gF0, 0.022, gMok);
+    gDr = mix(gDr, 0.42, gMok * 0.9); gF0 = mix(gF0, 0.022, gMok);
   }
 }`;
 /* po osvětlení: útlum světla po cestě od Slunce, od oblohy a k oku, kaustiky a rozptyl ve vodě */
@@ -181,34 +181,41 @@ reflectedLight.directDiffuse = uVr * uVe; reflectedLight.indirectDiffuse = vec3(
   const mat2 R1 = mat2(0.80, 0.60, -0.60, 0.80), R2 = mat2(0.39, -0.92, 0.92, 0.39);
   float me = smoothstep(0.0, 2.5, vHlb), jz = uVh.z;
   vec4 a = texture2D(tVln, P / 6.0), b = texture2D(tVln, R1 * P / 21.0 + 0.23), c = texture2D(tVln, R2 * P / 1.9 + 0.61), d = texture2D(tVln, R2 * P / 77.0 + 0.4);
-  vec4 A = uVn.x * vec4(0.45, 0.46 * mix(0.35, 1.0, me), 0.26, 0.36 * me);
+  float vit = 1.0;
+  /* jezero: vítr ho čeří po pruzích, mezi nimi je hladina skoro zrcadlo */
+  if (jz > 0.5) { float w1 = textureLod(uDet, P * vec2(0.0016, 0.0021) + vec2(uVn.w * 0.0004, 0.0), 3.5).r + 0.4 * textureLod(uDet, P * 0.0083 + 0.2, 3.0).r; vit = mix(0.12, 1.5, smoothstep(0.66, 0.84, w1)); }
+  vec4 A = uVn.x * vit * vec4(0.45, 0.46 * mix(0.35, 1.0, me), 0.26, 0.36 * me * (1.0 - 0.7 * jz));
   vec2 g = a.xy * A.x + (b.xy * R1) * A.y + (c.xy * R2) * A.z + (d.xy * R2) * A.w,
     rz = max(a.zw - a.xy * a.xy, 0.0) * A.x * A.x + max(b.zw - b.xy * b.xy, 0.0) * A.y * A.y + max(c.zw - c.xy * c.xy, 0.0) * A.z * A.z + max(d.zw - d.xy * d.xy, 0.0) * A.w * A.w;
-  float mss = rz.x + rz.y + 0.0015 * uVn.x + 0.00004;
-  /* příboj: hřbety rovnoběžné s břehem, k němu se zkracují a lámou; čeří je velký šum, takže nejsou souvislé */
+  float mT = 0.05 * dot(A, A) + 0.0015 * uVn.x + 0.00004;
+  /* u obzoru pokrývá bod obrazu stovky metrů: všechny vlny jsou menší než on a zbude z nich jen drsnost */
+  float fv = 1.0 - smoothstep(30.0, 160.0, max(length(dFdx(P)), length(dFdy(P)))); g *= fv;
+  float mss = mix(mT, rz.x + rz.y + 0.0015 * uVn.x + 0.00004, fv);
+  /* příboj: hřbety rovnoběžné s břehem, k němu se zkracují a lámou se tam, kde je hloubka srovnatelná s jejich výškou (uVo.z) */
   float pe = 0.0;
   if (uVh.y > 0.0 && vBrh < 70.0) {
-    float sum1 = texture2D(uDet, P * 0.0045).r + 0.5 * texture2D(uDet, P * 0.013 + 0.3).r, fz = sqrt(max(vBrh, 0.0) + 1.5) * 1.25 + uVn.w * 0.42 + sum1 * 2.6, u = fract(fz), id = floor(fz);
-    float sl = fract(sin(id * 12.99) * 43758.5) * 0.6 + 0.4, vy = smoothstep(55.0, 12.0, vBrh) * smoothstep(0.05, 0.35, vHlb) * uVh.y * sl;
-    float hr = smoothstep(0.72, 0.95, u) * (1.0 - smoothstep(0.95, 1.0, u));
+    float sum1 = textureLod(uDet, P * 0.0045, 4.5).r + 0.6 * textureLod(uDet, P * 0.017 + 0.3, 4.0).r, sum2 = texture2D(uDet, P * 0.031 + 0.7).r,
+      fz = sqrt(max(vBrh, 0.0) + 1.5) * 1.25 + uVn.w * 0.38 + sum1 * 3.2, u = fract(fz), id = floor(fz);
+    float sl = fract(sin(id * 12.99) * 43758.5) * 0.7 + 0.3, vy = smoothstep(55.0, 12.0, vBrh) * smoothstep(0.05, 0.3, vHlb) * uVh.y * sl;
     vec2 ds = vec2(dFdx(vBrh), dFdy(vBrh)), dPx = dFdx(P), dPy = dFdy(P);
     float dt = dPx.x * dPy.y - dPx.y * dPy.x;
     vec2 sm = abs(dt) > 1e-9 ? vec2(ds.x * dPy.y - ds.y * dPx.y, ds.y * dPx.x - ds.x * dPy.x) / dt : vec2(0.0);
-    g += clamp(sm, -1.5, 1.5) * (smoothstep(0.6, 0.86, u) - 1.0 * smoothstep(0.86, 0.97, u) * 1.6 + 0.6 * smoothstep(0.97, 1.0, u)) * 0.16 * vy;
-    /* pěna: na lámajícím se hřbetu, za ním se trhá do krajky a mizí; u čáry vody běží tam a zpátky */
+    g += clamp(sm, -1.5, 1.5) * (smoothstep(0.6, 0.86, u) - 1.6 * smoothstep(0.86, 0.97, u) + 0.6 * smoothstep(0.97, 1.0, u)) * 0.16 * vy;
+    /* pěna: čelo lámajícího se hřbetu, za ním se trhá do krajky a mizí; u čáry vody běží tam a zpátky */
     float kr1 = texture2D(tKau, P / 1.35 + g * 0.3).r, kr2 = texture2D(tKau, R1 * P / 3.1).r, krajka = smoothstep(0.55, 1.5, 0.55 * kr1 + 0.45 * kr2);
-    float lom = smoothstep(0.9, 0.35, vHlb) * vy;
-    pe = lom * (hr * 0.9 + (1.0 - smoothstep(0.0, 0.55, u)) * 0.75 * krajka);
-    float okr = 1.0 - smoothstep(0.015, 0.085 + 0.05 * sum1, vHlb);
-    pe = max(pe, okr * uVh.y * (0.30 + 0.60 * krajka) * smoothstep(0.0, 0.012, vHlb));
-    float ska = smoothstep(0.2, 0.9, vHlb) * (1.0 - smoothstep(0.3, 1.6 + 2.6 * sum1 * (0.7 + 0.3 * sin(uVn.w * 0.7 + sum1 * 9.0)), vBrh));
-    pe = max(pe, ska * uVh.y * (0.25 + 0.75 * krajka));
-    pe = clamp(pe, 0.0, 0.92);
+    float vv = max(uVo.z, 0.02), lom = smoothstep(7.0 * vv, 2.2 * vv, vHlb) * smoothstep(0.0, 0.6 * vv, vHlb) * uVh.y * smoothstep(0.35, 0.75, sl + 0.5 * sum2 - 0.2);
+    pe = lom * (smoothstep(0.80, 0.97, u) * (1.0 - smoothstep(0.975, 1.0, u)) * (0.45 + 0.55 * krajka) + (1.0 - smoothstep(0.0, 0.45, u)) * 0.7 * krajka);
+    float okr = 1.0 - smoothstep(0.012, 0.05 + 0.07 * sum2, vHlb);
+    pe = max(pe, okr * uVh.y * (0.22 + 0.62 * krajka) * smoothstep(0.0, 0.012, vHlb));
+    /* u skal, kde je hned hluboko, se voda zpění kolem kamenů */
+    float ska = smoothstep(0.2, 0.9, vHlb) * (1.0 - smoothstep(0.3, 0.9 + 3.4 * sum2 * (0.7 + 0.3 * sin(uVn.w * 0.7 + sum1 * 9.0)), vBrh));
+    pe = max(pe, ska * uVh.y * (0.2 + 0.8 * krajka));
+    pe = clamp(pe, 0.0, 0.92) * (1.0 - smoothstep(160.0, 600.0, dW)); /* v dálce je pásek pěny tenčí než bod obrazu */
   }
   vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
   /* odvrácené plošky vln schovají hřbety před nimi, vidět jsou hlavně ty skloněné k oku (Gaussovo rozdělení sklonů): u obzoru se
      proto odráží vyšší, tmavší obloha a moře je tam tmavší než nebe */
-  float mT = 0.05 * dot(A, A) + 0.0015 * uVn.x + 0.00004, s1 = sqrt(mT * 0.5), vh = length(Vw.xz) + 1e-4, xx = Vw.y / (vh * s1), nt = s1 / sqrt(0.638 + xx * xx);
+  float s1 = sqrt(mT * 0.5), vh = length(Vw.xz) + 1e-4, xx = Vw.y / (vh * s1), nt = s1 / sqrt(0.638 + xx * xx);
   vec3 kO = vec3(Vw.x, 0.0, Vw.z) / vh, Ne = normalize(N + kO * nt);
   float NV = clamp(dot(Ne, Vw), 0.01, 1.0), F = 0.02 + 0.98 * pow(1.0 - NV, 5.0);
   vec3 Rf = reflect(-Vw, Ne); Rf.y = max(Rf.y, 0.012); Rf = normalize(Rf);
@@ -221,12 +228,12 @@ reflectedLight.directDiffuse = uVr * uVe; reflectedLight.indirectDiffuse = vec3(
   float zak = 0.0;
   if (uZrA > 0.0) {
     /* zrcadlo: odražený paprsek od vlnky se promítne do obrazu zrcadlové kamery; tři vzorky podél pohledu protáhnou odraz jako na skutečné vodě */
-    vec4 z = vec4(0.0);
+    vec4 z = vec4(0.0); float lod = clamp(log2(1.0 + sqrt(mss) * uRes.y * 0.10), 0.0, 4.0);
     for (int i = 0; i < 3; i++) {
       vec3 n3 = normalize(N + kO * (nt + (float(i) - 1.0) * 0.8 * s1)), r3 = reflect(-Vw, n3); r3.y = max(r3.y, 0.004);
       vec4 q = uZrM * vec4(vec3(P.x, uVo.x - dot(P, P) * uVo.y, P.y) + r3 * 30.0, 1.0);
       vec2 u = clamp(q.xy / max(q.w, 1e-3), 0.002, 0.998);
-      z += textureLod(tZrc, u, 0.0);
+      z += textureLod(tZrc, u, lod);
     }
     z /= 3.0; zak = clamp(z.a, 0.0, 1.0) * uZrA;
     Ls = Ls * (1.0 - zak) + z.rgb * uZrA;
@@ -440,7 +447,8 @@ export function createVoda({ renderer, tri, orth }) {
       if (rtZ) rtZ.dispose();
       rtZ = new THREE.WebGLRenderTarget(w, h, {
         type: THREE.HalfFloatType,
-        minFilter: THREE.LinearFilter,
+        generateMipmaps: true,
+        minFilter: THREE.LinearMipmapLinearFilter,
         magFilter: THREE.LinearFilter,
       });
     }

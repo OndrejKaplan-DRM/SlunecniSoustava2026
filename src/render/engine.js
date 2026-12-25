@@ -1720,6 +1720,7 @@ export function createEngine(canvas, overlay) {
       quiet: !!o.quiet,
       lt: o.lt !== false,
       snih: o.snih /* 3.1: sníh zadaný příběhem (0–1); jinak podle podnebí a data */,
+      utes: o.utes /* 3.3: výška útesu (m), na jehož hraně se stojí (data/mista.js) */,
     };
     surfFrame(S.surf);
     S.on.focus(o.i);

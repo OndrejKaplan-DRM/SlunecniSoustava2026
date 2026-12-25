@@ -341,6 +341,7 @@ export function createVyprava(S, A, ui, povrch, obloha) {
           az: (m.surf.az * 180) / Math.PI,
           el: (m.surf.el * 180) / Math.PI,
           fov: m.surf.fov,
+          utes: m.surf.utes,
         });
     }
     ulozeno = null;

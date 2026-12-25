@@ -202,14 +202,21 @@ export const PUDA_BARVA = `
     gDr = clamp(mix(0.88, mix(a.a, b.a, m) + uLb.z, fd), 0.1, 1.0);
   }
   #ifdef ZEME_PZ
-  if (kR > 0.02 && dd > 9.0) {
-    /* pobřežní skála z dálky: tentýž sken ve větším měřítku (dlaždice 11 a 38 m) ze strany i shora, ať útes nevypadá jako písek */
-    vec3 nW = normalize(cross(dFdx(vWp), dFdy(vWp))); float st = smoothstep(0.5, 0.8, abs(nW.y)), fz = kR * smoothstep(9.0, 30.0, dd) * (1.0 - smoothstep(900.0, 2600.0, dd));
-    vec2 s1 = mix(abs(nW.x) > abs(nW.z) ? vWp.zy : vWp.xy, vWp.xz, step(0.5, st));
-    vec4 c1 = textureGrad(tLat, vec3(s1 * 0.091, uLk.x), dFdx(vWp.xz) * 0.091 + dFdx(vWp.yy) * 0.06, dFdy(vWp.xz) * 0.091 + dFdy(vWp.yy) * 0.06),
-      c2 = textureGrad(tLat, vec3(s1.yx * 0.026 + 0.4, uLk.x), dFdx(vWp.xz) * 0.026 + dFdx(vWp.yy) * 0.018, dFdy(vWp.xz) * 0.026 + dFdy(vWp.yy) * 0.018);
-    diffuseColor.rgb *= mix(1.0, 4.0 * c1.r * c2.r, 0.85 * fz);
-    vec3 sg = sklonS(c1) + 0.8 * sklonS(c2); gKg += (st > 0.5 ? sg : abs(nW.x) > abs(nW.z) ? vec3(0.0, sg.z, sg.x) : vec3(sg.x, sg.z, 0.0)) * 1.4 * fz * uEf.x;
+  if (kR > 0.02 && dd > 7.0) {
+    /* pobřežní skála z dálky: tentýž sken roztažený po vrstvách (vodorovně) a po svislých puklinách, ať útes nevypadá jako písek;
+       na plochých místech shora */
+    vec3 nW = normalize(cross(dFdx(vWp), dFdy(vWp))); float st = 1.0 - smoothstep(0.62, 0.88, abs(nW.y)), fz = kR * smoothstep(7.0, 26.0, dd) * (1.0 - smoothstep(1500.0, 4000.0, dd));
+    vec2 od = normalize(vec2(-nW.z, nW.x) + 1e-4); /* podél stěny */
+    float al = dot(vWp.xz, abs(od.x) > abs(od.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0)), vl = texture2D(uDet, vWp.xz * 0.011).r;
+    vec2 w1 = vec2(al * 0.021, vWp.y * 0.16 + 0.9 * vl), w2 = vec2(al * 0.11 + 0.4 * vl, vWp.y * 0.028), w3 = vWp.xz * 0.083;
+    vec2 ax = dFdx(vWp.xz), ay = dFdy(vWp.xz); float hx1 = dFdx(vWp.y), hy1 = dFdy(vWp.y), lx = max(abs(ax.x), abs(ax.y)), ly = max(abs(ay.x), abs(ay.y));
+    vec4 c1 = textureGrad(tLat, vec3(w1, uLk.x), vec2(lx * 0.021, hx1 * 0.16), vec2(ly * 0.021, hy1 * 0.16)),
+      c2 = textureGrad(tLat, vec3(w2, uLk.x), vec2(lx * 0.11, hx1 * 0.028), vec2(ly * 0.11, hy1 * 0.028)),
+      c3 = textureGrad(tLat, vec3(w3, uLk.x), ax * 0.083, ay * 0.083);
+    float tm = mix(2.0 * c3.r, 4.0 * c1.r * c2.r, st);
+    diffuseColor.rgb *= mix(1.0, clamp(tm, 0.25, 1.9), 0.9 * fz);
+    vec3 s1 = sklonS(c1), s2 = sklonS(c2), s3 = sklonS(c3);
+    gKg += (mix(vec3(s3.x, 0.0, s3.z), vec3(0.0, 1.3 * s1.z, 0.0) + vec3(od.x, 0.0, od.y) * 1.3 * s2.x, st)) * 1.5 * fz * uEf.x;
   }
   #endif
 }`;

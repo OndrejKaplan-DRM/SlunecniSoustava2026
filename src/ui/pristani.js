@@ -134,12 +134,13 @@ export function createPristani(S, A, ui, P0) {
         S.wake();
       } else {
         /* předání: kamera na povrchu ve stejné výšce, kolmo dolů, se stejnou orientací obrazu */
-        const { lat, lon, az, a0 } = st,
+        const { lat, lon, az, utes, a0 } = st,
           az0 = orbitUpAz(fo);
         finish();
         P0.enter(i, lat, lon, {
           landed: true,
           ...(az === undefined ? {} : { az, el: -4 }),
+          utes,
           trans: { t0: performance.now() - t * 1000, a0, az0 },
         });
       }
@@ -282,9 +283,13 @@ export function createPristani(S, A, ui, P0) {
     const i = st.i;
     let [lat, lon] = ll || S.subPoint(i);
     st.d0 = dirNow();
+    /* 2.3: známé místo může mít doporučený směr pohledu (okraj kaldery Olympu → do kaldery), 3.3: a výšku útesu */
+    const zn = (PLACES[B[i].id] || []).find((p) => p[3] !== undefined && gc(lat, lon, p[1], p[2]) * DEG * B[i].R < 3);
+    st.az = zn && zn[3];
+    st.utes = zn && zn[4];
     /* krajina umí místo posunout (např. z oceánu na nejbližší pevninu) */
     if (P0.adjust) {
-      const a = P0.adjust(i, lat, lon);
+      const a = P0.adjust(i, lat, lon, st.utes);
       if (a) {
         if (a.msg) ui.toast(a.msg, 6000);
         lat = a.lat;
@@ -297,10 +302,6 @@ export function createPristani(S, A, ui, P0) {
     st.t0 = performance.now();
     pan.classList.remove('on');
     A.play('brake');
-    /* 2.3: známé místo může mít doporučený směr pohledu (okraj kaldery Olympu → do kaldery) */
-    st.az = undefined;
-    for (const p of PLACES[B[i].id] || [])
-      if (p[3] !== undefined && gc(lat, lon, p[1], p[2]) * DEG * B[i].R < 3) st.az = p[3];
     /* 2.4: výška nad místem na začátku sestupu a výška předání (u malých nepravidelných těles nad nejvyšším bodem) */
     siteFrame(i, lat, lon, S.jd, fo);
     const drop = siteDrop(i, fo, shape[i].rmax);

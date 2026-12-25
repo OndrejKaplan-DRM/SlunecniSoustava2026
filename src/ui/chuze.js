@@ -266,12 +266,19 @@ export function createChuze(S, A, ui) {
     /* --- pohyb s kolizí (kameny jako válce; na nízký kámen se vystoupí) --- */
     const nx = W.x + W.vx * dt,
       nz = W.z + W.vz * dt;
-    /* 2.4: do moře se nejde – břeh je jako zeď */
+    /* 3.3: do vody se dá brodit po pás (klade odpor), dál už ne */
+    const hl = S.krajina.hloubka ? S.krajina.hloubka(W.x, W.z) : 0;
+    if (hl > 0.05) {
+      const br = Math.exp(-dt * 5 * Math.min(1, hl));
+      W.vx *= br;
+      W.vz *= br;
+    }
     if (S.krajina.water && S.krajina.water(nx, nz)) {
       W.vx = W.vz = 0;
       if (!W.wHint) {
         W.wHint = true;
-        ui.toast(kid() ? '🌊 Dál je moře – plavat tady neumíme.' : '🌊 Dál je moře.', 2500);
+        const co = S.krajina.breh && S.krajina.breh() && S.krajina.breh().jezero ? 'jezero' : 'moře';
+        ui.toast(kid() ? `🌊 Dál je hluboko – plavat tady neumíme.` : `🌊 Dál je ${co} hluboké.`, 2500);
       }
       return;
     }
