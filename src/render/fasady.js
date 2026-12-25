@@ -135,7 +135,7 @@ export function nactiFasady(uspora, hotovo) {
 /* noční vidění barvy potlačuje; co svítí (okna, lampy), si svou barvu nechá */
 export const sviti = (fs, co) =>
   fs
-    .replace('uNight * 0.8)', 'uNight * 0.8 * (1.0 - smoothstep(0.02, 0.2, totalEmissiveRadiance.r)))')
+    .replace('(1.0 - gLav)', '(1.0 - max(gLav, smoothstep(0.02, 0.2, totalEmissiveRadiance.r)))')
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n  totalEmissiveRadiance += ${co};`);
 
 /* kaluže světla pouličních lamp (lampy stojí ve stejné síti, budovy.js); potřebuje uMe a uVec */
@@ -210,8 +210,8 @@ void silnice(vec2 p, inout vec3 c) {
   c = mix(c, V, 1.0 - smoothstep(2.7 - w, 2.7 + w + 0.12, s + n * 0.25));
 }`;
 export const ULICE_BARVA = `
-if (uMe.z > 1.0 && gHl < -1.6) ulice(vWp.xz, diffuseColor.rgb);
-if (dot(uSi[0].zw, uSi[0].zw) > 1.0 && gHl < -1.6) silnice(vWp.xz, diffuseColor.rgb);`;
+if (uMe.z > 1.0 && gHl < -3.1) ulice(vWp.xz, diffuseColor.rgb);
+if (dot(uSi[0].zw, uSi[0].zw) > 1.0 && gHl < -3.1) silnice(vWp.xz, diffuseColor.rgb);`;
 export const ULICE_NORM = `
   if (uMe.z > 1.0 && dot(gUn, gUn) > 1e-5) {
     float cs = cos(uMe.w), sn = sin(uMe.w);

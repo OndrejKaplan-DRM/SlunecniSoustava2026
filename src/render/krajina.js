@@ -26,7 +26,7 @@ import {
   prstenceUniformy,
   prstenceZar,
 } from './prstence.js';
-import { denRoku, buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi, snih, travaBarva } from './stromy.js';
+import { buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi, snih, travaBarva } from './stromy.js';
 import { buildBudovy, nactiSvetla, zastavenost, mestoKruh, ZADNE } from './budovy.js';
 import { buildMobiliar, mobiliarPatch } from './mobiliar.js';
 import { createBlizke, strom3dPatch } from './stromy3d.js';
@@ -44,8 +44,8 @@ import {
   sviti,
 } from './fasady.js';
 import { TONE, TON } from './tonovani.js';
-import { nactiPobrezi, pobreziJe, vzdBrehu, druhVody, dovnitr, najdiBreh, okoliBrehu } from './pobrezi.js';
-import { createBreh, zamrzla } from './breh.js';
+import { createBrehy, nactiPobrezi, pobreziJe } from './brehy.js';
+import { LV, LAVA_ZAR, LAVA_PARS, LAVA_SVETLO } from './lava.js';
 import {
   VO,
   VH,
@@ -439,6 +439,7 @@ export function createKrajina(S, renderer) {
     /* 2.4: světlo Slunce a Měsíce pro odlesky na vodě; 3.3: voda.js */
     ...VO,
     ...VH,
+    ...LV,
     uSunC: { value: new THREE.Vector3() },
     uMoonC: { value: new THREE.Vector3() },
     uSunAR: { value: 0.0047 },
@@ -447,7 +448,7 @@ export function createKrajina(S, renderer) {
     uTT: { value: black },
     uProjW: { value: new THREE.Matrix4() },
   };
-  /* zem = půda Země (podíly písku a štěrku, ulice), hlad = vodní hladina (1) a její podklad (2; voda.js) */
+  /* zem = půda Země (podíly písku a štěrku, ulice), hlad = vodní hladina (1), její podklad (2; voda.js) a láva (3; lava.js) */
   const patch = (mat, detail, vis, deck, zem, hlad) => {
     const zeme = zem && detail === true,
       latka = !deck && !!detail; /* 3.3: látka ze skenů (půda, kameny) */
@@ -472,7 +473,7 @@ export function createKrajina(S, renderer) {
       sh.fragmentShader = sh.fragmentShader
         .replace(
           '#include <common>',
-          `#include <common>\nvarying vec3 vWp;${latka ? '\n#define LOM 1' : ''}${hlad === 2 ? '\n#define PODKLAD 1' : ''}\nvec3 vWp0(){ return vWp; }\nvec3 gWp;\n#define vWp gWp${vis ? '\nvarying float vVis;' : ''}\nuniform sampler2D uSkyL, uDet;\nuniform vec2 uRes;\nuniform float uExpS, uFogOn, uDetK, uDetS, uDetR, uNight, uSunFrac, uLS, uHobs, uHsc, uReg, uHdr;\nuniform vec3 uExt, uNG, uSunV, uPros;\n${TONE}${deck ? DECK_PARS : ''}${VODA_PARS}${hlad ? HLADINA_PARS : ''}${LATKA_PARS}${detail === 2 ? '\n#define KAMEN 1' : ''}\nfloat gVid = 1.0;${zeme ? '\nvarying vec2 vPz;\nuniform vec3 uOdraz;\n#define ZEME_PZ 1' + ULICE_PARS : ''}`
+          `#include <common>\nvarying vec3 vWp;${latka ? '\n#define LOM 1' : ''}${hlad === 2 ? '\n#define PODKLAD 1' : ''}\nvec3 vWp0(){ return vWp; }\nvec3 gWp;\n#define vWp gWp${vis ? '\nvarying float vVis;' : ''}\nuniform sampler2D uSkyL, uDet;\nuniform vec2 uRes;\nuniform float uExpS, uFogOn, uDetK, uDetS, uDetR, uNight, uSunFrac, uLS, uHobs, uHsc, uReg, uHdr;\nuniform vec3 uExt, uNG, uSunV, uPros;\n${TONE}${deck ? DECK_PARS : ''}${VODA_PARS}uniform vec4 uLv;\nfloat gLav = 0.0;${hlad === 3 ? LAVA_PARS : hlad ? HLADINA_PARS : ''}${LATKA_PARS}${detail === 2 ? '\n#define KAMEN 1' : ''}\nfloat gVid = 1.0;${zeme ? '\nvarying vec2 vPz;\nuniform vec3 uOdraz;\n#define ZEME_PZ 1' + ULICE_PARS : ''}`
         )
         .replace('#include <logdepthbuf_fragment>', `#include <logdepthbuf_fragment>${latka ? VODA_HLOUBKA : ''}`)
         /* 3.3: poloha bodu pro kresbu látek; pod hladinou se posouvá lomem světla ve vlnách */
@@ -502,7 +503,7 @@ export function createKrajina(S, renderer) {
         .replace('#include <lights_fragment_begin>', SVETLA)
         .replace(
           '#include <lights_fragment_end>',
-          `#include <lights_fragment_end>${vis ? '\n { float vs = max(0.010, uSt.x * 1.15); gVid = smoothstep(0.006 - vs, 0.006 + vs, vVis); } reflectedLight.directDiffuse *= mix(1.0, gVid, uSunFrac);' : ''}${deck ? DECK_LIGHT : ''}${hlad ? HLADINA_SVETLO : ''}
+          `#include <lights_fragment_end>${vis ? '\n { float vs = max(0.010, uSt.x * 1.15); gVid = smoothstep(0.006 - vs, 0.006 + vs, vVis); } reflectedLight.directDiffuse *= mix(1.0, gVid, uSunFrac);' : ''}${deck ? DECK_LIGHT : ''}${hlad === 3 ? LAVA_SVETLO : hlad ? HLADINA_SVETLO : ''}
            /* prachový regolit bez vzduchu nesvítí jako Lambertova plocha, ale podle Lommela a Seeligera (jas ~ μ0/(μ0+μ)):
               Měsíc je i při nízkém Slunci a při pohledu k obzoru světlý, směrem od Slunce ještě světlejší (opoziční efekt) */
            if (uLS > 0.0) {
@@ -534,7 +535,7 @@ export function createKrajina(S, renderer) {
              #endif
              reflectedLight.directDiffuse += pk * sb * pr; }
            #endif
-           ${deck || hlad ? '' : VODA_SVETLO}`
+           ${deck || hlad ? '' : VODA_SVETLO + LAVA_ZAR}`
         )
         .replace(
           '#include <opaque_fragment>',
@@ -550,7 +551,7 @@ export function createKrajina(S, renderer) {
              Lh += uNG * 1.2;
              /* v noci barvy blednou (vidění tyčinkami) */
              float lc = dot(c, vec3(0.2126, 0.7152, 0.0722));
-             c = mix(c, lc * vec3(0.86, 0.95, 1.12), uNight * 0.8);
+             c = mix(c, lc * vec3(0.86, 0.95, 1.12), uNight * 0.8 * (1.0 - gLav));
              #ifdef VODA
              Lh *= gl_FragColor.a; /* průhledná hladina: opar dna už je v obraze pod ní */
              #endif
@@ -1025,106 +1026,19 @@ export function createKrajina(S, renderer) {
     const p = mapCache.get(id);
     return p && p.map ? p.map : null;
   };
-  /* 3.3: kde na Zemi stát, podle skutečného pobřeží: kdo míří do vody do 25 km od břehu nebo na souš do 2,5 km od ní (mimo město),
-     přistane na pláži; na širém moři na skalisku. Vrací { lat, lon, msg, breh | ostrov } nebo null (přesně tam, kam míří). */
-  function adjust(i, lat, lon, utes) {
-    if (B[i].id !== 'earth' || !pobreziJe()) return null;
-    if (utes) {
-      const u = najdiBreh(lat, lon, 25);
-      return u && { lat: u.lat, lon: u.lon, utes, breh: 1 };
-    }
-    const led = ledMista({ lat, lon }),
-      d = vzdBrehu(lat * DEG, lon * DEG),
-      cs = (km) => km.toLocaleString('cs-CZ', { maximumFractionDigits: km < 10 ? 1 : 0 });
-    if (d > 2500 || (d > 0 && zastavenost(lat, lon) > 0.3) || (led && d < 0)) return null; /* na ledu se stojí */
-    const n = najdiBreh(lat, lon, 25),
-      jez = druhVody(lat * DEG, lon * DEG) === 'jezero';
-    if (n)
-      return {
-        lat: n.lat,
-        lon: n.lon,
-        breh: 1,
-        msg:
-          d > 0 || n.km < 1
-            ? `🌊 Přistáváš na břehu ${jez ? 'jezera' : 'moře'}.`
-            : `🌊 Tady by sis stoupl do vody – přistáváš na nejbližším břehu ${jez ? 'jezera' : 'moře'}, asi ${cs(n.km)} km odtud.`,
-      };
-    if (d > 0) return null;
-    const v = najdiBreh(lat, lon, 1600);
-    return {
-      lat,
-      lon,
-      ostrov: 1,
-      msg: `🌊 Uprostřed ${jez ? 'jezera' : 'moře'}: stojíš na malém skalisku nad hladinou.${v ? ` Nejbližší pevnina je asi ${cs(Math.round(v.km))} km odtud.` : ''}`,
-    };
-  }
-  /* zástavba v místě; u vody se bere kus ve vnitrozemí (bod mapy světel tam zčásti leží v tmavém moři) */
-  const urbMista = (q) => {
-    const u = zastavenost(q.lat, q.lon),
-      s =
-        pobreziJe() && Math.abs(vzdBrehu(q.lat * DEG, q.lon * DEG)) < 260 ? smerBrehu(q.lat * DEG, q.lon * DEG) : null;
-    return Math.max(
-      0,
-      s ? Math.max(u, zastavenost(q.lat + (s[1] * 4) / 111, q.lon + (s[0] * 4) / 111 / Math.cos(q.lat * DEG))) : u
-    );
-  };
-  /* směr od břehu do vnitrozemí [východ, sever] a směr k vodě v místě těsně u břehu (azimut, rad; jinde null) */
-  const smerBrehu = (la, lo) => dovnitr(la, lo, 1.2) || dovnitr(la, lo, 4);
-  function kVode(i, lat, lon) {
-    if (B[i].id !== 'earth' || !pobreziJe() || Math.abs(vzdBrehu(lat * DEG, lon * DEG)) >= 260) return null;
-    const s = smerBrehu(lat * DEG, lon * DEG);
-    return s ? Math.atan2(-s[0], -s[1]) : null;
-  }
-  /* břeh kolem místa přistání (breh.js); místo, které někdo zadal přímo do vody nebo těsně k ní, se chová jako pláž nebo skalisko */
-  const brehy = new Map();
-  const ledMista = (q) =>
-    pobreziJe() &&
-    zamrzla(
-      q.lat,
-      ((((q.lon + 180) % 360) + 360) % 360) - 180,
-      kgAt(q.lat, q.lon),
-      druhVody(q.lat * DEG, q.lon * DEG) === 'jezero',
-      denRoku(S.jd, q.lat)
-    );
-  function brehMista(q, seed, kg) {
-    const led = ledMista(q),
-      kl = `${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${kg}|${q.utes || 0}|${pobreziJe() ? 1 : 0}|${led ? 1 : 0}`;
-    if (brehy.has(kl)) return brehy.get(kl);
-    const la = q.lat * DEG,
-      lo = q.lon * DEG;
-    let o;
-    if (!pobreziJe()) {
-      /* bez dat o pobřeží (chyba načtení): voda podle barvy mapy, břeh bez pláže */
-      const m = mapNow('earth'),
-        more = (a, c) => {
-          if (!m) return false;
-          const x = Math.floor((((c / (2 * Math.PI) + 0.5) % 1) + 1) * m.w) % m.w,
-            y = Math.max(0, Math.min(m.h - 1, Math.floor((0.5 - a / Math.PI) * m.h))),
-            k = (y * m.w + x) * 4;
-          return biome(m.d[k], m.d[k + 1], m.d[k + 2]) === 'more';
-        };
-      o = { vzd: (a, c) => (more(a, c) ? -4000 : 4000), smer: null, clen: 0, jezero: false, ostrov: more(la, lo) };
-    } else {
-      const d = vzdBrehu(la, lo),
-        ok = okoliBrehu(q.lat, q.lon),
-        blizko = Math.abs(d) < 260;
-      o = {
-        vzd: vzdBrehu,
-        smer: smerBrehu(la, lo),
-        clen: ok.clenitost,
-        jezero: druhVody(la, lo) === 'jezero',
-        plaz: blizko && !q.utes,
-        ostrov: !blizko && d < 0 && !led,
-        led,
-        utes: blizko ? q.utes || 0 : 0,
-      };
-    }
-    const b = createBreh({ ...o, lat: q.lat, lon: q.lon, seed, kg });
-    b.dovnitr = pobreziJe() ? dovnitr : () => null;
-    if (brehy.size > 6) brehy.clear();
-    brehy.set(kl, b);
-    return b;
-  }
+  /* 3.3: přistání u vody (render/brehy.js) */
+  const brehy = createBrehy({
+    T: (i) => B[i],
+    jd: () => S.jd,
+    moreMapy: (la, lo) => {
+      const m = mapNow('earth');
+      if (!m) return false;
+      const x = Math.floor((((lo / (2 * Math.PI) + 0.5) % 1) + 1) * m.w) % m.w,
+        y = Math.max(0, Math.min(m.h - 1, Math.floor((0.5 - la / Math.PI) * m.h))),
+        k = (y * m.w + x) * 4;
+      return biome(m.d[k], m.d[k + 1], m.d[k + 2]) === 'more';
+    },
+  });
   /* --- stavba krajiny pro místo --- */
   function modeOf(b, q) {
     if (OVERCAST[b.id]) return q.air ? 'zatazeno' : 'nad';
@@ -1165,7 +1079,7 @@ export function createKrajina(S, renderer) {
   function build(q) {
     const b = B[q.i],
       md = modeOf(b, q),
-      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}${b.id === 'earth' ? '|' + obdobi(q.lat, S.jd) + (kgAt(0, 0) >= 0 ? 'k' : '') + (zastavenost(0, 0) >= 0 ? 'z' : '') + (dunyJsou() ? 'd' : '') + (pobreziJe() ? 'b' : '') + (ledMista(q) ? 'l' : '') + (q.utes || '') + (q.stan ? q.stan.map((v) => v.toFixed(0)) : '') : ''}${q.snih !== undefined ? '|s' + q.snih : ''}`;
+      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}${b.id === 'earth' ? '|' + obdobi(q.lat, S.jd) + (kgAt(0, 0) >= 0 ? 'k' : '') + (zastavenost(0, 0) >= 0 ? 'z' : '') + (dunyJsou() ? 'd' : '') + (pobreziJe() ? 'b' : '') + (brehy.zamrzle(q) ? 'l' : '') + (q.utes || '') + (q.stan ? q.stan.map((v) => v.toFixed(0)) : '') : ''}${q.snih !== undefined ? '|s' + q.snih : ''}`;
     if (k === key && terScene) return;
     key = k;
     dispose();
@@ -1258,11 +1172,11 @@ export function createKrajina(S, renderer) {
       o.erg = ergV(q.lat, q.lon, o.kg, barvaMapy(map, q.lat, q.lon));
       o.trava = travaBarva(o.kg, q.lat, S.jd);
       o.zima = obdobi(q.lat, S.jd) === 2;
-      o.breh = brehMista(q, seed, o.kg);
-    }
+      o.breh = brehy.misto(q, seed, o.kg);
+    } else if (md !== 'nad') o.breh = brehy.misto(q, seed, -1);
     /* 3.0b: město (podle nočních světel) – v něm šedá dlažba a asfalt místo louky */
     o.stan = q.stan || [0, 0];
-    o.mesto = b.id === 'earth' ? mestoKruh(seed, urbMista(q), o.stan, o.breh) : null;
+    o.mesto = b.id === 'earth' ? mestoKruh(seed, brehy.urb(q), o.stan, o.breh) : null;
     const t0 = performance.now();
     ter = buildTeren(o);
     ter.ls = T.ls || 0;
@@ -1329,7 +1243,7 @@ export function createKrajina(S, renderer) {
     o.pust = ter.kindAt(0, 0) === 3;
     o.kg = b.id === 'earth' ? kgAt(q.lat, q.lon) : -1;
     /* 3.0b: vesnice a města podle nočních světel; stromy pak mimo zástavbu */
-    o.urb = b.id === 'earth' ? urbMista(q) : 0;
+    o.urb = b.id === 'earth' ? brehy.urb(q) : 0;
     const bud = b.id === 'earth' ? buildBudovy(o, ter) : ZADNE;
     o.nechat = bud.nechat;
     o.aleje = bud.aleje;
@@ -1413,7 +1327,8 @@ export function createKrajina(S, renderer) {
   let vodaM = null,
     podM = null,
     vodaMat = null,
-    podMat = null;
+    podMat = null,
+    lavaMat = null;
   function hladina() {
     for (const m of [vodaM, podM])
       if (m) {
@@ -1422,7 +1337,17 @@ export function createKrajina(S, renderer) {
       }
     vodaM = podM = null;
     if (!ter.voda) return;
-    if (!vodaMat) {
+    const lava = ter.breh.lava;
+    if (lava && !lavaMat)
+      lavaMat = patch(
+        new THREE.MeshLambertMaterial({ color: new THREE.Color(0.075, 0.066, 0.058) }),
+        false,
+        true,
+        false,
+        false,
+        3
+      );
+    if (!lava && !vodaMat) {
       const latka = (blendSrc, blendDst, o, h) =>
         patch(
           new THREE.MeshLambertMaterial({
@@ -1442,9 +1367,9 @@ export function createKrajina(S, renderer) {
       /* podklad jen tam, kde pod hladinou nic nakresleného není */
       podMat = latka(THREE.OneMinusDstAlphaFactor, THREE.OneFactor, { depthWrite: false }, 2);
     }
-    vodaM = new THREE.Mesh(ter.voda, vodaMat);
-    vodaM.renderOrder = 5;
-    if (ter.podklad) {
+    vodaM = new THREE.Mesh(ter.voda, lava ? lavaMat : vodaMat);
+    vodaM.renderOrder = lava ? 0 : 5;
+    if (ter.podklad && !lava) {
       podM = new THREE.Mesh(ter.podklad, podMat);
       podM.renderOrder = 4;
     }
@@ -1776,9 +1701,14 @@ export function createKrajina(S, renderer) {
   }
   /* 3.3: voda – hladina, útlum, světlo pro odlesky (stejné jednotky jako Lambertovo světlo krajiny), směr Slunce ve vodě, vlny */
   function vodaSet(q, b, dS, sz, Edir, Epl, Eh, X, kL, nvA, nightF, bestJ) {
-    const w = ter && ter.voda ? ter.breh : null;
-    VO.uVo.value.w = w ? 1 : 0;
+    const w = ter && ter.voda ? ter.breh : null,
+      cas = (performance.now() / 1000) % 3600;
+    VO.uVo.value.w = w && !w.lava ? 1 : 0;
+    /* tavenina svítí stejně ve dne i v noci; v obraze asi 6× víc než osvětlená půda (jas 1 420 K proti povrchu Io ve slunci) */
+    LV.uLv.value.set(cas, w && w.lava ? 6 : 0, w ? -ter.water0 : 0, 1 / (2000 * b.R));
     if (!w) return;
+    S.wake();
+    if (w.lava) return;
     const V = w.voda,
       drahe = plnyObraz();
     VO.uVo.value.set(-ter.water0, 1 / (2000 * b.R), V.dmuti, 1);
@@ -1794,13 +1724,8 @@ export function createKrajina(S, renderer) {
     VO.uVs.value.set((zd[0] / vod) * sn, Math.sqrt(1 - sn * sn), (-zd[1] / vod) * sn, 0.98 * (1 - Math.pow(1 - v, 5)));
     /* kaustiky: jen přímé Slunce, od 4° výš, slabší voda klidná ostří hlouběji */
     const kau = EF.kaustiky && S.quality >= 1 && !uspora() && !oc ? Math.max(0, Math.min(1, (sz - 0.06) / 0.2)) : 0;
-    VO.uVn.value.set(
-      V.vlny,
-      1.4 / Math.max(0.55, Math.min(1, V.vlny + 0.3)),
-      kau * EF.kaustiky,
-      (performance.now() / 1000) % 3600
-    );
-    VH.uVh.value.set(drahe ? 1 : 0, w.jezero ? 0.12 : V.dmuti > 0 ? 1 : 0, w.jezero ? 1 : 0, nightF);
+    VO.uVn.value.set(V.vlny, 1.4 / Math.max(0.55, Math.min(1, V.vlny + 0.3)), kau * EF.kaustiky, cas);
+    VH.uVh.value.set(drahe ? 1 : 0, w.jezero ? 0.12 : V.dmuti > 0.005 ? 1 : 0, w.jezero ? 1 : 0, nightF);
     VH.uSlW.value.set(sE[0], sE[2], -sE[1]);
     U.uSunC.value.set(Edir[0] * X, Edir[1] * X, Edir[2] * X);
     const aSun = Math.max(0.0012, Math.atan(RS / Math.max(1, S.R[SUN].dist)));
@@ -1812,7 +1737,6 @@ export function createKrajina(S, renderer) {
       VH.uMoW.value.set(pE[0], pE[2], -pE[1]);
     } else U.uMoonC.value.set(0, 0, 0);
     U.uProjW.value = terCam.projectionMatrix;
-    S.wake();
   }
   /* 3.3: plný řetěz obrazu (vlastní cíle, zastínění, mlha, záře, ostrost, průhledná voda); telefon, úsporná kvalita a oblačná moře
      kreslí přímo na obrazovku */
@@ -2667,7 +2591,7 @@ export function createKrajina(S, renderer) {
       renderer.render(scene, camera);
       U.uSkyL.value = black;
     }
-    if (vodaM) {
+    if (vodaM && !ter.breh.lava) {
       if (podM) podM.visible = plny;
       vodaPred(q, w, h, plny, sky);
     }
@@ -2742,8 +2666,8 @@ export function createKrajina(S, renderer) {
     pre,
     render,
     prep,
-    adjust,
-    kVode,
+    adjust: brehy.adjust,
+    kVode: brehy.kVode,
     on: () => !!S.surf && !S.surf.quiet && S.krajinaOn !== false,
     state: () => ({
       ...stat,
@@ -2825,7 +2749,11 @@ export function createKrajina(S, renderer) {
     hloubka: (x, z) =>
       ter && ter.voda ? Math.max(0, ter.hladY(x - ter.cx, z + ter.cy) - ter.gridY(x - ter.cx, z + ter.cy)) : 0,
     water: (x, z) =>
-      !!(ter && ter.voda && ter.hladY(x - ter.cx, z + ter.cy) - ter.gridY(x - ter.cx, z + ter.cy) > 1.05),
+      !!(
+        ter &&
+        ter.voda &&
+        ter.hladY(x - ter.cx, z + ter.cy) - ter.gridY(x - ter.cx, z + ter.cy) > (ter.breh.lava ? 0.02 : 1.05)
+      ),
     /* 3.3: břeh u místa přistání: směr k vodě (azimut v rad), nebo null */
     breh: () =>
       ter && ter.breh && (ter.breh.plaz || ter.breh.utes)
@@ -2834,6 +2762,7 @@ export function createKrajina(S, renderer) {
             jezero: ter.breh.jezero,
             utes: ter.breh.utes,
             clen: ter.breh.clen,
+            lava: ter.breh.lava,
           }
         : null,
     voda,

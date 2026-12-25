@@ -172,7 +172,9 @@ function zaPlazi(seed, urb, breh) {
   const [ix, iy] = breh.smer,
     R = 700 + 2600 * (urb - 0.3),
     ax = Math.atan2(-iy, ix),
-    d = R * 1.12 + (breh.utes ? 1100 : 105) + 40 * hash(1, 1, seed + 602);
+    /* vlnění okraje (mestoDc) se natočí tak, aby k vodě byl okraj rovný a nejblíž: město pak lemuje pláž, ne jen se jí dotkne */
+    th = Math.atan2(iy, -ix),
+    d = R / 1.24 + (breh.utes ? 1100 : 58) + 14 * hash(1, 1, seed + 602);
   return {
     cx: ix * d,
     cz: -iy * d,
@@ -180,8 +182,8 @@ function zaPlazi(seed, urb, breh) {
     ax,
     ni: 999,
     nj: 999,
-    f1: hash(3, 3, seed + 602) * TAU,
-    f2: hash(4, 4, seed + 602) * TAU,
+    f1: Math.PI / 2 - 2 * th,
+    f2: Math.PI / 2 - 5 * th,
   };
 }
 /* vzdálenost od středu města: 0 střed, 1 okraj – ten je členitý (stejný vzorec má shader ulic ve fasady.js) */
@@ -719,6 +721,8 @@ export function buildBudovy(o, ter) {
       if (Math.max(u, w) < 24.5) return park.has(i + ',' + j) ? 0.006 : 0.002;
       return 0; /* stromořadí stojí na pevných místech (aleje) */
     }
+    /* 3.3: mezi pláží a městem park, ne les */
+    if (M && ter.breh && ter.breh.plaz && ter.odVody(x, z) < 520 && Math.hypot(x, z) < 1.6 * M.R) return 0.0014;
     for (const [sx, sz, ax, del] of silnice) {
       const dx = x - sx,
         dz = z - sz,

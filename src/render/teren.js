@@ -358,10 +358,12 @@ export function* buildTerenGen(o) {
   };
   /* 3.3: Země – výška nad hladinou podle skutečného břehu (breh.js); BT = [výška m, podíl skály, podíl pláže, vzdálenost od břehu m].
      Pevnina k vodě klesá, kopce začínají až za pláží; u členitého pobřeží blíž a vyšší. */
-  const br = earth ? o.breh : null,
+  const br = o.breh || null,
     BT = [0, 0, 0, 0, 0],
-    kopce = br && br.plaz ? 1 + 1.3 * br.clen : 1,
-    rampa = br ? [30, 90 + 900 * (1 - 0.65 * br.clen)] : null;
+    /* město u pláže stojí na pobřežní rovině, kopce začínají až za ním */
+    rovina = br && br.plaz && o.mesto,
+    kopce = br && br.plaz ? (rovina ? 0.8 : 1 + 1.3 * br.clen) : 1,
+    rampa = br ? (rovina ? [60, 1500 + 1200 * (1 - br.clen)] : [30, 90 + 900 * (1 - 0.65 * br.clen)]) : null;
   const nadVodou = (x, y, minD, la, lo) => {
     const s = br.s(x, y, la, lo);
     br.tvar(x, y, s, BT, minD);
@@ -410,7 +412,7 @@ export function* buildTerenGen(o) {
       sample(la, lo, out);
       return biome(out[0], out[1], out[2]) !== 'more';
     },
-    maB = br ? barvaU(lat0, lon0, br.s(0, 0, lat0, lon0), smB) : false;
+    maB = br && earth ? barvaU(lat0, lon0, br.s(0, 0, lat0, lon0), smB) : false;
   const KIND = { more: 1, les: 2, poust: 3, led: 4 };
   /* 2.3 (chůze): mřížka může mít střed jinde než místo přistání (cx, cy = metry na východ a sever); výšky, barvy i zakřivení
      se počítají v soustavě místa přistání, takže nová mřížka kolem chodce navazuje na starou */
@@ -424,7 +426,7 @@ export function* buildTerenGen(o) {
     const drop = Rm - Math.sqrt(Math.max(0, Rm * Rm - r * r)); /* zakřivení: přesně koule */
     let zMapy = true;
     if (br && maB && r < 2500) ((sm[0] = smB[0]), (sm[1] = smB[1]), (sm[2] = smB[2]), (sm[3] = 1));
-    else if (br && BT[3] > 0) zMapy = barvaU(ll[0], ll[1], BT[3], sm);
+    else if (br && earth && BT[3] > 0) zMapy = barvaU(ll[0], ll[1], BT[3], sm);
     else sample(ll[0], ll[1], sm);
     let c0 = lin(sm[0]) * alb,
       c1 = lin(sm[1]) * alb,
@@ -463,6 +465,19 @@ export function* buildTerenGen(o) {
         c1 = l2 + (c1 * kj - l2) * 0.82;
         c2 = (l2 + (c2 * kj - l2) * 0.82) * (0.7 + 0.3 * kj);
       }
+    }
+    if (br && !earth) {
+      /* břeh jezera na jiném tělese: skála a štěrk místo barvy z mapy, dno trochu tmavší */
+      const uz = 1 - Math.max(0, Math.min(1, (minD - 14) / 50)),
+        n1 = 0.8 + 0.8 * fbm(x / 4.5, y / 4.5, seed + 441, 3),
+        sk = (0.4 + 0.6 * uz) * BT[1] * (1 - 0.6 * BT[4]),
+        pl = BT[3] < 0 ? 1 : BT[2] * uz * (1 - sk);
+      c0 += (br.M.pisek[0] * n1 - c0) * pl;
+      c1 += (br.M.pisek[1] * n1 - c1) * pl;
+      c2 += (br.M.pisek[2] * n1 - c2) * pl;
+      c0 += (br.M.skala[0] * n1 - c0) * sk;
+      c1 += (br.M.skala[1] * n1 - c1) * sk;
+      c2 += (br.M.skala[2] * n1 - c2) * sk;
     }
     if (deck) {
       /* oblačná pokrývka: vršky kup světlé, mezery tmavší (Jupiter a Saturn do hněda – hlubší oblaka) */
@@ -507,6 +522,10 @@ export function* buildTerenGen(o) {
     }
     const nn = 0.82 + 0.36 * (0.5 + 0.5 * fbm(x / 35, y / 35, seed + 21, 3)) * (T.typ === 'led' ? 0.8 : 1);
     let k = nn * (T.ton || 1) * (1 + 0.5 * ej[0]);
+    if (br) {
+      hlb[v] = -BT[0];
+      brV[v] = -BT[3];
+    }
     if (earth) {
       let bk = biome(sm[0], sm[1], sm[2]);
       /* 3.2: světlý písek a solné pláně v horkém a mírném podnebí nejsou led (Touggourt v Alžírsku stál na ledovci) */
@@ -514,10 +533,6 @@ export function* buildTerenGen(o) {
       /* 3.3: co je voda, říká skutečné pobřeží; mapa se pletla (stíny na sněhu v Norsku) a malé ostrovy v ní nejsou */
       if (bk === 'more' || !zMapy)
         bk = o.kg === 30 || sm[0] + sm[1] + sm[2] > 260 ? 'led' : o.kg >= 4 && o.kg <= 7 ? 'poust' : 'les';
-      if (br) {
-        hlb[v] = -BT[0];
-        brV[v] = -BT[3];
-      }
       if (br && BT[3] < 0) bk = br.led ? 'led' : 'more';
       kinds[v] = KIND[bk];
       if (bk === 'more') {

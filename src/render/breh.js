@@ -43,7 +43,9 @@ export const VODY = {
   studena: { k: [0.4, 0.1, 0.11], r: [0.008, 0.025, 0.034], vlny: 0.95, dmuti: 0.08 },
   jezero: { k: [0.55, 0.23, 0.38], r: [0.009, 0.022, 0.016], vlny: 0.3, dmuti: 0.012 },
   horske: { k: [0.5, 0.12, 0.15], r: [0.01, 0.036, 0.042], vlny: 0.25, dmuti: 0.01 },
-  metan: { k: [0.05, 0.09, 0.2], r: [0.02, 0.012, 0.005], vlny: 0.05, dmuti: 0 },
+  /* metan a etan na Titanu: skoro bez vln (Cassini: nejvýš milimetry až centimetry), do hněda od rozpuštěných organických látek */
+  metan: { k: [0.12, 0.2, 0.42], r: [0.006, 0.0035, 0.0012], vlny: 0.05, dmuti: 0.004 },
+  lava: { k: [9, 9, 9], r: [0, 0, 0], vlny: 0, dmuti: 0 },
 };
 /* písek, skála, podíl oblázků a voda podle podnebí (Köppen) a místa */
 function latkyBrehu(kg, lat, lon, clen, jezero) {
@@ -135,7 +137,7 @@ export function createBreh(o) {
       vrstva: 'cedic',
       voda: 'ocean',
     });
-  if (o.latky) Object.assign(M, o.latky);
+  if (o.latky) Object.assign(M, { vrstva: undefined }, o.latky);
   /* drsnost čáry břehu: písčitá pobřeží hladká, skalnatá členitá i v malém */
   const D = 0.18 + 0.82 * clen,
     sum = (x, y) =>
@@ -152,7 +154,9 @@ export function createBreh(o) {
     WZ = [0, 1].map((k) => 80 + 70 * h(8 + k)),
     HZ = [0, 1].map((k) =>
       jez
-        ? 1.5 + 5 * clen * h(10 + k)
+        ? o.lava
+          ? 9 + 16 * h(10 + k)
+          : 1.5 + 5 * clen * h(10 + k) /* jáma s lávou má strmé stěny */
         : (2.5 + (6 + 17 * clen) * (0.55 + 0.45 * h(10 + k))) * (k === str ? 1 : 0.55 + 0.3 * h(12))
     ),
     /* šířka pláže a písečný násep za ní */
@@ -160,7 +164,7 @@ export function createBreh(o) {
     DU = jez ? 0.9 : 1.4 + 1.3 * h(15),
     ST = jez ? 0.1 : mix(0.075, 0.1, M.oblazky),
     /* kde u vody stojí pozorovatel (m od čáry); na útesu nahoře u hrany */
-    KD = o.utes ? 0.92 * (26 + 0.16 * o.utes) + 5 : 6;
+    KD = o.utes ? 0.92 * (26 + 0.16 * o.utes) + 5 : o.lava ? 13 : 6;
   const pin = o.plaz || o.utes ? KD - vzd(la0, lo0) - sum(0, 0) : 0;
   const n0 = 3 * fbm(0, 0, seed + 405, 2);
   const mysV = (t, k) => (Math.abs(t) - LZ[k]) / WZ[k];
@@ -344,6 +348,7 @@ export function createBreh(o) {
     plaz: !!o.plaz,
     ostrov: !!o.ostrov,
     led: !!o.led,
+    lava: !!o.lava,
     jezero: jez,
     utes: o.utes || 0,
     smer: [ix, iy],

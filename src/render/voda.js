@@ -397,7 +397,8 @@ export function createVoda({ renderer, tri, orth }) {
     renderer.setRenderTarget(rtV);
     renderer.render(sc, orth);
     VO.tVln.value = rtV.texture;
-    if (kaustiky) {
+    /* síť světla slouží i jako krajka pěny: v úsporné kvalitě stačí jeden nehybný obrázek */
+    if (kaustiky || VO.tKau.value === JEDNA) {
       mK.uniforms.tVln.value = rtV.texture;
       mK.uniforms.uC.value = (0.2481 * OSTRENI) / DLAZDICE;
       renderer.setRenderTarget(rtK);

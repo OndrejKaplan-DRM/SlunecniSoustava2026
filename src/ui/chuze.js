@@ -277,8 +277,15 @@ export function createChuze(S, A, ui) {
       W.vx = W.vz = 0;
       if (!W.wHint) {
         W.wHint = true;
-        const co = S.krajina.breh && S.krajina.breh() && S.krajina.breh().jezero ? 'jezero' : 'moře';
-        ui.toast(kid() ? `🌊 Dál je hluboko – plavat tady neumíme.` : `🌊 Dál je ${co} hluboké.`, 2500);
+        const br = (S.krajina.breh && S.krajina.breh()) || {};
+        ui.toast(
+          br.lava
+            ? '🌋 Dál už je láva.'
+            : kid()
+              ? '🌊 Dál je hluboko – plavat tady neumíme.'
+              : `🌊 Dál je ${br.jezero ? 'jezero' : 'moře'} hluboké.`,
+          2500
+        );
       }
       return;
     }

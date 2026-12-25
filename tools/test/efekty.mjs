@@ -4,7 +4,8 @@
 //   '{"plne":{},"bez":{"kouty":0}}'
 //   místo: rano (1 = Slunce stoupá, 0 = klesá, jinak první vhodný čas), den „RRRR-MM-DD“, daz odklon pohledu od Slunce °, skl sklon
 //   pohledu °, fov, js (kód po přistání, má S, sim, povrch), ceka (ms), adj (1 = místo upraví krajina jako při skutečném přistání:
-//   z vody na pláž), azb (azimut ° od směru k vodě místo od Slunce). VEL=1280x720 velikost, KVALITA=0–2, DIST=<složka sestavení>.
+//   z vody na pláž), azb (azimut ° od směru k vodě místo od Slunce), azp (azimut ° od severu),
+//   utes (výška útesu m), kvode (o kolik m popojít k vodě). VEL=1280x720 velikost, KVALITA=0–2, DIST=<složka sestavení>.
 import { chromium } from '/home/claude/.npm-global/lib/node_modules/playwright/index.mjs';
 import http from 'http';
 import fs from 'fs';
@@ -67,7 +68,7 @@ for (const m of MISTA) {
       if (S.surf) povrch.exit({ now: true });
       if (m.adj) {
         await S.krajina.prep(i);
-        const a = S.krajina.adjust(i, m.lat, m.lon);
+        const a = S.krajina.adjust(i, m.lat, m.lon, m.utes);
         if (a) {
           m.lat = a.lat;
           m.lon = a.lon;
@@ -97,7 +98,7 @@ for (const m of MISTA) {
       S.jd = jd;
       sim.updateAll(jd);
       await S.krajina.prep(i);
-      povrch.enter(i, m.lat, m.lon, { fov: m.fov || 68, el: m.skl ?? -4, quiet: false });
+      povrch.enter(i, m.lat, m.lon, { fov: m.fov || 68, el: m.skl ?? -4, quiet: false, utes: m.utes });
       const q = S.surf;
       q.track = -1;
       q.az = S.surfDir(sim.SUN).az + (m.daz || 0) * D;
@@ -112,7 +113,13 @@ for (const m of MISTA) {
       D = Math.PI / 180;
     S.surf.track = -1;
     const br = S.krajina.breh && S.krajina.breh();
-    S.surf.az = m.azb !== undefined && br ? br.az + m.azb * D : S.surfDir(sim.SUN).az + (m.daz || 0) * D;
+    S.surf.az =
+      m.azp !== undefined
+        ? m.azp * D
+        : m.azb !== undefined && br
+          ? br.az + m.azb * D
+          : S.surfDir(sim.SUN).az + (m.daz || 0) * D;
+    if (m.kvode !== undefined && br) window.S200.chuze.skoc(Math.sin(br.az) * m.kvode, -Math.cos(br.az) * m.kvode);
     S.surf.el = (m.skl ?? -4) * D;
     S.krajina.follow(S.surf.walk ? S.surf.walk.x : 0, S.surf.walk ? S.surf.walk.z : 0);
     if (m.js) await (0, eval)(`(async()=>{const { S, sim, povrch } = window.S200;${m.js}})()`);

@@ -245,7 +245,7 @@ function zemeOk(o, ter, x, z) {
       ? 0
       : 0.05 + 0.5 * o.breh.M.oblazky * (hl < 0.6 ? 1 : 0.4) + (o.breh.ostrov ? 0.5 : 0.9 * o.breh.skala(x, -z));
   }
-  if (o.id !== 'earth') return 1;
+  if (o.id !== 'earth') return ter.voda && ter.odVody(x, z) < 0.6 ? (o.breh.lava ? 0 : 0.35) : 1;
   if (kd === 5) return 0.03 + 0.55 * o.breh.M.oblazky; /* pláž */
   if (kd === 6) return o.breh.ostrov ? 0.5 : 0.85; /* pobřežní skála */
   if (kd === 3) {
