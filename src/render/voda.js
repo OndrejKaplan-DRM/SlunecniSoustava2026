@@ -73,9 +73,11 @@ export const LOM = `
  if (vZd != vWp.y) { mvPosition.xyz += (viewMatrix * vec4(0.0, vZd - vWp.y, 0.0, 0.0)).xyz; gl_Position = projectionMatrix * mvPosition; }`;
 
 /* ---- text pro všechny látky krajiny: co je pod hladinou, světlo ve vodě, mokrý břeh ---- */
+/* dech moře u břehu (pár decimetrů). Za 200 m se ztrácí: hladina ho počítá jen ve vrcholech sítě, dno v každém bodě obrazu, a kde jsou vrcholy
+   dál od sebe než vlna, se obojí rozešlo až o decimetr – dno pak prosvítalo hladinou jako tmavé čárky pod obzorem */
 export const VODA_VS = `
 uniform vec4 uVo, uVn;
-float priboj(vec2 p){ return uVo.z * sin(uVn.w * 0.9 + 2.3 * sin(p.x * 0.021 + p.y * 0.013) + 1.9 * sin(p.y * 0.017 - p.x * 0.009)); }`;
+float priboj(vec2 p){ return uVo.z * (1.0 - smoothstep(60.0, 200.0, distance(p, cameraPosition.xz))) * sin(uVn.w * 0.9 + 2.3 * sin(p.x * 0.021 + p.y * 0.013) + 1.9 * sin(p.y * 0.017 - p.x * 0.009)); }`;
 export const VODA_PARS = `${VODA_VS}
 uniform vec4 uVs;
 uniform vec3 uVk, uVr, uVe;
@@ -116,8 +118,8 @@ if (uVo.w > 0.5) {
    těsně za bod, kde týž paprsek protne hladinu */
 export const VODA_HLOUBKA = `
 if (gHl > 0.0 && uZr < 0.5) {
-  float hK = cameraPosition.y - hladY(vWp.xz), wT = vFragDepth - 1.0;
-  if (hK > 0.0) gl_FragDepth = log2(1.0 + max(wT, wT * hK / max(cameraPosition.y - vZd, 1e-3) * 1.0004 + 0.003)) * logDepthBufFC * 0.5;
+  float hK = cameraPosition.y - hladY(vWp.xz), wT = vFragDepth > 1.0 ? vFragDepth - 1.0 : 1.0e7;
+  if (hK > 0.0) gl_FragDepth = log2(1.0 + max(wT, wT * hK / max(cameraPosition.y - vZd, 1e-3) * (1.0004 + 0.00001 * wT) + 0.003)) * logDepthBufFC * 0.5;
 }`;
 /* po barvě látky: mokrý písek a skála jsou tmavší a lesklé, pod vodou žádný lesk */
 export const VODA_LATKA = `

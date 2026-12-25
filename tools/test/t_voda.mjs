@@ -143,6 +143,30 @@ ok((await zrc(() => ((window.S200.S.efekty.odraz = 0), window.S200.S.wake()))) =
 await page.evaluate(() => (window.S200.S.efekty.odraz = 1));
 ok((await zrc(() => ((window.__kv = 1), window.S200.S.wake()))) === 0, 'kvalita 1: bez zrcadla');
 await page.evaluate(() => (window.__kv = 2));
+/* dno nesmí prosvítat hladinou pod obzorem (tmavé čárky, 25. 12. 2026): dalekohledem do dálky, ve řádcích těsně pod obzorem nesmí být
+   body mnohem tmavší, než je obvyklé v téže řádce (změřeno: před opravou 116 bodů, po ní 0) */
+await page.evaluate(() => {
+  const { S } = window.S200;
+  S.surf.fov = 2.2;
+  S.surf.az = S.krajina.breh().az + (52 * Math.PI) / 180;
+  S.surf.el = (-0.15 * Math.PI) / 180;
+  S.wake();
+});
+await page.waitForTimeout(1500);
+const fo = path.join(OUT, 'obzor.png');
+await page.screenshot({ path: fo, type: 'png' });
+{
+  const { data, info } = await sharp(fo).removeAlpha().raw().toBuffer({ resolveWithObject: true }),
+    W = info.width,
+    jas = (x, y) => data[(y * W + x) * 3] * 0.3 + data[(y * W + x) * 3 + 1] * 0.59 + data[(y * W + x) * 3 + 2] * 0.11;
+  let tm = 0;
+  for (let y = Math.round(info.height * 0.505); y < info.height * 0.59; y++) {
+    const r = Array.from({ length: W }, (_, x) => jas(x, y)),
+      med = [...r].sort((p, q) => p - q)[W >> 1];
+    for (const j of r) if (j < 0.62 * med) tm++;
+  }
+  ok(tm < 20, 'dno neprosvítá hladinou pod obzorem', tm + ' tmavých bodů');
+}
 /* 3. úklid po odletu */
 v = await page.evaluate(async () => {
   const { S, povrch } = window.S200;

@@ -5689,7 +5689,7 @@ float zdani(vec3 p){
  vZd = zdani(vWp);
  if (vZd != vWp.y) { mvPosition.xyz += (viewMatrix * vec4(0.0, vZd - vWp.y, 0.0, 0.0)).xyz; gl_Position = projectionMatrix * mvPosition; }`,W7=`
 uniform vec4 uVo, uVn;
-float priboj(vec2 p){ return uVo.z * sin(uVn.w * 0.9 + 2.3 * sin(p.x * 0.021 + p.y * 0.013) + 1.9 * sin(p.y * 0.017 - p.x * 0.009)); }`,lw=`${W7}
+float priboj(vec2 p){ return uVo.z * (1.0 - smoothstep(60.0, 200.0, distance(p, cameraPosition.xz))) * sin(uVn.w * 0.9 + 2.3 * sin(p.x * 0.021 + p.y * 0.013) + 1.9 * sin(p.y * 0.017 - p.x * 0.009)); }`,lw=`${W7}
 uniform vec4 uVs;
 uniform vec3 uVk, uVr, uVe;
 uniform sampler2D tVln, tKau;
@@ -5724,8 +5724,8 @@ if (uVo.w > 0.5) {
   }
 }`,uw=`
 if (gHl > 0.0 && uZr < 0.5) {
-  float hK = cameraPosition.y - hladY(vWp.xz), wT = vFragDepth - 1.0;
-  if (hK > 0.0) gl_FragDepth = log2(1.0 + max(wT, wT * hK / max(cameraPosition.y - vZd, 1e-3) * 1.0004 + 0.003)) * logDepthBufFC * 0.5;
+  float hK = cameraPosition.y - hladY(vWp.xz), wT = vFragDepth > 1.0 ? vFragDepth - 1.0 : 1.0e7;
+  if (hK > 0.0) gl_FragDepth = log2(1.0 + max(wT, wT * hK / max(cameraPosition.y - vZd, 1e-3) * (1.0004 + 0.00001 * wT) + 0.003)) * logDepthBufFC * 0.5;
 }`,J7=`
 if (uVo.w > 0.5 && gHl > -1.2) {
   if (gHl > 0.0) { gF0 = 0.0; gPro = 0.0; gJis = 0.0; diffuseColor.rgb *= vec3(0.62, 0.61, 0.60); }
