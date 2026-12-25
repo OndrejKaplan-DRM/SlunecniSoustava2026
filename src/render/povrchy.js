@@ -175,13 +175,15 @@ export const PUDA_BARVA = `
   gSn = clamp(vPz.x, 0.0, 1.0) * smoothstep(0.015, 0.06, vColor.b - vColor.r) * smoothstep(0.38, 0.56, dot(vColor.rgb, vec3(0.2126, 0.7152, 0.0722)));
   gPro *= gSn; gJis *= gSn;
   /* podíly: sníh, pobřežní skála (vPz.y nad 1), štěrk, písek */
-  float kS = gSn, kR = (1.0 - gSn) * vPz.x * clamp(vPz.y - 1.0, 0.0, 1.0), kG = (1.0 - gSn) * vPz.x * clamp(vPz.y, 0.0, 1.0) - kR, kP = max(0.0, (1.0 - gSn) * vPz.x - kG - kR), kk = kS + kG + kP + kR;
+  float kL = (1.0 - gSn) * vPz.x * clamp(-vPz.y, 0.0, 1.0); /* čistý led na jezeře (vPz.y pod nulou) */
+  float kS = gSn, kR = (1.0 - gSn) * vPz.x * clamp(vPz.y - 1.0, 0.0, 1.0), kG = (1.0 - gSn) * vPz.x * clamp(vPz.y, 0.0, 1.0) - kR, kP = max(0.0, (1.0 - gSn) * vPz.x - kG - kR - kL), kk = kS + kG + kP + kR + kL;
   gF0 *= clamp(vPz.x, 0.0, 1.0); /* louku kryjí stébla, zem pod nimi se neleskne */
   if (fd * kk > 0.004) {
     vec4 a = vec4(0.0), b = vec4(0.0);
     if (kS > 0.01) { a += kS * textureGrad(tLat, vec3(q, 4.0), gx, gy); b += kS * textureGrad(tLat, vec3(q2, 4.0), hx, hy); }
     if (kG > 0.01) { a += kG * textureGrad(tLat, vec3(q, 3.0), gx, gy); b += kG * textureGrad(tLat, vec3(q2, 3.0), hx, hy); }
     if (kP > 0.01) { a += kP * textureGrad(tLat, vec3(q, 6.0), gx, gy); b += kP * textureGrad(tLat, vec3(q2, 6.0), hx, hy); }
+    if (kL > 0.01) { a += kL * textureGrad(tLat, vec3(q * 0.45, 5.0), gx * 0.45, gy * 0.45); b += kL * textureGrad(tLat, vec3(q2 * 0.45, 5.0), hx * 0.45, hy * 0.45); }
     if (kR > 0.01) {
       /* skála: na stěně by se sken promítaný shora roztáhl, proto podle natočení plochy ze strany */
       vec3 nW = normalize(cross(dFdx(vWp), dFdy(vWp))); vec2 s1 = abs(nW.x) > abs(nW.z) ? vWp.zy : vWp.xy; float st = smoothstep(0.45, 0.75, abs(nW.y));
@@ -202,6 +204,7 @@ export const PUDA_BARVA = `
     gDr = clamp(mix(0.88, mix(a.a, b.a, m) + uLb.z, fd), 0.1, 1.0);
   }
   #ifdef ZEME_PZ
+  if (kL > 0.01) { gDr = mix(gDr, 0.16, kL); gF0 = mix(gF0, 0.02, kL); gPro = max(gPro, 0.8 * kL); gKg *= 1.0 - 0.75 * kL; }
   if (kR > 0.02 && dd > 7.0) {
     /* pobřežní skála z dálky: tentýž sken roztažený po vrstvách (vodorovně) a po svislých puklinách, ať útes nevypadá jako písek;
        na plochých místech shora */

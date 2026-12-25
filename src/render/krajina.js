@@ -26,7 +26,7 @@ import {
   prstenceUniformy,
   prstenceZar,
 } from './prstence.js';
-import { buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi, snih, travaBarva } from './stromy.js';
+import { denRoku, buildStromy, stromyPatch, stromyTex, nactiKoppen, kgAt, obdobi, snih, travaBarva } from './stromy.js';
 import { buildBudovy, nactiSvetla, zastavenost, mestoKruh, ZADNE } from './budovy.js';
 import { buildMobiliar, mobiliarPatch } from './mobiliar.js';
 import { createBlizke, strom3dPatch } from './stromy3d.js';
@@ -45,7 +45,7 @@ import {
 } from './fasady.js';
 import { TONE, TON } from './tonovani.js';
 import { nactiPobrezi, pobreziJe, vzdBrehu, druhVody, dovnitr, najdiBreh, okoliBrehu } from './pobrezi.js';
-import { createBreh } from './breh.js';
+import { createBreh, zamrzla } from './breh.js';
 import {
   VO,
   VH,
@@ -366,7 +366,7 @@ void main() {
 }`;
 /* 3.2: čeřiny v písku mají reliéf – sklon z textury půdy (kanál G), jen v písku a do 40 m */
 const CERINY = `
-  { float kc = vPz.x * (1.0 - clamp(vPz.y, 0.0, 1.0)) * (gHl > 0.0 ? 0.6 * smoothstep(0.15, 0.5, gHl) : 0.1 + 0.9 * smoothstep(1.2, 3.2, -gHl)) * (1.0 - smoothstep(6.0, 40.0, length(vWp - cameraPosition))) * (0.35 + 1.1 * texture2D(uDet, vWp.xz * 0.043).r);
+  { float kc = (1.0 - gSn) * vPz.x * (1.0 - clamp(abs(vPz.y), 0.0, 1.0)) * (gHl > 0.0 ? 0.6 * smoothstep(0.15, 0.5, gHl) : 0.1 + 0.9 * smoothstep(1.2, 3.2, -gHl)) * (1.0 - smoothstep(6.0, 40.0, length(vWp - cameraPosition))) * (0.35 + 1.1 * texture2D(uDet, vWp.xz * 0.043).r);
     if (kc > 0.01) {
       vec2 uc = vWp.xz * uDetS; float c0 = texture2D(uDet, uc).g;
       vec2 sc = vec2(texture2D(uDet, uc + vec2(0.012, 0.0)).g, texture2D(uDet, uc + vec2(0.0, 0.012)).g) - c0;
@@ -1033,9 +1033,10 @@ export function createKrajina(S, renderer) {
       const u = najdiBreh(lat, lon, 25);
       return u && { lat: u.lat, lon: u.lon, utes, breh: 1 };
     }
-    const d = vzdBrehu(lat * DEG, lon * DEG),
+    const led = ledMista({ lat, lon }),
+      d = vzdBrehu(lat * DEG, lon * DEG),
       cs = (km) => km.toLocaleString('cs-CZ', { maximumFractionDigits: km < 10 ? 1 : 0 });
-    if (d > 2500 || (d > 0 && zastavenost(lat, lon) > 0.3)) return null;
+    if (d > 2500 || (d > 0 && zastavenost(lat, lon) > 0.3) || (led && d < 0)) return null; /* na ledu se stojí */
     const n = najdiBreh(lat, lon, 25),
       jez = druhVody(lat * DEG, lon * DEG) === 'jezero';
     if (n)
@@ -1057,6 +1058,16 @@ export function createKrajina(S, renderer) {
       msg: `🌊 Uprostřed ${jez ? 'jezera' : 'moře'}: stojíš na malém skalisku nad hladinou.${v ? ` Nejbližší pevnina je asi ${cs(Math.round(v.km))} km odtud.` : ''}`,
     };
   }
+  /* zástavba v místě; u vody se bere kus ve vnitrozemí (bod mapy světel tam zčásti leží v tmavém moři) */
+  const urbMista = (q) => {
+    const u = zastavenost(q.lat, q.lon),
+      s =
+        pobreziJe() && Math.abs(vzdBrehu(q.lat * DEG, q.lon * DEG)) < 260 ? smerBrehu(q.lat * DEG, q.lon * DEG) : null;
+    return Math.max(
+      0,
+      s ? Math.max(u, zastavenost(q.lat + (s[1] * 4) / 111, q.lon + (s[0] * 4) / 111 / Math.cos(q.lat * DEG))) : u
+    );
+  };
   /* směr od břehu do vnitrozemí [východ, sever] a směr k vodě v místě těsně u břehu (azimut, rad; jinde null) */
   const smerBrehu = (la, lo) => dovnitr(la, lo, 1.2) || dovnitr(la, lo, 4);
   function kVode(i, lat, lon) {
@@ -1066,8 +1077,18 @@ export function createKrajina(S, renderer) {
   }
   /* břeh kolem místa přistání (breh.js); místo, které někdo zadal přímo do vody nebo těsně k ní, se chová jako pláž nebo skalisko */
   const brehy = new Map();
+  const ledMista = (q) =>
+    pobreziJe() &&
+    zamrzla(
+      q.lat,
+      ((((q.lon + 180) % 360) + 360) % 360) - 180,
+      kgAt(q.lat, q.lon),
+      druhVody(q.lat * DEG, q.lon * DEG) === 'jezero',
+      denRoku(S.jd, q.lat)
+    );
   function brehMista(q, seed, kg) {
-    const kl = `${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${kg}|${q.utes || 0}|${pobreziJe() ? 1 : 0}`;
+    const led = ledMista(q),
+      kl = `${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${kg}|${q.utes || 0}|${pobreziJe() ? 1 : 0}|${led ? 1 : 0}`;
     if (brehy.has(kl)) return brehy.get(kl);
     const la = q.lat * DEG,
       lo = q.lon * DEG;
@@ -1093,7 +1114,8 @@ export function createKrajina(S, renderer) {
         clen: ok.clenitost,
         jezero: druhVody(la, lo) === 'jezero',
         plaz: blizko && !q.utes,
-        ostrov: !blizko && d < 0,
+        ostrov: !blizko && d < 0 && !led,
+        led,
         utes: blizko ? q.utes || 0 : 0,
       };
     }
@@ -1143,7 +1165,7 @@ export function createKrajina(S, renderer) {
   function build(q) {
     const b = B[q.i],
       md = modeOf(b, q),
-      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}${b.id === 'earth' ? '|' + obdobi(q.lat, S.jd) + (kgAt(0, 0) >= 0 ? 'k' : '') + (zastavenost(0, 0) >= 0 ? 'z' : '') + (dunyJsou() ? 'd' : '') + (pobreziJe() ? 'b' : '') + (q.utes || '') + (q.stan ? q.stan.map((v) => v.toFixed(0)) : '') : ''}${q.snih !== undefined ? '|s' + q.snih : ''}`;
+      k = `${q.i}|${q.lat.toFixed(5)}|${q.lon.toFixed(5)}|${md === 'nad' ? 'nad' : 'pod'}|${mapNow(b.id) ? 1 : 0}|${demNow(b.id) ? 1 : 0}${b.id === 'earth' ? '|' + obdobi(q.lat, S.jd) + (kgAt(0, 0) >= 0 ? 'k' : '') + (zastavenost(0, 0) >= 0 ? 'z' : '') + (dunyJsou() ? 'd' : '') + (pobreziJe() ? 'b' : '') + (ledMista(q) ? 'l' : '') + (q.utes || '') + (q.stan ? q.stan.map((v) => v.toFixed(0)) : '') : ''}${q.snih !== undefined ? '|s' + q.snih : ''}`;
     if (k === key && terScene) return;
     key = k;
     dispose();
@@ -1240,7 +1262,7 @@ export function createKrajina(S, renderer) {
     }
     /* 3.0b: město (podle nočních světel) – v něm šedá dlažba a asfalt místo louky */
     o.stan = q.stan || [0, 0];
-    o.mesto = b.id === 'earth' ? mestoKruh(seed, Math.max(0, zastavenost(q.lat, q.lon)), o.stan, o.breh) : null;
+    o.mesto = b.id === 'earth' ? mestoKruh(seed, urbMista(q), o.stan, o.breh) : null;
     const t0 = performance.now();
     ter = buildTeren(o);
     ter.ls = T.ls || 0;
@@ -1307,7 +1329,7 @@ export function createKrajina(S, renderer) {
     o.pust = ter.kindAt(0, 0) === 3;
     o.kg = b.id === 'earth' ? kgAt(q.lat, q.lon) : -1;
     /* 3.0b: vesnice a města podle nočních světel; stromy pak mimo zástavbu */
-    o.urb = b.id === 'earth' ? Math.max(0, zastavenost(q.lat, q.lon)) : 0;
+    o.urb = b.id === 'earth' ? urbMista(q) : 0;
     const bud = b.id === 'earth' ? buildBudovy(o, ter) : ZADNE;
     o.nechat = bud.nechat;
     o.aleje = bud.aleje;

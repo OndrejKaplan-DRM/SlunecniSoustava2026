@@ -172,7 +172,7 @@ function zaPlazi(seed, urb, breh) {
   const [ix, iy] = breh.smer,
     R = 700 + 2600 * (urb - 0.3),
     ax = Math.atan2(-iy, ix),
-    d = R * 1.12 + 105 + 40 * hash(1, 1, seed + 602);
+    d = R * 1.12 + (breh.utes ? 1100 : 105) + 40 * hash(1, 1, seed + 602);
   return {
     cx: ix * d,
     cz: -iy * d,

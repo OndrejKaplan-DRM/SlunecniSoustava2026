@@ -31,7 +31,7 @@ export function stromyTex(wake) {
 }
 
 /* den v roce na severní polokouli (jižní posunutá o půl roku) */
-function denRoku(jd, lat) {
+export function denRoku(jd, lat) {
   const d = new Date((jd - 2440587.5) * 86400000),
     n = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86400000;
   return lat < 0 ? (n + 182.5) % 365.25 : n;
@@ -405,6 +405,8 @@ export function buildStromy(o, ter, fbm, wake) {
       x = k < 0 ? al[-k - 1][0] : r * Math.sin(th),
       z = k < 0 ? al[-k - 1][1] : -r * Math.cos(th);
     if (k >= 0 && ter.kindAt(x, z) !== 2) continue;
+    if (k >= 0 && ter.breh && ter.breh.utes && ter.odVody(x, z) < 560)
+      continue; /* 3.3: na útesu ve větru stromy nerostou */
     /* 3.0b: v zástavbě stromy jen řídce (zahrady, parky) */
     /* v zástavbě cílová hustota na m²: kandidátů je u pozorovatele víc (rozdělení po log r), proto pravděpodobnost ~ r² */
     const hz = o.nechat && k >= 0 ? o.nechat(x, z) : -1;

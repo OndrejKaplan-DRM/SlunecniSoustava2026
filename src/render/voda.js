@@ -238,7 +238,7 @@ reflectedLight.directDiffuse = uVr * uVe; reflectedLight.indirectDiffuse = vec3(
     z /= 3.0; zak = clamp(z.a, 0.0, 1.0) * uZrA;
     Ls = Ls * (1.0 - zak) + z.rgb * uZrA;
   }
-  vec3 specS = uSunC * wGGX(N, Vw, uSlW, mss + uSunAR * uSunAR) * mix(1.0, vVis, uSunFrac) * (1.0 - zak);
+  vec3 specS = uSunC * wGGX(N, Vw, uSlW, mss + uSunAR * uSunAR) * mix(1.0, gVid, uSunFrac) * (1.0 - zak);
   gWat = 1.0 - exp(-max(specS.r, max(specS.g, specS.b)) * 2.6);
   vec3 spec = specS + uMoonC * wGGX(N, Vw, uMoW, mss + uMoonAR * uMoonAR) * (1.0 - zak);
   /* 3.0b: odlesky se zachovaným odstínem – u nízkého Slunce zlatavá cesta po hladině, ne bílá; blízké záblesky smí být jasnější */
@@ -253,7 +253,7 @@ reflectedLight.directDiffuse = uVr * uVe; reflectedLight.indirectDiffuse = vec3(
     rgb += (uVd * uVe * 0.62 * ex + telo * (1.0 - ex)) * (1.0 - F); al = 1.0;
   }
   float kr = smoothstep(0.0, 0.02, vHlb); rgb *= kr; al *= kr;
-  if (pe > 0.0) { rgb = mix(rgb, vec3(0.80, 0.83, 0.85) * uVe * mix(0.75, 1.0, vVis), pe); al = mix(al, 1.0, pe); }
+  if (pe > 0.0) { rgb = mix(rgb, vec3(0.80, 0.83, 0.85) * uVe * mix(0.75, 1.0, gVid), pe); al = mix(al, 1.0, pe); }
   reflectedLight.directDiffuse = rgb; reflectedLight.indirectDiffuse = vec3(0.0); diffuseColor.a = al;
 }
 #endif`;

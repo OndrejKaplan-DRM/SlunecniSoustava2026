@@ -359,7 +359,7 @@ export function* buildTerenGen(o) {
   /* 3.3: Země – výška nad hladinou podle skutečného břehu (breh.js); BT = [výška m, podíl skály, podíl pláže, vzdálenost od břehu m].
      Pevnina k vodě klesá, kopce začínají až za pláží; u členitého pobřeží blíž a vyšší. */
   const br = earth ? o.breh : null,
-    BT = [0, 0, 0, 0],
+    BT = [0, 0, 0, 0, 0],
     kopce = br && br.plaz ? 1 + 1.3 * br.clen : 1,
     rampa = br ? [30, 90 + 900 * (1 - 0.65 * br.clen)] : null;
   const nadVodou = (x, y, minD, la, lo) => {
@@ -518,7 +518,7 @@ export function* buildTerenGen(o) {
         hlb[v] = -BT[0];
         brV[v] = -BT[3];
       }
-      if (br && BT[3] < 0) bk = 'more';
+      if (br && BT[3] < 0) bk = br.led ? 'led' : 'more';
       kinds[v] = KIND[bk];
       if (bk === 'more') {
         /* dno: písek s oblázky, u skalnatého břehu kámen, místy louky mořské trávy; do hloubky tmavne (nánosy a řasy) */
@@ -581,19 +581,32 @@ export function* buildTerenGen(o) {
         pz[v * 2] = 1;
         pz[v * 2 + 1] = gv / 0.6;
       } else if (bk === 'led') {
-        c0 = 0.72;
-        c1 = 0.76;
-        c2 = 0.84;
-        /* 3.2: uprostřed ledovce nejsou kameny, ale sastrugi – hřebínky, které do sněhu vyřezal vítr (po směru větru dlouhé) */
-        pz[v * 2] = 1; /* povrch jako písek: čeřiny od větru, bez zeleného protisvětla trávy */
-        pz[v * 2 + 1] = 0.5;
-        const wl = Math.max(0, Math.min(1, 1.6 - rl / 70));
-        if (wl > 0) {
-          const u = x * 0.86 + y * 0.51,
-            w = -x * 0.51 + y * 0.86,
-            z = Math.max(0, 1 - 5.5 * Math.abs(fbm(u / 5.5, w / 1.3, seed + 81, 2))),
-            m = Math.max(0, Math.min(1, 0.45 + 1.7 * fbm(x / 24, y / 24, seed + 82, 2)));
-          h += 0.24 * z * m * wl;
+        if (br && br.led && br.jezero && BT[3] < 0) {
+          /* zamrzlé jezero: čistý tmavý led, vítr z něj sníh odnesl do jazyků */
+          const sn = Math.max(0, Math.min(1, (fbm(x / 26, y / 9, seed + 436, 3) + 0.02 + 0.08 * (o.snih || 0)) * 4.5)),
+            cl = 0.9 + 0.3 * fbm(x / 60, y / 60, seed + 437, 2);
+          c0 = 0.1 * cl * (1 - sn) + 0.74 * sn;
+          c1 = 0.17 * cl * (1 - sn) + 0.79 * sn;
+          c2 = 0.21 * cl * (1 - sn) + 0.86 * sn;
+          k = 1;
+          pz[v * 2] = 1;
+          pz[v * 2 + 1] = sn - 1;
+          h += 0.05 * sn;
+        } else {
+          c0 = 0.72;
+          c1 = 0.76;
+          c2 = 0.84;
+          /* 3.2: uprostřed ledovce nejsou kameny, ale sastrugi – hřebínky, které do sněhu vyřezal vítr (po směru větru dlouhé) */
+          pz[v * 2] = 1; /* povrch jako písek: čeřiny od větru, bez zeleného protisvětla trávy */
+          pz[v * 2 + 1] = 0.5;
+          const wl = Math.max(0, Math.min(1, 1.6 - rl / 70));
+          if (wl > 0) {
+            const u = x * 0.86 + y * 0.51,
+              w = -x * 0.51 + y * 0.86,
+              z = Math.max(0, 1 - 5.5 * Math.abs(fbm(u / 5.5, w / 1.3, seed + 81, 2))),
+              m = Math.max(0, Math.min(1, 0.45 + 1.7 * fbm(x / 24, y / 24, seed + 82, 2)));
+            h += 0.24 * z * m * wl;
+          }
         }
       }
       if (br && bk !== 'more' && (BT[1] > 0.003 || BT[2] > 0.003)) {
@@ -603,10 +616,7 @@ export function* buildTerenGen(o) {
           uz = 1 - Math.max(0, Math.min(1, (minD - 14) / 50)),
           pl = BT[2] * uz,
           n1 = fbm(x / 4.5, y / 4.5, seed + 441, 3),
-          sk =
-            (0.4 + 0.6 * uz) *
-            BT[1] *
-            (1 - (bk === 'les' && !br.ostrov ? 0.85 : 0.2) * Math.max(0, Math.min(1, (BT[3] - 9) / 16))),
+          sk = (0.4 + 0.6 * uz) * BT[1] * (1 - (bk === 'les' && !br.ostrov ? 0.85 : 0.2) * BT[4]),
           a1 = 0.97 + 0.12 * n1,
           a2 = 0.86 + 0.5 * n1;
         c0 += (M.pisek[0] * a1 - c0) * pl;
@@ -638,7 +648,7 @@ export function* buildTerenGen(o) {
       /* 3.0b: sezónní sníh (o.snih z podnebí a data): souvisle, nebo ve skvrnách podle šumu */
       if (o.snih > 0 && bk !== 'more' && bk !== 'led') {
         const sm =
-          br && BT[3] < 2.5
+          br && BT[3] < 2.5 && !br.led
             ? 0
             : o.snih >= 1
               ? 1
@@ -927,6 +937,12 @@ export function* buildTerenGen(o) {
     hladY: br ? hladY : null,
     vrchY,
     breh: br,
+    /* vzdálenost od vody (m) v bodě krajiny (x východ, z jih); bez vody nekonečno */
+    odVody: (x, z) => {
+      if (!br) return Infinity;
+      toLL(Math.hypot(x, z), Math.atan2(x, -z), ll);
+      return br.s(x, -z, ll[0], ll[1]);
+    },
     computeVis,
     computeVisGen,
     visAt,

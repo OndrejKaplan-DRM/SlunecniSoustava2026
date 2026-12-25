@@ -95,11 +95,28 @@ function latkyBrehu(kg, lat, lon, clen, jezero) {
   return o;
 }
 
+/** Je voda v místě pod ledem? kg = podnebí (Köppen), den = den v roce počítaný od ledna severní polokoule (na jihu posunutý o půl roku).
+ *  Hrubý přehled: led u pólů celý rok, v zimě dál; jezera podle podnebí (Bajkal zamrzá v lednu, taje v květnu). */
+export function zamrzla(lat, lon, kg, jezero, den) {
+  const zima = (a, b) => den >= a || den < b;
+  if (jezero || kg === 30) {
+    if (kg === 30) return true;
+    if ([19, 20, 23, 24, 27, 28, 29].includes(kg)) return zima(350, 128);
+    if (kg >= 17 && kg <= 26) return zima(362, 72);
+    return kg >= 14 && kg <= 16 && Math.abs(lat) > 47 && lon > 8 && den >= 8 && den < 52;
+  }
+  if (lat < 0) return lat < -72 || (lat < -64 && den >= 1 && den < 95) || (lat < -64 && den > 330);
+  const atlantik = lon > -15 && lon < 60;
+  return (
+    lat > 82 || (lat > (atlantik ? 80 : 73) && zima(310, 180)) || (lat > 66 && !atlantik && lon !== 0 && zima(345, 125))
+  );
+}
+
 /**
  * Břeh kolem místa přistání. o = { vzd(la, lo) vzdálenost od břehu v metrech (+ souš), smer [východ, sever] do vnitrozemí nebo null,
  * clen 0–1 členitost, jezero, plaz (místo je na břehu), ostrov (skalisko na moři), utes (m, přistání na hraně útesu), lat, lon (°), seed, kg }.
  * Vrací s(x, y, la, lo) = vzdálenost od čáry břehu s místními zátokami (m, + souš), tvar(x, y, s, out) → out = [výška nad hladinou (m, − pod ní),
- * podíl skály, podíl pláže] a látky; x = východ, y = sever od místa přistání.
+ * podíl skály, podíl pláže, –, podíl temene skály (0 stěna, 1 tráva nahoře)] a látky; x = východ, y = sever od místa přistání.
  */
 export function createBreh(o) {
   const { seed, vzd } = o,
@@ -143,12 +160,23 @@ export function createBreh(o) {
     DU = jez ? 0.9 : 1.4 + 1.3 * h(15),
     ST = jez ? 0.1 : mix(0.075, 0.1, M.oblazky),
     /* kde u vody stojí pozorovatel (m od čáry); na útesu nahoře u hrany */
-    KD = o.utes ? 1.25 * (26 + 0.16 * o.utes) + 6 : 6;
+    KD = o.utes ? 0.92 * (26 + 0.16 * o.utes) + 5 : 6;
   const pin = o.plaz || o.utes ? KD - vzd(la0, lo0) - sum(0, 0) : 0;
   const n0 = 3 * fbm(0, 0, seed + 405, 2);
   const mysV = (t, k) => (Math.abs(t) - LZ[k]) / WZ[k];
   /* čára břehu zátoky: o kolik je v bodě t podél břehu blíž k moři */
   const cara = (t) => {
+    if (o.utes) {
+      /* útes: stojí se na mysu, po stranách ustupuje břeh do zátok a za nimi vystupují další mysy – jejich stěny jsou odtud vidět */
+      const u = Math.abs(t),
+        q = t < 0 ? 0 : 1,
+        zat = 75 + 45 * h(24 + q),
+        mys = 60 + 90 * h(26 + q),
+        d = 0.85 + 0.4 * h(28 + q);
+      return (
+        -KD + zat * sm(14 * d, 105 * d, u) - (zat + mys) * sm(150 * d, 290 * d, u) + 0.7 * mys * sm(400 * d, 560 * d, u)
+      );
+    }
     const k = t < 0 ? 0 : 1,
       a = Math.min(1, Math.abs(t) / LZ[k]),
       v = mysV(t, k);
@@ -211,6 +239,14 @@ export function createBreh(o) {
     return w > 0 ? w * bloky(x / a, y / b, sd) : 0;
   };
   const tvar = (x, y, S, out, dil = 1.2) => {
+    if (o.led && S < 0) {
+      /* zamrzlá hladina: skoro rovina, na moři hřbety natlačených ker */
+      const r = jez ? 0 : 1 - Math.abs(fbm(x / 34, y / 34, seed + 434, 3)) * 2.6;
+      out[0] =
+        0.015 * fbm(x / 6, y / 6, seed + 435, 2) + (r > 0.72 ? (r - 0.72) * 4.2 * (1 - sm(0.3, 0.8, dil / 6)) : 0);
+      out[1] = out[2] = 0;
+      return out;
+    }
     if (o.ostrov) {
       const r = Math.hypot(x, y);
       out[1] = 1;
@@ -242,6 +278,7 @@ export function createBreh(o) {
       return out;
     }
     const u = skala(x, y);
+    out[4] = sm(9, 25, S);
     if (S >= 0) {
       const W = SP * (1 + 0.35 * fbm(x / 90, y / 90, seed + 415, 2)),
         /* pláž: strmější čelo u vody, potom skoro rovina a násep porostlý trávou */
@@ -254,29 +291,31 @@ export function createBreh(o) {
       let z = pl;
       if (u > 0) {
         const H = vyskaSkal(x, y),
-          sr = 3 + 0.42 * H,
-          sk =
-            H * (0.42 * sm(0, 0.35 * sr, S) + 0.58 * sm(0.25 * sr, sr, S)) +
-            0.03 * S +
-            sm(0.4, 4, S) *
-              ((0.2 + 0.03 * H) * fbm(x / 5.2, y / 5.2, seed + 418, 3) +
-                0.24 * H * bl(x, y, 23, 16, seed + 432, dil) +
-                (0.5 + 0.085 * H) * bl(x, y, 5.2, 4.3, seed + 427, dil) +
-                0.35 * bl(x, y, 1.7, 1.4, seed + 428, dil));
+          sr = 3 + 0.42 * H;
+        out[4] = sm(0.8 * sr, 1.4 * sr + 3, S);
+        const sk =
+          H * (0.42 * sm(0, 0.35 * sr, S) + 0.58 * sm(0.25 * sr, sr, S)) +
+          0.03 * S +
+          sm(0.4, 4, S) *
+            ((0.2 + 0.03 * H) * fbm(x / 5.2, y / 5.2, seed + 418, 3) +
+              0.24 * H * bl(x, y, 23, 16, seed + 432, dil) +
+              (0.5 + 0.085 * H) * bl(x, y, 5.2, 4.3, seed + 427, dil) +
+              0.35 * bl(x, y, 1.7, 1.4, seed + 428, dil));
         z = mix(pl, Math.max(pl, sk), u);
       }
       if (o.utes) {
         /* přistání na hraně vysokého útesu: stěna až k vodě, nahoře náhorní rovina */
         const w = 1 - sm(500, 1500, Math.hypot(x, y)),
           H = o.utes * (1 + 0.1 * fbm(x / 160, y / 160, seed + 419, 2)),
-          sr = 26 + 0.16 * H,
-          sk =
-            H * (0.12 * sm(0, 0.3 * sr, S) + 0.74 * sm(0.18 * sr, 0.72 * sr, S) + 0.14 * sm(0.6 * sr, 1.25 * sr, S)) +
-            (0.9 * fbm(x / 11, y / 11, seed + 420, 3) +
-              0.05 * H * bl(x, y, 26, 19, seed + 433, dil) * (1 - 0.9 * sm(0.9 * sr, 1.25 * sr, S)) +
-              0.03 * H * bl(x, y, 9, 7, seed + 429, dil) * (1 - 0.85 * sm(0.9 * sr, 1.25 * sr, S)) +
-              0.8 * bl(x, y, 2.7, 2.2, seed + 430, dil) * (1 - 0.7 * sm(1.1 * sr, 1.4 * sr, S))) *
-              sm(1, 10, S);
+          sr = 26 + 0.16 * H;
+        out[4] += (sm(0.72 * sr, 0.95 * sr, S) - out[4]) * w;
+        const sk =
+          H * (0.12 * sm(0, 0.3 * sr, S) + 0.83 * sm(0.18 * sr, 0.7 * sr, S) + 0.05 * sm(0.6 * sr, 0.92 * sr, S)) +
+          (0.9 * fbm(x / 11, y / 11, seed + 420, 3) +
+            0.05 * H * bl(x, y, 26, 19, seed + 433, dil) * (1 - 0.97 * sm(0.55 * sr, 0.86 * sr, S)) +
+            0.03 * H * bl(x, y, 9, 7, seed + 429, dil) * (1 - 0.97 * sm(0.6 * sr, 0.88 * sr, S)) +
+            0.8 * bl(x, y, 2.7, 2.2, seed + 430, dil) * (1 - 0.96 * sm(0.7 * sr, 0.95 * sr, S))) *
+            sm(1, 10, S);
         z = mix(z, sk, w);
       }
       out[0] = Math.max(0.0005 * S, z);
@@ -304,12 +343,12 @@ export function createBreh(o) {
     clen,
     plaz: !!o.plaz,
     ostrov: !!o.ostrov,
+    led: !!o.led,
     jezero: jez,
     utes: o.utes || 0,
     smer: [ix, iy],
     /* k dopředné zátoce: konec pláže a výška mysů na obě strany (stromy, kameny, zkoušky) */
     zatoka: pin ? { L: LZ, H: HZ, W: WZ, SP, t: [tx, ty] } : null,
-    /* podíl zeleně hned za pláží: na poušti a na ledu nic */
     skala,
   };
 }
