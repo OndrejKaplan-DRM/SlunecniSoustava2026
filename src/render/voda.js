@@ -270,11 +270,13 @@ void main(){
 }`;
 const KAU_VS = `in vec3 position; uniform sampler2D tVln; uniform float uC; out vec2 vP, vQ;
 void main(){ vP = position.xy; vQ = vP + texture(tVln, vP).xy * uC; gl_Position = vec4(vQ * 2.0 - 1.0, 0.0, 1.0); }`;
+/* strop zesílení (6×) v ohniscích ubere světlu stále stejných 7 % (změřeno 0,926–0,933 v pěti časech, t_voda): vrátí se násobkem */
+const KAU_STROP = '1.075';
 const KAU_FS = `precision highp float;
 in vec2 vP, vQ; out vec4 oC;
 void main(){ vec2 a = dFdx(vP), b = dFdy(vP), c = dFdx(vQ), d = dFdy(vQ);
   float j = abs(a.x * b.y - a.y * b.x) / max(abs(c.x * d.y - c.y * d.x), 1e-12);
-  oC = vec4(min(j, 6.0)); }`;
+  oC = vec4(min(j, 6.0) * ${KAU_STROP}); }`;
 
 /** Vlny dlaždice: celé počty vln na stranu (navazuje), směry kolem větru, sklon stálý, úhlová rychlost z rozptylového vztahu. */
 export function spektrum(seed = 2) {
