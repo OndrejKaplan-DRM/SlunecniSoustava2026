@@ -100,7 +100,9 @@ await page.evaluate(() => {
   window.S200.S.realDisc = false;
   window.S200.S.zoom(18 / window.S200.S.fov());
 });
-await page.waitForTimeout(1500);
+/* zorné pole dojíždí plynule: počkat, až dojede, ne pevný čas (na zatíženém stroji byl po 1,5 s teprve na 22°) */
+await page.waitForFunction(() => window.S200.S.fov() < 19.2, null, { timeout: 30000 }).catch(() => {});
+await page.waitForTimeout(300);
 const m3 = await page.evaluate(() => ({ k: window.S200.S.disk.k, fov: window.S200.S.fov() }));
 ok(m3.k < 1.15, `přiblížení na ${m3.fov.toFixed(0)}° → ×${m3.k.toFixed(2)} (dalekohled = skutečnost)`);
 
@@ -118,7 +120,8 @@ await page.evaluate(() => {
 });
 await page.waitForFunction(() => window.S200.S.surf && !window.S200.S.trans, null, { timeout: 60000 });
 await page.evaluate(() => window.S200.S.zoom(68 / window.S200.S.fov()));
-await page.waitForTimeout(2500);
+await page.waitForFunction(() => Math.abs(window.S200.S.fov() - 68) < 1, null, { timeout: 30000 }).catch(() => {});
+await page.waitForTimeout(1500);
 const z = await page.evaluate(() => ({ k: window.S200.S.disk.k, g: window.S200.S.disk.g, K: window.S200.S.disk.K }));
 ok(z.g < 0.01 && z.k < 1.01, `při zatmění ×${z.k.toFixed(2)} (K by bylo ${z.K.toFixed(2)}, útlum ${z.g.toFixed(3)})`);
 await snap('zatmeni_luxor.jpg');

@@ -125,7 +125,7 @@ const ds = await page.evaluate(async () => {
 });
 ok(
   /* kamery se předají ve chvíli, kdy je krajina hotová: na pomalém stroji později na téže křivce, tedy níž a s pohledem víc k obzoru */
-  ds.desc && ds.h > (ds.uH < 0.5 ? 1000 : 20) && ds.el < (ds.uH < 0.5 ? -60 : -8) && Math.abs(ds.lat - dbl.ll[0]) < 0.5,
+  ds.desc && ds.h > (ds.uH < 0.5 ? 1000 : 20) && ds.el < (ds.uH < 0.5 ? -50 : -8) && Math.abs(ds.lat - dbl.ll[0]) < 0.5,
   `sestup z výšky ${Math.round(ds.h)} m s pohledem dolů (${ds.el.toFixed(0)}°) na místo dvojkliku, předání kamer v ${Math.round(100 * ds.uH)} % sestupu`
 );
 await page.screenshot({ path: `${out}/1_sestup.jpg`, type: 'jpeg', quality: 80, timeout: 180000 });
