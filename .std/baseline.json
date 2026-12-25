@@ -1,7 +1,8 @@
 {
- "std_version": "1.3.0",
- "date": "2026-12-24T22:14",
+ "std_version": "1.4.0",
+ "date": "2026-12-25T14:58",
  "stage": "S1",
+ "type": "app",
  "eslint": false,
  "results": {
   "A1": {
@@ -18,10 +19,10 @@
    }
   },
   "A3": {
-   "f": 0.81,
+   "f": 0.807,
    "values": {
     "max_file_mb": 5.4,
-    "tree_mb": 392.7
+    "tree_mb": 394.9
    }
   },
   "A4": {
@@ -32,7 +33,7 @@
     "dir_width": 71,
     "asset_dir_width": 53,
     "root_entries": 16,
-    "files": 646,
+    "files": 664,
     "nonportable_names": 0
    }
   },
@@ -46,16 +47,17 @@
   "B1": {
    "f": 0.0,
    "values": {
-    "max_lines": 2918,
-    "files_over_soft": 22
+    "max_lines": 2919,
+    "files_over_soft": 22,
+    "long_lines_pct": 1.6
    }
   },
   "B2": {
    "f": 0.0,
    "values": {
     "max_fn_lines": 501,
-    "fns_over_soft": 89,
-    "complex_per_kloc": null
+    "fns_over_soft": 109,
+    "complex_per_kloc": 0.37
    }
   },
   "B3": {
@@ -71,10 +73,10 @@
    }
   },
   "B5": {
-   "f": 1.0,
+   "f": 0.533,
    "values": {
     "commented_blocks": 0,
-    "unused_symbols": null
+    "unused_symbols": 26
    }
   },
   "C1": {
@@ -87,8 +89,8 @@
   "C2": {
    "f": 0.0,
    "values": {
-    "shared_literals": 161,
-    "pi_literals": 53
+    "shared_literals": 164,
+    "pi_literals": 58
    }
   },
   "C3": {
@@ -137,6 +139,12 @@
    "f": 1.0,
    "values": {
     "loop_hygiene_missing": 0
+   }
+  },
+  "D6": {
+   "f": null,
+   "values": {
+    "data_safety_pct": null
    }
   },
   "E1": {
@@ -192,15 +200,21 @@
   "F4": {
    "f": 0.0,
    "values": {
-    "entry_mb": 3.2,
-    "dist_mb": 369.3,
-    "dist_files": 4427
+    "entry_mb": 3.3,
+    "dist_mb": 371.4,
+    "dist_files": 4428
    }
   },
   "F5": {
    "f": 0.0,
    "values": {
     "adaptive": 0
+   }
+  },
+  "F6": {
+   "f": null,
+   "values": {
+    "start_ms": null
    }
   },
   "G1": {
@@ -270,9 +284,9 @@
    }
   },
   "I2": {
-   "f": 0.0,
+   "f": 0.5,
    "values": {
-    "license_problems": 2
+    "license_problems": 1
    }
   },
   "I3": {
@@ -288,9 +302,9 @@
    }
   },
   "I5": {
-   "f": 0.0,
+   "f": 1.0,
    "values": {
-    "dist_integrity": 0
+    "dist_integrity": 1
    }
   },
   "J1": {
@@ -308,19 +322,50 @@
   "J3": {
    "f": 1.0,
    "values": {
-    "decisions": 68
+    "decisions": 73
    }
   },
   "J4": {
    "f": 1.0,
    "values": {
-    "unsummarized": 0
+    "unsummarized": 15
    }
   },
   "J5": {
    "f": null,
    "values": {
     "bad_waivers": null
+   }
+  },
+  "K1": {
+   "f": 1.0,
+   "values": {
+    "unresolved_imports": 0,
+    "unknown_api": 0
+   }
+  },
+  "K2": {
+   "f": 1.0,
+   "values": {
+    "dup_blocks_per_kloc": 0.45
+   }
+  },
+  "K3": {
+   "f": 0.871,
+   "values": {
+    "swallowed_per_kloc": 0.56
+   }
+  },
+  "K6": {
+   "f": null,
+   "values": {
+    "nondeterminism_in_sim": null
+   }
+  },
+  "K7": {
+   "f": 1.0,
+   "values": {
+    "placeholders": 0
    }
   }
  }
