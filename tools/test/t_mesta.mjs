@@ -413,7 +413,7 @@ const zed = await page.evaluate(async () => {
   chuze.key('KeyW', true);
   const t0 = performance.now(),
     ujde = () => Math.hypot(chuze.state().x - m[0], chuze.state().z - m[1]);
-  for (let stoji = 0, d = ujde(); stoji < 8 && performance.now() - t0 < 120000; ) {
+  for (let stoji = 0, d = ujde(); stoji < 8 && performance.now() - t0 < 120000;) {
     S.wake();
     await new Promise((r) => requestAnimationFrame(r));
     const e = ujde();
