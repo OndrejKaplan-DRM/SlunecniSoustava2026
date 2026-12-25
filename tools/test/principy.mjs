@@ -99,8 +99,15 @@ for (const m of MISTA) {
       }
       return [+((300 * n) / x.length).toFixed(2), n ? +(sum / n / 2.55).toFixed(1) : 0];
     },
-    zaklad = await snimek(null),
-    r = { klid: rozdil(zaklad, await snimek(null)) };
+    r = {};
+  /* první snímek smí čekat na pozdní texturu nebo stavbu shaderu: základ je teprve ten, po kterém přijde stejný */
+  let zaklad = await snimek(null);
+  for (let k = 0; k < 8; k++) {
+    const dalsi = await snimek(null);
+    r.klid = rozdil(zaklad, dalsi);
+    zaklad = dalsi;
+    if (r.klid[0] <= 0.02) break;
+  }
   /* OBRAZY=1: snímek se vším a bez každého principu zvlášť (bez černých pruhů kina), podklad pro přehled s dvojicemi */
   const uloz = (d, jm) =>
     process.env.OBRAZY &&
