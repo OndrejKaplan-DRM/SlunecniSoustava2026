@@ -316,8 +316,10 @@ tytéž jako u velkých map v tabulce výše, navíc: Země – NASA Blue Marble
 noční světla Země – NASA Earth Observatory, Black Marble 2016 (M. Román, NASA GSFC; data Suomi NPP VIIRS); Měsíc – NASA Scientific
 Visualization Studio, CGI Moon Kit 16k (LROC WAC; NASA/GSFC/Arizona State University) a pro nejjemnější kresbu USGS Astrogeology,
 LRO LROC WAC Global Morphology Mosaic 100 m (NASA/GSFC/Arizona State University); Mars – USGS Astrogeology, Viking MDIM 2.1 Global
-Mosaic 232 m (NASA/JPL/USGS), barva z barevné mozaiky Viking; reliéf Měsíce – USGS Astrogeology, LRO LOLA DEM 128 px/° (NASA/GSFC,
-LOLA Science Team). Všechno volné dílo NASA/USGS s žádostí o uvedení autorů. Postup výroby
+Mosaic 232 m (NASA/JPL/USGS), barva z barevné mozaiky Viking; reliéf Měsíce – NASA LRO LOLA (NASA/GSFC,
+LOLA Science Team), Marsu – NASA MGS MOLA (MOLA Science Team), Merkuru – USGS Astrogeology, MESSENGER Global DEM 665 m (K. J. Becker a kol. 2016;
+NASA/USGS/Arizona State University/Carnegie Institution of Washington/JHUAPL), Země – NOAA NCEI, ETOPO 2022, Ceres a Vesty – DLR, výškové modely z kamery
+Dawn FC (F. Preusker a kol. 2014, 2016; NASA/JPL-Caltech/UCLA/MPS/DLR/IDA). Všechno volné dílo NASA/USGS s žádostí o uvedení autorů. Postup výroby
 a seznam souborů: `zdroje/MAPY.md`, oddíl „Úroveň 2“.
 
 Další obrazové podklady:

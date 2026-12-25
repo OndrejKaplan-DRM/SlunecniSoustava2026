@@ -114,22 +114,36 @@ doostření by Měsíc „zešedl“; zachytil to snímek z testu 19. 11. večer
 γ 0,6 je kompromis z porovnání výřezů (0,3 skoro nic nepřidá, 1,0 je proti měkké barevné mapě příliš tvrdé). Omezení: stínování
 je „zapečené“ z jednoho směru Slunce, aplikace osvětluje podle skutečné polohy Slunce – u kráterů menších než asi 1 km to může
 u terminátoru vypadat jako opačné nasvícení. Stejně tak mají zapečené stínování zdroje Marsu (MDIM), Merkuru (MDIS) a Země (BMNG topography).
-Od 3. kola k tomu reliéf podle skutečného Slunce z výškové mapy LOLA (oddíl níže) pro tvary větší než asi 4 km.
+K tomu reliéf podle skutečného Slunce z výškových map (oddíl níže) pro tvary větší než asi 4 km.
 
 **Póly (Antarktida, Arktida, póly Měsíce).** Mapy jsou ve válcové projekci: u pólu je texel v délce zúžený o cos šířky, v šířce ne.
 Shader volí stupeň podle horšího směru, takže u pólu ukáže jemnější stupeň až zblízka a ve směru poledníků zůstává obraz roztažený –
 na Antarktidě z 1 300 km to vypadá jako jemné „pruhy“ k pólu (ověřeno: nejsou to mraky, zůstanou i bez pomocné mapy). Oprava by
 chtěla zvláštní dlaždice v polární projekci (čepičky nad ±60°) – zapsáno jako možné pokračování.
 
-### Reliéf Měsíce (verze 1.8m, pokus)
-`dist/maps/hi/moon_relief.webp`, 5760 × 5760 šedá, 5,4 MiB: nahoře sklon terénu k východu, dole k severu (5760 × 2880 každý,
-1,9 km/px), hodnota 128 + sklon · 160. Zdroj USGS Astrogeology, LRO LOLA DEM 128 px/° (`Lunar_LRO_LOLA_DEM_Global_128ppd_v04.cub`,
-2,1 GB, 237 m/px), zprůměrováno 8 × 8; výroba `python3 -I tools/maps/moon_relief.py <cube> <výstup>`. Načítá se s velkou mapou Měsíce
-(jeden kanál R8, 44 MB v grafice) a shader podle sklonu nakloní normálu – osvětlení terénu tak odpovídá skutečnému Slunci:
-u terminátoru krátery a pohoří vrhají „stín“ na odvrácenou stěnu (bez vržených stínů na okolí). Kontrola polohy: korelace sklonu
-k východu s jemnou kresbou mozaiky WAC je nejvyšší při posunu 0 (0,18; ±2 px už 0,10 a 0,03), a vyšla kladná – mozaika WAC
-je tedy snímaná se Sluncem od západu (zapečené stínování na stupni 32k). Krátery menší než asi 4 km reliéf nemají (rozlišení mapy);
-nejjemnější pak dodává zapečené stínování WAC.
+### Reliéf těles z oběžné dráhy (verze 3.3; Měsíc poprvé 1.8m)
+`dist/maps/hi/<id>_relief.webp`, šedá 5760 × 5760: nahoře sklon terénu k východu, dole k severu (5760 × 2880 každý), hodnota
+128 + sklon · K. Výroba `python3 -I tools/maps/relief.py <id> <zdroj> <výstup>`; sklony jsou skutečné, bez převýšení. Načítá se, až když je těleso
+v ohnisku (jeden kanál R8, 44 MB v grafice), shader podle sklonu nakloní normálu a sečte sklony směrem ke Slunci: valy kráterů a pohoří vrhají
+skutečné stíny a vrcholky za rozhraním dne a noci ještě svítí (`src/render/relief.js`).
+
+| Těleso | Zdroj výšek | Rozlišení mapy | K | Soubor |
+|---|---|---|---|---|
+| Měsíc | NASA LRO LOLA, `ldem_16.img` (16 bodů na stupeň), PDS Geosciences Node, pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/ | 1,9 km | 160 | 6,2 MB |
+| Mars | NASA MGS MOLA MEGDR, `megt90n000eb.img` (16 bodů na stupeň), PDS Geosciences Node | 3,7 km | 254 | 3,6 MB |
+| Merkur | USGS, MESSENGER Global DEM 665 m v2 (K. J. Becker a kol. 2016, LPSC 47, abstrakt 2959), planetarymaps.usgs.gov | 2,7 km | 200 | 2,4 MB |
+| Země | NOAA NCEI, ETOPO 2022, 60″, povrch ledu; dno moří zarovnané na 0 | 7 km | 420 | 0,9 MB |
+| Ceres | DLR, Dawn FC HAMO DTM 60 bodů na stupeň (F. Preusker a kol. 2016, LPSC 47), planetarymaps.usgs.gov | 0,5 km | 160 | 4,2 MB |
+| Vesta | DLR, Dawn FC HAMO DTM 48 bodů na stupeň (F. Preusker a kol. 2014), planetarymaps.usgs.gov | 0,3 km | 140 | 4,2 MB |
+
+- **Poloha:** výškové modely Merkuru a Ceres mají uprostřed 180° a Vesta jiný nultý poledník (150°, kráter Claudia). `tools/maps/sedi_relief.py` hledá
+  posun korelací se zapečeným stínováním barevné mapy; po otočení má vrchol u 0° (Vesta 0,53, Ceres 0,47, Mars 0,18, Merkur 0,06).
+- **Ceres a Vesta** mají výšky měřené od koule; zploštění a protažení (členy 2. stupně) se odečítá, protože tvar tělesa kreslí aplikace sama.
+- **Stíny proti skutečnosti:** `tools/maps/over_stiny.py` porovná 40 000 náhodných míst s přesným obzorem z původních výšek. Shoda „ve stínu / na světle“: Mars
+  95,0 % míst při Slunci 1° nad obzorem, 98,6 % při 3°, 99,5 % při 6°; Měsíc 91,5 %, 94,6 % a 97,4 % (členitější).
+- Merkur: nejvyšší a nejnižší místo po zmenšení 4,47 km a −5,38 km souhlasí s údaji NASA (4,48 a −5,38 km).
+- Venuše reliéf nemá: pod mraky je světlo rozptýlené, stíny hor by byly nepravda. Krátery menší než dva body mapy reliéf nemají, tam zůstává
+  zapečené stínování barevných map.
 
 ### Noční světla Země (verze 1.8m)
 `dist/maps/hi/earth_lights.webp`, 8192 × 4096, šedá (načítá se jako jeden kanál R8, 43 MB v grafice se zmenšeninami), 0,7 MB.

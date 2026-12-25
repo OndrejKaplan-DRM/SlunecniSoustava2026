@@ -713,3 +713,15 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
 - **Oko se jasnému svahu přizpůsobuje podle času,** ne podle počtu snímků.
 - **Měření principů:** snímky se kreslí po jednom na povel (`principy.mjs`), jinak rozdíl dvou stejných obrazů dělaly poryvy větru, doběh sestupu
   a kreslení každého čtvrtého snímku v klidu. Na konci se základní obraz změří znovu; když se liší, řádek neplatí.
+
+### 25. 12. 2026 večer – hory a krátery z oběžné dráhy, paměť
+- **Skutečné výšky, ne odhad z jasu mapy:** Měsíc LOLA, Mars MOLA, Merkur MESSENGER, Země ETOPO 2022, Ceres a Vesta Dawn (`zdroje/MAPY.md`). Bez převýšení.
+  Venuše ne: pod mraky je světlo rozptýlené a stíny by byly nepravda. Ostatní měsíce nemají volný celoplošný výškový model.
+- **Stíny ze stejné mapy sklonů** (`relief.js`): součet sklonů po cestě ke Slunci dá převýšení, delší krok čte zmenšenou úroveň textury. Nepotřebuje mapu výšek
+  (ušetří 44 MB v grafice na těleso). Zamítnuté: mapa obzoru v osmi směrech (8 textur), krok po výškách v 8 bitech (schody 78 m).
+- **Sklon je rozdíl sousedních bodů a patří mezi ně.** Rozdíl přes dva body (Měsíc do 3.2) zahladil nejjemnější tvary: na Marsu při Slunci 1° nad obzorem
+  chyběla třetina stínů. Teď shoda s přesným obzorem 95 % míst (`tools/maps/over_stiny.py`).
+- **Rovnoměrný zápis místo odmocniny:** odmocnina dává jemnější krok v rovinách, ale zmenšené úrovně pak nejsou průměr sklonů a soubor je pětkrát větší.
+- **Poloha se ověřuje korelací s barevnou mapou** (`sedi_relief.py`): Merkur a Ceres měly zdroj otočený o 180°, Vesta o 150°.
+- **Doplňkové mapy jen tělesu v ohnisku** a mapy celkem v rozpočtu třídy zařízení (`S.rozpocet`, `uvolni()`): nejdřív se pouští reliéf, mraky a světla těles, na
+  která se nikdo nedívá, pak celé mapy. Rozbalený obrázek se pustí hned po nahrání do grafiky (`doGrafiky()`); po ztrátě grafiky se mapy stáhnou znovu.

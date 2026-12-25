@@ -48,7 +48,10 @@ const nad = (id, uhel, alt, ll, posun) =>
       S.cam.alt = S.cam.altT = sim.shape[i].rmax * alt;
       S.wake();
       const r = S.R[i];
-      await cekej(() => r.hi === 2 && (r.xt || []).length && r.xt.every((x) => x === 2) && r.U.uHi.value >= 1, 60000);
+      await cekej(
+        () => r.hi === 2 && (r.xt || []).length && r.xt.every((x) => x === 2) && r.U.uHi.value >= 1 && r.relN >= 1,
+        60000
+      );
       await new Promise((q) => setTimeout(q, 1500));
       const t = r.U.tRel.value;
       return {

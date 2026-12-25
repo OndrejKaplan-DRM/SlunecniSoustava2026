@@ -35,6 +35,10 @@ koutů, měkké stíny, průsvit, zrcadlení, kaustiky, obrys světla, mlha, zá
 - Moře a jezera se skutečným pobřežím: přistání u vody dosedne na nejbližší břeh, voda má dno, příboj, odraz krajiny a oblohy a síť
   světla na dně; brodit se jde po pás. Útes na Cabo da Roca, ostrůvek uprostřed oceánu, zamrzlý Bajkal v únoru.
 - Titan: metanová moře Kraken, Ligeia a Punga a jezero Ontario. Io: lávové jezero Loki se žhavým okrajem.
+- Krajina: krátery bez schodů, hřbety bez paprsků, Pluto bez svislých pásů, světlejší Merkur, moře bez tmavých čárek pod obzorem.
+- Planety z oběžné dráhy: hory a krátery Měsíce, Marsu, Merkuru, Země, Ceres a Vesty podle skutečných výškových map; u rozhraní dne a noci
+  vrhají stíny a vrcholky za rozhraním ještě svítí (dřív měl reliéf jen Měsíc a bez stínů).
+- Paměť: rozbalený obrázek velké mapy se po nahrání do grafiky pustí (Země dřív držela přes 400 MB) a mapy zůstávají v rozpočtu třídy zařízení.
 - Přepínač každého principu v tajném menu; stejný obraz s principem a bez něj porovná `tools/test/efekty.mjs` a tabulku princip × těleso
   změří `tools/test/principy.mjs`.
 
