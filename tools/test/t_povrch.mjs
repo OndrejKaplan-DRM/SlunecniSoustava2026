@@ -306,9 +306,14 @@ for (const lay of which) {
   await page.evaluate(() =>
     document.querySelectorAll('#landfacts.on, #ringinfo.on').forEach((p) => p.classList.remove('on'))
   );
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !S200.S.surf && !S200.S.trans, null, { timeout: 30000 }).catch(() => {});
+  /* obě stisknutí v jednom kroku: lhůta mezi nimi je 1,5 s a na pomalém stroji ji přetáhl i jediný snímek */
+  await page.evaluate(() => {
+    for (let k = 0; k < 2; k++)
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })
+      );
+  });
+  await page.waitForFunction(() => !S200.S.surf && !S200.S.trans, null, { timeout: 90000 }).catch(() => {});
   await frames();
   s = await stav();
   ok(!s.on && !/surfon/.test(s.cls) && !s.bar.on && !s.airOn, 'Esc: pohled z povrchu skončí a lišta zmizí');
