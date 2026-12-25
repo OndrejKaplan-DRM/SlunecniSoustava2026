@@ -83,7 +83,7 @@ await page.evaluate(() => {
   /* čas vln stojí, ať se snímky liší jen principem */
   const p0 = performance.now.bind(performance);
   let stoji = null;
-  window.__stuj = (v) => (stoji = v ? p0() : null);
+  window.__stuj = (v) => (stoji = v ? (stoji ?? p0()) : null);
   performance.now = () => (stoji === null ? p0() : stoji);
 });
 const vysl = [];
