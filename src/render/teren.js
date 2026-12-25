@@ -321,6 +321,8 @@ export function* buildTerenGen(o) {
   /* reliéf (m) v bodě (x východ, y sever); minD = nejmenší kráter, který má smysl při hustotě mřížky */
   const ej = [0];
   let krok = 0.1; /* rozteč prstenců v místě (m) */
+  /* 1 = uvnitř města, 0 = venku, na okraji přechod */
+  const meste = (x, y) => Math.max(0, Math.min(1, (1.15 - mestoDc(o.mesto, x, -y)) / 0.2));
   const relief = (x, y, minD, la, lo) => {
     if (deck) {
       /* oblačná vrstva obra (2.2b): mírné zvlnění (stovky metrů na desítky km, sklon do ~8°) a „kupky“ navrchu; dřív kupy 1–3 km
@@ -352,10 +354,7 @@ export function* buildTerenGen(o) {
         else h += er * duna(x, y, minD);
       }
     }
-    if (o.mesto) {
-      const d = mestoDc(o.mesto, x, -y);
-      me = d < 0.95 ? 1 : d > 1.15 ? 0 : (1.15 - d) / 0.2;
-    }
+    if (o.mesto) me = meste(x, y);
     if (T.mid)
       h +=
         T.mid *
@@ -385,14 +384,22 @@ export function* buildTerenGen(o) {
      Pevnina k vodě klesá, kopce začínají až za pláží; u členitého pobřeží blíž a vyšší. */
   const br = o.breh || null,
     BT = [0, 0, 0, 0, 0],
-    /* město u pláže stojí na pobřežní rovině, kopce začínají až za ním */
-    rovina = br && br.plaz && o.mesto,
-    kopce = br && br.plaz ? (rovina ? 0.8 : 1 + 1.3 * br.clen) : 1,
+    /* město u vody stojí na pobřežní rovině, kopce začínají až za ním */
+    rovina = br && o.mesto,
+    kopce = rovina ? 0.8 : br && br.plaz ? 1 + 1.3 * br.clen : 1,
     rampa = br ? (rovina ? [60, 1500 + 1200 * (1 - br.clen)] : [30, 90 + 900 * (1 - 0.65 * br.clen)]) : null;
   const nadVodou = (x, y, minD, la, lo) => {
     const s = br.s(x, y, la, lo);
     br.tvar(x, y, s, BT, minD);
     BT[3] = s;
+    if (rovina && s > 0) {
+      /* ulice jsou srovnané až k vodě: nábřeží místo skal, od něj zem mírně stoupá */
+      const me = meste(x, y);
+      if (me > 0) {
+        BT[0] += me * (1.9 * Math.min(1, s / 9) + 0.015 * Math.min(s, 250) + 0.004 * Math.max(0, s - 250) - BT[0]);
+        BT[1] *= 1 - me;
+      }
+    }
     if (s > rampa[0]) {
       const t = Math.min(1, (s - rampa[0]) / (rampa[1] - rampa[0]));
       BT[0] += t * t * (3 - 2 * t) * kopce * Math.max(0, relief(x, y, minD, la, lo) - (T.far || 0) * 0.15 + 12);

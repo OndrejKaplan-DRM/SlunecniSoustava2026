@@ -230,12 +230,15 @@ export function createBreh(o) {
     }
     return u;
   };
-  const vyskaSkal = (x, y) => {
+  /* vr = kde je za hranou oblé temeno (0 u hrany, 1 ve vnitrozemí): drobné vlny a bloky patří jen ke stěně */
+  const vyskaSkal = (x, y, S) => {
     const t = x * tx + y * ty,
       k = t < 0 ? 0 : 1,
       w = pin ? sm(330, 1150, Math.hypot(x, y)) : 1,
       dal = (3 + 26 * clen) * (0.55 + 0.9 * Math.max(0, 0.5 + fbm(x / 420, y / 420, seed + 409, 2)));
-    return mix(HZ[k], dal, w) * (1 + 0.35 * fbm(x / 34, y / 34, seed + 410, 3));
+    const H = mix(HZ[k], dal, w),
+      sr = 3 + 0.42 * H;
+    return H * (1 + 0.35 * (1 - 0.85 * sm(1.3 * sr, 3 * sr + 25, S)) * fbm(x / 34, y / 34, seed + 410, 3));
   };
   /* bloky jen tak velké, jaké mřížka krajiny v té vzdálenosti udrží (dil = velikost nejmenšího tvaru, m) */
   const bl = (x, y, a, b, sd, dil) => {
@@ -294,17 +297,22 @@ export function createBreh(o) {
           0.12 * fbm(x / 5.5, y / 5.5, seed + 417, 2) * sm(2, 14, S);
       let z = pl;
       if (u > 0) {
-        const H = vyskaSkal(x, y),
-          sr = 3 + 0.42 * H;
+        const H = vyskaSkal(x, y, S),
+          sr = 3 + 0.42 * H,
+          /* rozpukané bloky jen u stěny: do 25. 12. 2026 pokračovaly do vnitrozemí a zvedaly dlažbu měst u členitého břehu do svislých stěn */
+          st = sm(0.4, 4, S) * (1 - sm(1.3 * sr, 3 * sr + 25, S));
         out[4] = sm(0.8 * sr, 1.4 * sr + 3, S);
         const sk =
           H * (0.42 * sm(0, 0.35 * sr, S) + 0.58 * sm(0.25 * sr, sr, S)) +
-          0.03 * S +
-          sm(0.4, 4, S) *
-            ((0.2 + 0.03 * H) * fbm(x / 5.2, y / 5.2, seed + 418, 3) +
-              0.24 * H * bl(x, y, 23, 16, seed + 432, dil) +
-              (0.5 + 0.085 * H) * bl(x, y, 5.2, 4.3, seed + 427, dil) +
-              0.35 * bl(x, y, 1.7, 1.4, seed + 428, dil));
+          0.03 * Math.min(S, 300) +
+          0.008 * Math.max(0, S - 300) +
+          (st > 0
+            ? st *
+              ((0.2 + 0.03 * H) * fbm(x / 5.2, y / 5.2, seed + 418, 3) +
+                0.24 * H * bl(x, y, 23, 16, seed + 432, dil) +
+                (0.5 + 0.085 * H) * bl(x, y, 5.2, 4.3, seed + 427, dil) +
+                0.35 * bl(x, y, 1.7, 1.4, seed + 428, dil))
+            : 0);
         z = mix(pl, Math.max(pl, sk), u);
       }
       if (o.utes) {

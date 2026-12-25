@@ -1,6 +1,8 @@
 // Reliéf krajiny bez prohlížeče (3.3): krátery bez schodů, hřbety bez ostrých hran v místě přistání, jemné vlny jen tam, kde je mřížka udrží,
 // a hotová síť bez děr. Použití: node tools/test/t_relief.mjs
 import { craterField, ridged, fbm, fbmK, buildTeren } from '../../src/render/teren.js';
+import { createBreh } from '../../src/render/breh.js';
+import { mestoKruh, mestoDc } from '../../src/render/budovy.js';
 import { KR } from '../../src/data/krajiny.js';
 let n = 0,
   bad = 0;
@@ -72,5 +74,50 @@ for (const [jm, T, R] of [
     `${jm}: ${(ix.length / 3).toLocaleString('cs-CZ')} trojúhelníků, nejprudší hrana ${st.toFixed(0)}°`
   );
 }
+/* 5. u členitého břehu: ulice města srovnané, na venkově bloky skal jen u stěny (25. 12. 2026: dlažba v Honolulu stála svisle, až 86°) */
+const svah = (d0, clen, seed, urb) => {
+  const RZ = 6371000,
+    la0 = 0.37,
+    lat = (la0 * 180) / Math.PI,
+    breh = createBreh({ vzd: (la) => (la - la0) * RZ + d0, smer: [0, 1], clen, lat, lon: 20, seed, kg: 3 }),
+    mesto = mestoKruh(seed, urb, [0, 0], breh);
+  breh.dovnitr = () => [0, 1];
+  const t = buildTeren({
+      T: KR.zeme,
+      R: 6371,
+      seed,
+      map: null,
+      lat,
+      lon: 20,
+      col: [0.4, 0.45, 0.3],
+      id: 'earth',
+      eye: 1.7,
+      breh,
+      mesto,
+    }),
+    p = t.geo.attributes.position.array,
+    ix = t.geo.index.array;
+  let mx = 0;
+  for (let k = 0; k < ix.length; k++) {
+    const a = ix[k] * 3,
+      b = ix[k % 3 === 2 ? k - 2 : k + 1] * 3,
+      x = (p[a] + p[b]) / 2,
+      z = (p[a + 2] + p[b + 2]) / 2,
+      l = Math.hypot(p[a] - p[b], p[a + 2] - p[b + 2]);
+    if (Math.hypot(x, z) > 1200 || l < 0.6 || (mesto && mestoDc(mesto, x, z) > 0.93)) continue;
+    if (breh.s(x, -z, la0 - z / RZ, 0) > 160) mx = Math.max(mx, Math.atan2(Math.abs(p[a + 1] - p[b + 1]), l) * 57.3);
+  }
+  return mx;
+};
+let sm = 0,
+  sv = 0;
+for (const [d, c, s] of [
+  [300, 0.9, 11],
+  [900, 0.9, 222],
+  [2500, 0.6, 3333],
+])
+  ((sm = Math.max(sm, svah(d, c, s, 0.65))), (sv = Math.max(sv, svah(d, c, s, 0.2))));
+ok(sm < 14, `město u členitého břehu: nejprudší ulice ${sm.toFixed(0)}°`);
+ok(sv < 50, `venkov u členitého břehu dál než 160 m od vody: nejprudší svah ${sv.toFixed(0)}°`);
 console.log(bad ? `CHYBY: ${bad} z ${n}` : `bez chyb, ${n} kontrol`);
 process.exit(bad ? 1 : 0);
