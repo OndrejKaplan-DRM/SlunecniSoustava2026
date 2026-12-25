@@ -45,6 +45,8 @@ export const VH = {
   tKup: { value: NIC },
   uKup: { value: 1 },
   tZrc: { value: NIC },
+  tZrh: { value: NIC } /* hloubka obrazu zrcadla a převod log. hloubky (log2(dohled + 1)) */,
+  uZrF: { value: 1 },
   uZrM: { value: new THREE.Matrix4() },
   uZrA: { value: 0 },
   uVh: v4(1, 1, 0, 0),
@@ -159,7 +161,10 @@ varying float vHlb, vBrh;
 uniform vec3 uSunC, uMoonC, uSlW, uMoW, uVd;
 uniform float uSunAR, uMoonAR, uZrA;
 uniform vec4 uVh;
-uniform sampler2D tZrc, uSceneT, uTT;
+uniform sampler2D tZrc, tZrh, uSceneT, uTT; uniform float uZrF;
+/* ploška vlny odkloněná od oka je schovaná za hřbetem před ní: na jejím místě je vidět ploška skloněná stejně strmě k oku. Bez toho odrážela
+   patu protějšího útesu a na hladině zbyly tmavé čárky */
+vec3 videt(vec3 n, vec3 kO, float mez){ return normalize(n + kO * (2.0 * n.y * max(0.0, mez - dot(n, kO) / max(n.y, 0.05)))); }
 uniform mat4 uZrM, uProjW;
 float wGGX(vec3 N, vec3 V, vec3 L, float a2) {
   vec3 H = normalize(L + V);
@@ -218,7 +223,7 @@ reflectedLight.directDiffuse = uVr * uVe; reflectedLight.indirectDiffuse = vec3(
   /* odvrácené plošky vln schovají hřbety před nimi, vidět jsou hlavně ty skloněné k oku (Gaussovo rozdělení sklonů): u obzoru se
      proto odráží vyšší, tmavší obloha a moře je tam tmavší než nebe */
   float s1 = sqrt(mT * 0.5), vh = length(Vw.xz) + 1e-4, xx = Vw.y / (vh * s1), nt = s1 / sqrt(0.638 + xx * xx);
-  vec3 kO = vec3(Vw.x, 0.0, Vw.z) / vh, Ne = normalize(N + kO * nt);
+  vec3 kO = vec3(Vw.x, 0.0, Vw.z) / vh; float mezV = -0.5 * Vw.y / vh; vec3 Ne = videt(normalize(N + kO * nt), kO, mezV);
   float NV = clamp(dot(Ne, Vw), 0.01, 1.0), F = 0.02 + 0.98 * pow(1.0 - NV, 5.0);
   vec3 Rf = reflect(-Vw, Ne); Rf.y = max(Rf.y, 0.012); Rf = normalize(Rf);
   vec3 Ls = kupole(Rf);
@@ -229,15 +234,22 @@ reflectedLight.directDiffuse = uVr * uVe; reflectedLight.indirectDiffuse = vec3(
   }
   float zak = 0.0;
   if (uZrA > 0.0) {
-    /* zrcadlo: odražený paprsek od vlnky se promítne do obrazu zrcadlové kamery; tři vzorky podél pohledu protáhnou odraz jako na skutečné vodě */
+    /* zrcadlo: odražený paprsek od vlnky se promítne do obrazu zrcadlové kamery; pět vzorků podél pohledu (Gaussovy váhy) protáhne odraz jako
+       na skutečné vodě – se třemi zbyly z odrazu tmavé stěny ostré čárky v jednotlivých vlnkách */
+    /* jak daleko za vlnkou stojí to, co se odráží: u paty útesu je to metr, ne 30 m. S pevnou vzdáleností odraz u břehu „přeskočil“ přes skálu
+       na oblohu a z tmavé stěny zbyly jen čárky v jednotlivých vlnkách */
+    vec3 Pw = vec3(P.x, uVo.x - dot(P, P) * uVo.y, P.y); float dE = length(Pw - cameraPosition), dO = 30.0;
+    { vec4 q = uZrM * vec4(Pw + vec3(-Vw.x, max(Vw.y, 0.004), -Vw.z) * 30.0, 1.0); float zD = textureLod(tZrh, clamp(q.xy / max(q.w, 1e-3), 0.002, 0.998), 0.0).r;
+      if (zD < 0.9999 && q.w > 0.0) dO = clamp((exp2(zD * uZrF) - 1.0) * (dE + 30.0) / q.w - dE, 0.4, 60.0); }
     vec4 z = vec4(0.0); float lod = clamp(log2(1.0 + sqrt(mss) * uRes.y * 0.10), 0.0, 4.0);
-    for (int i = 0; i < 3; i++) {
-      vec3 n3 = normalize(N + kO * (nt + (float(i) - 1.0) * 0.8 * s1)), r3 = reflect(-Vw, n3); r3.y = max(r3.y, 0.004);
-      vec4 q = uZrM * vec4(vec3(P.x, uVo.x - dot(P, P) * uVo.y, P.y) + r3 * 30.0, 1.0);
+    for (int i = 0; i < 5; i++) {
+      float ko = float(i) - 2.0, wk = abs(ko) > 1.5 ? 0.107 : abs(ko) > 0.5 ? 0.243 : 0.3;
+      vec3 n3 = videt(normalize(N + kO * (nt + ko * 0.75 * s1)), kO, mezV), r3 = reflect(-Vw, n3); r3.y = max(r3.y, 0.004);
+      vec4 q = uZrM * vec4(Pw + r3 * dO, 1.0);
       vec2 u = clamp(q.xy / max(q.w, 1e-3), 0.002, 0.998);
-      z += textureLod(tZrc, u, lod);
+      z += textureLod(tZrc, u, lod) * wk;
     }
-    z /= 3.0; zak = clamp(z.a, 0.0, 1.0) * uZrA;
+    zak = clamp(z.a, 0.0, 1.0) * uZrA;
     Ls = Ls * (1.0 - zak) + z.rgb * uZrA;
   }
   vec3 specS = uSunC * wGGX(N, Vw, uSlW, mss + uSunAR * uSunAR) * mix(1.0, gVid, uSunFrac) * (1.0 - zak);
@@ -455,6 +467,7 @@ export function createVoda({ renderer, tri, orth }) {
         generateMipmaps: true,
         minFilter: THREE.LinearMipmapLinearFilter,
         magFilter: THREE.LinearFilter,
+        depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType),
       });
     }
     p.setFromMatrixPosition(cam.matrixWorld);
@@ -484,6 +497,8 @@ export function createVoda({ renderer, tri, orth }) {
     zc.projectionMatrixInverse.copy(zc.projectionMatrix).invert();
     kresli(zc, rtZ);
     VH.tZrc.value = rtZ.texture;
+    VH.tZrh.value = rtZ.depthTexture;
+    VH.uZrF.value = Math.log2(cam.far + 1);
     VH.uZrA.value = 1;
   }
   function uklid() {
@@ -495,7 +510,7 @@ export function createVoda({ renderer, tri, orth }) {
     klicO = '';
     VO.tVln.value = NIC;
     VO.tKau.value = JEDNA;
-    VH.tKup.value = VH.tZrc.value = NIC;
+    VH.tKup.value = VH.tZrc.value = VH.tZrh.value = NIC;
     VH.uZrA.value = 0;
     VO.uVo.value.w = 0;
   }

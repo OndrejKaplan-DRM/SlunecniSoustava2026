@@ -345,9 +345,37 @@ const DECK_LIGHT = `
    velikost (ze Země 0,53°), ale oko ho nikdy nevidí jako malý kotouček: jasné jádro je asi trojnásobné a kolem je záře, která
    slábne se čtvercem úhlu (Vos 1984, rozptyl v oku ~ 1/θ²) – síla podle toho, kolik světla k pozorovateli dopadá vůči jasu
    krajiny (expozice), barva podle světla, které projde vzduchem (u obzoru oranžová až červená). Kreslí se až přes krajinu
-   (prolnutí „screen“), za kopcem a pod obzorem není. */
+   (prolnutí „screen“), za kopcem a pod obzorem není.
+   3.3: co stojí před kotoučem (koruna stromu, dům, vlastní val), se změří z krytí hotového obrazu krajiny 24 body přes kotouč. Počítá se
+   jednou za vrchol, ne za bod obrazu. Dřív oranžová záře svítila i přes hustou korunu, protože výpočet znal jen terén a domy. */
+const GLARE_VS = `precision highp float;
+in vec3 position;
+out vec2 vUv;
+flat out vec2 vVid;
+uniform sampler2D tKra;
+uniform float uKra, uR0, uR1;
+uniform vec3 uRt, uUp, uFw, uS0, uS1;
+uniform vec2 uTan;
+float vid(vec3 s, float r) {
+  float f = dot(s, uFw);
+  if (uKra < 0.5 || f < 0.05) return 1.0;
+  vec2 c = vec2(dot(s, uRt), dot(s, uUp)) / (f * uTan) * 0.5 + 0.5, k = r / uTan * 0.5, o = abs(c - 0.5);
+  float w = smoothstep(0.5, 0.47, max(o.x, o.y)), a = 0.0;
+  if (w <= 0.0) return 1.0;
+  for (int i = 0; i < 24; i++) {
+    float t = 2.399963 * float(i);
+    a += clamp(textureLod(tKra, c + k * sqrt((float(i) + 0.5) / 24.0) * vec2(cos(t), sin(t)), 0.0).a, 0.0, 1.0);
+  }
+  return mix(1.0, 1.0 - a / 24.0, w);
+}
+void main() {
+  vUv = position.xy * 0.5 + 0.5;
+  vVid = vec2(vid(uS0, uR0), vid(uS1, uR1));
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}`;
 const GLARE_FS = `precision highp float;
 in vec2 vUv;
+flat in vec2 vVid;
 out vec4 oC;
 uniform vec3 uRt, uUp, uFw, uS0, uS1, uC0, uC1;
 uniform vec2 uTan;
@@ -361,7 +389,7 @@ float psf(float th, float r) {
 void main() {
   vec2 p = vUv * 2.0 - 1.0;
   vec3 d = normalize(uFw + p.x * uTan.x * uRt + p.y * uTan.y * uUp);
-  vec3 g = uC0 * psf(acos(clamp(dot(d, uS0), -1.0, 1.0)), uR0) + uC1 * psf(acos(clamp(dot(d, uS1), -1.0, 1.0)), uR1);
+  vec3 g = uC0 * vVid.x * psf(acos(clamp(dot(d, uS0), -1.0, 1.0)), uR0) + uC1 * vVid.y * psf(acos(clamp(dot(d, uS1), -1.0, 1.0)), uR1);
   oC = vec4(min(g, vec3(1.0)), 1.0);
 }`;
 /* 3.2: čeřiny v písku mají reliéf – sklon z textury půdy (kanál G), jen v písku a do 40 m */
@@ -791,9 +819,11 @@ export function createKrajina(S, renderer) {
   });
   const glareMat = new THREE.RawShaderMaterial({
     glslVersion: THREE.GLSL3,
-    vertexShader: VS,
+    vertexShader: GLARE_VS,
     fragmentShader: GLARE_FS,
     uniforms: {
+      tKra: { value: null },
+      uKra: { value: 0 },
       uRt: v3(),
       uUp: v3(),
       uFw: v3(),
@@ -2637,7 +2667,11 @@ export function createKrajina(S, renderer) {
       renderer.clearDepth();
       renderer.render(terScene, terCam);
     }
-    if (glareOn) renderer.render(glareScene, orth);
+    if (glareOn) {
+      glareMat.uniforms.tKra.value = plny ? C.kraj.texture : black;
+      glareMat.uniforms.uKra.value = plny ? 1 : 0;
+      renderer.render(glareScene, orth);
+    }
     renderer.autoClear = ac;
   }
   /* po vzletu: vypnout mapu stínů (hlavní scéna ji nepotřebuje) – vše jako před přistáním */
