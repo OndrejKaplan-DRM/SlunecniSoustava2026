@@ -734,5 +734,9 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
   dřív počítal až po srovnání města, takže dlažba v Honolulu, Riu a San Francisku měla až 86°. `test:relief` teď měří nejprudší ulici (do 14°).
 - **Kopec za pláží nejvýš asi 30°, u vesnice 15°** (`strmost` v `teren.js`): délka náběhu se řídí výškou kopce. Zamítnutá pevná délka podle členitosti
   břehu: na Lofotách stály domy ve stěně přes 40°.
+- **Albedo planet je geometrické podle NASA** (26. 12.): katalog míchal Bondovo a geometrické ze starších tabulek (Merkur 0,06, Uran 0,66). Z geometrického
+  se počítá jas půdy i jas planet na obloze a Superkarta to píše. Hlídá `test:relief`.
+- **Suchá půda je teplá** (26. 12.): modrá nejvýš 0,62 červené, jinak Atacama z družicové mapy vychází růžovofialová; červené pouště beze změny.
+- **Mauna Kea zůstává loukou** (známá nepřesnost): krajina Země nezná nadmořskou výšku. Pokus změnit jen podnebí dal hladký zelený svah.
 - **Křoviny za pláží a na mysech** (`kroviny()` ve `stromy.js`) jako další obrázky z atlasu stromů, v chomáčích; u Středozemního moře hustší.
   Zamítnuté barevné skvrny v půdě: při chůzi by se s přestavbou sítě ztrácely.

@@ -38,3 +38,7 @@ Formát: `- [rozsah] pravidlo. (důkaz, datum)`. Nejvýš 40 řádků.
   nemá. Posun počítat v metrech z dílku mapy. (3.3, kameny na Marsu a Měsíci, 24. 12. 2026)
 - [průchod v polovičním rozlišení, WebGL] Střed bodu leží na hranici čtyř bodů plného obrazu: hloubku číst `texelFetch` a polohu brát ze středu téhož
   bodu, jinak vodorovné pruhy; u kraje obrazu soused neexistuje. (zastínění koutů 3.3, 24. 12. 2026)
+- [generované světy, všechny 3D projekty] Zkoušet spojení vlastností, ne jen každou zvlášť: přistát na všech pojmenovaných místech a měřit, co platí všude
+  (sklon země u nohou, barva země, obraz), a mřížku prohlédnout. Honolulu (město + členitý břeh, 86°) a růžový Paranal prošly
+  samostatnými zkouškami, `t_mista` našla druhou vadu při prvním běhu. (26. 12. 2026)
+- [mapy sklonů a výšek] Sklon je rozdíl sousedních bodů a patří mezi ně; poloha cizí výškové mapy se ověřuje korelací s barevnou. (`relief.js`, 25. 12. 2026)
