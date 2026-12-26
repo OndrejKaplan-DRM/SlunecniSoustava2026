@@ -519,6 +519,9 @@ export function createKrajina(S, renderer) {
                #ifdef ZEME_PZ
                /* 3.0b: Země – tráva (R), písek s čeřinami (G), štěrk (B) podle podílů pz */
                t1 = mix(d1.r, mix(d1.g, d1.b, clamp(vPz.y, 0.0, 1.0)), vPz.x);
+               #else
+               /* fotka půdy je kvůli perspektivě natažená jedním směrem: na stěnách kráterů z ní byla „srst“. Druhý vzorek napříč ji zruší */
+               t1 = 0.5 + 0.72 * (t1 + texture2D(uDet, vWp.zx * uDetS * 0.87 + 0.21).r - 1.0);
                #endif
                diffuseColor.rgb *= mix(1.0, (0.55 + 0.9 * t1) * (0.8 + 0.4 * t2), fd); }${latka ? PUDA_BARVA : ''}${zeme ? ULICE_BARVA : ''}${VODA_LATKA}`
                 : '#include <color_fragment>'

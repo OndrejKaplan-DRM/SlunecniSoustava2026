@@ -150,13 +150,6 @@ export function ergMaska(o, x, z) {
     t = Math.max(0, Math.min(1, f / 0.2));
   return t * t * (3 - 2 * t);
 }
-/* podíl 0–1 rozbitý šumem n na skvrny; krajní hodnoty zůstávají */
-const skvrny = (v, n) =>
-  v < 0.003
-    ? 0
-    : v > 0.997
-      ? 1
-      : Math.max(0, Math.min(1, 0.5 + 2.4 * (v - 0.5 + n * Math.min(1, 4 * v * (1 - v) + 0.2))));
 
 /**
  * Stavba krajiny. o = { T (typ z krajiny.js), R (km), seed, map: {w, h, d (RGBA)} nebo null, lat, lon (°), col (barva tělesa 0–1), id, eye (m) }
@@ -674,11 +667,8 @@ export function* buildTerenGen(o) {
           /* v dálce je pláž užší než dílek mřížky: její barva by se rozlila na celý svah */
           uz = 1 - Math.max(0, Math.min(1, (minD - 14) / 50)),
           n1 = fbm(x / 4.5, y / 4.5, seed + 441, 3),
-          /* hranice písek × tráva × skála v chomáčích, ne měkkým přechodem; skvrny nejmenší, jaké síť v té dálce unese */
-          mk = Math.max(7, 2.2 * minD),
-          n2 = 0.8 * fbm(x / mk, y / mk, seed + 443, 2),
-          pl = skvrny(BT[2] * uz, n2),
-          sk = skvrny((0.4 + 0.6 * uz) * BT[1] * (1 - (bk === 'les' && !br.ostrov ? 0.85 : 0.2) * BT[4]), n2),
+          pl = BT[2] * uz,
+          sk = (0.4 + 0.6 * uz) * BT[1] * (1 - (bk === 'les' && !br.ostrov ? 0.85 : 0.2) * BT[4]),
           a1 = 0.97 + 0.12 * n1,
           a2 = 0.86 + 0.5 * n1;
         c0 += (M.pisek[0] * a1 - c0) * pl;
