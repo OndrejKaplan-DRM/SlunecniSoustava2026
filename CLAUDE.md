@@ -98,6 +98,7 @@ node tools/test/efekty.mjs /tmp/ef '<místa JSON>' '<varianty JSON>'   # 3.3 (it
 node tools/test/principy.mjs /tmp/princ [id,…]          # 3.3: tabulka princip × těleso ze změřených rozdílů obrazu (asi 25 min)
 node tools/test/t_voda.mjs /tmp/tv                       # 3.3: břeh, dno, kaustiky, zrcadlo, led, Titan, láva, úklid (2 min)
 npm run test:relief                                     # 3.3: reliéf bez prohlížeče – krátery bez schodů, hřbety, mřížka (5 s)
+node tools/test/t_mista.mjs /tmp/mista [earth,…]         # 3.3: přistane na všech pojmenovaných místech a městech u moře, sklon země, obraz, mřížky (12 min)
 node tools/test/t_hory.mjs /tmp/hory                    # 3.3: hory a krátery z oběžné dráhy, stíny, paměť map (11 min)
 python3 -I tools/maps/relief.py <id> <zdroj> <výstup>   # 3.3: mapa sklonů z výškového modelu, potom sedi_relief.py (poloha) a over_stiny.py (stíny)
 node tools/test/okno.mjs 9333 dist 960x540              # 3.3: ladicí okno, příkazy po HTTP (místo, snímek, výměna shaderu) za 3–5 s

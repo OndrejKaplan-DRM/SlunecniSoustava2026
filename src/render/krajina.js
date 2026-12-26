@@ -1340,6 +1340,7 @@ export function createKrajina(S, renderer) {
       trees: trees.reduce((s, m) => s + m.count, 0),
       stromy: stromStat || null,
       budovy: budStat,
+      mesto: !!o.mesto,
       map: !!map,
       rMax: ter.rMax,
     };

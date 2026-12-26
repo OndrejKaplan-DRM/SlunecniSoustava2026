@@ -405,6 +405,23 @@ Měření kolísá o 50 až 100 ms, takže jediná cena, která z něj čouhá, 
 napůl (3 hledání a 6 vzorků místo 6 a 10) a jemná mapa se nekreslí: na Marsu z toho zbylo asi 4 % (805–906 ms se stíny, 821–826 ms bez nich).
 Drobné kameny v běžné kvalitě stín nemají, jejich stín je menší než dílek velké mapy (11 cm).
 
+**Cena po dodělání vody a křovin (26. 12. 2026, 960 × 540, medián z osmi snímků, stroj bez jiné zátěže, softwarové kreslení, ms):**
+
+| | pláž | jezero | les | Praha | Mars | Měsíc |
+|---|---|---|---|---|---|---|
+| kvalita 2, všechno zapnuté (dvě měření) | 1 062 / 1 040 | 1 110 / 1 108 | 1 299 / 1 294 | 1 438 / 1 430 | 533 / 527 | 535 / 530 |
+| bez měkkých stínů | 982 | 1 044 | **1 021** | **1 255** | 461 | 467 |
+| bez zrcadla | **958** | **999** | 1 234 | 1 349 | – | – |
+| bez kaustik | 1 005 | 1 001 | – | – | – | – |
+| bez kresby, reliéfu, drsnosti, okraje a světla uvnitř | 979 | 1 027 | 1 275 | 1 435 | 492 | 519 |
+| bez zastínění koutů / mlhy / záře (každé zvlášť) | 1 031 / 1 045 / 1 030 | 1 089 / 1 103 / 1 081 | 1 290 / 1 288 / 1 276 | 1 419 / 1 424 / 1 417 | 513 / 529 / 521 | 514 / 527 / 520 |
+| všechny principy vypnuté | 721 | 758 | 877 | 1 078 | 396 | 419 |
+| **kvalita 1**, zapnuté / vypnuté | 899 / 690 | 946 / 741 | 1 089 / 870 | 1 249 / 1 076 | 480 / 401 | 482 / 428 |
+| **kvalita 0**, zapnuté / vypnuté | 379 / 351 | 394 / 365 | 497 / 471 | 595 / 578 | 276 / 244 | 302 / 281 |
+
+V lese a ve městě stojí nejvíc měkké stíny (12–21 % snímku), u vody zrcadlo (10 %). Kvalita 0 je dvakrát až třikrát levnější než plná: na slabém
+stroji pomůže víc než vypínání jednotlivých principů. Rozdíly pod 30 ms jsou v šumu měření.
+
 ### Voda (25. 12. 2026)
 | Modul | Co dělá |
 |---|---|
