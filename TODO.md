@@ -5,13 +5,20 @@ Aktualizuje se na konci každého kroku a před koncem sešny. Starší historie
 ## STAV K PŘEDÁNÍ 26. 12. 2026, 5:05 (Ondřej 4:26: ráno všechno otestuje, chce stabilní verzi k lidské kontrole)
 **Větev `iterace-35` = verze 3.3 zkušební, připravená ke zkoušce.** Do `main` a na web nic. Ondřej dostal `Soustava200_v3_3.zip` a návod ke zkoušce
 `S200_3_3_zkouska.pdf` (9 kroků s obrázky). Starší balíčky z 25. 12. (14:41 a `v3_3b`) neplatí.
-@@TABULKA@@
+| Zkouška (26. 12. 4:32–4:55) | Výsledek |
+|---|---|
+| `t_krajina` 56, `t_povrch` 203, `t_slozka` 26 (odeslaná složka), `t_mista` 89 míst (všechna pojmenovaná + 7 u moře) | bez chyb; `t_povrch` běžel na verzi těsně před opravou barvy pouští |
+| `t_voda` 21, `t_mesta`, `t_24`, `t_mesic_den`, `t_23`, `t_trava`, `t_karty`, `test:fakta`, `test:relief`, `test:pribehy`, `test:model` | bez chyb, před opravou barvy pouští |
+| večer 25. 12.: `t_hory`, `t_26`, `t_30b`, `t_oblaka`, `t_dosah`, `t_preload`, `t_hi`, `t_l2`, `t_displej`, příběhy P01, P14 až P17, P02 na telefonu | bez chyb |
+| `tut` 10/10, příběh P16 na telefonu 15, `t_okna` na telefonech a tabletech 0 nálezů (počítače prošly 25. 12. večer) | bez chyb |
 Od 25. 12. 21:40 nové: křoviny za pláží, mírnější kopce u vesnic, geometrické albedo planet podle NASA, půda Marsu bez pruhů na stěnách kráterů,
 cena efektů změřená (`docs/KRAJINA.md` 18), zkouška všech pojmenovaných míst (`t_mista.mjs`).
 
 První kroky po navázání:
 1. Přečíst Ondřejovy poznámky z návodu ke zkoušce (hlavně snímky za sekundu na T460 na pláži a v lese) a podle nich rozhodnout o výchozí kvalitě.
-2. @@ZBYVA@@
+2. Vroubkovaný obzor na ledových měsících (Europa, Enceladus, Kallisto, Iapetus): pravidelné hrbolky na hřebeni, domněnka: hřeben jde šikmo přes
+   prstence sítě. Nejdřív změřit obrys v `test:relief`. A zblízka prověřit bílé tečky na Europě (Conamara): osvětlené kameny, nebo jiskření ledu?
+   Pojmenovaná místa Mauna Kea a Maxwell Montes nemají hory (krajina Země a Venuše nezná nadmořskou výšku).
 3. Měkký přechod písek × tráva u mysů: podíl písku míchat ve shaderu v bodě obrazu, ne ve vrcholech (skvrny ve vrcholech 26. 12. vypadaly jako prach).
 4. Velké soubory: `engine.js` 2 955 řádků, `krajina.js` přes 2 800 (standard B1) – rozdělit, až bude 3.3 potvrzená, ne před zkouškou.
 - Otevřené dotazy na Ondřeje (nic z toho práci nezastavuje): dojem z 3.3 na T460 (plynulost u vody, tón ACES); písmena ke kostře P12; „repo je“ pro Atelier;
