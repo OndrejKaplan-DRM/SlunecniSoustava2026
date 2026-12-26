@@ -54,6 +54,7 @@ Stav k 25. 12. 2026, verze 3.3 (zkušební; dřívější stav popisu 1.2 dopln�
 - **Vzdálenosti kulových hvězdokup** (M 4, M 22, M 54, NGC 2808, NGC 6397, Terzan 5): H. Baumgardt a E. Vasiliev (2021), MNRAS 505, 5957
   (družice Gaia a Hubbleův dalekohled); tabulka https://people.smp.uq.edu.au/HolgerBaumgardt/globular/. Jen čísla.
 - **Kolikrát se do tělesa vejde Země:** objemy se zploštěním, zkoušené proti NASA NSSDCA Planetary Fact Sheet. Jen čísla.
+- **Odrazivost planet, Měsíce a Pluta:** geometrické albedo z NASA NSSDCA Planetary Fact Sheets (staženo 26. 12. 2026). Jen čísla.
 - **Hlas průvodkyně** v příběhu P17: ElevenLabs Eleven v4, hlas Katy (namluveno 24. 12. 2026, `dist/vo/`), stejně jako P01, P02, P14, P15 a P16.
 - **Brnknutí na strunu** (P17, `src/audio/struna.js`): výpočet v prohlížeči podle K. Karpluse a A. Stronga (1983), Computer Music
   Journal 7(2), 43–55. Žádná cizí nahrávka.

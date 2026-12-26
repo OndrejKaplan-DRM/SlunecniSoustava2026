@@ -415,6 +415,9 @@ Drobné kameny v běžné kvalitě stín nemají, jejich stín je menší než d
 | `render/voda.js` | vlny (26 vln do dlaždice 6 m, každý snímek), kaustiky z nich, obloha pro odraz (kopule 128 × 64), zrcadlová kamera, shader hladiny a všeho pod ní |
 | `render/lava.js` | krusta z ker a žhavý pás, barva a jas z teploty; světlo lávy na břehu |
 
+**Odraz krajiny** (25. 12. večer): zrcadlo má vlastní hloubku (`tZrh`), podle ní se odraz posune o skutečnou vzdálenost předmětu; bere se pět vzorků podél
+sklonu vlny a plošky odvrácené od oka se překlopí (`videt()`). Bez toho byly pod zastíněným útesem ostré tmavé čárky.
+
 Pořadí ve snímku: vlny a kaustiky → obloha pro odraz → zrcadlo → obloha → krajina (dno, skály) → podklad hluboké vody (jen kde není nic nakresleného) →
 hladina (násobí, co je pod ní, a přičte odraz) → závěr obrazu. Kvalita 1: bez zrcadla; kvalita 0 a telefon: neprůhledná hladina s odhadem barvy dna.
 Ladění: `tools/test/okno.mjs` (trvalé okno, pokus za 3–5 s), srovnání `tools/test/efekty.mjs` (`adj`, `azb`, `kvode`, `utes`), tabulka princip × těleso
@@ -428,3 +431,13 @@ Ladění: `tools/test/okno.mjs` (trvalé okno, pokus za 3–5 s), srovnání `to
 | svahy v dálce rýhované do paprsků | trojúhelníky 5× delší do hloubky než do šířky a vlny kratší než rozteč prstenců | 336 výsečí × 216 prstenců, vlna doroste mezi dvěma a čtyřmi roztečemi (`fbmK`), nejmenší kráter 1,6 rozteče |
 | zem Merkuru 4,5× tmavší než měsíční | albedo v katalogu je u Merkuru blízko Bondovu | geometrické albedo 0,142 (NASA NSSDCA) v `krajiny.js` |
 | dno prosvítalo hladinou jako tmavé čárky pod obzorem | dech moře počítala hladina ve vrcholech, dno v každém bodě | od 60 do 200 m dech slábne na nulu, rezerva hloubky roste s dálkou |
+
+### Oslnění, města a svahy u břehu (25. 12. 2026 večer)
+| Vada | Příčina | Teď |
+|---|---|---|
+| Slunce oranžově svítilo skrz hustou korunu | zákryt se počítal z výšek terénu | `GLARE_VS` čte krytí hotového obrazu krajiny ve 24 bodech kolem kotouče |
+| dlažba měst u členitého břehu ve svislých skalách (Honolulu až 86°) | tvar břehu se počítal po srovnání města, bloky skal pokračovaly do vnitrozemí | bloky jen u stěny (`st` v `breh.js`), ulice srovnané až k vodě (`meste` v `teren.js`); nejprudší ulice 7° |
+| domy vesnice zapuštěné ve stěně (Lofoty) | kopec za pláží nabíhal na pevné délce | délka náběhu podle výšky kopce (`strmost`): u vesnic 15°, jinde asi 30° |
+| holý svah nad pláží vypadal jako duna | les roste v ostrůvcích po stovkách metrů | křoviny v chomáčích 30–480 m od vody (`kroviny()` ve `stromy.js`) |
+
+Hory a krátery planet z oběžné dráhy (`src/render/relief.js`) jsou popsané v `DECISIONS.md` (25. 12. večer) a v `zdroje/MAPY.md`.

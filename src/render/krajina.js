@@ -1133,7 +1133,7 @@ export function createKrajina(S, renderer) {
         ? 1.15
         : md === 'nad' || OBRI.has(b.id) || !map
           ? 1
-          : Math.max(0.25, Math.min(3, (T.alb || b.albedo || 0.15) / map.mean));
+          : Math.max(0.25, Math.min(3, (b.albedo || 0.15) / map.mean));
     const gcol =
       md === 'nad' ? null : b.id === 'venus' ? [0.14, 0.12, 0.1] : b.id === 'titan' ? [0.26, 0.2, 0.13] : null;
     const dem = md === 'nad' ? null : demNow(b.id);

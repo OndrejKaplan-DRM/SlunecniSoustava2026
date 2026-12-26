@@ -32,7 +32,7 @@ Cíl: zdarma učební pomůcka pro školy a školky. Podle Ondřeje jsme „tak 
 - [ ] kriticky projít nápady a rozhraní (co zůstane, co je navíc), optimalizovat okna a panely (velikost, překryvy, telefon, televize);
 - [ ] doplnit chybějící informace a zkontrolovat stávající (texty karet, zajímavostí, úkazů; každé číslo ze zdroje);
 - [ ] opravit odborné chyby a nechat aplikaci posoudit několika astronomům (otázky pro posudek: `docs/POSUDEK_OTAZKY.md`, 24. 12.; zbývá oslovit odborníky – Ondřej);
-- [ ] sjednotit albedo v katalogu: Merkur má 0,06 (blízko Bondovu 0,068 podle NSSDCA), ostatní tělesa geometrické (Merkur 0,142, Měsíc 0,12); na kartě pak napsat, které to je;
+- [x] (26. 12.) albedo v katalogu je u planet, Měsíce a Pluta geometrické podle NASA (Merkur 0,06 → 0,142, Venuše 0,77 → 0,689, Uran 0,66 → 0,488, Neptun 0,62 → 0,442…), Superkarta to píše; hlídá `test:relief`;
 - [ ] zvuk a výkon ověřit na skutečných zařízeních (Lenovo T460, telefon, tablet, televize);
 - [ ] položku ☰ „📷 Zapnout Screenshoter“ schovat (jen `?nahravani` / tajné menu) – je pro testování, ne pro děti.
 

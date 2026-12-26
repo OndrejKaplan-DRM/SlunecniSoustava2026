@@ -178,7 +178,7 @@ export function createSuperkarta(S, A, ui) {
         b.g >= 0.01 ? `${sig(b.g / G0)} g` : b.g ? `${nf(G0 / b.g, 0)}× slabší než na Zemi` : ''
       ),
       row('Úniková rychlost', b.vesc ? (b.vesc >= 1000 ? sig(b.vesc / 1000) + ' km/s' : sig(b.vesc) + ' m/s') : null),
-      row('Odrazivost (albedo)', b.albedo ? nf(b.albedo * 100, 0) + ' %' : null),
+      row('Odrazivost (geometrické albedo)', b.albedo ? nf(b.albedo * 100, 0) + ' %' : null),
       row('Absolutní jasnost H', b.H !== undefined ? nf(b.H, 2).replace('-', '−') + ' mag' : null),
     ];
     const s2 =

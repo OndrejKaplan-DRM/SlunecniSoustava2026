@@ -1,5 +1,5 @@
 // Srovnání grafických principů na témže snímku (3.3): přistane na místech, nastaví Slunce do zadané výšky a pro každou variantu
-// přepínačů S.efekty uloží snímek <místo>_<varianta>.jpg. S MERIT=1 změří i dobu snímku (softwarové kreslení, jen poměrně).
+// přepínačů S.efekty uloží snímek <místo>_<varianta>.jpg. S MERIT=1 změří i dobu snímku (softwarové kreslení, jen poměrně), MERIT=2 jen měří.
 // Použití: node tools/test/efekty.mjs <složka> '[{"jm":"mars","id":"mars","lat":18.44,"lon":77.45,"el":12,"daz":120}]'
 //   '{"plne":{},"bez":{"kouty":0}}'
 //   místo: rano (1 = Slunce stoupá, 0 = klesá, jinak první vhodný čas), den „RRRR-MM-DD“, daz odklon pohledu od Slunce °, skl sklon
@@ -155,7 +155,8 @@ for (const m of MISTA) {
           .sort((a, b) => a - b);
         return d[3].toFixed(0) + ' ms';
       });
-    await page.screenshot({ path: `${out}/${m.jm}_${jm}.jpg`, type: 'jpeg', quality: 90, timeout: 180000 });
+    if (process.env.MERIT !== '2')
+      await page.screenshot({ path: `${out}/${m.jm}_${jm}.jpg`, type: 'jpeg', quality: 90, timeout: 180000 });
     if (ms) console.log('  ', jm, ms);
   }
   const st = await page.evaluate(() => {

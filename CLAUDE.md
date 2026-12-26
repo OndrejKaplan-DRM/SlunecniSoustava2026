@@ -54,7 +54,8 @@ Nejnovější předávka sešny je v projektových dokumentech claude.ai (`claud
   Uzavřená 24. 12. večer (obrazy P15 včetně telefonu), balíček u Ondřeje.
 - `iterace-35` – verze 3.3 (rozdělaná, od 24. 12. 2026 20:10, z `iterace-34`): **dvanáct grafických principů** na planetách a při chůzi terénem. Závěr obrazu
   `src/render/obraz.js`, látky ze skenů `povrchy.js`, tón `tonovani.js` (ACES); přepínače `S.efekty` v tajném menu. 25. 12.: voda se skutečným pobřežím
-  (`pobrezi.js`, `brehy.js`, `breh.js`, `voda.js`), moře Titanu, láva na Io (`jezera.js`, `lava.js`). Popis `docs/KRAJINA.md` 18. **Regrese vody zbývá** (`TODO.md`).
+  (`pobrezi.js`, `brehy.js`, `breh.js`, `voda.js`), moře Titanu, láva na Io (`jezera.js`, `lava.js`), hory a krátery z oběžné dráhy (`relief.js`), křoviny
+  za pláží. Popis `docs/KRAJINA.md` 18, stav a zkoušky `TODO.md`. Do `main` jen s Ondřejovým „ano“.
 - Body návratu: `iterace-24`, `verze-1.2`, `verze-1.1-stabilni`, `7a0831c` (2.0).
 
 ## Spuštění
@@ -97,6 +98,8 @@ node tools/test/efekty.mjs /tmp/ef '<místa JSON>' '<varianty JSON>'   # 3.3 (it
 node tools/test/principy.mjs /tmp/princ [id,…]          # 3.3: tabulka princip × těleso ze změřených rozdílů obrazu (asi 25 min)
 node tools/test/t_voda.mjs /tmp/tv                       # 3.3: břeh, dno, kaustiky, zrcadlo, led, Titan, láva, úklid (2 min)
 npm run test:relief                                     # 3.3: reliéf bez prohlížeče – krátery bez schodů, hřbety, mřížka (5 s)
+node tools/test/t_hory.mjs /tmp/hory                    # 3.3: hory a krátery z oběžné dráhy, stíny, paměť map (11 min)
+python3 -I tools/maps/relief.py <id> <zdroj> <výstup>   # 3.3: mapa sklonů z výškového modelu, potom sedi_relief.py (poloha) a over_stiny.py (stíny)
 node tools/test/okno.mjs 9333 dist 960x540              # 3.3: ladicí okno, příkazy po HTTP (místo, snímek, výměna shaderu) za 3–5 s
 node tools/test/t_struna_zvuk.mjs                       # 3.2: tóny struny P17 (110, 220, 330 Hz)
 GL=1 node tools/pribehy/plakaty.mjs p01                 # 3.2: plakát příběhu z jeho scény
@@ -241,5 +244,9 @@ se dá dál sestavovat. Příběh na telefonu `MOB=1 OKNO=390x844 RYCHLE=1 t_pri
   (val kráteru, věž) musí na hranici dosahu dojít na nulu, jinak schod a zubatá čára. Vlna kratší než dvě rozteče prstenců do sítě nepatří (`fbmK`). Hlídá `npm run test:relief`.
 - Co počítá jedna látka ve vrcholech a druhá v bodě obrazu, se v dálce rozejde (dech moře × dno): v dálce utlumit, ne přidávat rezervu.
 - Ukončování procesů: PID uložit při spuštění do souboru; `ps | grep` najde i vlastní shell, který má hledaný text v příkazu.
+- Výškový model z jiného zdroje bývá otočený (Merkur a Ceres o 180°, Vesta o 150°): poloha se ověří korelací s barevnou mapou (`sedi_relief.py`), ne od oka.
+- `curl` na planetarymaps.usgs.gov vždy s `-L`, jinak uloží 288 B přesměrování s kódem 0.
+- Paměť (8 GB na všechno): nejvýš dva řetězy zkoušek a jedno ladicí okno, velké výpočty v numpy až bez nich. Vedle okna padá `t_krajina` na 30 s snímku.
+- Tvar břehu (`nadVodou` v `teren.js`) se počítá po reliéfu: co má být rovné (město), srovnat i v něm. Hlídá `test:relief`.
 - Voda (3.3): co je pod hladinou, rozhoduje `gHl` ve shaderu a `hloubka()` v JS, ne barva mapy; `vVis` je rezerva nad obzorem, viditelnost Slunce je `gVid`.
   V zrcadle (`uZr`) nejsou vícenásobné vzorky: průhlednost listí jen ano/ne. Výměna shaderu za běhu přes `okno.mjs` (`zam`) dřív než přestavba.

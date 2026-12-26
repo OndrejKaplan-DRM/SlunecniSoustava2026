@@ -1,5 +1,6 @@
 // Reliéf krajiny bez prohlížeče (3.3): krátery bez schodů, hřbety bez ostrých hran v místě přistání, jemné vlny jen tam, kde je mřížka udrží,
 // a hotová síť bez děr. Použití: node tools/test/t_relief.mjs
+import fs from 'fs';
 import { craterField, ridged, fbm, fbmK, buildTeren } from '../../src/render/teren.js';
 import { createBreh } from '../../src/render/breh.js';
 import { mestoKruh, mestoDc } from '../../src/render/budovy.js';
@@ -48,8 +49,23 @@ for (let k = 0; k < 400; k++) {
   r2 = Math.max(r2, Math.abs(fbmK(x, y, 5, 4, 2)));
 }
 ok(r1 < 1e-9 && r2 === 0, 'jemné vlny: hustá mřížka celé, řídká žádné');
-/* Merkur a Měsíc mají skoro stejně odrazivou půdu (NSSDCA: geometrické albedo 0,142 a 0,12) */
-ok(KR.merkur.alb > 0.1 && KR.merkur.alb < 0.18, `půda Merkuru: albedo ${KR.merkur.alb}`);
+/* katalog má u všech planet geometrické albedo podle NASA (NSSDCA Planetary Fact Sheets, staženo 26. 12. 2026); do té doby u Merkuru
+   a Venuše Bondovo, a zem Merkuru proto vycházela 4,5× tmavší než měsíční. Podle albeda se počítá jas půdy i jas planet na obloze */
+const ALB = {
+  mercury: 0.142,
+  venus: 0.689,
+  earth: 0.434,
+  moon: 0.12,
+  mars: 0.17,
+  jupiter: 0.538,
+  saturn: 0.499,
+  uranus: 0.488,
+};
+Object.assign(ALB, { neptune: 0.442, pluto: 0.52 });
+const spatne = JSON.parse(fs.readFileSync(new URL('../../src/data/cat.json', import.meta.url), 'utf8')).bodies.filter(
+  (b) => ALB[b.id] && Math.abs(b.albedo - ALB[b.id]) > 0.002
+);
+ok(!spatne.length, 'albedo planet v katalogu podle NASA' + spatne.map((b) => ` ${b.id} ${b.albedo}`).join(','));
 /* 4. hotová síť: konečné výšky, sousední prstence bez skoků nad 70° */
 for (const [jm, T, R] of [
   ['Měsíc', KR.regolit, 1737.4],

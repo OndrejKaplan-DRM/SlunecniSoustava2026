@@ -725,3 +725,14 @@ k rukám a mamutovi: „nevynalézej kolo“, pro každý dílčí úkol nejdř�
 - **Poloha se ověřuje korelací s barevnou mapou** (`sedi_relief.py`): Merkur a Ceres měly zdroj otočený o 180°, Vesta o 150°.
 - **Doplňkové mapy jen tělesu v ohnisku** a mapy celkem v rozpočtu třídy zařízení (`S.rozpocet`, `uvolni()`): nejdřív se pouští reliéf, mraky a světla těles, na
   která se nikdo nedívá, pak celé mapy. Rozbalený obrázek se pustí hned po nahrání do grafiky (`doGrafiky()`); po ztrátě grafiky se mapy stáhnou znovu.
+### 25. 12. 2026 pozdě večer – zrcadlo, oslnění, města a svahy u břehu
+- **Vlna ukazuje oku jen plošky, které k němu míří** (`videt()` ve `voda.js`): odvrácené plošky kreslily v odrazu útesu ostré tmavé čárky. Vzdálenost
+  předmětu v zrcadle se čte z hloubky zrcadla, ne z pevných 30 m, a odraz se bere z pěti vzorků. Na zkušebním snímku 330 → 54 bodů (`t_voda`, mez 110).
+- **Oslnění se měří na hotovém obraze krajiny** (krytí ve 24 bodech kolem kotouče), ne z výšek terénu: terén nezná stromy a domy, a Slunce proto
+  oranžově svítilo skrz hustou korunu.
+- **Ulice města jsou srovnané až k vodě**, i u členitého břehu (nábřeží 1,9 m, dál sklon 1,5 %), a rozpukané bloky skal končí za hranou stěny. Tvar břehu se
+  dřív počítal až po srovnání města, takže dlažba v Honolulu, Riu a San Francisku měla až 86°. `test:relief` teď měří nejprudší ulici (do 14°).
+- **Kopec za pláží nejvýš asi 30°, u vesnice 15°** (`strmost` v `teren.js`): délka náběhu se řídí výškou kopce. Zamítnutá pevná délka podle členitosti
+  břehu: na Lofotách stály domy ve stěně přes 40°.
+- **Křoviny za pláží a na mysech** (`kroviny()` ve `stromy.js`) jako další obrázky z atlasu stromů, v chomáčích; u Středozemního moře hustší.
+  Zamítnuté barevné skvrny v půdě: při chůzi by se s přestavbou sítě ztrácely.
