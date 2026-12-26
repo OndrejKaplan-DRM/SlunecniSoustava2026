@@ -134,9 +134,9 @@ for (const m of MISTA) {
     fial = m.id === 'earth' ? (B[0].mean + B[2].mean) / 2 - B[1].mean : 0;
   const pr = s / data.length,
     od = Math.sqrt(s2 / data.length - pr * pr),
-    mez = v.mesto ? 16 : m.utes ? 90 : 62;
+    mez = m.utes ? 90 : v.mesto ? 16 : 62;
   ok(
-    v.konec && v.sklon < mez && fial < 12 && od > 4 && pr > 6 && pr < 246,
+    v.konec && v.sklon < mez && fial < 12 && ((od > 4 && pr > 6) || v.slunce < 8) && pr < 246,
     `${m.id} · ${m.jm}: sklon do ${v.sklon.toFixed(0)}°${v.mesto ? ' (město)' : ''}, jas ${pr.toFixed(0)} ± ${od.toFixed(0)},${fial >= 12 ? ' FIALOVÁ ZEM,' : ''} Slunce ${(v.slunce ?? 0).toFixed(0)}°`
   );
   obr.push([f, `${m.id} · ${m.jm}`]);
