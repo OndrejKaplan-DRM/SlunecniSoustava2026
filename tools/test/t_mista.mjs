@@ -87,8 +87,14 @@ for (const m of MISTA) {
     }
     S.jd = jd;
     sim.updateAll(jd);
+    const klic = S.krajina.state().key;
     povrch.enter(i, la, lo, { fov: 64, el: -5, quiet: false, utes: m.utes });
     for (let k = 0; k < 600 && (!S.surf || S.trans); k++) await new Promise((r) => setTimeout(r, 50));
+    /* krajina se staví až v dalším snímku: bez čekání by se měřila ta z minulého místa */
+    for (let k = 0; k < 300 && (!S.krajina.state().rMax || S.krajina.state().key === klic); k++) {
+      S.wake();
+      await new Promise((r) => setTimeout(r, 50));
+    }
     S.surf.track = -1;
     S.surf.az = S.surfDir(sim.SUN).az + 110 * D;
     S.surf.el = -5 * D;
@@ -123,12 +129,15 @@ for (const m of MISTA) {
   let s = 0,
     s2 = 0;
   for (const x of data) ((s += x), (s2 += x * x));
+  /* zem na Zemi nesmí být růžovofialová (Paranal, 26. 12. 2026): zelená zřetelně pod průměrem červené a modré */
+  const { channels: B } = await sharp(f).extract({ left: 0, top: 210, width: 560, height: 95 }).stats(),
+    fial = m.id === 'earth' ? (B[0].mean + B[2].mean) / 2 - B[1].mean : 0;
   const pr = s / data.length,
     od = Math.sqrt(s2 / data.length - pr * pr),
     mez = v.mesto ? 16 : m.utes ? 90 : 62;
   ok(
-    v.konec && v.sklon < mez && od > 4 && pr > 6 && pr < 246,
-    `${m.id} · ${m.jm}: sklon do ${v.sklon.toFixed(0)}°${v.mesto ? ' (město)' : ''}, jas ${pr.toFixed(0)} ± ${od.toFixed(0)}, Slunce ${(v.slunce ?? 0).toFixed(0)}°`
+    v.konec && v.sklon < mez && fial < 12 && od > 4 && pr > 6 && pr < 246,
+    `${m.id} · ${m.jm}: sklon do ${v.sklon.toFixed(0)}°${v.mesto ? ' (město)' : ''}, jas ${pr.toFixed(0)} ± ${od.toFixed(0)},${fial >= 12 ? ' FIALOVÁ ZEM,' : ''} Slunce ${(v.slunce ?? 0).toFixed(0)}°`
   );
   obr.push([f, `${m.id} · ${m.jm}`]);
 }

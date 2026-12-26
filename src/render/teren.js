@@ -613,6 +613,13 @@ export function* buildTerenGen(o) {
         const L = fbm(x / 2400, y / 2400, seed + 61, 3),
           M = fbm(x / 110, y / 110, seed + 62, 3),
           er = o.erg ? ergM(x, y) : 0;
+        /* družicová mapa má místy nádech oparu a Atacama z ní vycházela růžovofialová (26. 12. 2026): suchá půda je teplá,
+           modrá nejvýš 0,62 červené a zelená mezi nimi; červené pouště (modrá pod polovinou červené) se nemění */
+        const op = Math.max(0, Math.min(1, (c2 / Math.max(1e-6, c0) - 0.5) * 5));
+        if (op > 0) {
+          c2 += (Math.min(c2, 0.62 * c0) - c2) * op;
+          c1 += (Math.max(c1, 0.5 * (c0 + c2)) - c1) * op;
+        }
         const L2 = fbm(x / 700, y / 700, seed + 64, 3);
         c0 *= (1 + 0.16 * L) * (1 + 0.08 * L2);
         c1 *= (1 - 0.02 * L) * (1 + 0.05 * L2);
